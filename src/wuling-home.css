@@ -54,12 +54,28 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: .48;
-  mask-image: linear-gradient(105deg, #0002, #0007 45%, black 80%);
+  opacity: .94;
 }
-#wl-portals a[href="/sample-report"] img { opacity: .35; }
+#wl-portals a[href="/sample-report"] img { opacity: .82; }
+#wl-portals a[href="#spirit-slip"] img { opacity: .88; }
 #wl-portals a[href="#today"] img { object-position: center 79%; }
 #wl-portals a[href="#birth-form"] img { object-position: center 27%; }
+#wl-portals :is(strong, span) {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+}
+#wl-portals :is(strong, span)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5px -12px -5px -15px;
+  background: linear-gradient(to right, #fbf6e9f2 8%, #fbf6e9e6 82%, #fbf6e9ba);
+  border-radius: 12px;
+  filter: blur(5px);
+  pointer-events: none;
+}
+#wl-portals i { background: #fbf6e9eb; }
 html body #root #wl-portals :is(strong, span) { color: #10271f !important; -webkit-text-fill-color: currentColor !important; }
 #wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; }
 #wl-portals span { font-size:14px; line-height:1.5; }
