@@ -637,7 +637,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
                   <span className="block break-words text-sm font-medium leading-5 text-ink">{title.primary}</span>
                   {title.secondary ? <span className="block break-words text-xs leading-4 text-ink-mute">{title.secondary}</span> : null}
                 </span>
-                <span className="shrink-0 text-xs text-wood" aria-hidden="true">{selected && playing ? "♫" : selected ? "●" : "▶"}</span>
+                <span className="shrink-0 text-xs text-wood" aria-hidden="true"><MusicIcon name={selected && playing ? "pause" : "play"} size={16} /></span>
               </button>
             </li>;
           })}
