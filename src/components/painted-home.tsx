@@ -5,7 +5,7 @@ import { Link } from '@tanstack/react-router';
 import { FROST_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, SOLAR_TERMS_24, seasonalState, frostEdition } from '@/lib/seasonal-skins';
 import { HomeLanguageMount } from "@/components/language-switcher";
 import { useContext, useEffect, type CSSProperties } from 'react';
-import { useSkin, type SkinDef } from '@/lib/theme-skins';
+import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
 import { HomeTree } from '@/components/home-tree';
@@ -42,6 +42,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
   const selectedPhase = selectedPack ? selectedPack[seasonalAuto?.houIndex ?? (manualState && manualState.term.skinId === skin?.id ? manualState.houIndex : 0)] : null;
   const selectedTerm = !seasonalAuto && selectedPack ? SOLAR_TERMS_24.find(term => term.skinId === skin?.id) : null;
   const houNumber = seasonalAuto ? SOLAR_TERMS_24.indexOf(seasonalAuto.term) * 3 + seasonalAuto.houIndex + 1 : null;
+  const showOriginal = !skin || id === SITE_DEFAULT_SKIN || !!seasonalAuto;
   const dark = skin?.mode === 'dark';
   // Every skin shows ITS OWN painting; the koi painting is only the no-skin / pastel-koi default.
   const art = skin?.hero || (dark ? '/theme-skins/reference-dragon.webp' : '/theme-skins/reference-koi.webp');
@@ -92,6 +93,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <div ref={languageMount} className="wl-language" />
       </header>
       <section className="wl-hero" aria-labelledby="zw-v2-title">
+        {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
         <p className="wl-caption">{t('霧 嶺 聽 泉','雾 岭 听 泉','Mist on the ridge')}</p>
         <h1 id="zw-v2-title">{t('昭梧','昭梧','Zhaowu')}<small className="zw-season-mark" aria-hidden="true">聽泉</small></h1>
         <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
@@ -100,11 +102,12 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
       </section>
       <nav id="wl-portals" aria-label={t('四個入口','四个入口','Explore Zhaowu')}>
         {[
-          ['#today', t('今日指引','今日指引','Daily guide'), t('讀今日黃曆','读今日黄历','Read the almanac'), t('看節氣宜忌','看节气宜忌','Follow the seasons'), '/today/almanac-lotus-v1.webp'],
+          ['#today', t('今日指引','今日指引','Daily guide'), t('讀今日黃曆','读今日黄历','Read the almanac'), t('看節氣宜忌','看节气宜忌','Follow the seasons'), '/wuling-art/songxia-qinggong-560.svg'],
           ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report'), t('細看解讀脈絡','细看解读脉络','Trace the interpretation'), '/theme-skins/verdant-pavilion-art.webp'],
-          ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/home-tiles/my-reports.webp'],
+          ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
           ['#spirit-slip', t('靈籤','灵签','Spirit slip'), t('展讀今日籤文','展读今日签文','Read today’s verse'), t('留一念自省','留一念自省','Take time to reflect'), '/today/spirit-slip-song-mineral-v1.webp'],
-        ].map(([href,title,first,second,image]) => <a href={href} key={href} style={{'--tile-art': `url("${image}")`} as CSSProperties}>
+        ].map(([href,title,first,second,image]) => <a href={href} key={href}>
+          <img className="wl-tile-art" src={image} loading="lazy" alt="" aria-hidden="true" />
           <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
@@ -124,6 +127,16 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     </div>
     {(seasonalAuto || frostOnly) && <p className="zw-season-context" data-seasonal-note data-solar-hou={seasonalAuto ? seasonalAuto.houIndex + 1 : undefined}>{t('節氣為中國傳統名稱；畫作依粗略半球位置調整，位置不明沿用原畫，並非當地天氣預報。', '节气为中国传统名称；画作依粗略半球位置调整，位置不明沿用原画，并非当地天气预报。', 'Traditional Chinese seasonal names; existing artwork follows approximate hemisphere when available, not local weather.')}{seasonalAuto && (locale === 'en' ? ` Pentad ${houNumber} / 72 · Sydney calendar schedule.` : ` 第 ${houNumber} / 72 候 · 悉尼節氣日程。`)}</p>}
     <CuratedVideoShelf placement="home" />
+    <figure className="wl-gallery">
+      <div>
+        {[
+          ['yunlong-tingtian', '雲龍聽天'],
+          ['songxia-qinggong', '松下清供'],
+          ['mengdie-lianxin', '夢蝶蓮心'],
+        ].map(([slug, title]) => <img key={slug} src={`/wuling-art/${slug}-560.svg`} alt={`${title}・昭梧S原創`} width="560" height="995" loading="lazy" />)}
+      </div>
+      <figcaption>昭梧S原創</figcaption>
+    </figure>
     <nav className="ph-bottom-nav" aria-label={t('頁面導覽','页面导航','Page navigation')}><Link to="/" aria-current="page"><BrandIcon name="home"/><span>{t('首頁','首页','Home')}</span></Link><button onClick={() => onOpen('form')}><BrandIcon name="reports"/><span>{t('命盤','命盘','Chart')}</span></button><button onClick={() => onOpen('today')}><BrandIcon name="calendar"/><span>{t('指引','指引','Today')}</span></button><Link to="/history"><BrandIcon name="account"/><span>{t('我的','我的','Account')}</span></Link></nav>
   </section>;
 }

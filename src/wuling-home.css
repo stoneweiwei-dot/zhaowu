@@ -16,8 +16,8 @@ html body #root .zw-painted-home.zw-v2-home:has(.wl-scroll) {
   z-index: -1;
   inset: 0 0 auto;
   height: clamp(480px, 75svh, 760px);
-  background: radial-gradient(ellipse at 50% 45%, #fff9e9e8, #faf5e581 32%, transparent 72%),
-    url("/theme-skins/bamboo-falls-art.webp") 50% 48% / cover no-repeat;
+  background: var(--zw-scene) var(--zw-focus) / cover;
+  opacity: .16;
   mask-image: linear-gradient(black 64%, transparent);
 }
 .wl-mast { display:flex; justify-content:space-between; align-items:center; min-height:58px; position:relative; z-index:2; }
@@ -47,7 +47,20 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
 #wl-portals { margin:auto; max-width:910px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; scroll-margin-top:64px; }
 #wl-portals a { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
-#wl-portals a::before { content:""; position:absolute; z-index:-1; inset:0; background:var(--tile-art) center / cover; opacity:.46; mask-image:linear-gradient(108deg,transparent,#0005 42%,black); }
+.wl-tile-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .48;
+  mask-image: linear-gradient(105deg, #0002, #0007 45%, black 80%);
+}
+#wl-portals a[href="/sample-report"] img { opacity: .35; }
+#wl-portals a[href="#today"] img { object-position: center 79%; }
+#wl-portals a[href="#birth-form"] img { object-position: center 27%; }
+html body #root #wl-portals :is(strong, span) { color: #10271f !important; -webkit-text-fill-color: currentColor !important; }
 #wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; }
 #wl-portals span { font-size:14px; line-height:1.5; }
 #wl-portals i { position:absolute; top:12px; right:10px; width:20px; text-align:center; line-height:18px; border:1px solid var(--wl-line); border-radius:50%; font-style:normal; }
@@ -59,19 +72,17 @@ html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=
 .wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
 @media(min-width:760px) { #wl-portals { grid-template-columns:repeat(4,minmax(0,1fr)); } #wl-portals a { min-height:156px; } }
 
-/* Leave part of the seasonal scene visible through the mountainside wash. */
-.wl-scroll::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none; inset:0 0 auto auto;
-  width:46%; height:clamp(400px,62svh,650px);
-  background:var(--zw-scene) 80% 35% / cover;
-  mask-image:radial-gradient(ellipse at right top,#000b,transparent 72%);
+/* A selected theme occupies the entire painted field. */
+.wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {
+  opacity: 1;
+  background-image: radial-gradient(ellipse at center, #fff8e8ef, #fff8e894 48%, transparent), var(--zw-scene);
 }
 html body #root:has(.wl-scroll) .zhaowu-site-header { position:absolute!important; top:0!important; height:0!important; }
 html body #root:has(.wl-scroll) .zw-journey-nav { display:none!important; }
 html body #root:has(.wl-scroll) .wl-menu button { min-height:44px; text-align:start; }
 html body #root .wl-scroll .wl-hero h1#zw-v2-title {
   font:500 clamp(52px,10vw,88px)/1.12 "Noto Serif TC",Georgia,serif!important;
-  color:#745723!important; -webkit-text-fill-color:#745723!important;
+  color:#203d35!important; -webkit-text-fill-color:#203d35!important;
   padding:0!important; margin:0!important; text-shadow:0 1px 3px #fff7df!important;
 }
 html body #root .wl-scroll h1#zw-v2-title::after { display:none!important; }
@@ -79,36 +90,63 @@ html body #root .wl-scroll h1#zw-v2-title small { -webkit-text-fill-color:#fff5d
 html body #root .wl-scroll .zw-daily-entries .ph-tree-tile { min-height:56px; border-radius:24px; justify-content:center; }
 
 .wl-hero { position:relative; isolation:isolate; }
-.wl-hero::before, .wl-hero::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  background-repeat:no-repeat; background-size:contain; opacity:.62;
+.wl-hero:has(.wl-original) {
+  margin-inline: calc(-1 * clamp(14px, 4vw, 60px));
+  min-height: 0;
+  aspect-ratio: 941 / 1672;
+  padding: 7% 4% 0 21%;
+  align-content: start;
+  background: linear-gradient(to bottom, #f7e2ce 88%, transparent);
 }
-.wl-hero::before {
-  right:2%; top:0; width:clamp(55px,13vw,115px); aspect-ratio:1;
-  background-image:url("/ornaments/generated/dragon.webp");
+.wl-original {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, black 3% 94%, transparent);
 }
-.wl-hero::after {
-  left:2%; bottom:6%; width:clamp(44px,11vw,85px); aspect-ratio:1;
-  background-image:url("/ornaments/generated/crane.webp");
+@media (min-width: 600px) {
+  .wl-hero:has(.wl-original) {
+    aspect-ratio: auto;
+    min-height: clamp(470px, 67svh, 720px);
+    padding: 0 32% 0 0;
+    align-content: center;
+    background: radial-gradient(ellipse, #f5e2cf 40%, transparent 74%);
+  }
+  .wl-original {
+    left: 56%;
+    max-width: 43%;
+    object-fit: contain;
+    width: auto;
+    aspect-ratio: 941 / 1672;
+    mask-image: linear-gradient(to right, transparent, black 6% 96%, transparent), linear-gradient(transparent, black 4% 96%, transparent);
+    mask-composite: intersect;
+  }
 }
 .wl-colophon::after {
   content:""; display:block; height:24px; margin:auto; width:min(200px,60%);
   background:url("/theme-skins/verdant-mist-art.webp") center 52% / 100% auto;
   opacity:.32; mask-image:radial-gradient(ellipse,#000 8%,transparent 72%);
 }
-.wl-caption::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  right:0; bottom:0; width:clamp(46px,14vw,90px); aspect-ratio:1;
-  background:url("/ornaments/generated/lotus.webp") center / contain no-repeat;
-  opacity:.62;
+.wl-gallery {
+  width: min(90%, 36rem);
+  margin: 2rem auto;
+  text-align: center;
+  color: #334d43;
 }
-/* Keep the book illustration above both lines of copy in every language. */
-#wl-portals a[href="#birth-form"]::before {
-  bottom: auto;
-  height: 42%;
-  background-position: center 25%;
-  mask-image: linear-gradient(to bottom, #0008, transparent);
+.wl-gallery > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); }
+.wl-gallery img {
+  width: 100%;
+  height: auto;
+  padding: 3px;
+  background: #faf2e4;
+  border: 1px solid rgba(160, 125, 61, .3);
+  border-radius: 18px;
+  box-shadow: 0 6px 16px #66533412;
 }
+.wl-gallery figcaption { margin-top: 10px; font-size: 13px; letter-spacing: .12em; }
 
 html body #root .wl-mast .wl-language .zw-langpick {
   position: relative !important;
@@ -428,7 +466,7 @@ html body #root .zhaowu-route-home:has(#birth-form, #home-today-guide) .zhaowu-s
   border-color: var(--wl-line) !important;
 }
 html body #root .zhaowu-route-home .zhaowu-site-utility-panel-head { border-radius: 22px; }
-html body #root .zhaowu-route-home .zhaowu-site-utility-dock .zhaowu-site-utility-buttons {
+html body #root .zhaowu-route-home:has(#wl-portals) .zhaowu-site-utility-dock .zhaowu-site-utility-buttons {
   border-radius: 999px !important;
   border-color: var(--wl-line) !important;
 }
@@ -468,4 +506,9 @@ html body #root #home-today-guide .zw-ink-board[data-variant="night"] :is(.zw-in
 html body #root #home-today-guide .zw-ink-sacred-roster__groups > details {
   border-radius: 16px;
   border-color: var(--wl-line);
+}
+
+html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-views) {
+  border-radius: 18px;
+  border-color: var(--wl-line) !important;
 }
