@@ -1,3 +1,4 @@
+import { HomeLineIcon } from "./home-line-icon";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { customerChrome } from "@/lib/customer-chrome";
 import { Link } from '@tanstack/react-router';
@@ -74,7 +75,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
       <header className="wl-mast">
         <Link className="wl-brand" to="/" aria-label="昭梧 ZHAOWU"><b aria-hidden="true">昭梧</b>昭 梧</Link>
         <details className="wl-menu">
-          <summary aria-label={t('網站選單','网站菜单','Site menu')}><span aria-hidden="true">☰</span></summary>
+          <summary aria-label={t('網站選單','网站菜单','Site menu')}><HomeLineIcon name="menu" /></summary>
           <nav aria-label={t('主要導覽','主要导航','Main navigation')}>
             <Link to="/">{t('首頁','首页','Home')}</Link>
             <a href="#birth-form">{t('免費排盤','免费排盘','Free birth chart')}</a>
@@ -95,7 +96,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <h1 id="zw-v2-title">{t('昭梧','昭梧','Zhaowu')}<small className="zw-season-mark" aria-hidden="true">聽泉</small></h1>
         <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
-        <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <span aria-hidden="true">›</span></a>
+        <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
       <nav id="wl-portals" aria-label={t('四個入口','四个入口','Explore Zhaowu')}>
         {[
@@ -104,7 +105,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/home-tiles/my-reports.webp'],
           ['#spirit-slip', t('靈籤','灵签','Spirit slip'), t('展讀今日籤文','展读今日签文','Read today’s verse'), t('留一念自省','留一念自省','Take time to reflect'), '/today/spirit-slip-song-mineral-v1.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href} style={{'--tile-art': `url("${image}")`} as CSSProperties}>
-          <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true">↗</i>
+          <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
       <p className="wl-colophon">{t('山水有相，心自有答','山水有相，心自有答','In quiet landscapes, the heart finds its answer.')}</p>
@@ -116,7 +117,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         </section>
 
         <div className="zw-v2-actions">
-          <Link className="zw-v2-sample" to="/sample-report">{t('先看公開命書示例', '先看公开命书示例', 'View a sample report')} <span aria-hidden="true">›</span></Link>
+          <Link className="zw-v2-sample" to="/sample-report">{t('先看公開命書示例', '先看公开命书示例', 'View a sample report')} <HomeLineIcon name="next" /></Link>
         </div>
       {(seasonalAuto || frostOnly || selectedPhase) && <p className="zw-v2-season">{seasonalAuto ? `${locale === 'en' ? seasonalAuto.term.en : locale === 'zh-Hans' ? seasonalAuto.term.hans : seasonalAuto.term.zh} · ${seasonalAuto.hou[locale]}` : selectedPhase && selectedTerm ? `${locale === 'en' ? selectedTerm.en : locale === 'zh-Hans' ? selectedTerm.hans : selectedTerm.zh} · ${selectedPhase.name[locale]}` : `${t('霜降', '霜降', 'Frost’s Descent')} · ${frostOnly!.name[locale]}`}</p>}
       {selectedPhase && <p className="zw-winter-quote">{selectedPhase.quote[locale]} <span>STONE 原創</span></p>}
