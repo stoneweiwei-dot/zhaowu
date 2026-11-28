@@ -41,7 +41,8 @@ html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:none; }
 .wl-hero { min-height:clamp(322px,46svh,480px); text-align:center; display:grid; justify-items:center; align-content:center; gap:10px; }
 .wl-hero p { margin:0; font-size:14px; line-height:1.7; }
 .wl-hero .wl-caption { letter-spacing:.22em; font-size:12px; }
-.wl-hero h1 { margin:0; position:relative; font:500 clamp(52px,10vw,90px)/1.15 "Noto Serif TC",Georgia,serif; letter-spacing:.1em; color:#775928; text-shadow:0 1px 2px #fff8e8; }
+.wl-hero h1 { margin:0; position:relative; font:500 clamp(52px,10vw,90px)/1.15 "Noto Serif TC",Georgia,serif; letter-spacing:.1em; color:#1c302a; text-shadow:none; }
+.wl-hero :is(p, .wl-caption, .wl-motto) { color:#243f38; -webkit-text-fill-color:#243f38; opacity:1; text-shadow:none; mix-blend-mode:normal; }
 html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; position:absolute; right:-18px; top:3px; width:15px; height:29px; font:12px/1 serif; letter-spacing:0; margin:0; }
 .wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
@@ -69,14 +70,15 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -5px -12px -5px -15px;
-  background: linear-gradient(to right, #fbf6e9f2 8%, #fbf6e9e6 82%, #fbf6e9ba);
-  border-radius: 12px;
-  filter: blur(5px);
+  inset: -6px -16px -6px -18px;
+  background: linear-gradient(to right, #f7f3e8 10%, #f7f3e8 78%, #f7f3e8d8);
+  border-radius: 14px;
+  filter: blur(2.5px);
   pointer-events: none;
 }
-#wl-portals i { background: #fbf6e9eb; }
-html body #root #wl-portals :is(strong, span) { color: #10271f !important; -webkit-text-fill-color: currentColor !important; }
+#wl-portals i { background: #f7f3e8; }
+html body #root #wl-portals strong { color:#1c302a !important; -webkit-text-fill-color:#1c302a !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
+html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-color:#243f38 !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
 #wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; }
 #wl-portals span { font-size:14px; line-height:1.5; }
 #wl-portals i { position:absolute; top:12px; right:10px; width:20px; text-align:center; line-height:18px; border:1px solid var(--wl-line); border-radius:50%; font-style:normal; }
@@ -98,8 +100,9 @@ html body #root:has(.wl-scroll) .zw-journey-nav { display:none!important; }
 html body #root:has(.wl-scroll) .wl-menu button { min-height:44px; text-align:start; }
 html body #root .wl-scroll .wl-hero h1#zw-v2-title {
   font:500 clamp(52px,10vw,88px)/1.12 "Noto Serif TC",Georgia,serif!important;
-  color:#203d35!important; -webkit-text-fill-color:#203d35!important;
-  padding:0!important; margin:0!important; text-shadow:0 1px 3px #fff7df!important;
+  color:#1c302a!important; -webkit-text-fill-color:#1c302a!important;
+  padding:0!important; margin:0!important; text-shadow:none!important;
+  mix-blend-mode:normal!important; opacity:1!important;
 }
 html body #root .wl-scroll h1#zw-v2-title::after { display:none!important; }
 html body #root .wl-scroll h1#zw-v2-title small { -webkit-text-fill-color:#fff5df!important; text-shadow:none!important; }
