@@ -1,3 +1,4 @@
+import { HomeLineIcon } from "./home-line-icon";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { translateChromeObject } from "@/lib/customer-chrome";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -348,6 +349,11 @@ const SLIPS = {
 export function DailyAlmanacWidget({ embedded = false, onExpand }: { embedded?: boolean; onExpand?: () => void }) {
   const { language } = useDisplayLanguage();
   const { locale } = useI18n(); const now = useNow(); const { visitor, requestLocation, requesting, locationError } = useVisitorContext();
+  useEffect(() => {
+    if (embedded && window.location.hash === '#spirit-slip') {
+      document.getElementById('zhaowu-today-spirit-title')?.scrollIntoView({ block: 'center' });
+    }
+  }, [embedded]);
   const [slipOpen, setSlipOpen] = useState(false);
   const [birth, setBirth] = useState<SharedBirthRecord | null>(() => readSharedBirthRecord());
   useEffect(() => {
@@ -379,7 +385,7 @@ export function DailyAlmanacWidget({ embedded = false, onExpand }: { embedded?: 
     <section id="daily-almanac" className="zhaowu-today-guide" data-personalized={personal ? "true" : "false"} aria-label={labels.title}>
       <details className={`zhaowu-daily-details${embedded ? " is-embedded-open" : ""}`} open={embedded || undefined} onToggle={(event) => { if (!embedded && event.currentTarget.open) { if (onExpand) onExpand(); else void requestLocation(); } }}>
         {embedded ? <summary hidden>{labels.title}</summary> : <summary className="zhaowu-today-guide__summary">
-          <div className="zhaowu-today-guide__summary-head"><div><p>{labels.title}</p><span>{personal ? personalLabels.heroSub : labels.sub}</span></div><b>→</b></div>
+          <div className="zhaowu-today-guide__summary-head"><div><p>{labels.title}</p><span>{personal ? personalLabels.heroSub : labels.sub}</span></div><b><HomeLineIcon name="next" /></b></div>
           <div className="zhaowu-today-guide__summary-row"><strong>{now.getFullYear()}.{String(now.getMonth() + 1).padStart(2, "0")}.{String(now.getDate()).padStart(2, "0")}</strong><span>{locationName}{locationSource ? ` · ${locationSource}` : ""} · {weather}</span></div>
           <div className="zhaowu-today-guide__summary-meta"><span>{pillars.day}</span><span>{season}</span>{personal ? <span className="is-personal">{personalLabels.active}</span> : null}<em>{labels.open}</em></div>
         </summary>}

@@ -1,3 +1,4 @@
+import { HomeLineIcon } from "./home-line-icon";
 import { useState } from 'react';
 
 type HomeSubview = 'form' | 'today' | 'quiz' | 'notes';
@@ -140,13 +141,13 @@ export function homeTree(t: T): TreeNode[] {
   ];
 }
 
-function Leaf({ leaf, onOpen }: { leaf: TreeLeaf; onOpen: (s: HomeSubview) => void }) {
+function Leaf({ leaf, onOpen, textOnly = false }: { leaf: TreeLeaf; textOnly?: boolean; onOpen: (s: HomeSubview) => void }) {
   const isChartAction = leaf.kind === 'action' && leaf.section === 'form';
   const className = leaf.thumb ? 'ph-tree-tile' : isChartAction ? 'ph-tree-tile-cta' : 'ph-tree-leaf';
   const body = <>
-    {leaf.thumb && <img src={leaf.thumb} alt={leaf.kind === 'link' ? leaf.alt ?? '' : ''} loading="lazy" />}
+    {!textOnly && leaf.thumb && <img src={leaf.thumb} alt={leaf.kind === 'link' ? leaf.alt ?? '' : ''} loading="lazy" />}
     <span><strong>{leaf.title}</strong><small>{leaf.hint}</small></span>
-    {!leaf.thumb && <i aria-hidden>›</i>}
+    {!leaf.thumb && <i aria-hidden><HomeLineIcon name="next" /></i>}
   </>;
   if (leaf.kind === 'action') {
     return <button type="button" className={className} onClick={() => onOpen(leaf.section)}>{body}</button>;
@@ -162,7 +163,7 @@ function Branch({ branch, initiallyOpen, onOpen }: { branch: TreeBranch; initial
   return <li className="ph-tree-branch" data-open={open}>
     <button type="button" className="ph-tree-branch-tile" aria-expanded={open} aria-controls={id} onClick={() => setOpen(v => !v)}>
       {branch.thumb && <img src={branch.thumb} alt="" loading="lazy" />}
-      <span><strong>{branch.title}</strong><small>{branch.hint}</small></span><i aria-hidden>{open ? '−' : '+'}</i>
+      <span><strong>{branch.title}</strong><small>{branch.hint}</small></span><i aria-hidden><HomeLineIcon name={open ? "minus" : "plus"} /></i>
     </button>
     <ul id={id} className="ph-tree-tiles" hidden={!open}>{branch.children.map(leaf =>
       <li key={leaf.kind === 'link' ? leaf.href : leaf.section} className={leaf.thumb ? undefined : 'ph-tree-wide'}>
@@ -176,12 +177,13 @@ export function HomeTree({ t, onOpen }: { t: T; onOpen: (s: HomeSubview) => void
   const daily = nodes.flatMap(node => node.groups).find(group => group.id === 'today-guide');
   return <nav id="home-guide" className="zw-study-guide" data-home-tree aria-label={t('網站導覽', '网站导览', 'Site guide')}>
     <div className="zw-daily-entries">
-      {daily?.children.map(leaf => <Leaf key={leaf.kind === 'link' ? leaf.href : leaf.section} leaf={leaf} onOpen={onOpen} />)}
+      {daily?.children.map(leaf => <Leaf textOnly key={leaf.kind === 'link' ? leaf.href : leaf.section} leaf={leaf} onOpen={onOpen} />)}
     </div>
     <details className="zw-study">
       <summary><img src="/theme-skins/verdant-mist-art.webp" alt="" />
         <span><strong>{t('梧下文房', '梧下文房', 'The Wutong Study')}</strong>
           <small>{t('命盤、五行、測驗與文章', '命盘、五行、测验与文章', 'Charts, elements, quizzes and readings')}</small></span>
+        <i aria-hidden className="wl-study-toggle"><HomeLineIcon name="plus" /><HomeLineIcon name="minus" /></i>
       </summary>
       {nodes.map(node => <section key={node.id}>
         <h3>{node.title}</h3>

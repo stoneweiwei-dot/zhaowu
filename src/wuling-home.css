@@ -1,0 +1,533 @@
+/* The existing skin supplies the seasonal painting. The reading surface stays warm paper. */
+html body #root .zw-painted-home.zw-v2-home:has(.wl-scroll) {
+  background: #f7f3e8 !important;
+}
+.wl-scroll {
+  --wl-ink: #243f38;
+  position: relative;
+  isolation: isolate;
+  color: var(--wl-ink);
+  padding: 0 clamp(14px, 4vw, 60px) 2rem;
+  font-family: "Noto Serif TC", Georgia, serif;
+}
+.wl-scroll::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(480px, 75svh, 760px);
+  background: var(--zw-scene) var(--zw-focus) / cover;
+  opacity: .16;
+  mask-image: linear-gradient(black 64%, transparent);
+}
+.wl-mast { display:flex; justify-content:space-between; align-items:center; min-height:58px; position:relative; z-index:2; }
+.wl-brand, .wl-menu summary { min-height:44px; display:inline-flex; align-items:center; }
+.wl-brand { gap:9px; font-size:19px; color:#283b32; font-weight:700; }
+.wl-brand b, #zw-v2-title .zw-season-mark {
+  display:inline-grid; place-items:center; color:#fff5df; background:#954433;
+  border-radius:999px; font-family:serif; transform:rotate(-3deg);
+}
+.wl-brand b { width:32px; height:32px; font-size:13px; }
+.wl-menu { position:relative; margin-left:auto; }
+.wl-menu summary { justify-content:center; min-width:44px; cursor:pointer; font-size:23px; list-style:none; }
+.wl-menu summary::-webkit-details-marker { display:none; }
+.wl-menu nav { position:absolute; right:0; width:max-content; min-width:160px; padding:8px 16px; background:#fcf8ec; border:1px solid var(--wl-line); }
+.wl-menu a { display:flex; align-items:center; min-height:44px; padding-inline:8px; }
+html body #root:has(.wl-scroll) .zw-langpick button.zw-langpick__toggle {
+  min-height:44px!important; background:#faf6eac9!important; box-shadow:none!important; border:0!important; border-radius:999px!important;
+}
+html body #root:has(.wl-scroll) .zw-langpick .zw-langpick__toggle span { color:#344b40!important; }
+html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:none; }
+.wl-hero { min-height:clamp(322px,46svh,480px); text-align:center; display:grid; justify-items:center; align-content:center; gap:10px; }
+.wl-hero p { margin:0; font-size:14px; line-height:1.7; }
+.wl-hero .wl-caption { letter-spacing:.22em; font-size:12px; }
+.wl-hero h1 { margin:0; position:relative; font:500 clamp(52px,10vw,90px)/1.15 "Noto Serif TC",Georgia,serif; letter-spacing:.1em; color:#1c302a; text-shadow:none; }
+.wl-hero :is(p, .wl-caption, .wl-motto) { color:#243f38; -webkit-text-fill-color:#243f38; opacity:1; text-shadow:none; mix-blend-mode:normal; }
+html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; position:absolute; right:-18px; top:3px; width:15px; height:29px; font:12px/1 serif; letter-spacing:0; margin:0; }
+.wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
+.wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
+#wl-portals { margin:auto; max-width:910px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; scroll-margin-top:64px; }
+#wl-portals a { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
+.wl-tile-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .94;
+}
+#wl-portals a[href="/sample-report"] img { opacity: .82; }
+#wl-portals a[href="#spirit-slip"] img { opacity: .88; }
+#wl-portals a[href="#today"] img { object-position: center 79%; }
+#wl-portals a[href="#birth-form"] img { object-position: center 27%; }
+#wl-portals :is(strong, span) {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+}
+#wl-portals :is(strong, span)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -16px -6px -18px;
+  background: linear-gradient(to right, #f7f3e8 10%, #f7f3e8 78%, #f7f3e8d8);
+  border-radius: 14px;
+  filter: blur(2.5px);
+  pointer-events: none;
+}
+#wl-portals i { background: #f7f3e8; }
+html body #root #wl-portals strong { color:#1c302a !important; -webkit-text-fill-color:#1c302a !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
+html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-color:#243f38 !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
+#wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; }
+#wl-portals span { font-size:14px; line-height:1.5; }
+#wl-portals i { position:absolute; top:12px; right:10px; width:20px; text-align:center; line-height:18px; border:1px solid var(--wl-line); border-radius:50%; font-style:normal; }
+.wl-colophon { margin:18px auto 30px; text-align:center; font-size:13px; letter-spacing:.14em; }
+.wl-scroll .zw-home-birth-desk-container, .wl-scroll .zw-v2-actions { max-width:48rem; margin:1rem auto; }
+html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,249,237,.83); border:1px solid var(--wl-line); padding:clamp(12px,2vw,28px); border-radius:24px; box-shadow:none; }
+
+html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:#913e30!important; color:#fffaf0!important; border-radius:999px!important; box-shadow:none!important; min-height:44px; }
+.wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
+@media(min-width:760px) { #wl-portals { grid-template-columns:repeat(4,minmax(0,1fr)); } #wl-portals a { min-height:156px; } }
+
+/* A selected theme occupies the entire painted field. */
+.wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {
+  opacity: 1;
+  background-image: radial-gradient(ellipse at center, #fff8e8ef, #fff8e894 48%, transparent), var(--zw-scene);
+}
+html body #root:has(.wl-scroll) .zhaowu-site-header { position:absolute!important; top:0!important; height:0!important; }
+html body #root:has(.wl-scroll) .zw-journey-nav { display:none!important; }
+html body #root:has(.wl-scroll) .wl-menu button { min-height:44px; text-align:start; }
+html body #root .wl-scroll .wl-hero h1#zw-v2-title {
+  font:500 clamp(52px,10vw,88px)/1.12 "Noto Serif TC",Georgia,serif!important;
+  color:#1c302a!important; -webkit-text-fill-color:#1c302a!important;
+  padding:0!important; margin:0!important; text-shadow:none!important;
+  mix-blend-mode:normal!important; opacity:1!important;
+}
+html body #root .wl-scroll h1#zw-v2-title::after { display:none!important; }
+html body #root .wl-scroll h1#zw-v2-title small { -webkit-text-fill-color:#fff5df!important; text-shadow:none!important; }
+html body #root .wl-scroll .zw-daily-entries .ph-tree-tile { min-height:56px; border-radius:24px; justify-content:center; }
+
+.wl-hero { position:relative; isolation:isolate; }
+.wl-hero:has(.wl-original) {
+  margin-inline: calc(-1 * clamp(14px, 4vw, 60px));
+  min-height: 0;
+  aspect-ratio: 941 / 1672;
+  padding: 7% 4% 0 21%;
+  align-content: start;
+  background: linear-gradient(to bottom, #f7e2ce 88%, transparent);
+}
+.wl-original {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, black 3% 94%, transparent);
+}
+@media (min-width: 600px) {
+  .wl-hero:has(.wl-original) {
+    aspect-ratio: auto;
+    min-height: clamp(470px, 67svh, 720px);
+    padding: 0 32% 0 0;
+    align-content: center;
+    background: radial-gradient(ellipse, #f5e2cf 40%, transparent 74%);
+  }
+  .wl-original {
+    left: 56%;
+    max-width: 43%;
+    object-fit: contain;
+    width: auto;
+    aspect-ratio: 941 / 1672;
+    mask-image: linear-gradient(to right, transparent, black 6% 96%, transparent), linear-gradient(transparent, black 4% 96%, transparent);
+    mask-composite: intersect;
+  }
+}
+.wl-colophon::after {
+  content:""; display:block; height:24px; margin:auto; width:min(200px,60%);
+  background:url("/theme-skins/verdant-mist-art.webp") center 52% / 100% auto;
+  opacity:.32; mask-image:radial-gradient(ellipse,#000 8%,transparent 72%);
+}
+.wl-gallery {
+  width: min(90%, 36rem);
+  margin: 2rem auto;
+  text-align: center;
+  color: #334d43;
+}
+.wl-gallery > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); }
+.wl-gallery img {
+  width: 100%;
+  height: auto;
+  padding: 3px;
+  background: #faf2e4;
+  border: 1px solid rgba(160, 125, 61, .3);
+  border-radius: 18px;
+  box-shadow: 0 6px 16px #66533412;
+}
+.wl-gallery figcaption { margin-top: 10px; font-size: 13px; letter-spacing: .12em; }
+
+html body #root .wl-mast .wl-language .zw-langpick {
+  position: relative !important;
+  inset: auto !important;
+}
+html body #root .wl-language .zw-langpick__toggle span { font-size: 13px; }
+html body #root .wl-scroll .zw-home-birth-desk-container {
+  padding: clamp(14px, 3vw, 32px);
+  border-inline: none;
+}
+html body #root .wl-scroll .zw-home-birth-desk-container .zhaowu-home-stage--primary,
+html body #root .wl-scroll #birth-form #customer-record {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #root .wl-scroll #birth-form .zw-flow-progress :is(ol, li, button, span) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+  font-family: inherit;
+}
+html body #root .wl-scroll #birth-form .zw-flow-progress button {
+  border-bottom: 1px solid var(--wl-line) !important;
+  color: #615b4b !important;
+  opacity: 1;
+}
+html body #root .wl-scroll #birth-form .zw-flow-progress button[aria-current="step"] {
+  border-bottom: 2px solid #437267 !important;
+  color: var(--wl-ink) !important;
+}
+html body #root .wl-scroll #birth-form #customer-record :is(input:not([type="checkbox"]), select) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 12px;
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 16px !important;
+  background: var(--wl-field) !important;
+  box-shadow: none !important;
+  color: var(--wl-ink) !important;
+  font-family: var(--zv6-ui-tc, sans-serif) !important;
+}
+html body #root .wl-scroll #birth-form #customer-record select:not(.sr-only) {
+  appearance: none;
+  padding-right: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234d6557' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 9px center / 16px no-repeat var(--wl-field) !important;
+}
+html body #root .wl-scroll #birth-form #time-unknown {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  border: 1px solid #927c50 !important;
+  border-radius: 16px !important;
+  background: #fffaed !important;
+  display: inline-grid;
+  place-content: center;
+}
+html body #root .wl-scroll #birth-form #time-unknown:checked::after {
+  content: "";
+  width: 7px;
+  height: 12px;
+  border: solid #315c50;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(42deg);
+}
+html body #root .wl-scroll #birth-form #customer-record :is(input, select, button, summary):focus-visible {
+  outline: 2px solid #426e61 !important;
+  outline-offset: 2px;
+}
+html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsules {
+  display: flex;
+  gap: 8px;
+}
+html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsule {
+  min-height: 44px;
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: 8px;
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 999px;
+  background: #fffaed !important;
+  color: var(--wl-ink) !important;
+  font: inherit;
+}
+html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsule.is-active {
+  -webkit-text-fill-color: var(--wl-ink) !important;
+  border-color: #658477 !important;
+  background: #d2e1d5 !important;
+  font-weight: 700;
+}
+html body #root .wl-scroll #birth-form #customer-record details > summary {
+  color: var(--wl-ink);
+  text-decoration: underline #ac9769;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type="submit"] {
+  border: 1px solid #80372b !important;
+  outline: 1px solid #d9b184;
+  outline-offset: -4px;
+}
+html body #root .wl-scroll #home-guide .zw-study {
+  border: 1px solid var(--wl-line);
+  border-radius: 24px;
+  background: rgb(252 248 235 / 88%);
+}
+html body #root .wl-scroll #home-guide .zw-study :is(.ph-tree-branch-tile,.ph-tree-tile,.ph-tree-leaf,.ph-tree-tile-cta) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 0 !important;
+  border-radius: 22px;
+  background: transparent !important;
+  color: var(--wl-ink) !important;
+  box-shadow: none !important;
+  text-align: start;
+}
+html body #root .wl-scroll #home-guide .zw-study .ph-tree-tiles { grid-template-columns: minmax(0, 1fr); }
+html body #root .wl-scroll #home-guide .zw-study .ph-tree-tile > span { padding: 0; }
+html body #root .wl-scroll #home-guide .zw-study img { width: 64px; height: 52px; flex: none; object-fit: cover; }
+
+.wl-scroll .zw-study summary::after, .wl-scroll .zw-study i {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: auto;
+  border: 1px solid var(--wl-line);
+  border-radius: 50%;
+  color: #49584a;
+  font: normal 14px/1 serif;
+}
+
+/* Scope shared chrome to this route, including the dedicated Today view. */
+.zhaowu-route-home {
+  --wl-ink: #243f38;
+  --wl-line: rgba(151, 123, 69, .23);
+  --wl-field: rgba(255, 252, 243, .82);
+  --wl-paper: #faf6ec;
+  --wl-shadow: 0 12px 38px rgba(89, 85, 60, .09);
+}
+@supports (backdrop-filter: blur(4px)) {
+  .zhaowu-route-home { --wl-paper: rgba(250, 246, 236, .84); }
+}
+html body #root .zhaowu-route-home :is(a, button, select, input, textarea, summary) {
+  border-radius: 16px !important;
+  border-color: var(--wl-line) !important;
+}
+html body #root .zhaowu-route-home :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #467263 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(213, 187, 131, .38) !important;
+}
+html body #root .zhaowu-route-home :is(
+  #wl-portals a, .zw-home-birth-desk-container, .zw-study, .zw-daily-entries .ph-tree-tile,
+  .wl-menu nav, .zw-langpick__track, [role="listbox"], [aria-labelledby="home-install-title"],
+  .zhaowu-site-footer, .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
+  .zhaowu-today-section, .zhaowu-today-card, .zw-result-paper, .zw-report-wayfinding, .zw-report-edit
+) {
+  background: var(--wl-paper) !important;
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--wl-shadow) !important;
+  backdrop-filter: blur(5px);
+  color: var(--wl-ink) !important;
+}
+html body #root .zhaowu-route-home :is(.zw-hero-secondary-panel, .ph-tree-tiles, .zhaowu-daily-details,
+  .zhaowu-today-guide, .zhaowu-today-guide__overview, .zhaowu-today-guide__spirit-paper, .zhaowu-today-guide__wardrobe-notes > span) {
+  border-radius: 24px !important;
+  border-color: var(--wl-line) !important;
+}
+html body #root .zhaowu-route-home .zw-study .ph-tree-tiles {
+  border: 0 !important;
+  padding-inline-start: 0;
+}
+html body #root .zhaowu-route-home #home-guide .zw-study :is(.ph-tree-branch-tile, .ph-tree-tile, .ph-tree-leaf, .ph-tree-tile-cta) {
+  border-radius: 22px !important;
+  background: rgba(255, 252, 243, .52) !important;
+}
+html body #root .zhaowu-route-home #home-guide .zw-study img {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+.wl-scroll .zw-study summary { padding: 6px 12px 6px 6px; }
+.wl-scroll .zw-study summary::after,
+.wl-scroll .zw-study:not([open]) .wl-study-toggle svg:last-child,
+.wl-scroll .zw-study[open] .wl-study-toggle svg:first-child { display: none; }
+.wl-scroll .zw-study i svg, #wl-portals i svg { width: 14px; height: 14px; }
+#wl-portals i { display: grid; place-items: center; height: 20px; color: #456356; }
+html body #root .zhaowu-route-home #birth-form :is(.zhaowu-gender-capsule, .zhaowu-analysis-submit-wrap button),
+html body #root .zhaowu-route-home :is(.wl-explore, .wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
+  border-radius: 999px !important;
+}
+html body #root .zhaowu-route-home .wl-language .zw-langpick__track button.zw-langpick__opt {
+  border-radius: 999px !important;
+  color: var(--wl-ink) !important;
+  background: transparent !important;
+}
+html body #root .zhaowu-route-home .wl-language .zw-langpick__track button.zw-langpick__opt[aria-checked="true"] {
+  background: #e8dfc8 !important;
+  text-decoration: underline #927650;
+  text-underline-offset: 4px;
+}
+html body #root .zhaowu-route-home .wl-language .zw-langpick__toggle { padding-inline: 14px !important; }
+.wl-scroll .zw-v2-sample { gap: 8px; padding-inline: 18px; }
+html body #root .zhaowu-route-home .zhaowu-site-footer { margin-block: 16px; }
+
+html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button,
+html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button:not(.is-active) {
+  border-radius: 999px !important;
+  border: 1px solid var(--wl-line) !important;
+  color: var(--wl-ink) !important;
+  background: var(--wl-paper) !important;
+}
+html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
+  background: #dce6da !important;
+}
+html body #root .zhaowu-route-home .zw-painted-home.zw-v2-home .zw-v2-season {
+  padding: 7px 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: rgb(232 241 227 / 94%) !important;
+  color: var(--wl-ink) !important;
+  -webkit-text-fill-color: var(--wl-ink) !important;
+  box-shadow: var(--wl-shadow) !important;
+}
+html body #root .zhaowu-route-home .zw-painted-home.zw-v2-home .zw-winter-quote {
+  margin-block: 8px 0;
+  padding: 6px 14px;
+  border-radius: 18px !important;
+  background: var(--wl-paper) !important;
+  color: var(--wl-ink);
+}
+html body #root .zhaowu-route-home .zw-painted-home.zw-v2-home .zw-season-context {
+  width: min(680px, calc(100% - 32px));
+  margin: 16px auto 24px;
+  padding: 14px 20px;
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 26px !important;
+  background: var(--wl-paper) !important;
+  box-shadow: var(--wl-shadow) !important;
+  color: var(--wl-ink) !important;
+}
+html body #root .wl-scroll #birth-form #customer-record :is(
+  .zhaowu-birth-date-grid label > span, .zhaowu-birth-select-grid label > span,
+  .zhaowu-birth-time-line > span, .zhaowu-birth-time-source > span, [data-city-picker] > label
+) {
+  font-family: var(--zv6-ui-tc, sans-serif) !important;
+  font-weight: 600 !important;
+  font-size: 1rem !important;
+  line-height: 1.5;
+  color: var(--wl-ink) !important;
+}
+
+html body #root .zhaowu-route-home:has(#home-today-guide) :is(.zw-journey-nav a, .zw-journey-help, .zw-subview-back-btn) {
+  border-radius: 999px !important;
+  border-color: var(--wl-line) !important;
+}
+.zw-subview-back-arrow svg { transform: rotate(180deg); }
+html body #root .zhaowu-route-home #home-today-guide :is(.zw-ink-panel, .zw-ink-paper, .zw-ink-datecard) {
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 24px !important;
+  background: var(--wl-paper) !important;
+  color: var(--wl-ink) !important;
+  box-shadow: var(--wl-shadow) !important;
+}
+html body #root #home-today-guide .zw-ink-board {
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 26px;
+  box-shadow: var(--wl-shadow);
+}
+html body #root #home-today-guide :is(.zw-ink-hero__art, .zw-ink-datecard em, .zw-ink-city, .zhaowu-today-section__head em) {
+  border-radius: 16px;
+}
+html body #root .zhaowu-route-home :is(.wl-install, .zw-video-shelf, .zw-video-shelf__card) {
+  margin-inline: auto;
+  border: 1px solid var(--wl-line) !important;
+  border-radius: 24px !important;
+  background: var(--wl-paper) !important;
+  box-shadow: var(--wl-shadow) !important;
+}
+html body #root .zhaowu-route-home :is(.zw-video-shelf__screen, .zw-study img, .zw-ink-board img) {
+  overflow: hidden;
+  border-radius: 16px;
+}
+html body #root .wl-scroll #birth-form details > summary { list-style: none; }
+.wl-scroll #birth-form details > summary::-webkit-details-marker { display: none; }
+.wl-scroll #birth-form details > summary::before {
+  display: inline-block;
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234d6557' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.wl-scroll #birth-form details[open] > summary::before { transform: rotate(90deg); }
+
+html body #root .zhaowu-route-home #birth-form [data-city-picker] [role="option"] {
+  border: 0 !important;
+  border-radius: 16px !important;
+}
+html body #root .zhaowu-route-home #birth-form [data-city-picker] [role="listbox"] {
+  padding: 5px;
+  background: var(--wl-paper) !important;
+}
+html body #root .zhaowu-route-home:has(#birth-form, #home-today-guide) .zhaowu-site-utility-dock :is(button, input, a, summary) {
+  border-radius: 999px !important;
+  border-color: var(--wl-line) !important;
+}
+html body #root .zhaowu-route-home .zhaowu-site-utility-panel-head { border-radius: 22px; }
+html body #root .zhaowu-route-home:has(#wl-portals) .zhaowu-site-utility-dock .zhaowu-site-utility-buttons {
+  border-radius: 999px !important;
+  border-color: var(--wl-line) !important;
+}
+html body #root .wl-scroll #birth-form #customer-record .zw-flow-optional {
+  border-top: 0;
+  margin-block-start: 8px;
+}
+html body #root .zhaowu-route-home .wl-menu summary {
+  background: var(--wl-field) !important;
+  color: var(--wl-ink) !important;
+}
+html body #root .wl-scroll #birth-form #customer-record input[aria-invalid="true"] {
+  border-color: #9a4936 !important;
+}
+
+/* The install dialog is inside the app frame, beside the footer and utility dock. */
+html body #root .zhaowu-home-app-frame:has(.wl-install [role="dialog"]) { z-index: 95 !important; }
+
+html body #root .wl-mast .wl-menu summary svg path,
+html body #root #wl-portals a i svg path { stroke: #435e50 !important; }
+html body #root #home-today-guide .zw-ink-board[data-variant="jade"] {
+  background: var(--wl-paper);
+}
+html body #root #home-today-guide .zw-ink-board[data-variant="jade"] .zw-ink-closing {
+  color: var(--wl-ink);
+}
+html body #root #home-today-guide :is(.zw-ink-accessory-feature, .zw-ink-sacred-roster) {
+  border-radius: 24px;
+  border-color: var(--wl-line);
+}
+
+html body #root #home-today-guide .zw-ink-board[data-variant="night"] :is(.zw-ink-panel, .zw-ink-paper, .zw-ink-datecard) {
+  --ink-text: #243f38;
+  --ink-gold: #725625;
+  --ink-mute: #596258;
+}
+html body #root #home-today-guide .zw-ink-sacred-roster__groups > details {
+  border-radius: 16px;
+  border-color: var(--wl-line);
+}
+
+html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-views) {
+  border-radius: 18px;
+  border-color: var(--wl-line) !important;
+}

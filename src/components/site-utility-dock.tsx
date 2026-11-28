@@ -1,3 +1,4 @@
+import { HomeLineIcon } from "./home-line-icon";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { BackgroundMusic } from "@/components/background-music";
@@ -130,7 +131,7 @@ export function SiteUtilityDock() {
           aria-expanded={panel === "music"}
           onClick={() => setPanel((current) => current === "music" ? null : "music")}
         >
-          <span className="zhaowu-site-utility-icon" aria-hidden="true">♪</span>
+          <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="music" /></span>
           <span>{copy.music}</span>
         </button>
         <button
@@ -139,7 +140,7 @@ export function SiteUtilityDock() {
           aria-expanded={panel === "guide"}
           onClick={() => setPanel((current) => current === "guide" ? null : "guide")}
         >
-          <span className="zhaowu-site-utility-icon" aria-hidden="true">◎</span>
+          <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="guide" /></span>
           <span>{copy.guide}</span>
         </button>
       </div>

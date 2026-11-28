@@ -1,3 +1,4 @@
+import { HomeLineIcon } from "@/components/home-line-icon";
 import { pageHead } from "@/lib/route-meta";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { customerChrome, translateChromeObject } from "@/lib/customer-chrome";
@@ -282,7 +283,7 @@ function Home() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const BIRTH_HASHES = ["#birth-form", "#analysis", "#analysisForm", "#birth-year", "#form"];
-    const TODAY_HASHES = ["#today", "#home-today-guide", "#almanac"];
+    const TODAY_HASHES = ["#today", "#home-today-guide", "#almanac", "#spirit-slip"];
     const QUIZ_HASHES = ["#quiz", "#fun-tests", "#tests"];
     const NOTES_HASHES = ["#notes", "#life-view", "#guanshi"];
 
@@ -346,7 +347,7 @@ function Home() {
             data-subview-back
             onClick={returnToHome}
           >
-            <span className="zw-subview-back-arrow" aria-hidden>←</span>
+            <span className="zw-subview-back-arrow" aria-hidden><HomeLineIcon name="next" /></span>
             <span>{copy.backHome}</span>
           </button>
           <h1 className="zw-subview-title">{navLabels[activeSection]}</h1>
@@ -471,7 +472,7 @@ function Home() {
 
       {/* ── INSTALL PROMPT ──────────────────────────────────── */}
       <HomeSectionBoundary id="install" locale={locale}>
-        <div className="zhaowu-home-stage">
+        <div className="zhaowu-home-stage wl-install">
           <HomeScreenInstallPrompt />
         </div>
       </HomeSectionBoundary>

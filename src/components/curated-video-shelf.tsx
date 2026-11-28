@@ -1,3 +1,4 @@
+import { MusicIcon } from "@/components/music-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
@@ -94,7 +95,7 @@ function FilmCard({ video, locale }: { video: VideoEntry; locale: Locale }) {
           aria-label={video.name}
         />
         {!playing && !error ? <button type="button" className="zw-video-shelf__play" onClick={play} aria-label={tr(locale, "播放：" + video.name, "播放：" + video.name, "Play: " + video.name)}>
-          <span aria-hidden="true">▶</span>
+          <MusicIcon name="play" />
           {tr(locale, "播放影片", "播放视频", "Play film")}
         </button> : null}
         {error ? <div className="zw-video-shelf__fallback">
