@@ -123,6 +123,15 @@ const ELEMENT_DAY: Record<Element, {
 
 type IconKey = "book" | "plant" | "chat" | "walk" | "pen" | "fire" | "split" | "bolt" | "cup" | "moon" | "star" | "sun" | "fist" | "box" | "home" | "coin" | "lotus" | "broom";
 
+/** Read-only slice of the almanac page 宜/忌 lists for the homepage spotlight. */
+export function almanacYiJiPreview(dayStem: string, locale: Locale, count = 3): { yi: string[]; ji: string[] } {
+  const element = (stemElement(dayStem) ?? "水") as Element;
+  const data = ELEMENT_DAY[element];
+  const label = ([, zh, en]: [IconKey, string, string]) => (isEnglish(locale) ? en : T(locale, zh, ""));
+  return { yi: data.yi.slice(0, count).map(label), ji: data.ji.slice(0, count).map(label) };
+}
+
+
 function Icon({ name }: { name: IconKey }) {
   const paths: Record<IconKey, ReactNode> = {
     book: <><path d="M4 5.5c3-1 5.5-.8 8 .8v13c-2.5-1.6-5-1.8-8-.8z" /><path d="M20 5.5c-3-1-5.5-.8-8 .8v13c2.5-1.6 5-1.8 8-.8z" /></>,
