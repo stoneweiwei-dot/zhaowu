@@ -10,19 +10,29 @@
 #   SUPABASE_DB_PASSWORD  — the project's database password (Dashboard >
 #                           Settings > Database). Never put it in this file.
 #
-# What it does: `supabase db dump` of the live database (schema + data,
-# including auth users) into one SQL file, uploaded as a run artifact with
-# 7-day retention. It does NOT enable PITR, does NOT change any table,
-# policy, or setting, and does NOT deploy anything.
+# What it does: dumps the live database (schema + COPY data, including auth
+# users) into one SQL file, uploaded as a run artifact with 7-day retention.
+# Default `supabase db dump` (without `--data-only`) exports schema only and
+# contains NO data or custom roles — that was the root cause of the
+# 2026-11-29 schema-only failure (27 CREATE TABLE, 0 COPY, run 46240889836)
+# even after switching to port 5432. Therefore this workflow runs:
+#   1) schema dump (`supabase db dump`)
+#   2) data dump (`supabase db dump --data-only --use-copy`, excluding
+#      `storage.buckets_vectors` and `storage.vector_indexes`), plus an
+#      explicit `--schema auth` data dump if `auth.users` was omitted by default
+# and merges them into one `zhaowu-backup-*.sql` file.
+# It does NOT enable PITR, does NOT change any table, policy, or setting,
+# and does NOT deploy anything.
 #
 # CONNECTION — READ THIS BEFORE CHANGING THE PORT: pg_dump MUST use the
 # Session pooler (port 5432), NEVER the Transaction pooler (port 6543).
-# The 2026-11-24 run used 6543 and silently produced a schema-only dump
-# (25 CREATE TABLE, zero COPY, exit 0). Transaction pooling hands each
-# statement to a different backend connection, so pg_dump cannot hold the
-# session/snapshot it needs. Session mode gives one dedicated backend
-# connection for the whole dump and is IPv4-reachable from GitHub
-# runners (the direct host db.<ref>.supabase.co:5432 is IPv6-only).
+# Transaction pooling hands each statement to a different backend connection,
+# so pg_dump cannot hold the session/snapshot it needs (connection caveat
+# from the 2026-11-24 port-6543 run; note that port 6543 was not the sole
+# cause of schema-only output, as default `db dump` omits data either way).
+# Session mode gives one dedicated backend connection for the whole dump and
+# is IPv4-reachable from GitHub runners (the direct host
+# db.<ref>.supabase.co:5432 is IPv6-only).
 # Pooler host: aws-0-ap-northeast-1.pooler.supabase.com.
 #
 # DATA GUARD: the dump step fails unless the SQL contains COPY blocks,
@@ -98,18 +108,62 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_DB_PASSWORD"
           test -n "$SUPABASE_PROJECT_REF"
+          db_url="postgres://postgres.${SUPABASE_PROJECT_REF}:${SUPABASE_DB_PASSWORD}@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres"
+          timestamp="$(date -u +%Y%m%d-%H%M%S)"
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf "$work_dir"' EXIT
+          schema_file="${work_dir}/schema.sql"
+          data_file="${work_dir}/data.sql"
+          auth_data_file="${work_dir}/auth-data.sql"
+          backup_file="zhaowu-backup-${SUPABASE_PROJECT_REF}-${timestamp}.sql"
+
           supabase db dump \
-            --db-url "postgres://postgres.${SUPABASE_PROJECT_REF}:${SUPABASE_DB_PASSWORD}@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres" \
-            -f "zhaowu-backup-${SUPABASE_PROJECT_REF}-$(date -u +%Y%m%d-%H%M%S).sql"
-          test -s zhaowu-backup-*.sql
-          grep -c "CREATE TABLE" zhaowu-backup-*.sql
-          copy_blocks="$(grep -c '^COPY ' zhaowu-backup-*.sql || true)"
+            --remote="$db_url" \
+            -f "$schema_file"
+          test -s "$schema_file"
+
+          supabase db dump \
+            --remote="$db_url" \
+            -f "$data_file" \
+            --data-only \
+            --use-copy \
+            -x "storage.buckets_vectors" \
+            -x "storage.vector_indexes"
+          test -s "$data_file"
+
+          cat "$schema_file" > "$backup_file"
+          printf '\n-- Data dump (--data-only --use-copy)\n\n' >> "$backup_file"
+          cat "$data_file" >> "$backup_file"
+
+          if ! grep -Eq '^COPY "?auth"?\."?users"? ' "$data_file"; then
+            supabase db dump \
+              --remote="$db_url" \
+              -f "$auth_data_file" \
+              --data-only \
+              --use-copy \
+              --schema auth
+            if [ -s "$auth_data_file" ]; then
+              printf '\n-- Auth schema data dump (--schema auth --data-only --use-copy)\n\n' >> "$backup_file"
+              cat "$auth_data_file" >> "$backup_file"
+            fi
+          fi
+
+          test -s "$backup_file"
+          create_tables="$(grep -c 'CREATE TABLE' "$backup_file" || true)"
+          echo "CREATE TABLE count: $create_tables"
+          if [ "$create_tables" -eq 0 ]; then
+            echo "::error::Dump contains no schema tables (zero CREATE TABLE statements)."
+            exit 1
+          fi
+          copy_blocks="$(grep -c '^COPY ' "$backup_file" || true)"
           echo "COPY blocks (tables with data): $copy_blocks"
+          auth_copy_blocks="$(grep -Ec '^COPY "?auth"?\.' "$backup_file" || true)"
+          echo "auth COPY blocks: $auth_copy_blocks"
           if [ "$copy_blocks" -eq 0 ]; then
             echo "::error::Dump contains no data (zero COPY blocks). Refusing to upload a schema-only dump."
             exit 1
           fi
-          ls -la zhaowu-backup-*.sql
+          ls -la "$backup_file"
 
       - name: Upload dump for manual cold-storage
         if: steps.check.outputs.skip != 'true'
