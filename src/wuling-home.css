@@ -640,6 +640,70 @@ html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-da
   font-size: 13px;
   line-height: 1.4;
 }
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__basis {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--j-line, var(--ink-line));
+  border-radius: 999px;
+  background: rgba(200, 164, 94, .14);
+  color: var(--j-ink, var(--ink-text));
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .02em;
+}
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--j-line, var(--ink-line));
+}
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 3px;
+  border: 1px solid var(--j-line, var(--ink-line));
+  border-radius: 999px;
+  background: rgba(255, 252, 243, .72);
+  color: var(--j-ink, var(--ink-text));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li b {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: #fff6e8;
+  font-size: 11px;
+  font-weight: 700;
+}
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li[data-kind="合"] b { background: #2f5a45; }
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li[data-kind="沖"] b { background: #9d2f24; }
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li[data-kind="刑"] b { background: #9a6a1f; }
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li[data-kind="害"] b { background: #6b3f5a; }
+html body #root .wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-core__relations li i {
+  color: var(--j-soft, var(--ink-mute));
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
 .wl-almanac-spot__cta {
   display: inline-flex;
   align-items: center;

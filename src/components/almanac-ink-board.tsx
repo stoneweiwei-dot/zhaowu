@@ -18,6 +18,7 @@ type Locale = "zh-Hant" | "zh-Hans" | "en";
 type Element = "木" | "火" | "土" | "金" | "水";
 
 const BRANCH_EN: Record<string, string> = { 子: "Zi", 丑: "Chou", 寅: "Yin", 卯: "Mao", 辰: "Chen", 巳: "Si", 午: "Wu", 未: "Wei", 申: "Shen", 酉: "You", 戌: "Xu", 亥: "Hai" };
+const ELEMENT_EN: Record<Element, string> = { 木: "Wood", 火: "Fire", 土: "Earth", 金: "Metal", 水: "Water" };
 const BRANCH_ORDER = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const BRANCH_ELEMENT: Record<string, Element> = { 子: "水", 丑: "土", 寅: "木", 卯: "木", 辰: "土", 巳: "火", 午: "火", 未: "土", 申: "金", 酉: "金", 戌: "土", 亥: "水" };
 const LIUHE: Record<string, [string, Element]> = { 子: ["丑", "土"], 丑: ["子", "土"], 寅: ["亥", "木"], 亥: ["寅", "木"], 卯: ["戌", "火"], 戌: ["卯", "火"], 辰: ["酉", "金"], 酉: ["辰", "金"], 巳: ["申", "水"], 申: ["巳", "水"], 午: ["未", "土"], 未: ["午", "土"] };
@@ -181,10 +182,9 @@ function Icon({ name }: { name: IconKey }) {
 function ElementWheel({ active, locale }: { active: Element; locale: Locale }) {
   const order: Element[] = ["木", "火", "土", "金", "水"];
   const pts = order.map((_, i) => { const a = (-90 + i * 72) * Math.PI / 180; return [60 + 44 * Math.cos(a), 60 + 44 * Math.sin(a)] as const; });
-  const en: Record<Element, string> = { 木: "Wood", 火: "Fire", 土: "Earth", 金: "Metal", 水: "Water" };
   const short: Record<Element, string> = { 木: "Wd", 火: "Fi", 土: "Ea", 金: "Me", 水: "Wa" };
   return (
-    <svg viewBox="0 0 120 120" className="zw-ink-wheel" role="img" aria-label={T(locale, `五行相生，今日以${active}為主`, `Five-element cycle; today leans ${en[active]}`)}>
+    <svg viewBox="0 0 120 120" className="zw-ink-wheel" role="img" aria-label={T(locale, `五行相生，今日以${active}為主`, `Five-element cycle; today leans ${ELEMENT_EN[active]}`)}>
       <polygon points={[0, 2, 4, 1, 3].map((i) => pts[i].join(",")).join(" ")} className="zw-ink-wheel__star" />
       {order.map((el, i) => {
         const [x1, y1] = pts[i]; const [x2, y2] = pts[(i + 1) % 5];
@@ -294,8 +294,15 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
     for (const b of natal.branches) { if (seen.has(b) && SELF_XING.has(b)) for (const r of pairRelations(b, b, true, locale)) rels.set(r.key, r); seen.add(b); }
   }
   const relations = Array.from(rels.values()).slice(0, 5);
+  const natalRelations = relations.filter((r) => r.natal);
   const personal = natal ? tenGod(natal.dayMaster, dayStem) : "";
   const personalPlain = personal ? TEN_GOD_PLAIN[personal] : null;
+  const personalSentence = personalPlain
+    ? isEnglish(locale)
+      ? `For you, today's ${dayStem} is your “${TEN_GOD_EN[personal] ?? personal}” day: ${personalPlain.en}`
+      : T(locale, `對你而言，今日${dayStem}是「${personal}」：${personalPlain.zh}`, "")
+    : null;
+  const isPersonalCompact = compact && Boolean(natal && personalSentence);
   const advice = seasonAdvice(props.latitude, now.getMonth() + 1, props.weather, locale);
   const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
   const kindLabel = (k: Relation["kind"]) => isEnglish(locale) ? ({ 合: "Combine", 沖: "Clash", 刑: "Penalty", 害: "Harm" } as const)[k] : locale === "zh-Hans" && k === "沖" ? "冲" : k;
@@ -364,15 +371,61 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         <p>{T(locale, "閏月不重複計入一般農曆聖誕；地藏與藥師佛的廿九／三十依該月實際月末顯示。", "Leap months do not repeat ordinary lunar observances. Day 29/30 variants follow the actual final day of the lunar month.")}</p>
       </details></>}
 
-      <section className="zw-ink-panel zw-ink-core">
+      <section
+        className="zw-ink-panel zw-ink-core"
+        data-almanac-core-mode={compact ? (isPersonalCompact ? "personal" : "general") : undefined}
+      >
         <ElementWheel active={element} locale={locale} />
         <div>
-          <small>{T(locale, "核心氣機", "Core dynamic")}</small>
-          <strong>{isEnglish(locale) ? data.coreEn : T(locale, data.core, "")}</strong>
-          {personalPlain ? (
-            <p className="zw-ink-personal" data-almanac-personal>{isEnglish(locale) ? `For you, today's ${dayStem} is your “${TEN_GOD_EN[personal] ?? personal}” day: ${personalPlain.en}` : T(locale, `對你而言，今日${dayStem}是「${personal}」：${personalPlain.zh}`, "")}</p>
-          ) : null}
+          {compact ? (
+            <>
+              <div className="zw-ink-core__head">
+                <small>{T(locale, "核心氣機", "Core dynamic")}</small>
+                <span className="zw-ink-core__basis" data-almanac-core-basis>
+                  {isPersonalCompact && natal
+                    ? T(
+                        locale,
+                        `今日日柱 ${pillars.day}（${dayStem}${element}）・日主 ${natal.dayMaster}`,
+                        `Today ${pillars.day} (${ELEMENT_EN[element]}) · Day master ${natal.dayMaster}`,
+                      )
+                    : T(
+                        locale,
+                        `依今日日柱 ${pillars.day}（${dayStem}${element}）`,
+                        `Based on today's ${pillars.day} (${ELEMENT_EN[element]})`,
+                      )}
+                </span>
+              </div>
+              {isPersonalCompact ? (
+                <strong data-almanac-personal>{personalSentence}</strong>
+              ) : (
+                <strong>{isEnglish(locale) ? data.coreEn : T(locale, data.core, "")}</strong>
+              )}
+            </>
+          ) : (
+            <>
+              <small>{T(locale, "核心氣機", "Core dynamic")}</small>
+              <strong>{isEnglish(locale) ? data.coreEn : T(locale, data.core, "")}</strong>
+              {personalSentence ? (
+                <p className="zw-ink-personal" data-almanac-personal>{personalSentence}</p>
+              ) : null}
+            </>
+          )}
         </div>
+        {isPersonalCompact && natalRelations.length ? (
+          <ul
+            className="zw-ink-core__relations"
+            data-almanac-natal-relations
+            aria-label={T(locale, "命盤合沖刑害", "Chart interactions")}
+          >
+            {natalRelations.map((r) => (
+              <li key={r.key} data-kind={r.kind}>
+                <b>{kindLabel(r.kind)}</b>
+                <span>{r.label}</span>
+                <i>{T(locale, "命盤", "your chart")}</i>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       <div className="zw-ink-row">
