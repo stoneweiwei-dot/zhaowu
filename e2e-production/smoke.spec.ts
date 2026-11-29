@@ -45,9 +45,10 @@ test.describe("production smoke (iPhone Safari)", () => {
     await expect(home.locator("#zw-v2-title")).toBeVisible();
     const portals = home.locator("nav#wl-portals");
     await expect(portals).toBeVisible();
-    for (const href of ["#today", "/sample-report", "#birth-form", "#spirit-slip"]) {
+    for (const href of ["#today", "#birth-form", "#spirit-slip"]) {
       await expect(portals.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
+    await expect(portals.locator('a[href$="/sample-report"]')).toHaveCount(1);
     await page.locator("[data-language-switcher] > button").click();
     await expect(page.getByRole("radio", { name: "English", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toBeVisible();
