@@ -533,75 +533,43 @@ html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-vi
 }
 
 
-/* Homepage 今日黃曆 spotlight: paper card, solid ink, no translucent type. */
+
+/* Homepage 今日黃曆 spotlight: reuse AlmanacInkBoard visuals; no plain paper card. */
 .wl-almanac-spot {
   margin: 4px auto 16px;
   max-width: 910px;
-  padding: 18px 18px 20px;
-  border: 1px solid var(--wl-line);
-  border-radius: 24px;
-  background: #f7f3e8;
-  color: #243f38;
-  box-shadow: 0 12px 38px rgba(89, 85, 60, .09);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
-.wl-almanac-spot :is(h2, p, b, span, a) {
-  color: inherit;
-  opacity: 1;
-  text-shadow: none;
-  mix-blend-mode: normal;
-  -webkit-text-fill-color: currentColor;
+.wl-almanac-spot__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
-.wl-almanac-spot__kicker {
+.wl-almanac-spot__preview {
+  position: relative;
+  max-height: min(680px, 74svh);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 0 82%, transparent);
+  mask-image: linear-gradient(#000 0 82%, transparent);
+}
+.wl-almanac-spot__preview .zw-ink-board {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: .18em;
-  color: #1c302a;
-}
-.wl-almanac-spot h2 {
-  margin: 6px 0 2px;
-  color: #1c302a;
-  font: 600 clamp(20px, 3.4vw, 26px)/1.3 "Noto Serif TC", Georgia, serif;
-}
-.wl-almanac-spot h2 span {
-  margin-left: .55em;
-  font-weight: 500;
-  font-size: .72em;
-}
-.wl-almanac-spot__place {
-  margin: 0;
-  font-size: 13px;
-  color: #243f38;
-}
-.wl-almanac-spot__yi-ji {
-  display: grid;
-  gap: 6px;
-  margin: 14px 0 12px;
-}
-.wl-almanac-spot__yi-ji p {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.wl-almanac-spot__yi-ji b {
-  flex: none;
-  min-width: 2em;
-  color: #1c302a;
-  font-weight: 700;
-}
-.wl-almanac-spot__pitch {
-  margin: 0 0 16px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: #243f38;
 }
 .wl-almanac-spot__cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
+  margin: 12px 18px 0;
   padding: 0 22px;
   border-radius: 999px;
   background: #913e30;

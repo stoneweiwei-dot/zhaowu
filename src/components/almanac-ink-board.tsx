@@ -211,6 +211,7 @@ export type AlmanacInkBoardProps = {
   pillarsSlot: ReactNode;
   locationControl: ReactNode;
   accessoryArt: ReactNode;
+  compact?: boolean;
 };
 
 function seasonAdvice(latitude: number | null, month: number, weather: string, locale: Locale) {
@@ -235,7 +236,7 @@ const VARIANT_KEY = "zhaowu:almanac-variant:v2";
 type Variant = "jade" | "day" | "night";
 
 export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
-  const { locale, now, pillars } = props;
+  const { locale, now, pillars, compact = false } = props;
   const dayStem = pillars.day[0];
   const dayBranch = pillars.day[1];
   const element = (stemElement(dayStem) ?? "水") as Element;
@@ -280,12 +281,12 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
   const hourLabel = isEnglish(locale) ? "" : T(locale, "時", "");
 
   return (
-    <div className="zw-ink-board" data-almanac-ink-board data-variant={variant} data-day-element={element} data-lang={locale}>
-      <div className="zw-ink-variant" role="group" aria-label={T(locale, "黃曆版面", "Almanac style")}>
+    <div className="zw-ink-board" data-almanac-ink-board data-variant={variant} data-day-element={element} data-lang={locale} data-compact={compact || undefined}>
+      {compact ? null : <div className="zw-ink-variant" role="group" aria-label={T(locale, "黃曆版面", "Almanac style")}>
         <button type="button" aria-pressed={variant === "jade"} onClick={() => chooseVariant("jade")}>{T(locale, "玉・黃曆", "Jade")}</button>
         <button type="button" aria-pressed={variant === "day"} onClick={() => chooseVariant("day")}>{T(locale, "晴・宣紙", "Day")}</button>
         <button type="button" aria-pressed={variant === "night"} onClick={() => chooseVariant("night")}>{T(locale, "夜・墨色", "Night")}</button>
-      </div>
+      </div>}
       <header className="zw-ink-hero">
         <i className="zw-ink-hero__art" aria-hidden />
         <div className="zw-ink-datecard">
@@ -306,7 +307,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         </div>
       </header>
 
-      <section className="zw-ink-panel zw-ink-weather">
+      {compact ? null : <><section className="zw-ink-panel zw-ink-weather">
         <div><small>{T(locale, "今日天氣", "Weather")}</small><strong>{props.weather}</strong>{props.locationControl}</div>
         <div><small>{props.season}</small>{advice.map((line) => <span key={line}>{line}</span>)}</div>
       </section>
@@ -339,7 +340,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
           ))}
         </div>
         <p>{T(locale, "閏月不重複計入一般農曆聖誕；地藏與藥師佛的廿九／三十依該月實際月末顯示。", "Leap months do not repeat ordinary lunar observances. Day 29/30 variants follow the actual final day of the lunar month.")}</p>
-      </details>
+      </details></>}
 
       <section className="zw-ink-panel zw-ink-core">
         <ElementWheel active={element} locale={locale} />
@@ -363,7 +364,23 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         </section>
       </div>
 
-      <section className="zw-ink-paper zw-ink-relations">
+      {compact ? <div className="zw-ink-row is-three">
+        <section className="zw-ink-panel zw-ink-colors">
+          <small>{T(locale, "今日適宜顏色", "Colours")}</small>
+          <ul>{data.colors.map(([hex, zh, en]) => <li key={hex}><i style={{ background: hex }} /><span>{isEnglish(locale) ? en : T(locale, zh, "")}</span></li>)}</ul>
+        </section>
+        <section className="zw-ink-panel zw-ink-jewels">
+          <small>{T(locale, "今日適宜首飾", "Jewellery")}</small>
+          <ul>{data.jewellery.map(([zh, en]) => <li key={zh}><svg viewBox="0 0 24 24" aria-hidden className="zw-ink-icon" fill="none" stroke="currentColor" strokeWidth={1.4}><circle cx="12" cy="14" r="6" /><path d="M9 8.5L12 4l3 4.5" /></svg><span>{isEnglish(locale) ? en : T(locale, zh, "")}</span></li>)}</ul>
+        </section>
+        <section className="zw-ink-panel zw-ink-mask">
+          <small>{T(locale, "今日性格面具", "Persona mask")}</small>
+          <svg viewBox="0 0 64 32" aria-hidden className="zw-ink-maskart" fill="none" stroke="currentColor" strokeWidth={1.3}><path d="M4 8c8-5 20-5 28 2 8-7 20-7 28-2-1 12-9 20-18 20-5 0-8-3-10-6-2 3-5 6-10 6C13 28 5 20 4 8z" /><path d="M14 15c2-2 6-2 8 0M42 15c2-2 6-2 8 0" /></svg>
+          <strong>{isEnglish(locale) ? data.mask[1] : T(locale, data.mask[0], "")}</strong>
+        </section>
+      </div> : null}
+
+      {compact ? null : <><section className="zw-ink-paper zw-ink-relations">
         <h4>{T(locale, "合沖刑害", "Combine · clash · penalty · harm")}</h4>
         {relations.length ? (
           <ul>{relations.map((r) => <li key={r.key} data-kind={r.kind}><span>{r.label}</span><b>{kindLabel(r.kind)}</b>{r.natal ? <i>{T(locale, "命盤", "your chart")}</i> : null}</li>)}</ul>
@@ -405,7 +422,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         {props.accessoryArt}
       </section>
 
-      <p className="zw-ink-closing">{isEnglish(locale) ? data.closing[1] : T(locale, data.closing[0], "")}</p>
+      <p className="zw-ink-closing">{isEnglish(locale) ? data.closing[1] : T(locale, data.closing[0], "")}</p></>}
     </div>
   );
 }
