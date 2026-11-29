@@ -556,13 +556,28 @@ html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-vi
 }
 .wl-almanac-spot__preview {
   position: relative;
-  max-height: min(680px, 74svh);
+  max-height: 790px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 0 82%, transparent);
-  mask-image: linear-gradient(#000 0 82%, transparent);
+  border-radius: 22px;
+  -webkit-mask-image: linear-gradient(#000 0 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(#000 0 calc(100% - 72px), transparent);
 }
 .wl-almanac-spot__preview .zw-ink-board {
   margin: 0;
+}
+.wl-almanac-spot__preview .zw-ink-board[data-compact]:not([data-lang="en"]) .zw-ink-datecard small {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-paper.is-yi ul,
+.wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-paper.is-ji ul {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-paper.is-yi li,
+.wl-almanac-spot__preview .zw-ink-board[data-compact] .zw-ink-paper.is-ji li {
+  font-size: 13px;
+  line-height: 1.4;
 }
 .wl-almanac-spot__cta {
   display: inline-flex;

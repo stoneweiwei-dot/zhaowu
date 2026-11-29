@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { customerChrome } from "@/lib/customer-chrome";
 import { useI18n } from "@/lib/i18n";
-import { dayGanzhi, hourPillar, yearMonthPillars, lunarDateLabel, toLunar } from "@/lib/bazi/calendar";
+import { dayGanzhi, hourPillar, yearMonthPillars, toLunar } from "@/lib/bazi/calendar";
 import { formatSacredDay } from "@/lib/almanac/sacred-days";
 import { AlmanacInkBoard } from "@/components/almanac-ink-board";
 
@@ -16,13 +16,31 @@ function weekdayLabel(date: Date, locale: Locale) {
     ? new Intl.DateTimeFormat("en-AU", { weekday: "long" }).format(date)
     : ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][date.getDay()];
 }
+const CN_NUM = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+function compactLunarMonth(month: number, locale: "zh-Hant" | "zh-Hans") {
+  if (month === 1) return "正";
+  if (month === 11) return "冬";
+  if (month === 12) return locale === "zh-Hans" ? "腊" : "臘";
+  if (month <= 10) return CN_NUM[month];
+  return `十${CN_NUM[month - 10]}`;
+}
+function compactLunarDay(day: number) {
+  if (day <= 10) return `初${CN_NUM[day]}`;
+  if (day < 20) return `十${CN_NUM[day - 10]}`;
+  if (day === 20) return "二十";
+  if (day < 30) return `廿${CN_NUM[day - 20]}`;
+  return "三十";
+}
 function lunarLabel(date: Date, locale: Locale) {
-  if (locale === "en") {
-    const lunar = toLunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
-    return lunar ? `Lunar month ${lunar.month}, day ${lunar.day}` : "Lunar date unavailable";
+  const lunar = toLunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  if (!lunar) {
+    return locale === "en" ? "Lunar date unavailable" : "";
   }
-  const label = lunarDateLabel(date.getFullYear(), date.getMonth() + 1, date.getDate());
-  return locale === "zh-Hans" ? label.replace("農曆", "农历").replace("閏", "闰") : label;
+  if (locale === "en") {
+    return `${lunar.isLeap ? "Lunar leap" : "Lunar"} month ${lunar.month}, day ${lunar.day}`;
+  }
+  const leap = lunar.isLeap ? (locale === "zh-Hans" ? "闰" : "閏") : "";
+  return `${leap}${compactLunarMonth(lunar.month, locale)}月${compactLunarDay(lunar.day)}`;
 }
 function jieLabel(name: string, locale: Locale) {
   const en: Record<string, string> = { 立春: "Start of Spring", 驚蟄: "Awakening of Insects", 清明: "Clear and Bright", 立夏: "Start of Summer", 芒種: "Grain in Ear", 小暑: "Minor Heat", 立秋: "Start of Autumn", 白露: "White Dew", 寒露: "Cold Dew", 立冬: "Start of Winter", 大雪: "Major Snow", 小寒: "Minor Cold" };

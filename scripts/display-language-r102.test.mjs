@@ -5,7 +5,7 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("global language selector exposes all ten native language options", async () => {
+test("global language selector exposes only the three maintained languages (繁體, 简体, English)", async () => {
   const layer = await source("src/lib/display-language.ts");
   const shell = await source("src/components/site-shell.tsx");
   const switcher = await source("src/components/language-switcher.tsx");
@@ -13,7 +13,8 @@ test("global language selector exposes all ten native language options", async (
   assert.match(layer, /const JA:/);
   assert.match(layer, /const KO:/);
   assert.match(layer, /const HI:/);
-  for (const value of ["en", "zh-Hant", "zh-Hans", "ja", "ko", "hi", "th", "id", "vi", "fil"]) assert.match(shell, new RegExp(`value: "${value}"`));
+  for (const value of ["zh-Hant", "zh-Hans", "en"]) assert.match(shell, new RegExp(`value: "${value}"`));
+  for (const retired of ["ja", "ko", "hi", "th", "id", "vi", "fil"]) assert.doesNotMatch(shell, new RegExp(`value: "${retired}"`));
   assert.match(shell, /label: "English"/);
   assert.match(shell, /label: "繁體"/);
   assert.match(shell, /label: "简体"/);

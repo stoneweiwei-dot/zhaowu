@@ -28,8 +28,30 @@ const SELF_XING = new Set(["辰", "午", "酉", "亥"]);
 const SANHE = [["申", "子", "辰"], ["亥", "卯", "未"], ["寅", "午", "戌"], ["巳", "酉", "丑"]];
 const GENERATES: Record<Element, Element> = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" };
 
+const BOARD_HANS_PATCH: Record<string, string> = {
+  曆: "历",
+  黃: "黄",
+  顏: "颜",
+  飾: "饰",
+  廣: "广",
+  曬: "晒",
+  拚: "拼",
+  頓: "顿",
+  帳: "账",
+  煙: "烟",
+  紅: "红",
+  畫: "划",
+  臘: "腊",
+};
+function toSimplifiedBoardText(value: string) {
+  const base = toSimplifiedCustomerText(value)
+    .replaceAll("计画", "计划")
+    .replaceAll("记帐", "记账");
+  return [...base].map((ch) => BOARD_HANS_PATCH[ch] ?? ch).join("");
+}
 const isEnglish = (value: Locale) => value === "en";
-const T = (locale: Locale, hant: string, en: string) => isEnglish(locale) ? en : locale === "zh-Hans" ? toSimplifiedCustomerText(hant) : hant;
+const T = (locale: Locale, hant: string, en: string) =>
+  isEnglish(locale) ? en : locale === "zh-Hans" ? toSimplifiedBoardText(hant) : hant;
 
 type Relation = { key: string; label: string; kind: "合" | "沖" | "刑" | "害"; natal: boolean };
 
