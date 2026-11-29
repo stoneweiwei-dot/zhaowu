@@ -605,8 +605,18 @@ html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-vi
   padding: 0 22px;
   border-radius: 999px;
   background: #913e30;
-  color: #fffaf0 !important;
-  -webkit-text-fill-color: #fffaf0 !important;
+  color: #fbf6ea !important;
+  -webkit-text-fill-color: #fbf6ea !important;
   font-weight: 600;
   text-decoration: none;
+}
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:link,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:visited,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:hover,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:focus,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:focus-visible,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:active {
+  color: #fbf6ea !important;
+  -webkit-text-fill-color: #fbf6ea !important;
 }
