@@ -9,6 +9,7 @@ import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
 import { HomeTree } from '@/components/home-tree';
+import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
@@ -100,6 +101,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
         <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
+      <HomeAlmanacSpotlight />
       <nav id="wl-portals" aria-label={t('四個入口','四个入口','Explore Zhaowu')}>
         {[
           ['#today', t('今日指引','今日指引','Daily guide'), t('讀今日黃曆','读今日黄历','Read the almanac'), t('看節氣宜忌','看节气宜忌','Follow the seasons'), '/wuling-art/songxia-qinggong-560.svg'],

@@ -531,3 +531,60 @@ html body #root .zhaowu-route-home :is(.zhaowu-birth-time-block, .zhaowu-site-vi
   border-radius: 18px;
   border-color: var(--wl-line) !important;
 }
+
+
+
+/* Homepage 今日黃曆 spotlight: reuse AlmanacInkBoard visuals; no plain paper card. */
+.wl-almanac-spot {
+  margin: 4px auto 16px;
+  max-width: 910px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.wl-almanac-spot__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.wl-almanac-spot__preview {
+  position: relative;
+  max-height: min(680px, 74svh);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 0 82%, transparent);
+  mask-image: linear-gradient(#000 0 82%, transparent);
+}
+.wl-almanac-spot__preview .zw-ink-board {
+  margin: 0;
+}
+.wl-almanac-spot__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 12px 18px 0;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #913e30;
+  color: #fbf6ea !important;
+  -webkit-text-fill-color: #fbf6ea !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:link,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:visited,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:hover,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:focus,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:focus-visible,
+html body #root .wl-almanac-spot a.wl-almanac-spot__cta:active {
+  color: #fbf6ea !important;
+  -webkit-text-fill-color: #fbf6ea !important;
+}
