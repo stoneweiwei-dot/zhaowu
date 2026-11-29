@@ -16,7 +16,7 @@ test.afterEach(async ({ page }, info) => {
       mainCount: document.querySelectorAll("main").length,
       formCount: document.querySelectorAll("#birth-form").length,
       loginCount: document.querySelectorAll("[data-owner-only-login]").length,
-      guideCount: document.querySelectorAll("[data-home-tree]").length,
+      guideCount: document.querySelectorAll("[data-home-v2]").length,
       discoverCount: document.querySelectorAll("[data-zhaowu-discover-link]").length,
     }));
     console.log("PRODUCTION_SAFARI_FAILURE_LANDMARKS", JSON.stringify(publicState));
@@ -34,24 +34,27 @@ test.describe("production smoke (iPhone Safari)", () => {
     if (EXPECT_SHA) expect(body.release).toBe(EXPECT_SHA);
   });
 
-  test("home keeps four working entry points and opens the birth form", async ({ page }) => {
+  test("home renders 霧嶺聽泉 portals, language switcher, and opens the birth form", async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // The public home was redesigned as a four-step Song editorial guide. The former
-    // flush-hero and top-level birth-heading selectors are no longer the contract.
-    const guide = page.locator("[data-home-tree]");
-    await expect(guide).toBeVisible({ timeout: 20_000 });
-    for (const entrance of ["form", "today", "quiz", "notes"]) {
-      await expect(guide.locator('[data-home-card="' + entrance + '"]')).toHaveCount(1);
+    // The live public home renders 霧嶺聽泉 PaintedHome (data-home-v2) with four portals in nav#wl-portals.
+    const home = page.locator("[data-home-v2]");
+    await expect(home).toBeVisible({ timeout: 20_000 });
+    await expect(home.locator("#zw-v2-title")).toBeVisible();
+    const portals = home.locator("nav#wl-portals");
+    await expect(portals).toBeVisible();
+    for (const href of ["#today", "#birth-form", "#spirit-slip"]) {
+      await expect(portals.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
+    await expect(portals.locator('a[href$="/sample-report"]')).toHaveCount(1);
     await page.locator("[data-language-switcher] > button").click();
     await expect(page.getByRole("radio", { name: "English", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toBeVisible();
 
-    await guide.locator('[data-home-card="form"] .ph-tree-primary').click();
+    await portals.locator('a[href="#birth-form"]').click();
     await expect(page.locator("#birth-form")).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("#zhaowu-customer-title")).toBeVisible({ timeout: 20_000 });
     for (const id of ["#birth-year", "#birth-month", "#birth-day", "#birth-hour", "#birth-minute", "#birth-city"]) {
@@ -143,13 +146,25 @@ test.describe("production smoke (iPhone Safari)", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("all four login film assets are delivered by the canonical host", async ({ request }) => {
+  test("removed login film assets are not requested on /login and are no longer served", async ({ page, request }) => {
+    const filmRequests: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/login-films/")) {
+        filmRequests.push(req.url());
+      }
+    });
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#login-title")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".stone-login-stage-media")).toBeVisible();
+    expect(filmRequests).toEqual([]);
+
     for (const name of ["flute-dragon", "dragon-portrait", "lotus-sunlight", "imperial-cat"]) {
       for (const ext of ["mp4", "jpg"]) {
         const url = "/login-films/" + name + "." + ext;
-        const response = await request.get(url, { headers: { Range: "bytes=0-2047" } });
-        expect([200, 206], url + " status").toContain(response.status());
-        expect(response.headers()["content-type"], url + " content type").toMatch(ext === "mp4" ? /video\/mp4/ : /image\/jpeg/);
+        const response = await request.get(url);
+        expect(response.ok(), url + " should not succeed").toBe(false);
+        expect(response.status(), url + " status").not.toBe(200);
+        expect(response.status(), url + " status").not.toBe(206);
       }
     }
   });
