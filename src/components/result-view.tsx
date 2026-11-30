@@ -20,8 +20,7 @@ import { ReportTimingGuide } from "@/components/report-timing-guide";
 import { customerCopy, customerParagraphs } from "@/lib/report/customer-copy";
 import { composeFocusedReport, renderFocusedReportText, type ReportSection } from "@/lib/report/focused-report";
 import { buildDecisionReportModel } from "@/lib/report/decision-report-model";
-import { buildWriterRequest, requestWrittenAnswer } from "@/lib/report/llm-answer";
-import { buildComplexDeterministicAnswer, buildComplexReasoningRequest, requestComplexReasoning } from "@/lib/report/complex-reasoning";
+import { buildComplexDeterministicAnswer } from "@/lib/report/complex-reasoning";
 import { buildPetDecision, isPetDecisionQuestion } from "@/lib/report/pet-decision";
 import { patchReportRecord, saveReportRecord } from "@/lib/bridge/supabase-rest";
 import {
@@ -31,7 +30,6 @@ import {
   type ReportAccessLevel,
   type ReportAccessProduct,
 } from "@/lib/report-access";
-import { directAnswerCoversQuestion } from "@/lib/qa/answer-quality";
 import { foodPreferenceAnswer } from "@/lib/report/food-preference-answer";
 import { watchReportAccess } from "@/lib/report-access-watch";
 import { BirthdaySurprise } from "@/components/birthday-surprise";
@@ -137,48 +135,12 @@ export function ResultView({ result }: { result: AnalysisResult }) {
   const petDecision = !foodAnswer && isPetDecisionQuestion(question) ? buildPetDecision(result, result.locale ?? locale) : null;
   const decisionModel = buildDecisionReportModel(result);
   const complexRule = !foodAnswer && !petDecision ? buildComplexDeterministicAnswer(result) : null;
-  const [written, setWritten] = useState<{ key: string; answer: string; next: string; source: "reasoned" | "written" } | null>(null);
-  const writerKey = `${result.id ?? ""}|${question}`;
-  const lockDeterministicVerdict = Boolean(foodAnswer || complexRule?.comparison);
-  const writtenNow = unlocked && !foodAnswer && !petDecision && !lockDeterministicVerdict && written?.key === writerKey ? written : null;
+  // First-screen reading always stays on the local deterministic answer; client-side
+  // owner-funded model calls are hard-disabled.
   const ruleAnswer = foodAnswer?.answer ?? petDecision?.directAnswer ?? complexRule?.answer ?? decisionModel.directAnswer;
-  const answer = writtenNow?.answer ?? ruleAnswer;
+  const answer = ruleAnswer;
   const answerParagraphs = customerParagraphs(answer);
-  const nextAction = foodAnswer?.nextAction ?? (petDecision ? customerCopy(reading.action) : writtenNow?.next ?? complexRule?.next ?? decisionModel.nextAction);
-
-  useEffect(() => {
-    // Rule answer is already on screen. Complex questions get one bounded reasoning
-    // pass first; simpler eligible questions keep the cheaper wording-only writer.
-    // Either path may replace the rule answer only after its client/server validators pass.
-    if (!unlocked || foodAnswer || petDecision || lockDeterministicVerdict) return;
-    let cancelled = false;
-
-    const runWriter = async () => {
-      const req = buildWriterRequest(result);
-      if (!req) return;
-      const out = await requestWrittenAnswer(req);
-      if (!cancelled && out && directAnswerCoversQuestion(question, out.answer)) {
-        setWritten({ key: writerKey, ...out, source: "written" });
-      }
-    };
-
-    const complex = buildComplexReasoningRequest(result);
-    if (complex) {
-      void requestComplexReasoning(complex)
-        .then((out) => {
-          if (!cancelled && out && directAnswerCoversQuestion(question, out.answer)) {
-            setWritten({ key: writerKey, answer: out.answer, next: out.next, source: "reasoned" });
-          } else if (!cancelled) {
-            void runWriter();
-          }
-        })
-        .catch(() => { if (!cancelled) void runWriter(); });
-    } else {
-      void runWriter();
-    }
-
-    return () => { cancelled = true; };
-  }, [writerKey, lockDeterministicVerdict, unlocked, foodAnswer]);
+  const nextAction = foodAnswer?.nextAction ?? (petDecision ? customerCopy(reading.action) : complexRule?.next ?? decisionModel.nextAction);
   const decreeCouplet = customerCopy(reading.decree);
 
 
@@ -260,7 +222,7 @@ export function ResultView({ result }: { result: AnalysisResult }) {
       <article className="zhaowu-result-card seal-border rounded-xl bg-cream/95 p-5 sm:p-7">
         <p className="text-xs tracking-[0.28em] text-cinnabar">{t("resultQ")}</p>
         <h2 className="mt-2 font-display text-2xl">{question}</h2>
-        {unlocked && !writtenNow && complexRule ? (
+        {unlocked && complexRule ? (
           <div className="zhaowu-answer-steps" data-primary-answer data-answer-source="rule" data-complex-answer="true">
             <section className="zhaowu-answer-step">
               <span>{locale === "en" ? "01 · ANSWER" : locale === "zh-Hans" ? "01 · 直接结论" : "01 · 直接結論"}</span>
@@ -288,7 +250,7 @@ export function ResultView({ result }: { result: AnalysisResult }) {
             ) : null}
           </div>
         ) : (
-          <div className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft transition-opacity duration-300" data-primary-answer data-answer-source={writtenNow?.source ?? "rule"}>
+          <div className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft transition-opacity duration-300" data-primary-answer data-answer-source="rule">
             {(unlocked ? answerParagraphs : answerParagraphs.slice(0, 2)).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </div>
         )}

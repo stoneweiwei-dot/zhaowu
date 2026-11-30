@@ -11,7 +11,6 @@ import type { AnalysisResult } from "@/lib/bazi/types";
 import { composeCustomerAnswer, leakFallback, LEAK_RE, writerFacts, type ComposedCustomerAnswer } from "@/lib/report/customer-answer";
 import { customerDirectAnswer } from "@/lib/report/customer-copy";
 import { toTraditionalCustomerText } from "@/lib/report/reading-locale";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 import { directAnswerCoversQuestion } from "@/lib/qa/answer-quality";
 import { hasUnsupportedNumbers, hasUnsupportedRelativeYear } from "@/lib/report/answer-number-guard";
 import { hasUnsupportedChartTerms } from "@/lib/report/answer-chart-term-guard";
@@ -63,24 +62,7 @@ export function acceptWriterOutput(question: string, answer: unknown, next: unkn
   return { answer: a, next: n };
 }
 
-export async function requestWrittenAnswer(req: WriterRequest, timeoutMs = 15000): Promise<{ answer: string; next: string } | null> {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/answer-writer`, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok) return null;
-    const out = await res.json();
-    if (out?.source !== "llm") return null;
-    return acceptWriterOutput(req.question, out.answer, out.next, req.months, req.draft, req.facts);
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+export async function requestWrittenAnswer(_req: WriterRequest, _timeoutMs = 15000): Promise<{ answer: string; next: string } | null> {
+  // Hard-disabled: client must never call the owner-funded answer-writer endpoint.
+  return null;
 }

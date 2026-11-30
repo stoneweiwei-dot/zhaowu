@@ -3,7 +3,6 @@ import type { AnalysisResult } from "@/lib/bazi/types";
 import { analyzeStructure } from "@/lib/bazi/structure";
 import { buildQuestionGraph, type QuestionGraph } from "@/lib/qa/complex-question-ontology";
 import { buildDecisionReportModel } from "@/lib/report/decision-report-model";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 import { directAnswerCoversQuestion } from "@/lib/qa/answer-quality";
 import { hasUnsupportedNumbers, hasUnsupportedRelativeYear } from "@/lib/report/answer-number-guard";
 import { hasUnsupportedChartTerms } from "@/lib/report/answer-chart-term-guard";
@@ -29,8 +28,6 @@ export type ComplexReasoningAnswer = {
   coverage: string[];
   limits: string[];
 };
-
-const ENDPOINT = `${SUPABASE_URL}/functions/v1/answer-reasoner`;
 
 function compact(value: unknown, max = 700): string {
   return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -401,33 +398,9 @@ function validAnswer(out: any, req: ComplexReasoningRequest): out is ComplexReas
 }
 
 export async function requestComplexReasoning(
-  req: ComplexReasoningRequest,
-  timeoutMs = 18000,
+  _req: ComplexReasoningRequest,
+  _timeoutMs = 18000,
 ): Promise<ComplexReasoningAnswer | null> {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(ENDPOINT, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok) return null;
-    const out = await res.json();
-    if (out?.source !== "reasoner" || !validAnswer(out, req)) return null;
-    return {
-      answer: compact(out.answer, 800),
-      next: compact(out.next, 300),
-      confidence: out.confidence,
-      evidenceIds: out.evidenceIds,
-      coverage: out.coverage.map((item: unknown) => compact(item, 180)).filter(Boolean).slice(0, 8),
-      limits: out.limits.map((item: unknown) => compact(item, 180)).filter(Boolean).slice(0, 6),
-    };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  // Hard-disabled: client must never call the owner-funded answer-reasoner endpoint.
+  return null;
 }

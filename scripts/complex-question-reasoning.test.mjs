@@ -132,14 +132,14 @@ test("client packet includes deterministic decision, structure, timing and topic
   ]) assert.match(client, new RegExp(id.replace(".", "\\.")));
 });
 
-test("result view shows deterministic complex synthesis immediately, then optionally tries AI reasoning", () => {
+test("result view uses deterministic complex synthesis directly and never calls owner-funded AI reasoning", () => {
   assert.match(resultView, /buildComplexDeterministicAnswer/);
   assert.match(resultView, /complexRule\?\.answer/);
-  assert.match(resultView, /buildComplexReasoningRequest/);
-  assert.match(resultView, /requestComplexReasoning/);
-  assert.match(resultView, /directAnswerCoversQuestion\(question, out\.answer\)/);
+  assert.doesNotMatch(resultView, /buildComplexReasoningRequest|requestComplexReasoning|requestWrittenAnswer|buildWriterRequest/);
+  assert.doesNotMatch(client, /\bfetch\s*\(|functions\/v1\/answer-reasoner/);
+  assert.match(client, /export async function requestComplexReasoning\([^)]*\)[^{]*\{[\s\S]*?return null;/);
   assert.match(client, /directAnswerCoversQuestion\(req\.graph\.primaryQuestion \|\| req\.graph\.sourceText, answer\)/);
-  assert.match(resultView, /data-answer-source=\{writtenNow\?\.source \?\? "rule"\}/);
+  assert.match(resultView, /data-answer-source="rule"/);
 });
 
 test("deterministic complex composer exists so provider failure cannot remove the upgrade", () => {
@@ -151,7 +151,7 @@ test("deterministic complex composer exists so provider failure cannot remove th
 });
 
 
-test("complex answer replacement is rejected when it does not answer the primary question", () => {
+test("complex answer guard remains intact while client replacement calls are hard-disabled", () => {
   assert.match(client, /directAnswerCoversQuestion/);
-  assert.match(resultView, /never replace|directAnswerCoversQuestion/);
+  assert.doesNotMatch(resultView, /setWritten|requestComplexReasoning|requestWrittenAnswer/);
 });
