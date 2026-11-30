@@ -64,3 +64,20 @@ test("public Supabase browser key remains explicitly publishable, never service-
   assert.match(source, /DEFAULT_SUPABASE_PUBLISHABLE_KEY/);
   assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
 });
+
+test("unlocked first-screen reading never calls owner-funded answer-writer or answer-reasoner", () => {
+  const resultView = read("src/components/result-view.tsx");
+  assert.doesNotMatch(
+    resultView,
+    /requestWrittenAnswer|requestComplexReasoning|buildWriterRequest|buildComplexReasoningRequest|answer-writer|answer-reasoner/,
+  );
+  assert.match(resultView, /data-answer-source="rule"/);
+
+  const llmAnswer = read("src/lib/report/llm-answer.ts");
+  assert.doesNotMatch(llmAnswer, /\bfetch\s*\(|functions\/v1\/answer-writer/);
+  assert.match(llmAnswer, /export async function requestWrittenAnswer\([^)]*\)[^{]*\{[\s\S]*?return null;/);
+
+  const complexReasoning = read("src/lib/report/complex-reasoning.ts");
+  assert.doesNotMatch(complexReasoning, /\bfetch\s*\(|functions\/v1\/answer-reasoner/);
+  assert.match(complexReasoning, /export async function requestComplexReasoning\([^)]*\)[^{]*\{[\s\S]*?return null;/);
+});
