@@ -4,7 +4,7 @@
 旧 `ZW-CONTRACT-1.0` 的详细实现快照已从 active execution path 退出；完整历史仍保留在 Git history，不得从旧 commit、Library 或 AppDeploy briefing 自动复活。
 
 仓库：`stoneweiwei-dot/zhaowu`  
-生产：Vercel `stone-zhaowu-official`  
+平台契约：`docs/CLOUDFLARE-PAGES.md`（`ZW-CF-2026.11.29-v1.0`，Cloudflare Pages / 指定正式项目 `zhaowu-prod`，规范域名 `https://zhao-wu.com/`；账号切换与部分迁移项仍未验证；原 Vercel `stone-zhaowu-official` 为 *SUPERSEDED / HISTORICAL*）  
 当前状态：`docs/CURRENT-STATE.md` + current `main` + current tests + Production evidence
 
 ## 1. 契约优先级

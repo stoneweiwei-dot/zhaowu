@@ -2,7 +2,7 @@
 
 ## 当前架构
 
-昭梧图库采用「Supabase 管理源 + Vercel 同源公开交付」的混合架构，不再把所有客户公开浏览流量直接打到 Supabase Storage。
+昭梧图库采用「Supabase 管理源 + 正式站同源公开交付」的混合架构（平台契约见 `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`；原 Vercel 同源交付表述为 *HISTORICAL*），不再把所有客户公开浏览流量直接打到 Supabase Storage。
 
 - Supabase project: `plgpxusmemnmzckbwtiv`
 - Owner 图库 bucket: `zhaowu-gallery`
@@ -11,7 +11,7 @@
 - 音频 bucket: `zhaowu-audio`
 - Metadata table: `public.gallery_assets`
 - Owner UI: `/gallery`
-- 客户公开吉象图鉴：Vercel same-origin 静态资源
+- 客户公开吉象图鉴：正式站 same-origin 静态资源
 
 Supabase 继续承担站主上传、启用/停用、元数据、私人报告图与需要权限控制的资产；客户公开图鉴优先读取 repo `public/` 内已经优化的 WebP/缩图，不在浏览阶段读取 `gallery_assets` 或 `zhaowu-gallery` 原图。
 
@@ -36,7 +36,7 @@ Owner `/gallery` 仍是站主上传与管理入口。Owner 上传、旧人物图
 
 ## 静态资源缓存
 
-Vercel 对公开视觉静态目录使用浏览器缓存与 stale-while-revalidate：
+正式站对公开视觉静态目录配置浏览器缓存与 stale-while-revalidate（Cloudflare Pages `public/_headers`，其在 `zhaowu-prod` 实机一致性尚为 **UNVERIFIED**；`vercel.json` 保留历史配置）：
 
 - `/report-visuals/*`
 - `/ornaments/*`
@@ -72,7 +72,7 @@ HTML、manifest 与 service worker 继续使用 no-store/no-cache 策略，避�
 
 ## 私有报告图
 
-`zhaowu-report-images` 保持 Supabase 私有交付，不并入公开 Vercel 图鉴，也不进入公开静态 registry。报告图失败不得让文字报告消失。
+`zhaowu-report-images` 保持 Supabase 私有交付，不并入公开同源图鉴，也不进入公开静态 registry。报告图失败不得让文字报告消失。
 
 ## 图库寻址与分组
 

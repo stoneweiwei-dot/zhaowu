@@ -39,8 +39,8 @@
 2. **保存並上傳**：產生可長期讀取的本地 WebP/AVIF 與原始 PNG，建立 manifest（識別符、檔名、像素、SHA-256、來源/生成證據、人工驗收狀態）。避免重複/高成本儲存。
 3. **更新引用**：僅在資產真實存在且通過驗收後，將 `src/routes/-mythic-atlas-borrow-star.tsx` 的九幕圖像改指向永久圖像；不可用 CSS 幾何畫代替。保留三語及可訪問性。
 4. **自動攔截**：為九幕加 prebuild/CI 資產契約測試：全部九個檔案存在且是可解碼的真實 raster 圖像；有可信尺寸/長寬比及 manifest hash；不得是純 SVG、HTML fallback、空白或低品質佔位。自動測試不能代替藝術品質人工驗收。
-5. **發布**：先遵守分支鎖與 PR review、現有 CI、build；合併唯一 `main`，由唯一 Vercel `stone-zhaowu-official` 正式部署，無第二正式站，不做重複消耗配額的部署。
-6. **正式驗收**：核對 `release.json` 的 runtime SHA、Production READY、九張 URL 各自 HTTP 200 與正確 `image/webp`/相應影像 MIME、不是 HTML、手機 320/390px、繁簡英三語、九幕畫作內容/順序、無橫向溢出。逐張以實際畫面確認不是幾何 SVG。缺證據一律標記未驗收，不報已上線。
+5. **發布**：先遵守分支鎖與 PR review、現有 CI、build；合併唯一 `main`，依 `docs/CLOUDFLARE-PAGES.md`（`ZW-CF-2026.11.29-v1.0`）經站主批准發布至正式站 `https://zhao-wu.com/`（Cloudflare Pages `zhaowu-prod`；原寫「由唯一 Vercel `stone-zhaowu-official` 正式部署」為 *SUPERSEDED / HISTORICAL*），無第二正式站，不做重複消耗配額的部署。
+6. **正式驗收**：核對 `https://zhao-wu.com/release.json` 的 runtime SHA、Cloudflare 部署狀態與真實站點行為、九張 URL 各自 HTTP 200 與正確 `image/webp`/相應影像 MIME、不是 HTML、手機 320/390px、繁簡英三語、九幕畫作內容/順序、無橫向溢出。逐張以實際畫面確認不是幾何 SVG。缺證據一律標記未驗收，不報已上線。
 7. **可回退**：保留舊版引用與原畫記錄，以單一 main revert/正式部署回退；不得刪除或覆寫已驗收原圖。
 
 ## 4. 防止其他指令/代理覆蓋

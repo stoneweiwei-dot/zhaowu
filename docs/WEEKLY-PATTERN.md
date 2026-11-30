@@ -16,7 +16,7 @@
 - Supabase `background_assets` 中目前啟用／釘選／輪播的站主圖片永遠優先。
 - `public/wallpapers/current-weekly.b64` 只能作為沒有可用 Supabase 背景時的 fallback，不得覆蓋站主圖片。
 - 每週紋樣任務原則上只產出／替換單一圖像資產；不得順手修改登入版面、SiteShell、卡片透明度、Logo 排列、路由或核心邏輯。
-- 不得恢復 Netlify / AppDeploy production，也不得建立第二個 Vercel project 或平行 production。
+- 不得恢復 Netlify / AppDeploy production，也不得建立第二個正式站專案（無論 Cloudflare Pages 或舊 Vercel）或平行 production（平台契約見 `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`）。
 - 不改 calendar／palm／method／排盤／報告生成／登入權限。
 - 若更換週圖需要改 loader、base64 multipart 流程、核心元件或其他 runtime 邏輯，停止自動接入並把它視為需要單獨驗收的網站改動。
 
