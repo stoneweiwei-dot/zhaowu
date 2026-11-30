@@ -1,4 +1,4 @@
-# Supabase backup (zhaowu-core) — hourly after successful deploys
+# Supabase non-PII content/config backup (zhaowu-core) — hourly after deploys
 #
 # Triggers: hourly schedule + manual workflow_dispatch.
 # A scheduled run first checks whether the live site has moved since the
@@ -10,10 +10,16 @@
 #   SUPABASE_DB_PASSWORD  — the project's database password (Dashboard >
 #                           Settings > Database). Never put it in this file.
 #
-# What it does: `supabase db dump` of the live database (schema + data,
-# including auth users) into one SQL file, uploaded as a run artifact with
-# 7-day retention. It does NOT enable PITR, does NOT change any table,
+# What it does: `pg_dump --data-only` (COPY format) for an explicit allowlist
+# of 11 non-PII `public.*` content/config tables into one SQL file, uploaded
+# as a run artifact with 7-day retention. Schema DDL is already tracked in
+# `supabase/migrations/`. It does NOT enable PITR, does NOT change any table,
 # policy, or setting, and does NOT deploy anything.
+#
+# Why `pg_dump` directly instead of `supabase db dump`: `supabase db dump`
+# only supports `-x`/`--exclude` (a blocklist) and has no `--table`/`-t`
+# allowlist flag; invoking `pg_dump` directly guarantees only the explicit
+# non-PII include list is dumped.
 #
 # CONNECTION — READ THIS BEFORE CHANGING THE PORT: pg_dump MUST use the
 # Session pooler (port 5432), NEVER the Transaction pooler (port 6543).
@@ -25,15 +31,20 @@
 # runners (the direct host db.<ref>.supabase.co:5432 is IPv6-only).
 # Pooler host: aws-0-ap-northeast-1.pooler.supabase.com.
 #
-# DATA GUARD: the dump step fails unless the SQL contains COPY blocks,
-# so a silent schema-only dump can never again pass as a success.
+# GUARDS:
+#   1. COPY-block guard: fails unless the SQL contains at least one COPY block.
+#   2. Non-PII / schema guard: fails if any SQL statement/header matches
+#      excluded schemas (auth., storage., vault., net., realtime.) or if any
+#      COPY block targets a table outside the 11-table allowlist.
 #
-# DATA HANDLING WARNING: the dump contains real user data (birth data,
-# report entitlements, owner passkey public keys). Download it, move it to
-# the existing cold store (Dropbox /Zhaowu-Backup/), then delete the
-# artifact. Never commit a dump to the repo, never post it anywhere, and
-# never treat a dump as verified until a restore rehearsal has been done
-# on an isolated project (see docs/STANDBY-BACKUP-PLAN.md §2.3).
+# SCOPE / PII WARNING: This is a non-PII content/config backup ONLY — NOT a
+# full disaster-recovery dump of users, payments, or auth. User PII is
+# intentionally omitted (auth, storage, vault, net, realtime schemas and all
+# user/profile/credential/payment/visitor tables are excluded). Download the
+# artifact for cold storage (Dropbox /Zhaowu-Backup/), then delete the
+# artifact if desired. Never commit a dump to the repo, and never treat a
+# dump as verified until a restore rehearsal has been done on an isolated
+# project (see docs/STANDBY-BACKUP-PLAN.md §2.3).
 
 name: Supabase backup (zhaowu-core)
 
@@ -83,13 +94,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Set up Supabase CLI
-        if: steps.check.outputs.skip != 'true'
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Dump live database (schema + data)
+      - name: Dump non-PII public tables (data-only COPY)
         if: steps.check.outputs.skip != 'true'
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -98,18 +103,125 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_DB_PASSWORD"
           test -n "$SUPABASE_PROJECT_REF"
-          supabase db dump \
-            --db-url "postgres://postgres.${SUPABASE_PROJECT_REF}:${SUPABASE_DB_PASSWORD}@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres" \
-            -f "zhaowu-backup-${SUPABASE_PROJECT_REF}-$(date -u +%Y%m%d-%H%M%S).sql"
-          test -s zhaowu-backup-*.sql
-          grep -c "CREATE TABLE" zhaowu-backup-*.sql
-          copy_blocks="$(grep -c '^COPY ' zhaowu-backup-*.sql || true)"
+          dump_file="zhaowu-backup-${SUPABASE_PROJECT_REF}-$(date -u +%Y%m%d-%H%M%S).sql"
+          trap 'rm -f "$dump_file"' ERR
+          PGHOST="aws-0-ap-northeast-1.pooler.supabase.com" \
+          PGPORT="5432" \
+          PGUSER="postgres.${SUPABASE_PROJECT_REF}" \
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" \
+          PGDATABASE="postgres" \
+          PGSSLMODE="require" \
+          docker run --rm \
+            -e PGHOST \
+            -e PGPORT \
+            -e PGUSER \
+            -e PGPASSWORD \
+            -e PGDATABASE \
+            -e PGSSLMODE \
+            postgres:17-alpine \
+            pg_dump \
+              --data-only \
+              --no-owner \
+              --no-privileges \
+              --table=public.article_editor_overrides \
+              --table=public.background_assets \
+              --table=public.background_music_assets \
+              --table=public.classic_passages \
+              --table=public.classic_sources \
+              --table=public.gallery_asset_knowledge \
+              --table=public.gallery_assets \
+              --table=public.life_view_article_ids \
+              --table=public.life_view_article_views \
+              --table=public.release_history \
+              --table=public.site_settings \
+            > "$dump_file"
+          test -s "$dump_file"
+
+          copy_blocks="$(grep -c '^COPY ' "$dump_file" || true)"
           echo "COPY blocks (tables with data): $copy_blocks"
           if [ "$copy_blocks" -eq 0 ]; then
-            echo "::error::Dump contains no data (zero COPY blocks). Refusing to upload a schema-only dump."
+            echo "::error::Dump contains no data (zero COPY blocks). Refusing to upload an empty or schema-only dump."
             exit 1
           fi
-          ls -la zhaowu-backup-*.sql
+
+          python3 - "$dump_file" <<'PY'
+          import re
+          import sys
+
+          ALLOWED_TABLES = {
+              "public.article_editor_overrides",
+              "public.background_assets",
+              "public.background_music_assets",
+              "public.classic_passages",
+              "public.classic_sources",
+              "public.gallery_asset_knowledge",
+              "public.gallery_assets",
+              "public.life_view_article_ids",
+              "public.life_view_article_views",
+              "public.release_history",
+              "public.site_settings",
+          }
+          EXCLUDED_SCHEMA_RE = re.compile(
+              r'(?<![A-Za-z0-9_])"?(?:auth|storage|vault|net|realtime)"?\.'
+          )
+          COPY_HEADER_RE = re.compile(
+              r'^COPY\s+([^\s(]+)(?:\s*\([^)]*\))?\s+FROM\s+stdin;\s*$'
+          )
+          DISALLOWED_STMT_RE = re.compile(r'^(?:CREATE\s+TABLE|INSERT\s+INTO)\b')
+
+          dump_path = sys.argv[1]
+          in_copy_data = False
+          found_tables = []
+
+          with open(dump_path, "r", encoding="utf-8", errors="replace") as fh:
+              for lineno, raw_line in enumerate(fh, start=1):
+                  line = raw_line.rstrip("\r\n")
+                  if in_copy_data:
+                      if line == r"\.":
+                          in_copy_data = False
+                      continue
+
+                  if EXCLUDED_SCHEMA_RE.search(line):
+                      print(
+                          f"::error::Excluded schema reference found at line {lineno}: {line[:120]}",
+                          file=sys.stderr,
+                      )
+                      sys.exit(1)
+
+                  if DISALLOWED_STMT_RE.match(line):
+                      print(
+                          f"::error::Unexpected DDL/INSERT statement in data-only dump at line {lineno}: {line[:120]}",
+                          file=sys.stderr,
+                      )
+                      sys.exit(1)
+
+                  if line.startswith("COPY "):
+                      m = COPY_HEADER_RE.match(line)
+                      if not m:
+                          print(
+                              f"::error::Unrecognized COPY header at line {lineno}: {line[:120]}",
+                              file=sys.stderr,
+                          )
+                          sys.exit(1)
+                      table = m.group(1).replace('"', "")
+                      if table not in ALLOWED_TABLES:
+                          print(
+                              f"::error::Disallowed COPY table at line {lineno}: {table}",
+                              file=sys.stderr,
+                          )
+                          sys.exit(1)
+                      found_tables.append(table)
+                      in_copy_data = True
+
+          if not found_tables:
+              print("::error::No valid COPY blocks found for allowlisted tables.", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Verified non-PII COPY tables ({len(found_tables)}): {', '.join(found_tables)}")
+          PY
+
+          trap - ERR
+          ls -la "$dump_file"
 
       - name: Upload dump for manual cold-storage
         if: steps.check.outputs.skip != 'true'
