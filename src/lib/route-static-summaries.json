@@ -243,5 +243,34 @@
     "fil": [
       "Ang pagsasanay ay imahenasyong kultural ng Tsina na mahigit dalawang libong taon na: kayang magsanay ang tao upang maging imortal. Tinatalakay ng sanaysay na ito ang landas mula sa Pagtatayo ng Pundasyon hanggang sa Gintong Core at Pagsubok ng Langit at ang pagkakaiba nito sa tsart ng BaZi."
     ]
+  },
+  "/about": {
+    "zh-Hant": [
+      "昭梧整理八字命盤、今日指引與東方文化文章，也以畫作呈現節氣的變化。你可以從出生資料開始認識自己的命盤，或讀一篇文章，看看今天的時令。",
+      "昭梧在做什麼：昭梧以子平八字為核心，將四柱、五行與大運流年的內容分層整理，讓第一次接觸命理的人也能逐步閱讀。計算依據與象徵解讀分別說明，讓你知道一段內容從何而來。",
+      "時間與畫面：節氣與畫作是昭梧的另一條線索。不同時令帶來不同畫面，也讓日常閱讀有一些變化。傳統物候意象與你所在地的實際天氣分開呈現，不把畫中的季節當作天氣預報。",
+      "怎樣使用這裡：第一次來，可以先排一份命盤，也可以直接閱讀文章或今日指引。輸入出生年月日、時間與出生地即可排盤，免登入閱讀三段式核心直斷；更深入的大運、流年與流月為單次解鎖，不設自動續費。",
+      "閱讀之前：命理內容提供理解與思考的角度，不是事件預測，也不替你做決定。醫療、法律與投資等重要問題，仍應尋求相應的專業意見。",
+      "真太陽時可選擇是否採用。南半球出生或居住，只按當地季節與作息理解，不反轉四柱、月令與大運。",
+      "節氣主題採用悉尼當地的視覺排程。中國傳統七十二候是文化物候意象，並非澳洲天氣預報。目前僅霜降三候具有各自專門製作的畫作，其他節氣沿用既有畫作。"
+    ],
+    "zh-Hans": [
+      "昭梧整理八字命盘、今日指引与东方文化文章，也以画作呈现节气的变化。你可以从出生资料开始认识自己的命盘，或读一篇文章，看看今天的时令。",
+      "昭梧在做什么：昭梧以子平八字为核心，将四柱、五行与大运流年的内容分层整理，让第一次接触命理的人也能逐步阅读。计算依据与象征解读分别说明，让你知道一段内容从何而来。",
+      "时间与画面：节气与画作是昭梧的另一条线索。不同时令带来不同画面，也让日常阅读有一些变化。传统物候意象与你所在地的实际天气分开呈现，不把画中的季节当作天气预报。",
+      "怎样使用这里：第一次来，可以先排一份命盘，也可以直接阅读文章或今日指引。输入出生年月日、时间与出生地即可排盘，免登录阅读三段式核心直断；更深入的大运、流年与流月为单次解锁，不设自动续费。",
+      "阅读之前：命理内容提供理解与思考的角度，不是事件预测，也不替你做决定。医疗、法律与投资等重要问题，仍应寻求相应的专业意见。",
+      "真太阳时可选择是否采用。南半球出生或居住，只按当地季节与作息理解，不反转四柱、月令与大运。",
+      "节气主题采用悉尼当地的视觉排程。中国传统七十二候是文化物候意象，并非澳洲天气预报。目前仅霜降三候具有各自专门制作的画作，其他节气沿用既有画作。"
+    ],
+    "en": [
+      "Zhaowu brings together BaZi charts, daily guidance and essays on Eastern culture, with paintings that reflect the changing seasons. Begin with your birth chart, read an essay, or explore today's seasonal guide.",
+      "What Zhaowu does: Zi Ping BaZi is the starting point. The four pillars, five elements and changing luck cycles are organised into layers, so first-time readers can follow them at their own pace. Calculation rules are kept separate from symbolic interpretation, making the basis of each reading clear.",
+      "Time and paintings: Seasons and paintings are another thread through Zhaowu. The scene changes with the season, bringing a little variety to everyday reading. Traditional seasonal imagery is shown separately from the actual weather where you are; a painted season is not a weather forecast.",
+      "How to begin: Create a chart, read an essay or look at today's guide. Enter a birth date, time and place to chart without an account and read the free three-part core reading. Deeper luck-cycle, annual and monthly readings unlock once, with no automatic renewal.",
+      "Before you read: Destiny readings offer a perspective for reflection, not an event prediction or a decision on your behalf. For medical, legal or investment matters, seek advice from the relevant qualified professional.",
+      "True solar time is optional. If you were born or live in the Southern Hemisphere, the site reads local season and daily rhythm only; it does not reverse the four pillars, the month pillar or the luck cycles.",
+      "Seasonal themes use a Sydney-based visual schedule. Traditional Chinese pentads are cultural imagery, not a local weather forecast. Only Frost's Descent currently has artwork created separately for its three pentads."
+    ]
   }
 }

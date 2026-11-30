@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { clientRouteMeta, readRouteMeta, escapeHtmlAttribute, injectRouteMeta } from "./build-route-html.mjs";
+import { clientRouteMeta, readRouteMeta, escapeHtmlAttribute, injectRouteMeta, renderRouteSummary } from "./build-route-html.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -106,4 +106,18 @@ test("old vercel.app host redirects the root path explicitly (/:path* alone does
   assert.equal(root.permanent, true);
   const rest = vercel.redirects.find((r) => r.source === "/:path*" && hostRule(r));
   assert.equal(rest?.destination, "https://zhao-wu.com/:path*");
+});
+
+test("renderRouteSummary populates /about static fallback for zh-Hant, zh-Hans, and en only", () => {
+  const summaries = JSON.parse(read("src/lib/route-static-summaries.json"));
+  assert.deepEqual(Object.keys(summaries["/about"]), ["zh-Hant", "zh-Hans", "en"]);
+  for (const lang of ["zh-Hant", "zh-Hans", "en"]) {
+    const { main } = renderRouteSummary("/about", lang);
+    const section = main.match(/<section data-static-summary>([\s\S]*?)<\/section>/)?.[1] ?? "";
+    const paragraphs = [...section.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+    assert.equal(paragraphs.length, summaries["/about"][lang].length);
+    assert.deepEqual(paragraphs, summaries["/about"][lang].map(escapeHtmlAttribute));
+  }
+  const ja = renderRouteSummary("/about", "ja").main;
+  assert.match(ja, /<section data-static-summary><\/section>/);
 });
