@@ -362,18 +362,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const releaseDate = formatReleaseDate(stats.publishedAt, language);
   const releaseSummary = SORTED_PUBLIC_CHANGELOG[0] ? publicChangeText(SORTED_PUBLIC_CHANGELOG[0], language).summary : releaseSummaryForLanguage(stats.latestSummary, stats.version, language);
   const numberLocale = intlTagFor(language);
-  // Expose all implemented display dictionaries; article editing keeps its own three-language scope.
+  // Public language picker keeps the three fully maintained languages.
   const languageOptions = [
     { value: "zh-Hant" as const, label: "繁體", aria: "繁體中文" },
     { value: "zh-Hans" as const, label: "简体", aria: "简体中文" },
     { value: "en" as const, label: "English", aria: "English" },
-    { value: "ja" as const, label: "日本語", aria: "日本語" },
-    { value: "ko" as const, label: "한국어", aria: "한국어" },
-    { value: "hi" as const, label: "हिन्दी", aria: "हिन्दी" },
-    { value: "fil" as const, label: "Filipino", aria: "Filipino (Pilipinas)" },
-    { value: "th" as const, label: "ไทย", aria: "ไทย" },
-    { value: "id" as const, label: "Bahasa Indonesia", aria: "Bahasa Indonesia" },
-    { value: "vi" as const, label: "Tiếng Việt", aria: "Tiếng Việt" },
   ];
 
   const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Release number", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
