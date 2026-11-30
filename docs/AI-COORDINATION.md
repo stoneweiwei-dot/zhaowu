@@ -2,7 +2,7 @@
 
 This file is the shared concurrency contract for **Stone + Claude/Claude Code + ChatGPT/Codex + any future coding agent**.
 
-It supplements `AGENTS.md`, `COLLAB.md`, `docs/INSTRUCTION-REGISTRY.md`, and `docs/CURRENT-STATE.md`. If a conflict exists, `AGENTS.md` and the owner's latest explicit instruction remain higher authority.
+It supplements `AGENTS.md`, `COLLAB.md`, `docs/CLOUDFLARE-PAGES.md` (`ZW-CF-2026.11.29-v1.0`, the single active platform contract), `docs/INSTRUCTION-REGISTRY.md`, and `docs/CURRENT-STATE.md`. If a conflict exists, `AGENTS.md` and the owner's latest explicit instruction remain higher authority.
 
 ## 1. One truth, no agent-to-agent chase
 
@@ -72,8 +72,8 @@ Rules:
 - At most **1 ACTIVE task per module/feature area**.
 - Merge only one overlapping/runtime-sensitive PR at a time.
 - After another PR merges, re-check the active PR against latest `main`; resolve conflicts without silently changing acceptance criteria.
-- Runtime work is not DONE until the existing ZHAOWU production verification rules are satisfied.
-- Docs/governance-only changes do not require a production deployment.
+- Runtime work is not DONE until the existing ZHAOWU production verification rules are satisfied (`docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`: separate owner approval to publish/deploy, runtime SHA, Cloudflare deployment, `https://zhao-wu.com/release.json`, and real site behaviour).
+- Pure docs/governance-only changes do not require a production deployment and must not trigger one.
 
 ## 7. Handoff protocol
 

@@ -1,6 +1,8 @@
 # 昭梧｜待命與備份計畫
 
-狀態：**PLAN**。2026-11-06 記入。這是類似中斷時的書面第二路徑，不是已完成的監控、建站、切換、還原或上線。
+狀態：**HISTORICAL PLAN（主機角色部分已由 `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0` 取代）**。2026-11-06 記入。這是當時針對 Vercel 402 與 Supabase 事件寫下的書面待命與備份紀錄。
+
+> **平台契約更新（2026-11-30，#1180）：** 本文件下方「平日正式站仍只有 Vercel `stone-zhaowu-official`、Cloudflare Pages 只作待命站」之規則已為 **SUPERSEDED / HISTORICAL**，現行單一平台契約為 [docs/CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md)（`ZW-CF-2026.11.29-v1.0`）。2026-11-06 記錄的 Supabase 事件事實與資料庫備份／還原未驗證邊界仍予以保留。
 
 基線：寫入時 `main` 為 `99f8d1485428f87b4982d95147817dfb650bf2b0`。本文件不改應用程式、`vercel.json`、環境變數、資料庫、會部署的 workflow、Cloudflare、DNS 或正式站。合併本文件也不等於發布，不切換網域。
 

@@ -1,3 +1,16 @@
+## 2026-11-30｜Cloudflare Pages 正式站單一平台契約（#1180）
+
+- **ACTIVE（單一平台契約）：** `docs/CLOUDFLARE-PAGES.md`（版本 `ZW-CF-2026.11.29-v1.0`）為唯一平台契約。正式平台為 Cloudflare Pages、指定正式專案為 `zhaowu-prod`、canonical 網域為 `https://zhao-wu.com/`、程式唯一真值為 GitHub `main`、唯一交接板為 [Issue #1](https://github.com/stoneweiwei-dot/zhaowu/issues/1)。
+- **ACTIVE（建置、發布批准與純文件規則）：** GitHub Actions 負責建置 prebuilt `dist/` 產物（`.github/workflows/cloudflare-pages.yml`）；發布／部署仍須站主另行批准，並以執行時 SHA、Cloudflare 部署狀態、`https://zhao-wu.com/release.json` 與真實站點行為驗證。純治理／文件提交不得觸發正式站部署。
+- **ACTIVE（誠實邊界 — UNVERIFIED）：** 線上 `zhao-wu.com` 已由 Cloudflare Pages 提供服務並追蹤 `main`（deploy 後 `release.json` 與 `main` 一致）。但 CI 中「Direct upload to zhaowu-prod」任務因 GitHub Actions 尚未配置 Cloudflare API 憑證仍為 `SKIPPED`；且以下項目均為 **UNVERIFIED**，不得宣稱已完成驗證：帳號切換至 `zhaowu-prod`、自訂網域與 `www` 綁定、`zhaowu-prod` 執行期環境變數／密鑰、Cron 執行（`.github/workflows/zhaowu-autopublish-daily.yml` 呼叫 `/api/owner-session?action=cron.autopublish`）、`/sb/*` 同源代理（`public/_redirects`）與安全標頭（`public/_headers` vs `vercel.json`）。
+- **SUPERSEDES（僅取代衝突的舊 Vercel 主機／Cron／部署順序／驗收規則）：**
+  - 取代本檔下方及各治理文件中「Vercel `stone-zhaowu-official` 為唯一正式主機」「Cloudflare 只可作開發／待命」之舊規；
+  - 取代舊部署順序末步「合併部署 Vercel」（例如 2026-10-22 Passkey 與 2026-10-24 站主編輯報告：前置 Supabase migration 與 Edge Function 部署順序仍不可顛倒，末步改為合併 `main` 並經批准發布至 Cloudflare Pages `zhaowu-prod`）；
+  - 取代 2026-10-22「排程仍由既有 Vercel Cron 執行」之主機敘述（排程觸發已由 `.github/workflows/zhaowu-autopublish-daily.yml` 帶著 `CRON_SECRET` 呼叫 `https://zhao-wu.com/api/owner-session?action=cron.autopublish`；Cloudflare Pages 端運行仍為 **UNVERIFIED**）；
+  - 取代舊驗收與配額條目中對「唯一 Vercel Production READY / Vercel Hobby 12 函式上限 / Vercel Preview」之宿主假設（非 `main` 不自動部署、先測試後發布與節制介面數之保護原則維持）；
+  - 取代 2026-10-15 與 2026-10-30 金曜 r1 中僅綁定 `vercel.json` 的執行期標頭／代理敘述（Cloudflare Pages 對應檔案為 `public/_headers` 與 `public/_redirects`，`zhaowu-prod` 實機一致性仍為 **UNVERIFIED**）。
+- **PROTECTED（保留歷史與受保護功能）：** `api/*.js`、`vercel.json`、回滾說明與歷史證據全部保留；所有命盤、報告、auth／Passkey、付款／Stripe、Supabase schema／RLS、多語系、原畫品質與功能保護規則全部維持不變。
+
 ## 2026-11-13｜文章校對交付規則
 
 - 使用者要求校對文章時，直接通讀全文，修正文法、拼字、標點及語意不清之處；保留原意、原有文風、專業用語與篇章結構。
@@ -70,7 +83,7 @@
 
 - **ACTIVE / HIGH PRIORITY**：圖像是站主的核心輸出。任何涉及《借星》九幕的生成、網站發布、後台圖片管理與後續修正，必須先遵循 `docs/BORROW-STAR-ARTWORK-PUBLISHING.md`，再處理同範圍非關鍵視覺修飾。每幕一張獨立生成的 9:16 真正原創畫作；保留原始 PNG 與可追溯 hash，網站使用永久本地 WebP/AVIF。
 - **SUPERSEDES**：舊版 #897 以九張程式 SVG 漸層/幾何圖及檔案 HTTP 200 作為「原創插畫完成」的判定；九宮格裁切、代圖、臨時圖片網址、未校對題字一律不算完成。
-- **ACCEPTANCE**：九張真實原圖逐張驗收、圖像 binary 上傳、九幕引用替換、機械測試、三語及 320/390px、唯一 Vercel Production READY/實際畫質。缺一不稱完成。
+- **ACCEPTANCE**：九張真實原圖逐張驗收、圖像 binary 上傳、九幕引用替換、機械測試、三語及 320/390px、正式站發布驗證（依 `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`；原寫「唯一 Vercel Production READY」為 *SUPERSEDED / HISTORICAL*）。缺一不稱完成。
 - **PROTECTED**：站主批准及原圖不得被其他代理/指令/美術優化靜默覆寫；不修改命盤、付款、登入、報告、Supabase；不新增付費 runtime。
 - **CURRENT**：目前只確立發布規則，九張新原畫尚未完成 GitHub 二進位替換與正式站驗收。
 
@@ -113,7 +126,7 @@
 - 資料：新表 `report_section_edits`（版本 0＝首次修改前的原始快照；`edit`／`restore` 皆新增一版，從不刪除）。僅 service role 可讀寫，RLS 啟用並撤銷 anon/authenticated。
 - Edge actions：`report.edit`／`report.history`／`report.restore`（密碼與 Face ID 登入皆可）。被編輯過的報告以 `mother_draft.ownerEdited` 標記，舊版引擎升級（`upgradeLegacyRecordOnce`）不得覆寫站主文字。
 - 現況邊界：目前只有站主後台會從資料庫讀取已存章節；客戶端頁面尚未讀取，因此客戶不會直接看到修改。若要讓客戶看到，需另做交付（例如分享連結），不在本次範圍。
-- 部署順序（不可顛倒）：① 套用 migration `20261024000000_report_section_edits.sql` → ② 部署 Edge Function `zhaowu-owner-data` → ③ 合併部署 Vercel。
+- 部署順序（不可顛倒）：① 套用 migration `20261024000000_report_section_edits.sql` → ② 部署 Edge Function `zhaowu-owner-data` → ③ 合併並經批准發布至正式站（依 `docs/CLOUDFLARE-PAGES.md`；原寫「合併部署 Vercel」為 *SUPERSEDED / HISTORICAL*）。
 - 測試：`scripts/owner-report-edits.test.mjs`。
 
 ## 2026-10-24｜《黃泉紀 · 左道旁門設定集》完整化 × 十二幅原創圖
@@ -134,7 +147,7 @@
 
 - ACTIVE：昭梧站主後台沿用既有 `/api/owner-session`，新增 Facebook Login 官方 OAuth；站主同意一次後，系統自動讀取其管理的 Facebook 粉絲專頁，以及每個粉絲專頁關聯的 Instagram 專業帳號。Facebook 粉絲專頁可自動發純文字或圖片，Instagram 依官方接口發公開圖片貼文；兩者皆可加入既有排程，不以 Metricool 付費方案為前提。
 - ACTIVE：Facebook Page access token 以 AES-256-GCM 密文保存於 server-only `social_meta_accounts`；`public`、`anon`、`authenticated` 均無表權限。瀏覽器只取得粉絲專頁名稱、ID、Instagram 公開帳號資料與連接狀態，不取得令牌。
-- ACTIVE：即時發布與每日排程共用同一批已勾選的 Meta 連接；排程仍由既有 Vercel Cron、`zhaowu-social-queue` 與一天一次防重複機制執行。不新增 Vercel Function、不新增付費 SaaS；Metricool 可保留作外部工具，但不再是昭梧發布必要依賴。
+- ACTIVE：即時發布與每日排程共用同一批已勾選的 Meta 連接；排程由 `zhaowu-social-queue` 與一天一次防重複機制執行（*HISTORICAL / SUPERSEDED host wording*：原寫「既有 Vercel Cron」；現行排程觸發為 `.github/workflows/zhaowu-autopublish-daily.yml` 呼叫 `/api/owner-session?action=cron.autopublish`，且 Cloudflare Pages 端執行為 **UNVERIFIED**）。不新增無關 API 端點、不新增付費 SaaS；Metricool 可保留作外部工具，但不再是昭梧發布必要依賴。
 - COMPATIBLE：既有 Threads 多帳號 OAuth 與舊 Instagram／Threads 環境變數回退保留。小紅書與 X 仍為文案準備完成後手動確認；Facebook 自本條起不再歸類為手動平台。
 
 ## 2026-10-23｜第二波指令 10–14：manifest 三語 × /guide 收編 × 空模組閘門 × release.json 監控
@@ -183,7 +196,7 @@
 
 ## 2026-10-17 自訂正式域名與大陸同源代理
 
-- ACTIVE：站主已購買並指定 `https://zhao-wu.com/` 為唯一 canonical 正式網址；此域名與 `www.zhao-wu.com` 已在既有 Vercel Production project `stone-zhaowu-official` 驗證。`www` 與舊 `stone-zhaowu-official.vercel.app` 均以 308 保留路徑與查詢參數轉向主域名，不另建主機。
+- ACTIVE（historical Vercel host wording *SUPERSEDED* by `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`）：站主已購買並指定 `https://zhao-wu.com/` 為唯一 canonical 正式網址；此域名與 `www.zhao-wu.com` 曾於 Vercel `stone-zhaowu-official` 驗證（*HISTORICAL*），現行正式站契約改由 Cloudflare Pages `zhaowu-prod` 承接（帳號切換與 `www` 綁定目前 **UNVERIFIED**）。舊 `stone-zhaowu-official.vercel.app` 重定向規則仍保留於 `vercel.json` 作相容／歷史參考，不另建第二正式主機。
 - ACTIVE：`src/lib/supabase-config.ts` 將 `zhao-wu.com` 納入 `/sb/*` 同源 Supabase 代理白名單；既有代理 rewrites 不變，讓正式新域名沿用大陸訪客端登入／讀取路徑。
 - ACTIVE：`index.html` 的 canonical、Open Graph、Twitter 與 JSON-LD，`robots.txt`、`sitemap.xml`、`llms.txt` 和 SEO 測試均使用新 canonical。
 - PROTECTED：保留 `.vercel.app` 入口、Vercel 單一 Production、既有付款／命盤／登入邏輯及 Supabase 設定；不假設自訂域名能保證所有大陸網路可達。
@@ -400,7 +413,7 @@
 
 - ACTIVE：昭梧已進入 Launch／Operations；後續預設目標改為穩定營運、讓真實訪客完成排盤／閱讀／付款、開始推廣與取得收入，不再以清空所有小瑕疵後才上線為前提。
 - ACTIVE：只有 P0（正式站不可用、付款／webhook／entitlement、核心排盤、核心報告、必要登入、安全／資料完整性）可以阻止推廣。P1 轉化／信任問題批次處理；P2 美工、間距、圖示偏好、後台便利性、可選整合與非阻斷 edge case 一律進 backlog，不得形成連續 PR／部署鏈。
-- ACTIVE：docs／governance-only `main` commit 若按既有 Vercel policy 跳過部署，不要求 Production SHA 追到字面上的最新 main；正式站只需對齊最新 runtime-affecting release。
+- ACTIVE：docs／governance-only `main` commit 不觸發正式站部署（依 `docs/CLOUDFLARE-PAGES.md`；原寫「按既有 Vercel policy 跳過部署」為 *HISTORICAL*），不要求 Production SHA 追到字面上的最新 main；正式站只需對齊最新 runtime-affecting release。
 - ACTIVE：Meta／Instagram／Threads 自動發布屬可選 distribution integration；缺 Meta credentials 不得阻止網站營運、人工推廣或其他渠道推廣。
 - ACTIVE：在無 P0 時，下一階段工作順序固定為「營運 → 推廣 → 真實用戶／付款觀察 → 證據化 P0/P1 修復 → P2 批次收尾」。
 - 2026-10-07 PAYMENT：已改為 live Stripe Payment Links + server-only webhook fulfillment；不再需要站主手動搬運 Stripe/Supabase secret 才能 Launch。
@@ -491,7 +504,7 @@
 - 查證結論（以 `main` 現況為準，不照文章原文照搬）：
   - 方案一（發布帳本與日常 CI 解耦）**早已落實**：`scripts/release-ledger.release.mjs` 只在 `v*`／`release-*` tag 或手動 dispatch 時執行；日常 PR／push 不跑、不需要改版本號。維持不變，不得把它加回 `scripts/*.test.mjs` 或 `build.yml`。
   - 方案二（建置自動注入 SHA／時間）**已落實**：`vite.config.ts` 注入 `__ZHAOWU_RELEASE_ID__`，`scripts/write-release-assets.mjs` 於每次建置寫出 `public/release.json`（`release` = 完整 commit SHA、`builtAt`）。正式站 `/release.json` 即「線上跑的是哪個 commit」的唯一真相。
-  - 方案四（以真實用戶路徑為準）**新增自動化落實**：`.github/workflows/production-smoke.yml` 在每次 push `main` 後，先輪詢正式站 `/release.json` 直到等於該 commit SHA（15 分鐘內沒有就紅燈 `NOT LIVE`），再用真實 iPhone Safari（WebKit）對正式站跑 `e2e-production/smoke.spec.ts`（首頁生辰表單、`/login`、JS/CSS 資產 200、`/api/owner-music`）。此檢查走 GitHub Actions，不觸發 Vercel 部署、A$0。**沒有這條綠燈，不得回報「完成」**（對應 AGENTS.md §1／§8／§12）。
+  - 方案四（以真實用戶路徑為準，*HISTORICAL*——原工作流 `.github/workflows/production-smoke.yml` 已退役並由 `production-smoke-active.yml` 取代，且強制等待 CI 綠燈門檻已由 `AGENTS.md` §7 2026-10-06 規則與 `docs/CLOUDFLARE-PAGES.md` 取代）：原規定在每次 push `main` 後輪詢 `/release.json` 並以 WebKit 跑 `e2e-production/smoke.spec.ts`；現行正式站契約仍要求於批准發布後驗證 runtime SHA、Cloudflare 部署、`https://zhao-wu.com/release.json` 與真實站點行為。
 - 音樂上傳根因（同日）：Vercel 日誌 `cannot lock ref 'refs/heads/owner-music': is at X but expected Y`——透過 GitHub REST 讀到的分支 tip 落後剛完成的推送。已改為：推送被拒時取出 GitHub 回報的真實 tip，整個操作以該 tip 重建並重試（最多 3 次）；`scripts/owner-music-stale-tip.test.mjs` 為回歸測試。`owner-music` 分支另有 `vercel.json` 關閉 Vercel 建置，避免每次上傳白燒部署額度。
 - 不改：命理計算、報告、auth／payment、Supabase schema 與資料。
 
@@ -973,12 +986,9 @@
 - 不改站主 cookie、登入 API、權限、命理計算、報告、付款、Supabase schema 或媒體原件；Storage 寫入凍結保持有效。
 
 
-## 2026-09-23 r180 Vercel 配額護欄
+## 2026-09-23 r180 Vercel 配額護欄（*SUPERSEDED / HISTORICAL* — 平台契約已轉為 `docs/CLOUDFLARE-PAGES.md`）
 
-- ACTIVE：Vercel 只允許 GitHub `main` 觸發正式 build；非 main 分支包含帶 `/` 的 `fix/*`、`content/*` 等一律不得消耗 Preview build。
-- `vercel.json` 的 `git.deploymentEnabled` 必須使用 `"**": false` 與 `"main": true`；舊 `"*": false` 不足以可靠涵蓋帶 slash 的分支名。
-- `ignoreCommand` 再以 `VERCEL_GIT_COMMIT_REF != main → exit 0` 作第二道 fail-closed 配額護欄；main 上純 docs／Markdown／workflow 變更仍可跳過。
-- 不得為了 PR 驗證主動建立 Vercel Preview；PR 驗收由 GitHub Deploy gate、Engine suite、iPhone Safari 完成，合併 main 後只做一次 Production release。
+- HISTORICAL / SUPERSEDED：原規定 Vercel 只允許 GitHub `main` 觸發正式 build、`vercel.json` 設 `"**": false`／`"main": true` 與 `ignoreCommand`；`vercel.json` 護欄仍保留作歷史相容，現行平台契約改依 `docs/CLOUDFLARE-PAGES.md`（非 `main` 不自動部署、純文件提交不觸發正式站部署）。
 
 
 ## 2026-09-23 r182 修仙命格靈測 × 本機命測圖
@@ -1049,7 +1059,7 @@
 - 儲存：`public.owner_devices`（RLS 啟用、無 policy，僅 Edge Function service role）。撤銷是軟刪除，憑證 id 永遠不能重新註冊；最多 5 台有效裝置。
 - 新依賴：`@simplewebauthn/server` 13（僅 Vercel API 使用）。沒有新增 API 檔（Hobby 上限 12 個），Passkey 動作併入 `api/owner-session.js`。
 - Passkey 綁定在註冊時的網域；請在正式網域 `zhao-wu.com` 註冊，`*.vercel.app` 上註冊的 Passkey 不能在正式網域用。
-- 部署順序（不可顛倒）：① 套用 migration `20261022000000_owner_devices.sql` → ② 部署 Edge Function `zhaowu-owner-data` → ③ 合併本 PR 部署 Vercel。確認 `ZHAOWU_OWNER_BRIDGE_SECRET` 至少 32 字元。
+- 部署順序（不可顛倒）：① 套用 migration `20261022000000_owner_devices.sql` → ② 部署 Edge Function `zhaowu-owner-data` → ③ 合併本 PR 並經批准發布至正式站（依 `docs/CLOUDFLARE-PAGES.md`；原寫「部署 Vercel」為 *SUPERSEDED / HISTORICAL*）。確認 `ZHAOWU_OWNER_BRIDGE_SECRET` 至少 32 字元。
 - 測試：`owner-passkey`、`owner-devices-edge`、`owner-session-passkey-api`（虛擬驗證器跑完整註冊/登入/撤銷流程）。
 
 ## 2026-10-16 首頁四入口白話化 × 樹狀展開導覽 × 青玉小龍面板撤換
@@ -1078,9 +1088,8 @@
 - **不得當成原畫已發布。** `scripts/assemble-sudhana-art.mjs` 保留原本 hash 檢查，檔案齊全才可恢復公開；不生成 SVG、替代圖、不關閉其他文章的原畫品質驗收。
 - 不碰現有客戶報告、支付、登錄、Supabase、Storage、社群排程，也不建立第二個正式站。
 
-## 2026-10-30 金曜 r1｜HSTS includeSubDomains＋頁面不再回 `ACAO: *`
+## 2026-10-30 金曜 r1｜HSTS includeSubDomains＋頁面不再回 `ACAO: *`（Vercel 宿主敘述為 *HISTORICAL*；Cloudflare Pages 等價性 *UNVERIFIED*）
 
-- ACTIVE：`vercel.json` 全域 `/(.*)` 明確設 `Strict-Transport-Security: max-age=63072000; includeSubDomains`。**刻意不加 `preload`**：preload 清單難以撤回，需站主另行決定。取代 2026-09-29「平台既有 HSTS 不重複覆寫」一句。
-- ACTIVE：Vercel 對靜態檔預設回 `Access-Control-Allow-Origin: *` 且無法刪除，故以 `/((?!api/|sb/).*)` 覆寫為 `https://zhao-wu.com`。`/api/*` 自身不設 CORS；`/sb/*` 是 Supabase 代理，保持上游原樣，不在本項範圍。
-- 依據：程式內無跨來源讀取本站 HTML／靜態檔的使用者；`www` 與 `stone-zhaowu-official.vercel.app` 一律 308 到 `zhao-wu.com`。回歸：`scripts/security-headers.test.mjs`。
+- HISTORICAL / RETAINED IN `vercel.json`：`vercel.json` 全域 `/(.*)` 明確設 `Strict-Transport-Security: max-age=63072000; includeSubDomains`（刻意不加 `preload`），並以 `/((?!api/|sb/).*)` 將靜態檔與頁面的 `Access-Control-Allow-Origin` 覆寫為 `https://zhao-wu.com`。Cloudflare Pages 對應標頭定義於 `public/_headers`，但 `zhaowu-prod` 實機標頭／ACAO 行為目前仍為 **UNVERIFIED**。
+- 依據：程式內無跨來源讀取本站 HTML／靜態檔的使用者；舊 `stone-zhaowu-official.vercel.app` 仍於 `vercel.json` 保留 308 規則。回歸：`scripts/security-headers.test.mjs`。
 - 不改：CSP、登入、付款、資料庫、路由、多語系、排盤。

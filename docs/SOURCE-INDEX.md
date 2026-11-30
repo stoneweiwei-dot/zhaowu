@@ -49,12 +49,13 @@ For conflicting project behavior, use the precedence already defined in `AGENTS.
 - Freshness: read before agent implementation or handoff
 
 ### Production
-- Name: Vercel `stone-zhaowu-official`
-- Authority: PRIMARY — live runtime state
-- Scope: only active production host
+- Name: Cloudflare Pages `zhaowu-prod` (platform contract `docs/CLOUDFLARE-PAGES.md`, `ZW-CF-2026.11.29-v1.0`)
+- Authority: PRIMARY — live runtime state (canonical origin `https://zhao-wu.com/` is live on Cloudflare Pages; `zhaowu-prod` account cutover, Cron, `/sb/*` proxy, and security-header parity remain **UNVERIFIED**; legacy Vercel `stone-zhaowu-official` is *SUPERSEDED / HISTORICAL*)
+- Scope: designated single production platform and project
 - Location: https://zhao-wu.com/
 - Runtime release evidence: https://zhao-wu.com/release.json
-- Freshness: inspect only when runtime/live status is in scope; docs/governance-only work does not require production verification
+- Unique handoff board: https://github.com/stoneweiwei-dot/zhaowu/issues/1
+- Freshness: inspect only when runtime/live status is in scope; pure docs/governance-only commits must not trigger a production deploy and do not require production verification
 
 ### Data/Auth/Storage
 - Name: Supabase project `plgpxusmemnmzckbwtiv`

@@ -6,6 +6,8 @@
 > 
 > **最新 main HEAD（2026-11-19 經 list_commits 核對）：** `e11069a407b67a2eaf08346966bf961ea04f89e3` — feat(social): staged Sydney Buffer daily runner and guarded preflight (NOT ACTIVE) (#961)，2026-11-18T23:04:31Z。線上 zhao-wu.com/release.json 仍為 `e0593973`，builtAt 2026-11-18T22:25:12Z（2026-11-18 22:56 UTC 抓取，早於本次合併），主線已前進、線上尚未跟上。
 > 
+> **平台契約更新（2026-11-30，#1180）：** 單一平台契約現為 [docs/CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md)（版本 `ZW-CF-2026.11.29-v1.0`）：正式平台為 Cloudflare Pages、指定正式專案為 `zhaowu-prod`、canonical 網域為 `https://zhao-wu.com/`、程式唯一真值為 GitHub `main`、唯一交接板為 Issue #1。線上的 `zhao-wu.com` 已由 Cloudflare Pages 提供服務並追蹤 `main`（deploy 後 `release.json` 與 `main` 一致），但 CI 中 `Direct upload to zhaowu-prod` 因缺 Cloudflare API 憑證仍為 `SKIPPED`，且 `zhaowu-prod` 帳號切換、Cron、`/sb/*` 代理與安全標頭遷移皆為 **UNVERIFIED（未驗證）**。本文件內所有較舊的 Vercel Production SHA（例如 `943f79a1...`、`e0593973`）與「Vercel 為唯一正式主機」寫法均為 **HISTORICAL / SUPERSEDED（歷史紀錄，未驗證為現況）**；本次僅更新契約指標，不虛構新的正式站 SHA。
+>
 > **未重新驗證：** 本文件原有關於 Vercel Production SHA、Stripe 正式帳戶／付款連結／定價、Supabase 函式與 schema、entitlement 數量，以及 provider 401 等生產／付款事實，全部是「2026-10-07 時的寫法，未在 2026-11-19 重新驗證」，本草稿未將其改寫為現況，亦未重新斷言其為真。
 
 ## 2026-10-07 之後的主要變化 — 2026-11-19 摘要
@@ -127,8 +129,8 @@
 > 本節仍是 2026-10-07 時的寫法，未在 2026-11-19 重新驗證。
 
 - **MODE: LAUNCH / OPERATIONS.** 昭梧不再以「繼續開發直到沒有小問題」為目標；營運、收費、推廣與真實用戶回饋優先。
-- Current GitHub `main` may be ahead of Production by docs/governance-only commits. This is intentional when Vercel skips non-runtime changes; runtime freshness is judged against the latest runtime-affecting commit, not literal docs-only HEAD.
-- Vercel `stone-zhaowu-official` is serving runtime release `943f79a1ac0abc3a66dec85dd90a69fddcd8570b` as verified on 2026-10-07. Newer `main` commit `b79f9ab109c04b6c03a6a59b3f220fb55b33eb6e` is docs/reference-only and its Vercel deployment was intentionally canceled/skipped.
+- Current GitHub `main` may be ahead of Production by pure docs/governance commits. Pure governance/docs commits must not trigger a production deploy; runtime freshness is judged against the latest runtime-affecting commit, not literal docs-only HEAD.
+- *(HISTORICAL / SUPERSEDED — 2026-10-07 snapshot, unverified as current)* Vercel `stone-zhaowu-official` was recorded on 2026-10-07 as serving runtime release `943f79a1ac0abc3a66dec85dd90a69fddcd8570b` while `b79f9ab109c04b6c03a6a59b3f220fb55b33eb6e` was docs-only. Live `zhao-wu.com` now serves from Cloudflare Pages; do not treat this historical Vercel SHA as current production state.
 - Stripe live account is enabled for charges and payouts. Supabase `stripe-checkout` and `stripe-webhook` functions are ACTIVE and the `report_purchase_entitlements` schema is applied.
 - **PAYMENT LIVE PATH:** Stripe live account is enabled for charges/payouts. The public paid flow uses 13 live Stripe Payment Links under the 2026-10-19 fixed multi-currency pricing (manual `currency_options`, no live FX; USD/AUD/CNY chosen by browser locale/timezone, fallback USD): five standard single-system links (七政/西占/印度/一掌/生命靈數) at US$9.90 / A$14.90 / ¥68, BaZi and Zi Wei deep single-system links at US$16.90 / A$24.90 / ¥108, and six six-system bundle links (excluding BaZi) at US$26.90 / A$39.90 / ¥168. Superseded links (including the US$1.99/4.99/9.99 and US$19.99 generations) are inactive in Stripe and stay registered in the webhook only so already-opened or completed old payments still resolve; they are no longer sales entry points. Each link returns directly to the originating report route with `{CHECKOUT_SESSION_ID}`; `client_reference_id` carries only the browser access key. Stripe sends completed/async payment events to the Supabase `stripe-webhook`, which accepts only the private high-entropy endpoint token, known live Payment Link IDs, exact per-currency fixed amount (USD/AUD/CNY), and a valid access key before writing the server-only entitlement. The browser can only query entitlement state through `stripe-checkout`.
 - Pre-launch entitlement count was 0 paid / 0 pending / 0 failed, so there is no existing-customer migration problem. The new entitlement lookup endpoint was smoke-tested in Production Supabase and returns `200` without requiring a Stripe server API key. The first real paid order is the final operational proof of Stripe→webhook delivery, not a pre-launch blocker.
@@ -167,17 +169,18 @@ Launch triage follows `AGENTS.md`: P0 blocks revenue/core operation; P1 is batch
 - 該檢查目前由 `scripts/release-ledger.release.mjs` 承載，不得重新加入一般 build／engine 測試清單。
 
 
-## 1. 唯一 Production
+## 1. 唯一 Production（依 `docs/CLOUDFLARE-PAGES.md` `ZW-CF-2026.11.29-v1.0`）
 
 - GitHub：`stoneweiwei-dot/zhaowu`
 - Branch：`main`
+- Unique handoff board：[Issue #1](https://github.com/stoneweiwei-dot/zhaowu/issues/1)
 - current main：以 GitHub `main` 即時 SHA 為準；不得把文件內固定 SHA 當永久 CURRENT。
-- Hosting：Vercel
-- Project：`stone-zhaowu-official`
-- Production URL / canonical：`https://zhao-wu.com/`（`stone-zhaowu-official.vercel.app` 保留為同專案相容入口）
-- current Production：以 Vercel `stone-zhaowu-official` Production 即時 SHA 為準。
-- 發布前必須確認 Production SHA = current main SHA。
-- Vercel Git policy：只有 `main` 可觸發 Production；`deploymentEnabled` 以 `**: false + main: true` 覆蓋含 `/` 的分支名，`ignoreCommand` 再用 `VERCEL_GIT_COMMIT_REF != main` 作第二道硬擋；純 docs/Markdown／GitHub workflow 變更亦跳過。
+- Hosting：Cloudflare Pages（單一平台契約：[docs/CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md)，`ZW-CF-2026.11.29-v1.0`）
+- Designated project：`zhaowu-prod`（注意：帳號切換至 `zhaowu-prod`、Cron、`/sb/*` 代理與安全標頭遷移仍為 **UNVERIFIED**；CI 中的 `Direct upload to zhaowu-prod` 因未設 Cloudflare API 憑證仍為 `SKIPPED`）
+- Production URL / canonical：`https://zhao-wu.com/`（線上 `zhao-wu.com` 已由 Cloudflare Pages 提供服務並追蹤 `main`）
+- current Production：GitHub Actions 負責建置 prebuilt `dist/`，但正式發布／部署仍須另行批准，並以實際執行時 SHA、Cloudflare 部署狀態、`https://zhao-wu.com/release.json` 與真實站點行為共同驗證。
+- Docs-only rule：純治理／文件提交不得觸發正式站部署。
+- *(SUPERSEDED / HISTORICAL)* 舊規「Vercel `stone-zhaowu-official` 為唯一正式主機」（含 `stone-zhaowu-official.vercel.app` 與 `vercel.json` Git policy）已由 `docs/CLOUDFLARE-PAGES.md` 取代；`vercel.json`、`api/*.js` 與舊 Vercel 紀錄僅作相容、回滾與歷史依據保留，仍禁止從非 `main` 分支對舊 Vercel 專案觸發預覽／測試部署。
 - Netlify：archive only；不得作 Production／canonical／fallback truth。
 - AppDeploy／Sites／Floot／Dropbox：只可作開發、管理、資產或備份工具，不得成為訪客 runtime 必要依賴。
 
@@ -192,7 +195,7 @@ Launch triage follows `AGENTS.md`: P0 blocks revenue/core operation; P1 is batch
 **出生資料 → 四柱與基礎解釋 → 單一完整報告 → 可選追問**
 
 - 公開不存在路由使用昭梧雙語 404 引導頁，提供返回首頁與查看最新更新；Vite SPA fallback 仍由 TanStack Router 判定 client-side not found。
-- 公開回應由 Vercel 全域補上 `X-Content-Type-Options: nosniff` 與 `Referrer-Policy: strict-origin-when-cross-origin`；HSTS 為 `max-age=63072000; includeSubDomains`（不 preload），頁面與靜態檔的 `ACAO` 覆寫為 `https://zhao-wu.com`（2026-10-30 金曜 r1）。
+- 公開回應標頭歷史契約：2026-10-30 金曜 r1 在 `vercel.json` 設定 `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`Strict-Transport-Security: max-age=63072000; includeSubDomains`（不 preload）與頁面對應 `ACAO`（**HISTORICAL**）。Cloudflare Pages 的目標標頭與代理規則位於 `public/_headers` 與 `public/_redirects`，但其在 `zhaowu-prod` 的實際等價行為仍為 **UNVERIFIED**。
 
 - 紫微、七政、西占、印度古法、一掌經／前世今生、生命靈數六類專卷的基本盤與計算落位公開；盤後文字解讀按次付費（快速讀為免費迎新、不再出售；標準單盤 US$9.90／A$14.90／¥68；八字與紫微深度單盤 US$16.90／A$24.90／¥108；六盤全讀 US$26.90／A$39.90／¥168，不含八字），均一次性付款、不自動續費。依據 `docs/INSTRUCTION-REGISTRY.md` 2026-10-19「固定多幣別報告定價」與 `src/lib/report-access.ts`。
 - 天機雙盤／星宮等未納入六類公開產品的內部 routes 仍維持 owner-only。
@@ -317,7 +320,7 @@ r220 依站主最新明確指令（2026-09-29，見 `docs/INSTRUCTION-REGISTRY.m
 ## 10. 真正仍未完成
 
 ### P0
-- 每次 runtime 發布都必須確認 Vercel Production SHA = 該次 runtime main SHA；最新 exact SHA 與 deployment ID 以唯一交接板 Issue #1 為 live evidence，不在本文件硬鎖易過期 SHA。
+- 每次 runtime 發布都必須經另行批准並確認實際執行時 SHA、Cloudflare 部署狀態、`https://zhao-wu.com/release.json` 與真實站點行為一致；最新交接與狀態以唯一交接板 Issue #1 為準，不在本文件硬鎖易過期 SHA。（較早的 Vercel Production SHA 紀錄僅作歷史參考，未驗證為現況。）
 - 2026-10-06 站主已取消 GitHub required checks／branch protection 依賴；Deploy gate、Engine suite、iPhone Safari、Visual regression 不再是完成或發布條件，也不再要求代理默認查詢。需要時僅作手動診斷。
 - 站主登入後的 /account／/gallery 真實視覺驗收仍缺已驗證 owner session；r197 已完成 source contract、HTTP、CI 與 Production exact-SHA 證據，不得把「缺憑證的人工視覺」冒充已跑。
 - Supabase release_history 已寫入 r197／197，source commit = 9fd7c6e6d72925b385ed05e8cd803e92f871033a，verification = READY_MAIN_SHA_MATCH。
@@ -330,7 +333,7 @@ r220 依站主最新明確指令（2026-09-29，見 `docs/INSTRUCTION-REGISTRY.m
 
 ### P1 / Backlog
 - STO-14 可選命誥圖真 provider 維持 Backlog；未重啟前不得消耗 provider 額度。
-- 自訂子域名只有在站主重新指定並完成 DNS/SSL 後才取代 Vercel URL；目前 canonical 不變。
+- 自訂子域名只有在站主重新指定並完成 DNS/SSL 後才取代現行 `https://zhao-wu.com/` canonical；目前 canonical 不變。
 
 ## 11. Done Gate
 
@@ -339,7 +342,7 @@ r220 依站主最新明確指令（2026-09-29，見 `docs/INSTRUCTION-REGISTRY.m
 完成判定改以目前實際產品狀態為主：
 
 1. current `main` 已包含要求的變更；
-2. 需要正式發布時，Vercel Production 已到目標 main SHA；
+2. 需要正式發布時，已經批准的 Cloudflare Pages Production 部署完成，且執行時 SHA、`https://zhao-wu.com/release.json` 與真實站點行為已驗證（純文件／治理提交不觸發正式發布）；
 3. 使用者實際回報的核心路徑沒有已知阻斷問題；
 4. 沒有尚未處理且與本次要求直接相關的已知回歸。
 

@@ -36,9 +36,11 @@
 This file is the highest repository-level execution protocol for all work on **ZHAOWU / 昭梧**.
 
 Repository: `stoneweiwei-dot/zhaowu`
-Production project: Vercel `stone-zhaowu-official`
-Production URL: `https://zhao-wu.com/` (Vercel alias: `https://stone-zhaowu-official.vercel.app/`)
-Database/Auth/Storage: Supabase `plgpxusmemnmzckbwtiv`
+Platform contract: `docs/CLOUDFLARE-PAGES.md` (`ZW-CF-2026.11.29-v1.0`)
+Production platform: Cloudflare Pages (designated project: `zhaowu-prod`; cutover/account settings unverified)
+Production URL: `https://zhao-wu.com/` (legacy Vercel alias `https://stone-zhaowu-official.vercel.app/` retained as historical/rollback compatibility only)
+Unique handoff board: [Issue #1](https://github.com/stoneweiwei-dot/zhaowu/issues/1)
+Database/Auth/Storage: Supabase `plgpxusmemnmzckbwtiv` (see `docs/STANDBY-BACKUP-PLAN.md` for 2026-11-06 incident notes)
 Primary branch: `main`
 Cost posture: **A$0/month target unless the owner explicitly approves paid infrastructure**
 
@@ -72,7 +74,7 @@ Classify new findings before doing work:
 
 ### C. Runtime truth versus docs-only main
 
-Vercel Production must match the latest **runtime-affecting** commit intended for release. A docs/governance-only commit that is deliberately skipped by Vercel does **not** make the current Production stale or incomplete.
+Cloudflare Pages Production must match the latest **runtime-affecting** commit intended for release. Pure governance/docs commits must not trigger a production deploy and do **not** make the current Production stale or incomplete.
 
 Do not require `Production SHA == literal current main SHA` when the only newer commits are docs/governance/workflow references that do not change the built runtime. In that case, report both:
 - current main SHA;
@@ -102,23 +104,23 @@ This is the owner's newest explicit infrastructure instruction and has **highest
 - When any platform reports a quota/limit, the first response must be: **measure actual usage → identify waste → stop redundant triggers → deduplicate/clean safe waste → wait for free-tier reset where appropriate → only then report a genuine external blocker**.
 - "Upgrade", "add credits", "buy Pro" or "move to another paid host" is never the default fix for a quota caused by development churn.
 
-### B. One production path only
+### B. One production path only (Cloudflare Pages contract `ZW-CF-2026.11.29-v1.0`)
 
-- GitHub `stoneweiwei-dot/zhaowu` branch `main` is the only source of truth.
-- Vercel project `stone-zhaowu-official` is the **only active production host**.
-- Canonical production origin is `https://zhao-wu.com/`, explicitly assigned by the owner on 2026-10-17. Keep `stone-zhaowu-official.vercel.app` as a compatible alias on the same sole Vercel Production project.
-- Netlify `archive-stone-zhaowu-official`, Replit, Sites, AppDeploy, Lovable, Floot, Cloudflare or any other platform may be used only as development/reference tooling when needed. They must not become a second production source, canonical URL, auth callback origin or runtime dependency unless the owner explicitly changes this rule.
-- Older Netlify-as-production wording in docs/issues/chats is **superseded** and must not be revived.
+- GitHub `stoneweiwei-dot/zhaowu` branch `main` is the only source-code truth; [Issue #1](https://github.com/stoneweiwei-dot/zhaowu/issues/1) is the unique handoff board.
+- **Production platform:** Cloudflare Pages, governed by `docs/CLOUDFLARE-PAGES.md` (`ZW-CF-2026.11.29-v1.0`), with designated production project `zhaowu-prod` and canonical origin `https://zhao-wu.com/` (live `zhao-wu.com` is already served from Cloudflare Pages and tracks `main`; account cutover to `zhaowu-prod`, Cron, `/sb/*` proxy, and security-header parity remain **UNVERIFIED** — see `docs/CLOUDFLARE-PAGES.md`).
+- **SUPERSEDED / HISTORICAL:** The 2026-09-20 rule naming Vercel `stone-zhaowu-official` as the sole active production host (and relegating Cloudflare to dev-only tooling) is **SUPERSEDED** by `docs/CLOUDFLARE-PAGES.md`. Retain `vercel.json`, `api/*.js`, and `stone-zhaowu-official.vercel.app` references only for Pages Function reuse, rollback compatibility, and historical auditability.
+- Netlify `archive-stone-zhaowu-official`, Replit, Sites, AppDeploy, Lovable, Floot, or any other platform must not become a second production source, canonical URL, auth callback origin, or runtime dependency unless the owner explicitly changes this rule.
+- Older Netlify-as-production and Vercel-only-production wording in docs/issues/chats is **SUPERSEDED / HISTORICAL** and must not be revived.
 
 ### C. Deployment budget: release once, do not deploy to test
 
-- **No automatic Vercel preview deployment is allowed for tool branches, Codex branches, fix branches, docs-only branches or exploratory work.**
-- Branches may exist in GitHub, but they must be tested with local/GitHub CI first and must not be used as a way to consume Vercel deployment quota.
-- Batch compatible work. The normal release path is: **edit/test off-production → merge one vetted batch to `main` → one production deployment → verify production**.
-- Never use repeated Vercel deployments as a debugging loop when the same failure can be found by source inspection, unit tests, typecheck, build or GitHub CI.
-- Documentation/governance-only edits should not trigger production builds where platform configuration can safely exclude them.
-- A cancelled/ignored Vercel deployment is still treated as quota consumption for project governance purposes; agents must prevent the trigger rather than intentionally creating a cancelled deployment.
-- Do not create another Vercel project to evade limits.
+- **No automatic preview or production deployment is allowed for tool branches, Codex branches, fix branches, docs-only branches, or exploratory work.**
+- GitHub Actions builds a prebuilt `dist/` artifact; publishing/deploying to `zhaowu-prod` still requires separate owner approval and must be verified against the runtime commit SHA, the Cloudflare deployment, `https://zhao-wu.com/release.json`, and real site behaviour.
+- Branches may exist in GitHub, but they must be tested with local/GitHub CI first and must not be used to consume Pages or legacy Vercel build/deploy quota.
+- Batch compatible work. The normal release path is: **edit/test off-production → merge one vetted batch to `main` → owner-approved production deployment → verify production**.
+- Never use repeated production deployments as a debugging loop when the same failure can be found by source inspection, unit tests, typecheck, build, or GitHub CI.
+- Pure governance/documentation commits must not trigger a production deploy.
+- Do not create another Cloudflare Pages or Vercel project to evade limits, and keep legacy Vercel non-`main` deploys disabled.
 
 ### D. Supabase current paid-plan operating envelope (2026-09-24 owner supersession)
 
@@ -317,7 +319,7 @@ Owner supersession — 2026-10-06:
 - Do not automatically wait for, inspect, rerun or report these checks unless the owner explicitly asks for that specific diagnostic.
 - A red, yellow, skipped or absent GitHub check by itself does **not** mean the requested work is incomplete.
 - The repository workflow is manual-only. Routine pull requests and pushes must not trigger these diagnostic suites.
-- Source inspection, targeted local reasoning, current `main`, and actual Vercel Production state are the default evidence for routine work.
+- Source inspection, targeted local reasoning, current `main`, and actual Cloudflare Pages Production state (`https://zhao-wu.com/release.json` and real site checks) are the default evidence for routine work.
 - Tests/build may still be run manually when they are directly useful for debugging a concrete defect or when the owner explicitly requests them.
 
 Do not reintroduce branch-protection or required-check assumptions without a newer explicit owner instruction.
@@ -348,16 +350,17 @@ Check the real production path(s) involved in the task. For UI tasks, verify at 
 
 ## 10. ZERO-COST DEPLOYMENT BUDGET
 
-All older numeric Vercel project-side deployment budgets, including **40 / 44 / 50 / 80 per day**, are superseded.
+All older numeric Vercel project-side deployment budgets, including **40 / 44 / 50 / 80 per day**, are **SUPERSEDED / HISTORICAL**.
 
-The active rule is not "use up to N deployments". The active rule is:
+Under the Cloudflare Pages platform contract (`docs/CLOUDFLARE-PAGES.md`, `ZW-CF-2026.11.29-v1.0`), the active rule is not "use up to N deployments". The active rule is:
 
-- **development/test deployments to Vercel: 0 by default**;
-- **preview deployments from non-main branches: 0**;
-- **production deployments: one per vetted release batch whenever possible**;
+- **unapproved development/test deployments to production or preview: 0 by default**;
+- **automatic preview deployments from non-main branches: 0** (only explicit `workflow_dispatch` with a non-`main` `preview_branch` when needed);
+- **pure governance/docs commits: 0 production deploys**;
+- **production deployments: one per vetted, owner-approved release batch whenever possible**;
 - emergency redeployment is allowed only to restore a broken production path, not to iterate on cosmetics;
 - a quota warning never authorizes a new host/project or paid plan;
-- if Vercel quota is near exhaustion, stop deployment churn, continue source/CI work, and preserve the remaining quota for a verified production release or emergency fix.
+- if free-tier build/deploy quota is near exhaustion, stop deployment churn, continue source/CI work (prebuilt `dist/` via GitHub Actions), and preserve remaining quota for a verified production release or emergency fix.
 
 The objective is reliable production under the free tier, not maximizing the daily quota.
 
@@ -425,7 +428,7 @@ The release ledger is maintained for formal production releases. Ordinary featur
 - A normal feature PR is not required to bump `src/lib/site-stats.ts`, change `updateNumber`, update `lib/zhaowu-verification.js`, or create a numbered change report before merge. Concurrent work must not compete for the next release number.
 - The strict release ledger check runs only from a `v*` or `release-*` tag, or by manually dispatching the release-ledger workflow on `main`.
 - Before a formal release, the declared version and `updateNumber` must agree, `lib/zhaowu-verification.js` must match, and a corresponding `docs/change-reports/` report must exist with scope, rationale, verification and rollback notes. The release test derives version values from `src/lib/site-stats.ts`; it must not hardcode a moving release number.
-- After the matching Vercel Production deployment is verified, record the formal release in Supabase `public.release_history`. Keep existing rows; include source commit, PR, deployment ID and verification evidence in the existing `notes` JSON where available. No schema change is implied by this rule.
+- After the matching Cloudflare Pages Production deployment (runtime SHA, Cloudflare deployment, `https://zhao-wu.com/release.json`, and real site behaviour) is verified, record the formal release in Supabase `public.release_history`. Keep existing rows; include source commit, PR, deployment ID and verification evidence in the existing `notes` JSON where available. No schema change is implied by this rule.
 - The release ledger is the audit trail for formal releases. Its numbering is not derived from Git commit count and must not be used as a daily merge gate.
 
 ## 15. CANONICAL METAPHYSICS DEFAULT

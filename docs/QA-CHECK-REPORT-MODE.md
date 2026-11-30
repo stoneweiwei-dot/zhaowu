@@ -28,8 +28,8 @@ Owner preference recorded: 2026-09-07 AEST
 
 ## 平台邊界
 
-- 唯一正式 Production：Vercel `stone-zhaowu-official`。
+- 單一平台契約：`docs/CLOUDFLARE-PAGES.md`（`ZW-CF-2026.11.29-v1.0`）：正式平台為 Cloudflare Pages、指定正式專案為 `zhaowu-prod`（cutover／Cron／proxy／headers 目前 **UNVERIFIED**）、規範網址 `https://zhao-wu.com/`、唯一交接板 Issue #1；原 Vercel `stone-zhaowu-official` 為 *SUPERSEDED / HISTORICAL*。
 - GitHub `stoneweiwei-dot/zhaowu` 的 `main` 是唯一正式程式主線。
 - Supabase 是正式資料／Auth／Storage 後端，非必要不得改 schema 或資料。
 - Netlify 與 Lovable 只作 archive / standby / 輔助，不得變成第二正式 Production。
-- 每次修復先判斷是否需要部署；能在 branch / PR 驗證的先不要無故觸發 Production build。
+- 每次修復先判斷是否需要部署；純文件／治理提交不得觸發正式站部署；能在 branch / PR 驗證的先不要無故觸發預覽或正式部署。
