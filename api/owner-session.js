@@ -28,6 +28,7 @@ import {
 import { metaAccountStoreRequest } from "../lib/meta-account-store.js";
 import { runAutopublish } from "../lib/social-scheduler.js";
 import { handleAutopublishAction } from "../lib/social-owner-actions.js";
+import { socialQueueConfigured } from "../lib/social-queue-client.js";
 import { timingSafeEqual } from "node:crypto";
 import { handleThreadsMetaCallback } from "../lib/threads-meta-callback.js";
 
@@ -213,6 +214,7 @@ export default async function handler(req, res) {
       if (queryValue(req, "view") === "site-skin") return handleOwnerData(req, res);
       if (queryValue(req, "action") === "cron.autopublish") {
         if (!requestIsAuthorizedCron(req)) return json(res, 401, { ok: false, error: "CRON_UNAUTHORIZED" });
+        if (!socialQueueConfigured(process.env)) return json(res, 503, { ok: false, error: "SOCIAL_QUEUE_NOT_CONFIGURED" });
         try {
           const result = await runAutopublish({ env: process.env, fetchImpl: fetch });
           return json(res, 200, { ok: true, result: { ran: result.ran, reason: result.reason, status: result.status } });
