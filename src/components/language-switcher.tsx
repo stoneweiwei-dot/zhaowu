@@ -38,6 +38,8 @@ export function LanguageSwitcher<T extends string>({
 
   const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const active = options[activeIndex] ?? options[0];
+  const toggleText = value === "zh-Hant" || value === "en" ? "中 / EN" : (active?.label ?? "");
+  const toggleAriaLabel = `${toggleText} · ${label}: ${active?.aria ?? ""}`;
 
   useEffect(() => {
     if (!open) return;
@@ -112,11 +114,11 @@ export function LanguageSwitcher<T extends string>({
         className="zw-langpick__toggle"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${label}: ${active?.aria ?? ""}`}
+        aria-label={toggleAriaLabel}
         onClick={() => setOpen((current) => !current)}
       >
         <BrandIcon name="language" />
-        <span>{value === "zh-Hant" || value === "en" ? "中 / EN" : active?.label}</span>
+        <span>{toggleText}</span>
       </button>
       <div id={listId} className="zw-langpick__track" role="radiogroup" aria-label={label} hidden={!open}>
         {options.map((option, index) => {

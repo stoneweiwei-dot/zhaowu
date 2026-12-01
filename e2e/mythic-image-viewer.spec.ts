@@ -67,3 +67,36 @@ test('a failed original image leaves an accessible way back', async ({ page }) =
   await expect(dialog).toBeHidden();
   await expect(link).toBeFocused();
 });
+
+test('Tab and Shift+Tab stay trapped inside the open image viewer', async ({ page }) => {
+  await page.goto('/mythic-atlas#guaili-zodiac');
+  const section = page.locator('#guaili-zodiac');
+  await section.locator('summary').first().click();
+  const link = section.locator('a[href^="/mythic-atlas/zodiac/"]').first();
+  await link.click();
+
+  const dialog = page.locator('dialog.hq-image-viewer[open]');
+  await expect(dialog).toBeVisible();
+  const close = dialog.locator('.hq-image-viewer-close');
+  const original = dialog.locator('.hq-image-viewer-original');
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(original).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(original).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+
+  const insideDialog = await dialog.evaluate((node) => node.contains(document.activeElement));
+  expect(insideDialog).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(link).toBeFocused();
+});

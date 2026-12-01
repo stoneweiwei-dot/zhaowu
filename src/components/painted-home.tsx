@@ -9,6 +9,7 @@ import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
 import { HomeTree } from '@/components/home-tree';
+import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { AnalysisForm } from '@/components/analysis-form';
@@ -75,7 +76,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     <div className="zw-stage" aria-hidden="true" /><div className="zw-veil" aria-hidden="true" />
     <div className="wl-scroll">
       <header className="wl-mast">
-        <Link className="wl-brand" to="/" aria-label="昭梧 ZHAOWU"><b aria-hidden="true">昭梧</b>昭 梧</Link>
+        <Link className="wl-brand" to="/" aria-label="昭 梧 ZHAOWU"><b aria-hidden="true">昭梧</b>昭 梧</Link>
         <details className="wl-menu">
           <summary aria-label={t('網站選單','网站菜单','Site menu')}><HomeLineIcon name="menu" /></summary>
           <nav aria-label={t('主要導覽','主要导航','Main navigation')}>
@@ -109,7 +110,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
           ['#spirit-slip', t('靈籤','灵签','Spirit slip'), t('展讀今日籤文','展读今日签文','Read today’s verse'), t('留一念自省','留一念自省','Take time to reflect'), '/today/spirit-slip-song-mineral-v1.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
-          <img className="wl-tile-art" src={image} loading="lazy" alt="" aria-hidden="true" />
+          <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
           <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>

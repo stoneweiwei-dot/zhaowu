@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 
 test("index.html ships a non-JS readable summary inside #root", async () => {
   const html = await read("index.html");
-  const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/main><\/div>/);
+  const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/main>\s*<\/div>/);
   assert.ok(rootMatch, "root must wrap a static <main> summary");
   const summary = rootMatch[1];
   assert.match(summary, /<h1>昭梧｜昭於未見，梧於有歸<\/h1>/);
@@ -16,18 +16,26 @@ test("index.html ships a non-JS readable summary inside #root", async () => {
   assert.match(summary, /href="\/knowledge"/);
 });
 
-test("static summary is visually hidden but not display:none", async () => {
+test("static summary is hidden immediately for JS-capable browsers while staying visible without JS", async () => {
   const html = await read("index.html");
+  assert.match(
+    html,
+    /<head>\s*<meta charset="UTF-8"\s*\/>\s*<script>[^<]*classList\.add\(['"]js['"]\)/,
+    "head must synchronously mark html.js before styles and body paint",
+  );
+  assert.match(html, /html\.js\s+\.zw-static-shell\s*\{\s*display:\s*none;\s*\}/);
   const tag = html.match(/<main class="zw-static-shell"[^>]*>/)?.[0] ?? "";
-  assert.match(tag, /clip:rect\(0,0,0,0\)/);
+  assert.ok(tag, "static <main> shell tag must exist");
   assert.doesNotMatch(tag, /display:\s*none/);
+  assert.doesNotMatch(tag, /\bhidden\b/);
+  assert.doesNotMatch(html, /(?:^|[,{]\s*)\.zw-static-shell\s*\{[^}]*display:\s*none/m);
 });
 
 test("public/llms.txt exists and is plain text with canonical origin", async () => {
   const txt = await read("public/llms.txt");
   assert.match(txt, /^# 昭梧/);
-  assert.match(txt, /https:\/\/stone-zhaowu-official\.vercel\.app\//);
-  assert.match(txt, /## 常見問題/);
+  assert.match(txt, /https:\/\/zhao-wu\.com\//);
+  assert.match(txt, /## 核心功能/);
 });
 
 test("createRoot is still used (no hydration of the static summary)", async () => {
