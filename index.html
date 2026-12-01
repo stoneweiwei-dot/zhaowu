@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
+    <script>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#fffaf0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -102,6 +103,7 @@
       #root:empty, .zw-static-shell {
         max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 4rem;
       }
+      html.js .zw-static-shell { display: none; }
 
       /* Plain paragraph and anchors stay discoverable when Reader/translation strips <nav>. */
       .zw-static-reader-access { margin: 0 0 1rem; font-size: .91rem !important; line-height: 1.85; }

@@ -1,6 +1,31 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 import "./-mythic-image-viewer.css";
+
+function trapDialogTab(event: ReactKeyboardEvent<HTMLDialogElement>) {
+  if (event.key !== "Tab") return;
+  const focusables = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
+  if (focusables.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+  if (event.shiftKey) {
+    if (!active || active === first || !focusables.includes(active)) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (!active || active === last || !focusables.includes(active)) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 /** Keep the original link usable without JavaScript; enhance it with an in-page viewer. */
 export function MythicImageViewer({ src, label, locale, children, className }: {
@@ -19,7 +44,7 @@ export function MythicImageViewer({ src, label, locale, children, className }: {
       setOpen(true);
       dialog.current.showModal();
     }}>{children}</a>
-    <dialog ref={dialog} className="hq-image-viewer" aria-label={label} onClose={() => {
+    <dialog ref={dialog} className="hq-image-viewer" aria-label={label} onKeyDown={trapDialogTab} onClose={() => {
       setOpen(false);
       trigger.current?.focus({ preventScroll: true });
     }} onClick={(event) => {

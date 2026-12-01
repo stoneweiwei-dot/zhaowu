@@ -1,4 +1,5 @@
 import { HomeLineIcon } from "./home-line-icon";
+import { homeImageDimensions } from "@/lib/home-image-sizes";
 import { useState } from 'react';
 
 type HomeSubview = 'form' | 'today' | 'quiz' | 'notes';
@@ -145,7 +146,7 @@ function Leaf({ leaf, onOpen, textOnly = false }: { leaf: TreeLeaf; textOnly?: b
   const isChartAction = leaf.kind === 'action' && leaf.section === 'form';
   const className = leaf.thumb ? 'ph-tree-tile' : isChartAction ? 'ph-tree-tile-cta' : 'ph-tree-leaf';
   const body = <>
-    {!textOnly && leaf.thumb && <img src={leaf.thumb} alt={leaf.kind === 'link' ? leaf.alt ?? '' : ''} loading="lazy" />}
+    {!textOnly && leaf.thumb && <img src={leaf.thumb} {...homeImageDimensions(leaf.thumb)} alt={leaf.kind === 'link' ? leaf.alt ?? '' : ''} loading="lazy" />}
     <span><strong>{leaf.title}</strong><small>{leaf.hint}</small></span>
     {!leaf.thumb && <i aria-hidden><HomeLineIcon name="next" /></i>}
   </>;
@@ -162,7 +163,7 @@ function Branch({ branch, initiallyOpen, onOpen }: { branch: TreeBranch; initial
   const id = `ph-tree-branch-${branch.id}`;
   return <li className="ph-tree-branch" data-open={open}>
     <button type="button" className="ph-tree-branch-tile" aria-expanded={open} aria-controls={id} onClick={() => setOpen(v => !v)}>
-      {branch.thumb && <img src={branch.thumb} alt="" loading="lazy" />}
+      {branch.thumb && <img src={branch.thumb} {...homeImageDimensions(branch.thumb)} alt="" loading="lazy" />}
       <span><strong>{branch.title}</strong><small>{branch.hint}</small></span><i aria-hidden><HomeLineIcon name={open ? "minus" : "plus"} /></i>
     </button>
     <ul id={id} className="ph-tree-tiles" hidden={!open}>{branch.children.map(leaf =>
@@ -180,7 +181,7 @@ export function HomeTree({ t, onOpen }: { t: T; onOpen: (s: HomeSubview) => void
       {daily?.children.map(leaf => <Leaf textOnly key={leaf.kind === 'link' ? leaf.href : leaf.section} leaf={leaf} onOpen={onOpen} />)}
     </div>
     <details className="zw-study">
-      <summary><img src="/theme-skins/verdant-mist-art.webp" alt="" />
+      <summary><img src="/theme-skins/verdant-mist-art.webp" {...homeImageDimensions("/theme-skins/verdant-mist-art.webp")} alt="" />
         <span><strong>{t('梧下文房', '梧下文房', 'The Wutong Study')}</strong>
           <small>{t('命盤、五行、測驗與文章', '命盘、五行、测验与文章', 'Charts, elements, quizzes and readings')}</small></span>
         <i aria-hidden className="wl-study-toggle"><HomeLineIcon name="plus" /><HomeLineIcon name="minus" /></i>
