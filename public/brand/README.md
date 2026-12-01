@@ -15,7 +15,7 @@
 
 所有 SVG 內文字均已轉為純向量 **outline `<path>`**，SVG 檔案本身**不依賴任何外掛字型或 `<text>` 元素**：
 
-- **中文主字「昭梧」**：`Noto Serif TC`（Variable Font `wght: 520 / 550`）— **SIL Open Font License 1.1**
+- **中文主字「昭梧」**：`LXGW WenKai TC`（霞鶩文楷 TC，`LXGWWenKaiTC-Medium.ttf` v1.530，直排單章與橫式主標／印章內字皆已轉為向量 outline `<path>`）— **SIL Open Font License 1.1**
 - **英文「ZHAOWU」與朱紅白文小印「昭梧」**：`Noto Sans TC`（Variable Font `wght: 480 / 620`）— **SIL Open Font License 1.1**
 
 ## 檔案與用途一覽
