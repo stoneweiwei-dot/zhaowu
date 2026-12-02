@@ -15,6 +15,22 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-03-image-weight-optimization",
+    date: "2026-12-03",
+    zhHant: {
+      title: "知識區與八景宮大圖輕量化",
+      summary: "將超過 500 KB 的文章資訊圖與八景宮畫作無損觀感壓縮為 300 KB 以內的 WebP，提升行動裝置載入速度。",
+    },
+    zhHans: {
+      title: "知识区与八景宫大图轻量化",
+      summary: "将超过 500 KB 的文章信息图与八景宫画作无损观感压缩为 300 KB 以内的 WebP，提升移动设备加载速度。",
+    },
+    en: {
+      title: "Article and Bajinggong image weight optimization",
+      summary: "Recompressed oversized (>500 KB) article infographics and Bajinggong artworks to <=300 KB WebP to speed up mobile loading.",
+    },
+  },
+  {
     id: "2026-12-03-full-qa-fixes",
     date: "2026-12-03",
     zhHant: {

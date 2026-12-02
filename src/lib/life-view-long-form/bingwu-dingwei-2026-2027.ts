@@ -22,7 +22,7 @@ export const BINGWU_DINGWEI_ARTICLES: LifeViewArticle[] = [
     },
     "illustrations": [
       {
-        "src": "/articles/bingwu-2026-stone-original.png",
+        "src": "/articles/bingwu-2026-stone-original.webp",
         "afterParagraph": 2,
         "display": "wide",
         "alt": {
@@ -53,7 +53,7 @@ export const BINGWU_DINGWEI_ARTICLES: LifeViewArticle[] = [
     },
     "illustrations": [
       {
-        "src": "/articles/dingwei-2027-stone-original.png",
+        "src": "/articles/dingwei-2027-stone-original.webp",
         "afterParagraph": 2,
         "display": "wide",
         "alt": {
