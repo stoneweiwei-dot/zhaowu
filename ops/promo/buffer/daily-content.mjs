@@ -28,7 +28,7 @@ export function dailyDraft(date, bank = SOCIAL_CONTENT_BANK) {
     topic: entry.key,
     captions: {
       facebook: text,
-      instagram: text,
+      instagram: bankPostText(entry, { channel: "instagram" }),
       threads: text,
     },
     image_url: "",

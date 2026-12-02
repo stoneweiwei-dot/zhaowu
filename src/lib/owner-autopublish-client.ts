@@ -15,7 +15,7 @@ export type QueueItem = {
   channels: QueueChannel[];
   not_before: string | null;
   slot_date: string | null;
-  results: Record<string, { ok?: boolean | null; manual?: boolean; code?: string; message?: string; accounts?: Array<{ username: string; ok: boolean; message?: string }> }>;
+  results: Record<string, { ok?: boolean | null; manual?: boolean; caption?: string; code?: string; message?: string; accounts?: Array<{ username: string; ok: boolean; message?: string }> }>;
   attempts: number;
   last_error: string | null;
   published_at: string | null;
