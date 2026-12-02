@@ -3021,12 +3021,12 @@ html[data-zw-theme="night"] .zhaowu-chart-trust-details details > a {
   border-radius: 28px !important;
   padding: 20px 20px 17px !important;
   background:
-    linear-gradient(180deg, rgba(252, 248, 237, .78), rgba(241, 229, 207, .88)) !important;
+    linear-gradient(180deg, rgba(252, 248, 237, .58), rgba(241, 229, 207, .64)) !important;
   box-shadow:
-    0 28px 80px rgba(4, 12, 9, .28),
-    inset 0 1px 0 rgba(255, 255, 255, .72) !important;
-  backdrop-filter: blur(24px) saturate(.86) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(.86) !important;
+    0 18px 48px rgba(4, 12, 9, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .64) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
   animation: zw-login-cinematic-sheet .58s cubic-bezier(.22,1,.36,1) both !important;
 }
 
@@ -3147,8 +3147,8 @@ html[data-zw-theme="night"] .zhaowu-chart-trust-details details > a {
 
 html[data-zw-theme="night"] .zhaowu-login-shell .stone-login-screen[data-login-surface="cinematic-r183"] .stone-login-sheet {
   border-color: rgba(212, 176, 116, .34) !important;
-  background: linear-gradient(180deg, rgba(12, 34, 28, .74), rgba(9, 27, 22, .86)) !important;
-  box-shadow: 0 30px 84px rgba(0,0,0,.34), inset 0 1px 0 rgba(232, 206, 158, .12) !important;
+  background: linear-gradient(180deg, rgba(12, 34, 28, .58), rgba(9, 27, 22, .66)) !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.24), inset 0 1px 0 rgba(232, 206, 158, .12) !important;
 }
 
 html[data-zw-theme="night"] .zhaowu-login-shell .stone-login-screen[data-login-surface="cinematic-r183"] :is(.stone-login-title,.stone-login-brand-name,.stone-login-form label > span,.stone-login-footer) {
@@ -8571,12 +8571,18 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   border: 1px solid rgba(168, 128, 68, .32) !important;
   border-radius: 20px !important;
   padding: 21px 20px 17px !important;
-  color: #39332b !important;
-  background: rgba(255, 250, 239, .84) !important;
-  box-shadow: 0 18px 54px rgba(62, 49, 31, .13) !important;
-  backdrop-filter: blur(11px) saturate(.90) !important;
-  -webkit-backdrop-filter: blur(11px) saturate(.90) !important;
+  box-shadow: 0 12px 36px rgba(62, 49, 31, .10) !important;
   animation: none !important;
+}
+
+html:not([data-zw-theme="night"]) .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-sheet {
+  color: #39332b !important;
+}
+
+html:not([data-zws]):not([data-zw-theme="night"]) .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-sheet {
+  background: color-mix(in srgb, #fffaef 58%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-sheet::before {
@@ -8590,14 +8596,20 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
 }
 
 .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-kicker {
-  color: #8c683e !important;
   font-size: 12px !important;
   letter-spacing: .12em !important;
 }
 
+html:not([data-zw-theme="night"]) .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-kicker {
+  color: #8c683e !important;
+}
+
 .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-title {
-  color: #2f2a24 !important;
   font-size: clamp(1.7rem, 7vw, 2.15rem) !important;
+}
+
+html:not([data-zw-theme="night"]) .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-title {
+  color: #2f2a24 !important;
 }
 
 .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-form input {
@@ -8620,8 +8632,11 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
 }
 
 .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-footer {
-  color: #74695c !important;
   border-top-color: rgba(116, 91, 56, .13) !important;
+}
+
+html:not([data-zw-theme="night"]) .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-footer {
+  color: #74695c !important;
 }
 
 /* On login the two tools sit at the upper-right edge, leaving the form untouched. */
@@ -9926,13 +9941,15 @@ html body .zhaowu-site-utility-panel-head > button {
   border-radius: 7px !important;
 }
 
-/* Login is a paper leaf set into the landscape, not a glass modal. */
+/* Login sits as a frosted-glass panel over the landscape backdrop. */
 html body .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-sheet {
   border-radius: 10px !important;
-  background: rgba(255, 250, 239, .965) !important;
-  box-shadow: 0 10px 32px rgba(62, 49, 31, .10) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 10px 28px rgba(62, 49, 31, .08) !important;
+}
+html:not([data-zws]):not([data-zw-theme="night"]) body .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] .stone-login-sheet {
+  background: color-mix(in srgb, #fffaef 58%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 html body .zhaowu-login-shell .stone-login-screen[data-login-surface="song-landing-r224"] :is(
