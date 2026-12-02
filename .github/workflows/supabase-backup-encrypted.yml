@@ -1,0 +1,164 @@
+# Supabase 加密完整備份 → Stone 私人 Dropbox（zhaowu-core）
+#
+# 用途：每日排程（約雪梨時間 03:17）與手動 workflow_dispatch 執行完整資料庫傾印
+# （含 schema、資料與 auth 等所有 schema），透過 gzip 壓縮並以 age 公鑰串流加密後，
+# 直接上傳至 Stone 私人 Dropbox `/Zhaowu-Backup/encrypted/`。
+#
+# 為何必須加密且只存私人 Dropbox：
+#   本倉庫為 PUBLIC，任何 GitHub Actions artifact 都可被公開下載；因此含使用者與
+#   PII 的完整資料庫備份絕不可作為 Actions artifact 上傳，也不可將明文 SQL 落地
+#   或寫入 log，僅能以 age 加密後直送私人 Dropbox。
+#
+# 所需 GitHub Actions Secrets（僅列名稱，由 Stone 本機建立，絕不寫入倉庫）：
+#   SUPABASE_DB_PASSWORD   — zhaowu-core 資料庫密碼
+#   SUPABASE_PROJECT_REF   — zhaowu-core 專案代號
+#   BACKUP_AGE_RECIPIENT   — age 公鑰（age1...，由 Stone 以 age-keygen 建立）
+#   DROPBOX_APP_KEY        — Dropbox App Key（具備 files.content.write 權限）
+#   DROPBOX_APP_SECRET     — Dropbox App Secret
+#   DROPBOX_REFRESH_TOKEN  — Dropbox OAuth refresh token
+#
+# 還原指令（age 私鑰僅由 Stone 保管，絕不放進 GitHub）：
+#   age -d -i <Stone 私鑰檔> file.sql.gz.age | gunzip | psql "$TARGET_DATABASE_URL"
+
+name: Supabase encrypted full backup → private Dropbox
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 16 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-encrypted-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Preflight (fail closed)
+        id: preflight
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "${SUPABASE_DB_PASSWORD:-}" ] || missing+=("SUPABASE_DB_PASSWORD")
+          [ -n "${SUPABASE_PROJECT_REF:-}" ] || missing+=("SUPABASE_PROJECT_REF")
+          if [ -z "${BACKUP_AGE_RECIPIENT:-}" ] || [[ "${BACKUP_AGE_RECIPIENT}" != age1* ]]; then
+            missing+=("BACKUP_AGE_RECIPIENT")
+          fi
+          [ -n "${DROPBOX_APP_KEY:-}" ] || missing+=("DROPBOX_APP_KEY")
+          [ -n "${DROPBOX_APP_SECRET:-}" ] || missing+=("DROPBOX_APP_SECRET")
+          [ -n "${DROPBOX_REFRESH_TOKEN:-}" ] || missing+=("DROPBOX_REFRESH_TOKEN")
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::warning::Encrypted backup skipped; missing secrets: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install age
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y age
+
+      - name: Dump + encrypt (no plaintext on disk)
+        id: dump
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          filename="zhaowu-core-full-$(date -u +%Y%m%dT%H%M%SZ).sql.gz.age"
+          out="$RUNNER_TEMP/$filename"
+          trap 'rm -f "$out"' ERR
+
+          PGHOST="aws-0-ap-northeast-1.pooler.supabase.com" \
+          PGPORT="5432" \
+          PGUSER="postgres.${SUPABASE_PROJECT_REF}" \
+          PGPASSWORD="$SUPABASE_DB_PASSWORD" \
+          PGDATABASE="postgres" \
+          PGSSLMODE="require" \
+          docker run --rm \
+            -e PGHOST \
+            -e PGPORT \
+            -e PGUSER \
+            -e PGPASSWORD \
+            -e PGDATABASE \
+            -e PGSSLMODE \
+            postgres:17-alpine \
+            pg_dump --no-owner --no-privileges \
+            | gzip -9 \
+            | age -r "$BACKUP_AGE_RECIPIENT" -o "$out"
+
+          trap - ERR
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+
+      - name: Verify ciphertext
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          out="${{ steps.dump.outputs.out }}"
+          test -s "$out"
+          first_line="$(head -n 1 "$out")"
+          if [ "$first_line" != "age-encryption.org/v1" ]; then
+            echo "::error::Invalid age ciphertext header"
+            exit 1
+          fi
+          size_bytes="$(stat -c%s "$out")"
+          max_bytes=$((140 * 1024 * 1024))
+          if [ "$size_bytes" -ge "$max_bytes" ]; then
+            echo "::error::Encrypted dump size ($size_bytes bytes) exceeds 140 MB limit for single-request Dropbox upload"
+            exit 1
+          fi
+          echo "Verified ciphertext: $(basename "$out") ($size_bytes bytes)"
+
+      - name: Upload to Dropbox
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          out="${{ steps.dump.outputs.out }}"
+          filename="${{ steps.dump.outputs.filename }}"
+
+          token="$(
+            curl -fsS https://api.dropboxapi.com/oauth2/token \
+              -d grant_type=refresh_token \
+              -d refresh_token="$DROPBOX_REFRESH_TOKEN" \
+              -u "$DROPBOX_APP_KEY:$DROPBOX_APP_SECRET" \
+            | python3 -c 'import sys, json; print(json.load(sys.stdin)["access_token"])'
+          )"
+          echo "::add-mask::$token"
+
+          response="$(
+            curl -fsS -X POST https://content.dropboxapi.com/2/files/upload \
+              -H "Authorization: Bearer $token" \
+              -H "Content-Type: application/octet-stream" \
+              -H "Dropbox-API-Arg: {\"path\":\"/Zhaowu-Backup/encrypted/${filename}\",\"mode\":\"add\",\"autorename\":true,\"mute\":true}" \
+              --data-binary @"$out"
+          )"
+          printf '%s' "$response" | python3 -c 'import sys, json; d = json.load(sys.stdin); print(f"Uploaded: path_display={d.get(\"path_display\")} size={d.get(\"size\")}")'
+
+      - name: Clean up encrypted dump
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP"/zhaowu-core-full-*.sql.gz.age
