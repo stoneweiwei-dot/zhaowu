@@ -27,6 +27,8 @@ test("static summary is hidden immediately for JS-capable browsers while staying
   assert.match(headScript, /'noModule'\s+in\s+HTMLScriptElement\.prototype/, "head script must guard module support");
   assert.match(headScript, /addEventListener\(['"]error['"]/, "head script must listen for script resource error");
   assert.match(headScript, /,\s*true\)/, "head error listener must use capture phase");
+  assert.match(headScript, /\/assets\//, "head error listener must restrict fallback to /assets/ scripts");
+  assert.match(headScript, /\/src\/main/, "head error listener must restrict fallback to /src/main scripts");
   assert.match(headScript, /8000/, "head script must fall back after 8000ms if static shell remains");
   assert.match(headScript, /\.zw-static-shell/, "head script must check .zw-static-shell");
   assert.match(headScript, /\.remove\(['"]js['"]\)/, "head script must remove js class on failure");
