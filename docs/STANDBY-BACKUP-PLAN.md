@@ -129,3 +129,22 @@ Git 裡的程式，或一份 `CREATE TABLE` SQL，**不是**使用者資料備�
 - 沒有新增第二套網站恢復監控
 - 沒有執行備份或還原，也沒有把現有 Dropbox／schema 備份標成已驗證
 - 沒有宣稱網站已恢復，或待命站已經可以接流量
+
+## 6. 加密完整備份（Dropbox 私人資料夾）
+
+每日排程由 `.github/workflows/supabase-backup-encrypted.yml` 執行 `zhaowu-core` 完整資料庫傾印（含所有 schema 與 `auth`），經 `gzip` 與 `age` 公鑰串流加密（明文不落地、不上傳至公開 GitHub Actions artifact），僅直接上傳至 Stone 私人 Dropbox 的 `/Zhaowu-Backup/encrypted/`。
+
+所需 GitHub Actions Secrets（僅列名稱；`age` 私鑰只由 Stone 本機保管，絕不存於 GitHub）：
+
+- `SUPABASE_DB_PASSWORD`
+- `SUPABASE_PROJECT_REF`
+- `BACKUP_AGE_RECIPIENT`（`age1...` 公鑰）
+- `DROPBOX_APP_KEY`
+- `DROPBOX_APP_SECRET`
+- `DROPBOX_REFRESH_TOKEN`
+
+還原指令（在隔離目標資料庫上執行）：
+
+```bash
+age -d -i <Stone 私鑰檔> zhaowu-core-full-<TIMESTAMP>.sql.gz.age | gunzip | psql "$TARGET_DATABASE_URL"
+```
