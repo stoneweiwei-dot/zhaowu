@@ -13,7 +13,7 @@ function ownerText(locale: string, hant: string, hans: string, en: string) {
   return locale === "zh-Hans" ? hans : hant;
 }
 
-const LOGIN_BACKDROP = "/hero-gallery/dragon-scholar.webp";
+const LOGIN_BACKDROP = "/hero-gallery/dragon-scholar-login-w720.webp";
 
 export const Route = createFileRoute("/login")({ head: pageHead, component: LoginPage });
 
