@@ -16,13 +16,20 @@ test("index.html ships a non-JS readable summary inside #root", async () => {
   assert.match(summary, /href="\/knowledge"/);
 });
 
-test("static summary is hidden immediately for JS-capable browsers while staying visible without JS", async () => {
+test("static summary is hidden immediately for JS-capable browsers while staying visible without JS or on script failure", async () => {
   const html = await read("index.html");
   assert.match(
     html,
     /<head>\s*<meta charset="UTF-8"\s*\/>\s*<script>[^<]*classList\.add\(['"]js['"]\)/,
     "head must synchronously mark html.js before styles and body paint",
   );
+  const headScript = html.match(/<head>\s*<meta charset="UTF-8"\s*\/>\s*<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+  assert.match(headScript, /'noModule'\s+in\s+HTMLScriptElement\.prototype/, "head script must guard module support");
+  assert.match(headScript, /addEventListener\(['"]error['"]/, "head script must listen for script resource error");
+  assert.match(headScript, /,\s*true\)/, "head error listener must use capture phase");
+  assert.match(headScript, /8000/, "head script must fall back after 8000ms if static shell remains");
+  assert.match(headScript, /\.zw-static-shell/, "head script must check .zw-static-shell");
+  assert.match(headScript, /\.remove\(['"]js['"]\)/, "head script must remove js class on failure");
   assert.match(html, /html\.js\s+\.zw-static-shell\s*\{\s*display:\s*none;\s*\}/);
   const tag = html.match(/<main class="zw-static-shell"[^>]*>/)?.[0] ?? "";
   assert.ok(tag, "static <main> shell tag must exist");

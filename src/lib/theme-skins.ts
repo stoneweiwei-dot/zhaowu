@@ -297,61 +297,71 @@ function legacyOwnerChoice(): string | null {
   } catch { return null; }
 }
 
+let inflightSharedSkinRefresh: Promise<string | null> | null = null;
+
 /** Fetch the same active skin for the owner and every guest, on every device. */
 export async function refreshSharedSkin(): Promise<string | null> {
   if (typeof window === "undefined" || pendingPublishes > 0) return null;
-  const token = ++syncSerial;
-  const signal = AbortSignal.timeout(SKIN_REQUEST_TIMEOUT_MS);
-  try {
-    let response = await fetch("/api/owner-data?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
-    // Read-only fallback: mirror the publish route recovery without changing stored preferences.
-    if (response.status === 404) {
-      response = await fetch("/api/owner-session?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
-    }
-    if (!response.ok) throw new Error("Theme settings unavailable");
-    const payload = await response.json() as { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown };
-    const selected = payload.skin === "none" ? "none" : typeof payload.skin === "string" && skinById(payload.skin) ? payload.skin : null;
-    if (token !== syncSerial) return null;
-    if (selected === null) throw new Error("Invalid theme settings");
+  if (inflightSharedSkinRefresh) return inflightSharedSkinRefresh;
+  inflightSharedSkinRefresh = (async () => {
+    const token = ++syncSerial;
+    const signal = AbortSignal.timeout(SKIN_REQUEST_TIMEOUT_MS);
+    try {
+      let response = await fetch("/api/owner-data?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
+      // Read-only fallback: mirror the publish route recovery without changing stored preferences.
+      if (response.status === 404) {
+        response = await fetch("/api/owner-session?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
+      }
+      if (!response.ok) throw new Error("Theme settings unavailable");
+      const payload = await response.json() as { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown };
+      const selected = payload.skin === "none" ? "none" : typeof payload.skin === "string" && skinById(payload.skin) ? payload.skin : null;
+      if (token !== syncSerial) return null;
+      if (selected === null) throw new Error("Invalid theme settings");
 
-    if (payload.settingsAvailable === false) {
-      // A fallback theme file has no visitor policy. Keep the saved preference for recovery.
-      policyReady = false;
-      policyLoadFailed = true;
-      visitorSkins = [];
-      publishedDefault = selected;
-      applySkin(selected);
-      return selected;
-    }
-    // One-time migration: if no shared selection exists yet, publish the owner's
-    // existing phone selection after the SERVER confirms the owner cookie.
-    if (payload.configured === false && !migrationAttempted) {
-      const saved = legacyOwnerChoice();
-      if (saved !== null) {
-        migrationAttempted = true;
-        const auth = await fetch("/api/owner-session", { cache: "no-store", credentials: "same-origin", signal })
-          .then((r) => r.ok ? r.json() as Promise<{ authenticated?: boolean }> : null)
-          .catch(() => null);
-        if (auth?.authenticated === true && token === syncSerial) {
-          try { await publishSkin(saved); return saved; } catch { /* preserve public classic fallback */ }
+      if (payload.settingsAvailable === false) {
+        // A fallback theme file has no visitor policy. Keep the saved preference for recovery.
+        policyReady = false;
+        policyLoadFailed = true;
+        visitorSkins = [];
+        publishedDefault = selected;
+        applySkin(selected);
+        return selected;
+      }
+      // One-time migration: if no shared selection exists yet, publish the owner's
+      // existing phone selection after the SERVER confirms the owner cookie.
+      if (payload.configured === false && !migrationAttempted) {
+        const saved = legacyOwnerChoice();
+        if (saved !== null) {
+          migrationAttempted = true;
+          const auth = await fetch("/api/owner-session", { cache: "no-store", credentials: "same-origin", signal })
+            .then((r) => r.ok ? r.json() as Promise<{ authenticated?: boolean }> : null)
+            .catch(() => null);
+          if (auth?.authenticated === true && token === syncSerial) {
+            try { await publishSkin(saved); return saved; } catch { /* preserve public classic fallback */ }
+          }
         }
       }
+      if (token !== syncSerial) return null;
+      publishedDefault = selected;
+      visitorSkins = Array.isArray(payload.allowedSkins) ? payload.allowedSkins.filter((id): id is string => typeof id === "string" && (id === "none" || id === SEASONAL_AUTO_ID || SKINS.some(s => s.id === id))) : [];
+      policyReady = true;
+      policyLoadFailed = false;
+      applyVisitorChoice();
+      rememberPublishedSkin(selected);
+      return selected;
+    } catch {
+      if (token === syncSerial) {
+        policyReady = false;
+        policyLoadFailed = true;
+        window.dispatchEvent(new Event(SKIN_EVENT));
+      }
+      return null;
     }
-    if (token !== syncSerial) return null;
-    publishedDefault = selected;
-    visitorSkins = Array.isArray(payload.allowedSkins) ? payload.allowedSkins.filter((id): id is string => typeof id === "string" && (id === "none" || id === SEASONAL_AUTO_ID || SKINS.some(s => s.id === id))) : [];
-    policyReady = true;
-    policyLoadFailed = false;
-    applyVisitorChoice();
-    rememberPublishedSkin(selected);
-    return selected;
-  } catch {
-    if (token === syncSerial) {
-      policyReady = false;
-      policyLoadFailed = true;
-      window.dispatchEvent(new Event(SKIN_EVENT));
-    }
-    return null;
+  })();
+  try {
+    return await inflightSharedSkinRefresh;
+  } finally {
+    inflightSharedSkinRefresh = null;
   }
 }
 

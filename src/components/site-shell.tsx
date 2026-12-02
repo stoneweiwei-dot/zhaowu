@@ -1,6 +1,6 @@
 import { languagePath, languageAlternates } from "@/lib/language-routing.js";
 import { FROST_PHASES } from '@/lib/seasonal-skins';
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BrandSeal } from "@/components/brand-seal";
 import { BrandIcon } from "@/components/brand-icon";
@@ -257,6 +257,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
   const [stats, setStats] = useState<PublicSiteStats>(EMPTY_STATS);
   const [statsLoaded, setStatsLoaded] = useState(false);
+  const didLoadSiteStatsRef = useRef(false);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
   useEffect(() => {
@@ -345,12 +346,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       .filter(delay => delay > 0 && delay < 2_147_483_647)
       .map(delay => window.setTimeout(refreshTheme, delay));
     runLocalHousekeeping();
-    let alive = true;
-    void recordVisit().catch(() => undefined).finally(() => {
-      void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
-    });
     return () => {
-      alive = false;
       window.clearInterval(sharedSkinTimer);
       seasonalTimers.forEach(timer => window.clearTimeout(timer));
       window.removeEventListener("focus", refreshTheme);
@@ -358,6 +354,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", refreshTheme);
     };
   }, []);
+
+  useEffect(() => {
+    if (isLogin || didLoadSiteStatsRef.current) return;
+    didLoadSiteStatsRef.current = true;
+    let alive = true;
+    void recordVisit().catch(() => undefined).finally(() => {
+      void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
+    });
+    return () => { alive = false; };
+  }, [isLogin]);
 
   const releaseDate = formatReleaseDate(stats.publishedAt, language);
   const releaseSummary = SORTED_PUBLIC_CHANGELOG[0] ? publicChangeText(SORTED_PUBLIC_CHANGELOG[0], language).summary : releaseSummaryForLanguage(stats.latestSummary, stats.version, language);
