@@ -91,7 +91,7 @@ function BajinggongPage() {
             >
               <img src={"/bajinggong/" + scene.image} alt={t(scene.title, locale) + " · " + t(scene.style, locale)} width={941} height={1672} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
             </MythicImageViewer>
-            <span className="bajinggong-credit">昭梧.S 原創</span>
+            <span className="bajinggong-credit">{t(["昭梧.S 原創", "昭梧.S 原创", "ZHAOWU · STONE ORIGINAL"], locale)}</span>
           </div>
         </figure>
         <div className="bajinggong-copy">
@@ -108,7 +108,7 @@ function BajinggongPage() {
       <h2>{t(["九景是藝術演繹，不是古籍原文名錄", "九景是艺术演绎，不是古籍原文名录", "An artistic interpretation, not a classical canon"], locale)}</h2>
       <p>{t(["「八景宮」等名稱可見於《封神演義》及後世仙道敘事；但此處的九景名稱、排序與具體景物，屬現代整理與昭梧的原創視覺推演。不能將這套九景當成《封神演義》逐條記載的原典設定。", "“八景宫”等名称可见于《封神演义》及后世仙道叙事；但此处的九景名称、排序与具体景物，属于现代整理与昭梧的原创视觉推演。不能将这套九景当成《封神演义》逐条记载的原典设定。", "The Eight-Scenery Palace appears in later literary and Daoist-inspired narratives, including Investiture of the Gods. These nine names, their order and their depicted landscapes are a modern compilation and original artistic interpretation, not a nine-part list quoted from the novel."], locale)}</p>
       <p>{t(["畫風分別借鑑宋畫、工筆、岩彩與山水意象；作品為當代創作，並非歷史古畫或宗教圖像的復原。", "画风分别借鉴宋画、工笔、岩彩与山水意象；作品为当代创作，并非历史古画或宗教图像的复原。", "The artworks draw on Song painting, fine-brush traditions, mineral pigments and landscape motifs. They are contemporary interpretations, not restored historical paintings."], locale)}</p>
-      <p className="bajinggong-signoff">昭梧.S 原創 · ZHAOWU</p>
+      <p className="bajinggong-signoff">{t(["昭梧.S 原創 · ZHAOWU", "昭梧.S 原创 · ZHAOWU", "ZHAOWU · STONE ORIGINAL"], locale)}</p>
     </section>
     <footer className="bajinggong-footer"><a href="/knowledge">{t(["知識庫", "知识库", "Knowledge"], locale)}</a><a href="/mythic-atlas">{t(["幽明萬象錄", "幽明万象录", "Mythic Atlas"], locale)}</a><a href="/">{t(["昭梧首頁", "昭梧首页", "ZHAOWU Home"], locale)}</a></footer>
   </main>;
