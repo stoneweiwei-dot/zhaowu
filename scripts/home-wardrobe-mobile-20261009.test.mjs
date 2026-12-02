@@ -18,6 +18,15 @@ test("chakra palette is trilingual, optional, and separate from BaZi calculation
   assert.match(moduleSource, /不與五行或命盤喜忌直接對應，也不代表療效/);
   assert.match(moduleSource, /Not a fixed five-element or birth-chart mapping/);
   assert.match(almanac, /<ChakraColourIdeas locale=\{locale\} \/>/);
+  const wardrobeStart = almanac.indexOf('className="zhaowu-today-section is-wardrobe"');
+  const spiritStart = almanac.indexOf('className="zhaowu-today-section is-spirit"');
+  const spiritEnd = almanac.indexOf("</section>", spiritStart);
+  const footerStart = almanac.indexOf('className="zhaowu-today-guide__footer"');
+  const chakraIndex = almanac.indexOf("<ChakraColourIdeas locale={locale} />");
+  assert.ok(wardrobeStart >= 0 && spiritStart > wardrobeStart && spiritEnd > spiritStart && footerStart > spiritEnd);
+  assert.ok(!almanac.slice(wardrobeStart, spiritStart).includes("ChakraColourIdeas"), "ChakraColourIdeas must not be inside the wardrobe section");
+  assert.ok(almanac.slice(wardrobeStart, spiritStart).includes("DailyColorsModule") && almanac.slice(wardrobeStart, spiritStart).includes("data-wardrobe-additional"));
+  assert.ok(chakraIndex > spiritEnd && chakraIndex < footerStart, "ChakraColourIdeas must sit after the spirit section and before the today-guide footer");
 });
 
 test("homewardrobe keeps the daily calculation and hides dense secondary choices by default", () => {

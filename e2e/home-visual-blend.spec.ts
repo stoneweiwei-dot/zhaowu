@@ -12,10 +12,10 @@ for (const width of [390, 320]) {
     const shell = page.locator(".zhaowu-route-home");
     await expect(home.locator(".zw-v2-season")).toBeVisible();
     await expect(home.locator(".zw-v2-season")).toHaveCSS("position", "static");
-    await expect(shell.locator(".zhaowu-site-utility-dock")).toHaveCSS("position", "relative");
+    await expect(shell.locator(".zhaowu-site-utility-dock")).toHaveCSS("position", "fixed");
     await expect(home.locator(".zw-stage")).toHaveCSS("position", "absolute");
     await expect(home.locator(".zw-stage")).toHaveCSS("mask-image", /gradient/);
-    await home.locator('[data-home-card="notes"] .zw-entry').click();
+    await home.locator("#home-guide .zw-study > summary").click();
     await home.locator('[aria-controls="ph-tree-branch-galleries"]').click();
     const painting = home.locator('#ph-tree-branch-galleries a[href$="/bajinggong"] img');
     await expect(painting).toBeVisible();

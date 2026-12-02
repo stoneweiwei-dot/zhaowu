@@ -9330,6 +9330,17 @@ html body #daily-almanac .zhaowu-today-guide__spirit-reading small { color: #8d6
 /* 2026-10-09 · Home Today wardrobe: two-level disclosure, legible mobile colours.
  * Modern seven-colour chakra styling is optional and never mapped to BaZi.
  * Keep this in the canonical visual layer; do not reintroduce legacy CSS patches. */
+html body #daily-almanac .zhaowu-today-chakra-fold {
+  margin: 0 10px 12px;
+  padding: 2px 16px 8px;
+  border: 1px solid rgba(188, 157, 94, .36);
+  border-radius: 16px;
+  background: rgba(255, 252, 244, .92);
+}
+html body #daily-almanac .zhaowu-today-chakra-fold [data-chakra-colour-ideas] {
+  margin-top: 0;
+  border-top: 0;
+}
 html body #daily-almanac [data-daily-colour-choices-fold],
 html body #daily-almanac [data-wardrobe-additional],
 html body #daily-almanac [data-chakra-colour-ideas],
