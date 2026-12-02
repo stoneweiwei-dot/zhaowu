@@ -33,14 +33,14 @@ function UpdatesPage() {
   }, []);
 
   const currentFallback = release.latestSummary === SITE_RELEASE_FALLBACK.latestSummary;
-  const fallbackLanguage = language === "en" ? "en" : language === "zh-Hans" ? "zh-Hans" : "zh-Hant";
+  const fallbackLanguage = language === "zh-Hant" ? "zh-Hant" : language === "zh-Hans" ? "zh-Hans" : "en";
   const fallbackSummary = SITE_RELEASE_FALLBACK.summary[fallbackLanguage];
   const englishSummary = currentFallback
     ? SITE_RELEASE_FALLBACK.summary.en
     : "An English summary for this update isn't available yet; see the Chinese notes above.";
   const releaseSummary = currentFallback
     ? fallbackSummary
-    : language === "en" && /[\u3400-\u9fff]/u.test(release.latestSummary)
+    : language !== "zh-Hant" && language !== "zh-Hans" && /[\u3400-\u9fff]/u.test(release.latestSummary)
       ? englishSummary
       : release.latestSummary;
   const details = currentFallback

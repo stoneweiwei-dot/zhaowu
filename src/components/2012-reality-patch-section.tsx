@@ -198,7 +198,7 @@ export function RealityPatchSection() {
         </section>
 
         <footer className="border-t border-emerald-900/15 pt-5 text-xs leading-6 text-[#6b7a6e]">
-          <p className="font-mono text-[9px] tracking-[0.14em] text-emerald-800">MAYA LONG COUNT 13.0.0.0.0 // PATCH v2012</p>
+          <p className="font-mono text-[9px] tracking-[0.14em] text-emerald-800">{copy(locale, ["馬雅長曆 13.0.0.0.0 // 補丁 v2012", "玛雅长历 13.0.0.0.0 // 补丁 v2012", "MAYA LONG COUNT 13.0.0.0.0 // PATCH v2012"])}</p>
           <p className="mb-0 mt-2">{copy(locale,["以上為都市傳說創作與互動閱讀。故事可以串起事件，但不證明現實被改寫；未解之事也不等於超自然。","以上为都市传说创作与互动阅读。故事可以串起事件，但不证明现实被改写；未解之事也不等于超自然。","This is interactive urban-legend fiction. A story can connect events without proving reality was rewritten; unresolved does not mean supernatural."])}</p>
         </footer>
       </div>

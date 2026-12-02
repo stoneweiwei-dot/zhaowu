@@ -129,7 +129,7 @@ function LampsParable() {
             <li><a href="https://plato.stanford.edu/entries/nagarjuna/" rel="noopener noreferrer" target="_blank" className="underline underline-offset-4">Stanford Encyclopedia of Philosophy · Nāgārjuna</a></li>
           </ul>
         </div>
-        <nav className="mt-12"><Link to="/knowledge" className="underline underline-offset-4 text-ink">{t(locale, ["返回昭梧知識庫", "返回昭梧知识库", "Back to ZHAOWU Knowledge"])}</Link></nav>
+        <nav className="mt-12"><Link to="/knowledge" className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4 text-ink">{t(locale, ["返回昭梧知識庫", "返回昭梧知识库", "Back to ZHAOWU Knowledge"])}</Link></nav>
       </section>
     </main>
   );

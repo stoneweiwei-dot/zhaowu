@@ -155,7 +155,7 @@ function scoreAnimal(answers: AnimalKey[]) {
 
 function FunTests() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (pathname.startsWith("/fun-tests/")) return <Outlet />;
+  if (pathname !== "/fun-tests/" && pathname.startsWith("/fun-tests/")) return <Outlet />;
   return <FunTestsIndex />;
 }
 

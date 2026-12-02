@@ -2,85 +2,85 @@
   "/account": {
     "zh-Hant": {
       "title": "站主管理台",
-      "description": "管理昭梧內容與站主工作項目。"
+      "description": "管理昭梧網站內容、訪客報告、圖像素材、主題外觀與站主日常維護工作項目。"
     },
     "zh-Hans": {
       "title": "站主管理台",
-      "description": "管理昭梧内容与站主工作项目。"
+      "description": "管理昭梧网站内容、访客报告、图像素材、主题外观与站主日常维护工作项目。"
     },
     "en": {
       "title": "Owner console",
-      "description": "Manage Zhaowu content and owner tasks."
+      "description": "Manage Zhaowu site content, saved reports, media assets, themes and daily owner tasks."
     }
   },
   "/auth/callback": {
     "zh-Hant": {
       "title": "登入驗證",
-      "description": "確認登入結果並返回昭梧帳戶。"
+      "description": "確認身分驗證與登入狀態結果，並安全返回你的昭梧帳戶與個人工作區。"
     },
     "zh-Hans": {
       "title": "登录验证",
-      "description": "确认登录结果并返回昭梧账户。"
+      "description": "确认身份验证与登录状态结果，并安全返回你的昭梧账户与个人工作区。"
     },
     "en": {
       "title": "Sign-in verification",
-      "description": "Check sign-in progress and return to your account."
+      "description": "Verify your sign-in progress and return safely to your Zhaowu account workspace."
     }
   },
   "/gallery": {
     "zh-Hant": {
       "title": "素材管理",
-      "description": "整理昭梧的文章插畫、圖片與影音素材。"
+      "description": "整理與管理昭梧網站的文章插畫、主題背景圖片、原創畫作與各類影音素材。"
     },
     "zh-Hans": {
       "title": "素材管理",
-      "description": "整理昭梧的文章插画、图片与影音素材。"
+      "description": "整理与管理昭梧网站的文章插画、主题背景图片、原创画作与各类影音素材。"
     },
     "en": {
       "title": "Media library",
-      "description": "Organise illustrations, images and video in the owner media library."
+      "description": "Organise editorial illustrations, theme backgrounds, images and video in the owner media library."
     }
   },
   "/history": {
     "zh-Hant": {
       "title": "我的報告",
-      "description": "查看已儲存的命盤與歷次解讀。"
+      "description": "查看儲存在本裝置與帳戶中的八字與紫微命盤、歷史解讀紀錄及個人筆記。"
     },
     "zh-Hans": {
       "title": "我的报告",
-      "description": "查看已保存的命盘与历次解读。"
+      "description": "查看保存在本设备与账户中的八字与紫微命盘、历史解读记录及个人笔记。"
     },
     "en": {
       "title": "My reports",
-      "description": "Reopen saved charts and readings in your report history."
+      "description": "Reopen saved charts and past readings in your personal Zhaowu report history."
     }
   },
   "/login": {
     "zh-Hant": {
       "title": "登入昭梧",
-      "description": "登入昭梧帳戶以閱讀已儲存的報告。"
+      "description": "登入你的昭梧帳戶，以安全檢視、同步並繼續閱讀所有已儲存的個人命盤報告。"
     },
     "zh-Hans": {
       "title": "登录昭梧",
-      "description": "登录昭梧账户以阅读已保存的报告。"
+      "description": "登录你的昭梧账户，以安全查看、同步并继续阅读所有已保存的个人命盘报告。"
     },
     "en": {
       "title": "Sign in to Zhaowu",
-      "description": "Sign in to continue reading your saved reports."
+      "description": "Sign in to your Zhaowu account to continue reading and syncing your saved reports."
     }
   },
   "/member": {
     "zh-Hant": {
       "title": "會員中心",
-      "description": "查看昭梧會員資料與帳戶選項。"
+      "description": "查看你的昭梧會員資料、報告閱讀權限、裝置紀錄與個人帳戶管理相關選項。"
     },
     "zh-Hans": {
       "title": "会员中心",
-      "description": "查看昭梧会员资料与账户选项。"
+      "description": "查看你的昭梧会员资料、报告阅读权限、设备记录与个人账户管理相关选项。"
     },
     "en": {
       "title": "Member centre",
-      "description": "View Zhaowu membership details and account options."
+      "description": "View your Zhaowu membership details, saved report access and account preferences."
     }
   },
   "/social": {

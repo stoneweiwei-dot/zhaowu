@@ -57,7 +57,11 @@ export function pageHead({ matches }: { matches: readonly { pathname: string }[]
   };
 }
 
-/** Every indexed URL has its own localized metadata. */
+/** Every indexed URL has its own localized metadata; non-Chinese locales fall back to English when untranslated. */
 export function routeMetaForLanguage(meta: RouteMeta, language: string): RouteMetaEntry {
-  return meta[language as RouteMetaLanguage] ?? meta["zh-Hant"];
+  const exact = meta[language as RouteMetaLanguage];
+  if (exact) return exact;
+  if (language === "zh-Hans") return meta["zh-Hans"] ?? meta["zh-Hant"];
+  if (language === "zh-Hant") return meta["zh-Hant"];
+  return meta["en"] ?? meta["zh-Hant"];
 }
