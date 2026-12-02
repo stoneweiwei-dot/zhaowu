@@ -2503,6 +2503,681 @@ export const CUSTOMER_CHROME = {
     "id": "Buka panduan hari ini",
     "vi": "Mở hướng dẫn hôm nay",
     "fil": "Buksan ang gabay ngayong araw"
+  },
+  "Site menu": {
+    "ja": "サイトメニュー",
+    "ko": "사이트 메뉴",
+    "hi": "साइट मेनू",
+    "th": "เมนูเว็บไซต์",
+    "id": "Menu situs",
+    "vi": "Menu trang web",
+    "fil": "Menu ng site"
+  },
+  "ZHAOWU ORIGINAL ATLAS · 75 WORKS IN THREE VOLUMES": {
+    "ja": "昭梧オリジナル図誌 · 三巻75作品",
+    "ko": "昭梧 오리지널 도감 · 3권 75작품",
+    "hi": "ZHAOWU मूल चित्र-संग्रह · तीन खंडों में 75 कृतियाँ",
+    "th": "สมุดภาพต้นฉบับ ZHAOWU · 75 ผลงานใน 3 เล่ม",
+    "id": "ATLAS ASLI ZHAOWU · 75 KARYA DALAM TIGA JILID",
+    "vi": "TẬP ĐỒ HỌA NGUYÊN BẢN ZHAOWU · 75 TÁC PHẨM TRONG BA TẬP",
+    "fil": "ORIHINAL NA ATLAS NG ZHAOWU · 75 LIKHA SA TATLONG TOMO"
+  },
+  "Yunyi Shenxiang: Investiture, Nine Songs & the Four Seasons": {
+    "ja": "雲霓神像：封神・九歌と四季",
+    "ko": "운예신상: 봉신, 구가와 사계절",
+    "hi": "युन्यी शेनश्यांग: दैवी कथाएँ, नौ गीत और चार ऋतुएँ",
+    "th": "อวิ๋นอี๋เสินเซี่ยง: เทพนิยาย เก้าบทเพลง และสี่ฤดูกาล",
+    "id": "Yunyi Shenxiang: Investiture, Sembilan Nyanyian & Empat Musim",
+    "vi": "Vân Nghê Thần Tượng: Phong Thần, Cửu Ca & Bốn Mùa",
+    "fil": "Yunyi Shenxiang: Investiture, Siyam na Awit at Apat na Panahon"
+  },
+  "Three volumes of original mythic portraits, with plain-language stories and source notes.": {
+    "ja": "三巻からなるオリジナル神話人物画集。平易な物語と出典注記を添えて。",
+    "ko": "세 권으로 구성된 오리지널 신화 인물화집. 쉬운 해설과 출전 주석을 함께 담았습니다.",
+    "hi": "मूल पौराणिक चित्रों के तीन खंड, सरल भाषा की कथाओं और स्रोत टिप्पणियों के साथ।",
+    "th": "ภาพวาดเทพปกรณัมต้นฉบับสามเล่ม พร้อมเรื่องเล่าเข้าใจง่ายและบันทึกแหล่งอ้างอิง",
+    "id": "Tiga jilid potret mitologi asli, lengkap dengan kisah sederhana dan catatan sumber.",
+    "vi": "Ba tập chân dung thần thoại nguyên bản, kèm truyện dễ hiểu và ghi chú nguồn.",
+    "fil": "Tatlong tomo ng orihinal na larawang mitolohiko, may malinaw na kuwento at tala ng pinagmulan."
+  },
+  "Explore all 75 artworks →": {
+    "ja": "全75作品を見る →",
+    "ko": "75작품 모두 보기 →",
+    "hi": "सभी 75 कृतियाँ देखें →",
+    "th": "สำรวจผลงานทั้งหมด 75 ชิ้น →",
+    "id": "Jelajahi semua 75 karya →",
+    "vi": "Khám phá tất cả 75 tác phẩm →",
+    "fil": "Tuklasin ang lahat ng 75 likha →"
+  },
+  "CULTURAL SOURCES · ORIGINAL ART": {
+    "ja": "古典の出典 · オリジナル画作",
+    "ko": "고전 출전 · 오리지널 원화",
+    "hi": "सांस्कृतिक स्रोत · मूल कला",
+    "th": "แหล่งอ้างอิงทางวัฒนธรรม · ภาพวาดต้นฉบับ",
+    "id": "SUMBER BUDAYA · KARYA ASLI",
+    "vi": "NGUỒN VĂN HÓA · TÁC PHẨM GỐC",
+    "fil": "MGA PINAGMULANG KULTURAL · ORIHINAL NA SINING"
+  },
+  "Nine Visions of Bajinggong": {
+    "ja": "八景宮の九景",
+    "ko": "팔경궁의 아홉 풍경",
+    "hi": "बाचिंगगोंग के नौ दृश्य",
+    "th": "เก้าทัศนียภาพแห่งปาจิ่งกง",
+    "id": "Sembilan Pemandangan Bajinggong",
+    "vi": "Chín Cảnh Tiên Bát Cảnh Cung",
+    "fil": "Siyam na Tanawin ng Bajinggong"
+  },
+  "Nine portrait paintings with descriptions and clear distinctions between classical sources and modern interpretations.": {
+    "ja": "九つの境地を描いた画作と解説。古典の出典と現代の解釈を明確に分けて紹介します。",
+    "ko": "아홉 폭의 그림과 해설, 고전 출전과 현대적 해석의 분명한 구분을 담았습니다.",
+    "hi": "नौ चित्र और विवरण, जिनमें शास्त्रीय स्रोतों और आधुनिक व्याख्याओं का स्पष्ट अंतर बताया गया है।",
+    "th": "ภาพวาดเก้าภาพพร้อมคำอธิบาย โดยแยกแหล่งคัมภีร์โบราณออกจากการตีความสมัยใหม่อย่างชัดเจน",
+    "id": "Sembilan lukisan beserta uraian dan pemisahan jelas antara sumber klasik dan tafsir modern.",
+    "vi": "Chín bức họa kèm mô tả và phân biệt rõ nguồn cổ điển với cách diễn giải hiện đại.",
+    "fil": "Siyam na pinta na may paglalarawan at malinaw na pagkakaiba ng klasikong pinagmulan at makabagong pagbasa."
+  },
+  "Explore all nine visions →": {
+    "ja": "九景すべてを見る →",
+    "ko": "아홉 풍경 모두 보기 →",
+    "hi": "सभी नौ दृश्य देखें →",
+    "th": "สำรวจทั้งเก้าทัศนียภาพ →",
+    "id": "Jelajahi kesembilan pemandangan →",
+    "vi": "Khám phá cả chín cảnh →",
+    "fil": "Tuklasin ang lahat ng siyam na tanawin →"
+  },
+  "Cultivation: holding your destiny in your own hands": {
+    "ja": "修仙：自分の運命をこの手に",
+    "ko": "수선: 내 운명을 스스로 쥐다",
+    "hi": "साधना: अपना भाग्य अपने हाथ में रखना",
+    "th": "บำเพ็ญเพียร: กุมชะตาชีวิตไว้ในมือตนเอง",
+    "id": "Kultivasi: memegang takdir di tangan sendiri",
+    "vi": "Tu tiên: nắm vận mệnh trong tay mình",
+    "fil": "Pagsasanay: paghawak ng sariling kapalaran"
+  },
+  "Main navigation": {
+    "ja": "メインナビゲーション",
+    "ko": "주요 메뉴",
+    "hi": "मुख्य नेविगेशन",
+    "th": "เมนูนำทางหลัก",
+    "id": "Navigasi utama",
+    "vi": "Điều hướng chính",
+    "fil": "Pangunahing nabigasyon"
+  },
+  "Free birth chart": {
+    "ja": "無料命式作成",
+    "ko": "무료 사주 보기",
+    "hi": "निःशुल्क जन्म कुंडली",
+    "th": "ผูกดวงชะตาฟรี",
+    "id": "Bagan lahir gratis",
+    "vi": "Lập lá số miễn phí",
+    "fil": "Libreng tsart ng kapanganakan"
+  },
+  "Daily guide": {
+    "ja": "今日のガイド",
+    "ko": "오늘의 안내",
+    "hi": "आज की मार्गदर्शिका",
+    "th": "คำแนะนำวันนี้",
+    "id": "Panduan hari ini",
+    "vi": "Hướng dẫn hôm nay",
+    "fil": "Gabay ngayong araw"
+  },
+  "Articles and knowledge": {
+    "ja": "記事と知識",
+    "ko": "글과 지식",
+    "hi": "लेख और ज्ञान",
+    "th": "บทความและความรู้",
+    "id": "Artikel dan pengetahuan",
+    "vi": "Bài viết và kiến thức",
+    "fil": "Mga artikulo at kaalaman"
+  },
+  "How to use Zhaowu": {
+    "ja": "昭梧の使い方",
+    "ko": "昭梧 이용 안내",
+    "hi": "Zhaowu का उपयोग कैसे करें",
+    "th": "วิธีใช้งาน Zhaowu",
+    "id": "Cara menggunakan Zhaowu",
+    "vi": "Cách sử dụng Zhaowu",
+    "fil": "Paano gamitin ang Zhaowu"
+  },
+  "Mist on the ridge": {
+    "ja": "霧嶺聴泉",
+    "ko": "안개 낀 능선에서 샘물 소리를 듣다",
+    "hi": "पर्वतशिखर पर धुंध",
+    "th": "หมอกบนสันเขา",
+    "id": "Kabut di punggung bukit",
+    "vi": "Sương trên sườn núi",
+    "fil": "Ulap sa taluktok"
+  },
+  "Zhaowu": {
+    "ja": "昭梧",
+    "ko": "昭梧",
+    "hi": "ZHAOWU",
+    "th": "ZHAOWU",
+    "id": "ZHAOWU",
+    "vi": "ZHAOWU",
+    "fil": "ZHAOWU"
+  },
+  "Read the sky, understand the heart.": {
+    "ja": "天の道を見つめ、人の心を悟る。",
+    "ko": "하늘의 이치를 읽고 마음을 이해하다.",
+    "hi": "आकाश की गति पढ़ें, मन को समझें।",
+    "th": "อ่านวิถีฟ้า เข้าใจจิตใจ",
+    "id": "Baca langit, pahami hati.",
+    "vi": "Đọc lẽ trời, thấu lòng người.",
+    "fil": "Basahin ang langit, unawain ang puso."
+  },
+  "Begin your reading with your birth chart.": {
+    "ja": "生年月日から、あなたの命書をひらく。",
+    "ko": "출생 기록으로 나의 명서를 시작하세요.",
+    "hi": "अपनी जन्म कुंडली से अपनी पुस्तक शुरू करें।",
+    "th": "เริ่มต้นอ่านหนังสือชีวิตจากดวงกำเนิดของคุณ",
+    "id": "Mulai membaca buku hidup dari bagan lahir Anda.",
+    "vi": "Bắt đầu đọc cuốn sách cuộc đời từ lá số của bạn.",
+    "fil": "Simulan ang pagbasa mula sa iyong tsart ng kapanganakan."
+  },
+  "Find daily guidance in the turning seasons.": {
+    "ja": "移ろう季節の中から、日々の手がかりを。",
+    "ko": "흐르는 절기 속에서 오늘의 길잡이를 찾으세요.",
+    "hi": "बदलते मौसमों में दैनिक मार्गदर्शन पाएँ।",
+    "th": "ค้นหาคำแนะนำประจำวันตามฤดูกาลที่หมุนเวียน",
+    "id": "Temukan panduan harian seiring pergantian musim.",
+    "vi": "Tìm chỉ dẫn mỗi ngày theo nhịp chuyển của tiết khí.",
+    "fil": "Hanapin ang araw-araw na gabay sa pag-ikot ng mga panahon."
+  },
+  "Explore Zhaowu": {
+    "ja": "昭梧を探索",
+    "ko": "昭梧 둘러보기",
+    "hi": "Zhaowu देखें",
+    "th": "สำรวจ Zhaowu",
+    "id": "Jelajahi Zhaowu",
+    "vi": "Khám phá Zhaowu",
+    "fil": "Tuklasin ang Zhaowu"
+  },
+  "Read the almanac": {
+    "ja": "今日の暦を読む",
+    "ko": "오늘의 역서 보기",
+    "hi": "आज का पंचांग पढ़ें",
+    "th": "อ่านปฏิทินวันนี้",
+    "id": "Baca almanak hari ini",
+    "vi": "Xem hoàng lịch hôm nay",
+    "fil": "Basahin ang kalendaryo"
+  },
+  "Follow the seasons": {
+    "ja": "節気の宜忌を見る",
+    "ko": "절기의 길흉 살피기",
+    "hi": "ऋतुओं के संकेत देखें",
+    "th": "ดูฤกษ์ยามตามฤดูกาล",
+    "id": "Ikuti irama musim",
+    "vi": "Theo dõi tiết khí và việc nên làm",
+    "fil": "Sundan ang mga panahon"
+  },
+  "In-depth reading": {
+    "ja": "深掘り解説",
+    "ko": "심층 해석",
+    "hi": "गहन पठन",
+    "th": "การอ่านเชิงลึก",
+    "id": "Pembacaan mendalam",
+    "vi": "Luận giải chuyên sâu",
+    "fil": "Malalimang pagbasa"
+  },
+  "Open a sample report": {
+    "ja": "サンプル命書を開く",
+    "ko": "샘플 명서 열기",
+    "hi": "नमूना रिपोर्ट खोलें",
+    "th": "เปิดดูรายงานตัวอย่าง",
+    "id": "Buka laporan contoh",
+    "vi": "Mở báo cáo mẫu",
+    "fil": "Buksan ang halimbawang ulat"
+  },
+  "Trace the interpretation": {
+    "ja": "読み解きの筋道をたどる",
+    "ko": "해석의 맥락 따라가기",
+    "hi": "व्याख्या का आधार देखें",
+    "th": "ติดตามแนวทางการตีความ",
+    "id": "Telusuri alur penafsiran",
+    "vi": "Theo dõi mạch luận giải",
+    "fil": "Sundan ang daloy ng paliwanag"
+  },
+  "Destiny book": {
+    "ja": "命書",
+    "ko": "명서",
+    "hi": "जीवन-पुस्तिका",
+    "th": "หนังสือชีวิต",
+    "id": "Buku kehidupan",
+    "vi": "Sách cuộc đời",
+    "fil": "Aklat ng buhay"
+  },
+  "Enter your birth details": {
+    "ja": "生年月日を入力",
+    "ko": "출생 정보 입력",
+    "hi": "जन्म विवरण भरें",
+    "th": "กรอกข้อมูลเกิด",
+    "id": "Masukkan detail kelahiran",
+    "vi": "Nhập thông tin ngày sinh",
+    "fil": "Ilagay ang detalye ng kapanganakan"
+  },
+  "Read your free insights": {
+    "ja": "無料の基本解説を読む",
+    "ko": "무료 핵심 풀이 보기",
+    "hi": "निःशुल्क मुख्य सार पढ़ें",
+    "th": "อ่านคำทำนายพื้นฐานฟรี",
+    "id": "Baca ringkasan gratis",
+    "vi": "Đọc phần luận giải miễn phí",
+    "fil": "Basahin ang libreng buod"
+  },
+  "Spirit slip": {
+    "ja": "おみくじ",
+    "ko": "운세 제비",
+    "hi": "प्रतीकात्मक पर्ची",
+    "th": "เซียมซี",
+    "id": "Undian simbolis",
+    "vi": "Quẻ biểu tượng",
+    "fil": "Simbolikong bunot"
+  },
+  "Read today’s verse": {
+    "ja": "今日の詩を読む",
+    "ko": "오늘의 글귀 읽기",
+    "hi": "आज का श्लोक पढ़ें",
+    "th": "อ่านคำกลอนวันนี้",
+    "id": "Baca syair hari ini",
+    "vi": "Đọc lời quẻ hôm nay",
+    "fil": "Basahin ang taludtod ngayon"
+  },
+  "Take time to reflect": {
+    "ja": "静かに省みるひとときを",
+    "ko": "잠시 스스로를 돌아보기",
+    "hi": "आत्मचिंतन के लिए रुकें",
+    "th": "ใช้เวลาทบทวนตนเอง",
+    "id": "Luangkan waktu untuk merenung",
+    "vi": "Dành một phút suy ngẫm",
+    "fil": "Maglaan ng sandali upang magnilay"
+  },
+  "In quiet landscapes, the heart finds its answer.": {
+    "ja": "山水に姿あり、心に自ら答えあり。",
+    "ko": "고요한 산수 속에서 마음은 스스로 답을 찾습니다.",
+    "hi": "शांत प्रकृति में मन अपना उत्तर पा लेता है।",
+    "th": "ในทิวทัศน์อันสงบ ใจย่อมพบคำตอบของตนเอง",
+    "id": "Di lanskap yang tenang, hati menemukan jawabannya.",
+    "vi": "Giữa non nước tĩnh lặng, lòng tự tìm thấy câu trả lời.",
+    "fil": "Sa tahimik na tanawin, natatagpuan ng puso ang sagot."
+  },
+  "ZHAOWU Birth Desk": {
+    "ja": "昭梧・生辰入力デスク",
+    "ko": "昭梧 출생 정보 입력대",
+    "hi": "ZHAOWU जन्म विवरण पटल",
+    "th": "แท่นกรอกดวงเกิด ZHAOWU",
+    "id": "Meja Lahir ZHAOWU",
+    "vi": "Bàn nhập ngày sinh ZHAOWU",
+    "fil": "Mesa ng Kapanganakan ng ZHAOWU"
+  },
+  "Start a chart": {
+    "ja": "命式を作成する",
+    "ko": "사주 분석 시작",
+    "hi": "कुंडली शुरू करें",
+    "th": "เริ่มต้นผูกดวง",
+    "id": "Mulai bagan",
+    "vi": "Bắt đầu lập lá số",
+    "fil": "Simulan ang tsart"
+  },
+  "Enter birth details or preview a report": {
+    "ja": "生年月日を入力するか、サンプル命書を見る",
+    "ko": "출생 정보를 입력하거나 샘플 보고서 보기",
+    "hi": "जन्म विवरण भरें या नमूना रिपोर्ट देखें",
+    "th": "กรอกข้อมูลเกิดหรือดูรายงานตัวอย่าง",
+    "id": "Isi data lahir atau lihat contoh laporan",
+    "vi": "Nhập thông tin sinh hoặc xem thử báo cáo",
+    "fil": "Ilagay ang detalye ng kapanganakan o silipin ang ulat"
+  },
+  "See what a fictional report covers": {
+    "ja": "架空事例の命書の内容を見る",
+    "ko": "가상 사례 명서 구성 보기",
+    "hi": "काल्पनिक उदाहरण रिपोर्ट देखें",
+    "th": "ดูขอบเขตของรายงานตัวอย่างสมมติ",
+    "id": "Lihat isi contoh laporan fiktif",
+    "vi": "Xem nội dung một báo cáo mẫu hư cấu",
+    "fil": "Tingnan ang saklaw ng kathang-isip na ulat"
+  },
+  "Build a destiny book": {
+    "ja": "自分だけの命書を作る",
+    "ko": "나만의 명서 만들기",
+    "hi": "अपनी जीवन-पुस्तिका बनाएँ",
+    "th": "สร้างหนังสือชีวิตของคุณ",
+    "id": "Susun buku kehidupan",
+    "vi": "Tạo cuốn sách cuộc đời",
+    "fil": "Bumuo ng aklat ng buhay"
+  },
+  "Revisit reports and life chapters": {
+    "ja": "保存した命書と人生の章を読み返す",
+    "ko": "저장된 명서와 인생 장 다시 보기",
+    "hi": "सहेजी गई रिपोर्ट और जीवन-अध्याय देखें",
+    "th": "ทบทวนรายงานที่บันทึกและบทชีวิต",
+    "id": "Buka kembali laporan dan bab hidup",
+    "vi": "Xem lại các báo cáo và chương đời",
+    "fil": "Balikan ang mga ulat at kabanata ng buhay"
+  },
+  "Revisit saved reports": {
+    "ja": "保存した報告を開く",
+    "ko": "저장된 보고서 다시 보기",
+    "hi": "सहेजी गई रिपोर्ट देखें",
+    "th": "ดูรายงานที่บันทึกไว้",
+    "id": "Buka laporan tersimpan",
+    "vi": "Xem lại báo cáo đã lưu",
+    "fil": "Balikan ang mga naka-save na ulat"
+  },
+  "Find the chapter that fits now": {
+    "ja": "今の境遇に合う章を見つける",
+    "ko": "지금 내 상황에 맞는 장 찾기",
+    "hi": "वर्तमान स्थिति से मेल खाता अध्याय खोजें",
+    "th": "ค้นหาบทที่ตรงกับช่วงเวลานี้",
+    "id": "Temukan bab yang sesuai saat ini",
+    "vi": "Tìm chương phù hợp với hiện tại",
+    "fil": "Hanapin ang kabanatang akma ngayon"
+  },
+  "Five Elements Flow": {
+    "ja": "五行と日々の流れ",
+    "ko": "오행의 흐름",
+    "hi": "पंचतत्व प्रवाह",
+    "th": "กระแสห้าธาตุ",
+    "id": "Aliran Lima Unsur",
+    "vi": "Dòng Chảy Ngũ Hành",
+    "fil": "Daloy ng Limang Elemento"
+  },
+  "Almanac, sky, colours and the five elements.": {
+    "ja": "暦、天象、色彩と五行のつながり。",
+    "ko": "역서, 천문, 색채와 오행의 연결.",
+    "hi": "पंचांग, आकाश, रंग और पंचतत्व।",
+    "th": "ปฏิทิน ท้องฟ้า สีสัน และห้าธาตุ",
+    "id": "Almanak, langit, warna, dan lima unsur.",
+    "vi": "Hoàng lịch, bầu trời, màu sắc và ngũ hành.",
+    "fil": "Kalendaryo, langit, mga kulay, at limang elemento."
+  },
+  "Check today": {
+    "ja": "今日を見る",
+    "ko": "오늘 확인하기",
+    "hi": "आज का दिन देखें",
+    "th": "ดูเรื่องราววันนี้",
+    "id": "Lihat hari ini",
+    "vi": "Xem hôm nay",
+    "fil": "Tingnan ngayong araw"
+  },
+  "Almanac, sky and daily colour": {
+    "ja": "暦・天象・今日の五行カラー",
+    "ko": "역서, 천문과 오늘의 색",
+    "hi": "पंचांग, आकाश और आज का रंग",
+    "th": "ปฏิทิน ท้องฟ้า และสีประจำวัน",
+    "id": "Almanak, langit, dan warna harian",
+    "vi": "Hoàng lịch, bầu trời và màu sắc mỗi ngày",
+    "fil": "Kalendaryo, langit, at kulay sa araw-araw"
+  },
+  "Today’s fortune": {
+    "ja": "今日の運勢",
+    "ko": "오늘의 운세",
+    "hi": "आज का दिनफल",
+    "th": "ดวงชะตาวันนี้",
+    "id": "Peruntungan hari ini",
+    "vi": "Vận trình hôm nay",
+    "fil": "Kapalaran ngayong araw"
+  },
+  "Today’s sky": {
+    "ja": "今日の星空",
+    "ko": "오늘의 하늘",
+    "hi": "आज का आकाश",
+    "th": "ท้องฟ้าวันนี้",
+    "id": "Langit hari ini",
+    "vi": "Bầu trời hôm nay",
+    "fil": "Langit ngayong araw"
+  },
+  "This week’s sky and astrology": {
+    "ja": "今週の天象と占星術の解説",
+    "ko": "이번 주 천문과 점성 해석",
+    "hi": "इस सप्ताह का आकाश और ज्योतिष",
+    "th": "ท้องฟ้าและโหราศาสตร์สัปดาห์นี้",
+    "id": "Langit dan astrologi minggu ini",
+    "vi": "Thiên tượng và chiêm tinh tuần này",
+    "fil": "Langit at astrolohiya ngayong linggo"
+  },
+  "Explore the elements": {
+    "ja": "五行をめぐる",
+    "ko": "오행 살펴보기",
+    "hi": "तत्वों को जानें",
+    "th": "สำรวจห้าธาตุ",
+    "id": "Jelajahi lima unsur",
+    "vi": "Khám phá ngũ hành",
+    "fil": "Tuklasin ang mga elemento"
+  },
+  "Discover colour, sound, scent and tea": {
+    "ja": "色・音・香り・お茶から五行を味わう",
+    "ko": "색, 소리, 향기, 차로 오행 만나기",
+    "hi": "रंग, स्वर, सुगंध और चाय से जुड़ें",
+    "th": "ค้นพบสี เสียง กลิ่น และชา",
+    "id": "Kenali warna, bunyi, aroma, dan teh",
+    "vi": "Khám phá màu sắc, âm thanh, hương thơm và trà",
+    "fil": "Tuklasin ang kulay, tunog, amoy, at tsaa"
+  },
+  "Five elements, colours, tones and qi": {
+    "ja": "五行・五色・五音・五気",
+    "ko": "오행, 오색, 오음과 오기",
+    "hi": "पंचतत्व, रंग, स्वर और प्राण",
+    "th": "ห้าธาตุ ห้าสี ห้าเสียง และห้าพลัง",
+    "id": "Lima unsur, warna, nada, dan qi",
+    "vi": "Ngũ hành, ngũ sắc, ngũ âm và ngũ khí",
+    "fil": "Limang elemento, kulay, tono, at qi"
+  },
+  "Colours, tones, tastes, qi, functions and food": {
+    "ja": "色・音・味・気・働きと食のつながり",
+    "ko": "색, 소리, 맛, 기운, 기능과 음식",
+    "hi": "रंग, स्वर, स्वाद, ऊर्जा, कार्य और भोजन",
+    "th": "สี เสียง รส พลัง การทำงาน และอาหาร",
+    "id": "Warna, nada, rasa, qi, fungsi, dan pangan",
+    "vi": "Màu sắc, âm điệu, hương vị, khí, công năng và ẩm thực",
+    "fil": "Mga kulay, tono, lasa, qi, tungkulin, at pagkain"
+  },
+  "Explore divine ties": {
+    "ja": "ご縁と修仙",
+    "ko": "인연과 수선",
+    "hi": "दैवी जुड़ाव जानें",
+    "th": "สำรวจสายสัมพันธ์ศักดิ์สิทธิ์",
+    "id": "Telusuri ikatan spiritual",
+    "vi": "Khám phá nhân duyên",
+    "fil": "Tuklasin ang espirituwal na ugnayan"
+  },
+  "Sacred figures and cultivation paths": {
+    "ja": "神仏とのご縁と修仙の道筋",
+    "ko": "신불 인연과 수선의 길",
+    "hi": "पावन प्रतीक और साधना पथ",
+    "th": "สิ่งศักดิ์สิทธิ์และเส้นทางบำเพ็ญเพียร",
+    "id": "Figur suci dan jalan kultivasi",
+    "vi": "Chư vị thần Phật và con đường tu luyện",
+    "fil": "Mga sagradong pigura at landas ng pagsasanay"
+  },
+  "Find an archetype": {
+    "ja": "原型を見つける",
+    "ko": "원형 찾기",
+    "hi": "अपना आदिरूप खोजें",
+    "th": "ค้นหาต้นแบบของคุณ",
+    "id": "Temukan arketipe",
+    "vi": "Tìm hình mẫu của bạn",
+    "fil": "Hanapin ang arketipo"
+  },
+  "Animal instincts and brand character": {
+    "ja": "内なる動物とブランドの個性",
+    "ko": "내면 동물과 브랜드 성격",
+    "hi": "आंतरिक पशु-प्रवृत्ति और ब्रांड चरित्र",
+    "th": "สัญชาตญาณสัตว์และบุคลิกแบรนด์",
+    "id": "Naluri hewan dan karakter merek",
+    "vi": "Bản năng động vật và cá tính thương hiệu",
+    "fil": "Instinto ng hayop at karakter ng tatak"
+  },
+  "Find both brand archetypes in 12 questions": {
+    "ja": "12の質問で主・副ブランド原型を診断",
+    "ko": "12문항으로 주·부 브랜드 원형 찾기",
+    "hi": "12 प्रश्नों में अपने दोनों ब्रांड आदिरूप जानें",
+    "th": "ค้นหาต้นแบบแบรนด์หลักและรองใน 12 คำถาม",
+    "id": "Temukan dua arketipe merek dalam 12 pertanyaan",
+    "vi": "Tìm cả hai hình mẫu thương hiệu qua 12 câu hỏi",
+    "fil": "Hanapin ang dalawang arketipo ng tatak sa 12 tanong"
+  },
+  "Check in": {
+    "ja": "いまの自分を見る",
+    "ko": "지금 상태 점검",
+    "hi": "वर्तमान स्थिति जाँचें",
+    "th": "สำรวจตนเองตอนนี้",
+    "id": "Tinjau diri",
+    "vi": "Kiểm tra hiện tại",
+    "fil": "Suriin ang sarili"
+  },
+  "Habits, obstacles and strengths": {
+    "ja": "習慣・つまずき・強みの偏り",
+    "ko": "습관, 막힘과 강점의 치우침",
+    "hi": "आदतें, बाधाएँ और शक्तियाँ",
+    "th": "นิสัย อุปสรรค และจุดแข็ง",
+    "id": "Kebiasaan, hambatan, dan kekuatan",
+    "vi": "Thói quen, trở ngại và điểm mạnh",
+    "fil": "Mga gawi, balakid, at kalakasan"
+  },
+  "Find a classic in eight questions": {
+    "ja": "8つの質問でいま役立つ古典に出会う",
+    "ko": "여덟 문항으로 지금 맞는 고전 찾기",
+    "hi": "आठ प्रश्नों में उपयुक्त शास्त्रीय ग्रंथ खोजें",
+    "th": "ค้นหาคัมภีร์ที่เหมาะกับคุณใน 8 คำถาม",
+    "id": "Temukan kitab klasik dalam delapan pertanyaan",
+    "vi": "Tìm kinh điển phù hợp qua tám câu hỏi",
+    "fil": "Humanap ng klasikong akda sa walong tanong"
+  },
+  "Reading, galleries and site news": {
+    "ja": "読み物・図鑑・最新のお知らせ",
+    "ko": "읽을거리, 도감과 소식",
+    "hi": "लेख, चित्रदीर्घा और साइट समाचार",
+    "th": "บทความ หอศิลป์ และข่าวสารเว็บไซต์",
+    "id": "Bacaan, galeri, dan kabar situs",
+    "vi": "Bài đọc, phòng tranh và tin tức",
+    "fil": "Mga babasahin, galeriya, at balita"
+  },
+  "Browse readings": {
+    "ja": "読み物をひらく",
+    "ko": "글 목록 보기",
+    "hi": "लेख सूची देखें",
+    "th": "เลือกอ่านบทความ",
+    "id": "Telusuri bacaan",
+    "vi": "Xem danh mục bài đọc",
+    "fil": "Tingnan ang mga babasahin"
+  },
+  "Chart explainers and serial fiction": {
+    "ja": "命理解説と連載物語",
+    "ko": "명리 해설과 연재 이야기",
+    "hi": "कुंडली व्याख्या और धारावाहिक कथाएँ",
+    "th": "คำอธิบายดวงชะตาและเรื่องราวต่อเนื่อง",
+    "id": "Penjelasan bagan dan kisah bersambung",
+    "vi": "Giải thích lá số và truyện nhiều kỳ",
+    "fil": "Mga paliwanag sa tsart at kuwentong serye"
+  },
+  "Look up methods, terms and reading rules": {
+    "ja": "手法・用語・読み解きの規則を調べる",
+    "ko": "방법, 용어와 해석 규칙 찾기",
+    "hi": "पद्धति, शब्द और व्याख्या नियम देखें",
+    "th": "ค้นหาหลักการ คำศัพท์ และกติกาการอ่าน",
+    "id": "Pelajari metode, istilah, dan aturan baca",
+    "vi": "Tra cứu phương pháp, thuật ngữ và quy tắc đọc",
+    "fil": "Alamin ang mga pamamaraan, termino, at tuntunin"
+  },
+  "Read 27 illustrated volumes with summaries": {
+    "ja": "27巻の図説とあらすじを読む",
+    "ko": "요약이 담긴 27권의 그림 이야기 읽기",
+    "hi": "सारांश सहित 27 सचित्र खंड पढ़ें",
+    "th": "อ่านหนังสือภาพ 27 เล่มพร้อมบทสรุป",
+    "id": "Baca 27 jilid bergambar beserta ringkasan",
+    "vi": "Đọc 27 tập minh họa kèm tóm tắt",
+    "fil": "Basahin ang 27 tomo na may larawan at buod"
+  },
+  "View galleries": {
+    "ja": "図鑑・画廊を見る",
+    "ko": "도감과 화랑 보기",
+    "hi": "चित्रदीर्घा देखें",
+    "th": "ชมคลังภาพ",
+    "id": "Lihat galeri",
+    "vi": "Xem phòng tranh",
+    "fil": "Tingnan ang mga galeriya"
+  },
+  "Mythic art and painted realms": {
+    "ja": "神話画集と描きおろし仙境",
+    "ko": "신화 원화와 그려낸 선경",
+    "hi": "पौराणिक कला और चित्रित लोक",
+    "th": "ศิลปะเทพปกรณัมและดินแดนภาพวาด",
+    "id": "Seni mitologi dan alam lukisan",
+    "vi": "Nghệ thuật thần thoại và cõi họa",
+    "fil": "Sining ng mitolohiya at mga ipinintang mundo"
+  },
+  "Explore mythology in twelve original paintings": {
+    "ja": "12枚のオリジナル画作で神話世界を巡る",
+    "ko": "12점의 오리지널 그림으로 신화 세계 탐험",
+    "hi": "बारह मूल चित्रों में पौराणिक कथाएँ देखें",
+    "th": "สำรวจตำนานผ่านภาพวาดต้นฉบับ 12 ภาพ",
+    "id": "Jelajahi mitologi dalam dua belas lukisan asli",
+    "vi": "Khám phá thần thoại qua mười hai bức họa gốc",
+    "fil": "Tuklasin ang mitolohiya sa labindalawang orihinal na pinta"
+  },
+  "Nine original paintings with source notes": {
+    "ja": "9枚のオリジナル画作と出典メモ",
+    "ko": "9점의 오리지널 그림과 출전 메모",
+    "hi": "स्रोत टिप्पणियों सहित नौ मूल चित्र",
+    "th": "ภาพวาดต้นฉบับ 9 ภาพพร้อมบันทึกแหล่งอ้างอิง",
+    "id": "Sembilan lukisan asli dengan catatan sumber",
+    "vi": "Chín bức họa gốc kèm ghi chú nguồn",
+    "fil": "Siyam na orihinal na pinta na may tala ng pinagmulan"
+  },
+  "Original painting of the Boundless Azure Sea": {
+    "ja": "「瀚海滄溟」オリジナル画作",
+    "ko": "창해창명의 오리지널 원화",
+    "hi": "असीम नीले सागर की मूल पेंटिंग",
+    "th": "ภาพวาดต้นฉบับแห่งมหานทีครามไร้ขอบเขต",
+    "id": "Lukisan asli Samudra Biru Tanpa Batas",
+    "vi": "Bức họa gốc Biển Xanh Vô Tận",
+    "fil": "Orihinal na pinta ng Walang-Hanggang Asul na Dagat"
+  },
+  "Explore ZHAOWU": {
+    "ja": "昭梧を知る",
+    "ko": "昭梧 알아보기",
+    "hi": "ZHAOWU को जानें",
+    "th": "รู้จัก ZHAOWU",
+    "id": "Kenali ZHAOWU",
+    "vi": "Tìm hiểu ZHAOWU",
+    "fil": "Kilalanin ang ZHAOWU"
+  },
+  "Our approach and recent updates": {
+    "ja": "私たちの考え方と最近の更新",
+    "ko": "우리의 방식과 최근 업데이트",
+    "hi": "हमारा दृष्टिकोण और हाल के अपडेट",
+    "th": "แนวทางของเราและการอัปเดตล่าสุด",
+    "id": "Pendekatan kami dan pembaruan terbaru",
+    "vi": "Cách tiếp cận của chúng tôi và cập nhật gần đây",
+    "fil": "Ang aming pamamaraan at mga bagong update"
+  },
+  "Explore our approach, art and limits": {
+    "ja": "設計方針・美学・境界について",
+    "ko": "원칙, 미학과 한계 살펴보기",
+    "hi": "हमारी पद्धति, कला और सीमाएँ जानें",
+    "th": "สำรวจแนวคิด ศิลปะ และขอบเขตของเรา",
+    "id": "Pelajari pendekatan, seni, dan batasan kami",
+    "vi": "Tìm hiểu phương pháp, nghệ thuật và giới hạn",
+    "fil": "Tuklasin ang aming pamamaraan, sining, at hangganan"
+  },
+  "The Wutong Study": {
+    "ja": "梧桐書斎",
+    "ko": "오동 서재",
+    "hi": "वुतोंग अध्ययन कक्ष",
+    "th": "หอสมุดอู๋ถง",
+    "id": "Ruang Baca Wutong",
+    "vi": "Thư phòng Ngô Đồng",
+    "fil": "Silid-aralan ng Wutong"
+  },
+  "Charts, elements, quizzes and readings": {
+    "ja": "命盤・五行・テスト・読み物",
+    "ko": "명반, 오행, 테스트와 읽을거리",
+    "hi": "कुंडली, तत्व, परीक्षण और लेख",
+    "th": "ดวงชะตา ธาตุ แบบทดสอบ และบทความ",
+    "id": "Bagan, unsur, kuis, dan bacaan",
+    "vi": "Lá số, ngũ hành, trắc nghiệm và bài đọc",
+    "fil": "Mga tsart, elemento, pagsusulit, at babasahin"
   }
 } as const satisfies Record<string, Record<"ja" | "ko" | "hi" | "th" | "id" | "vi" | "fil", string>>;
 
