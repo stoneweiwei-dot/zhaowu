@@ -1,10 +1,11 @@
+# Schedule removed 2026-12-02 per Stone;
+# social posts are scheduled in Buffer;
+# re-enable only after social queue tables + edge function + ZHAOWU_SOCIAL_QUEUE_SECRET exist.
+
 name: ZHAOWU Autopublish Daily Trigger
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '30 8 * * *'
-      timezone: 'Australia/Sydney'
 
 permissions:
   contents: read
