@@ -154,14 +154,14 @@ test('bootstrap readiness warms underneath the intro and cannot shorten or exten
 
 test('home-screen icons are valid PNGs at iOS root and manifest sizes', async () => {
   const written = writeHomeIcons();
-  assert.equal(written.length, 17);
+  assert.equal(written.length, 16);
   const rootIcon = await readFile(new URL('../public/apple-touch-icon.png', import.meta.url));
   const precomposed = await readFile(new URL('../public/apple-touch-icon-precomposed.png', import.meta.url));
   const icon192 = await readFile(new URL('../public/icons/icon-192.png', import.meta.url));
   const icon512 = await readFile(new URL('../public/icons/icon-512.png', import.meta.url));
-  const source180 = await readFile(new URL('./home-icons/zhaowu-gourd-wordmark-r113-180.png', import.meta.url));
-  const source192 = await readFile(new URL('./home-icons/zhaowu-gourd-wordmark-r113-192.png', import.meta.url));
-  const source512 = await readFile(new URL('./home-icons/zhaowu-gourd-wordmark-r113-512.png', import.meta.url));
+  const source180 = await readFile(new URL('./home-icons/zhaowu-logo-g1-180.png', import.meta.url));
+  const source192 = await readFile(new URL('./home-icons/zhaowu-logo-g1-192.png', import.meta.url));
+  const source512 = await readFile(new URL('./home-icons/zhaowu-logo-g1-512.png', import.meta.url));
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8');
   const iconWriter = await readFile(new URL('./write-home-icons.mjs', import.meta.url), 'utf8');
@@ -180,12 +180,12 @@ test('home-screen icons are valid PNGs at iOS root and manifest sizes', async ()
   assert.equal(icon512.readUInt32BE(16), 512);
   assert.equal(icon512.readUInt32BE(20), 512);
   assert.doesNotMatch(iconWriter, /paintSeal|barW|barH/);
-  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon-r113\.png"/);
-  assert.match(html, /apple-touch-icon-r113-precomposed\.png/);
+  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon-g1\.png"/);
+  assert.match(html, /apple-touch-icon-g1-precomposed\.png/);
   assert.doesNotMatch(html, /apple-touch-icon-r53\.png/);
-  assert.match(manifest, /"src": "\/apple-touch-icon-r113\.png"/);
-  assert.match(manifest, /"src": "\/icons\/zhaowu-gourd-wordmark-r113-192\.png/);
-  assert.match(manifest, /"src": "\/icons\/zhaowu-gourd-wordmark-r113-512\.png/);
+  assert.match(manifest, /"src": "\/apple-touch-icon-g1\.png"/);
+  assert.match(manifest, /"src": "\/icons\/zhaowu-logo-g1-192\.png/);
+  assert.match(manifest, /"src": "\/icons\/zhaowu-logo-g1-512\.png/);
 });
 
 test('r148 opening is a committed high-resolution H.264 asset with matching JPEG poster', async () => {

@@ -9,7 +9,7 @@ type BeforeInstallPromptEvent = Event & {
 type NavigatorWithStandalone = Navigator & { standalone?: boolean };
 type InstallStatus = "idle" | "accepted" | "installed";
 
-const HOME_ICON = "/apple-touch-icon-r113.png";
+const HOME_ICON = "/apple-touch-icon-g1.png";
 
 function tr(locale: Locale, hant: string, hans: string, en: string) {
   if (locale === "en") return en;

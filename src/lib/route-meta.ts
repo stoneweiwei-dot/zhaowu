@@ -51,7 +51,7 @@ export function pageHead({ matches }: { matches: readonly { pathname: string }[]
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:image", content: SITE_ORIGIN + "/og.jpg" },
+      { property: "og:image", content: SITE_ORIGIN + "/og-g1.jpg" },
     ],
     links: [{ rel: "canonical", href: SITE_ORIGIN + languagePath(normalizePathname(rest), language) }],
   };

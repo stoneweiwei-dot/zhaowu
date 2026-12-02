@@ -15,9 +15,9 @@ test("free direct-answer card delivers the engine's question-specific answer wit
   assert.doesNotMatch(resultView, /buildFreeDirectAnswer/);
 });
 
-test("header uses the current owner gourd wordmark", () => {
-  assert.match(brand, /header-gourd-wordmark-r113-144\.webp/);
-  assert.match(brand, /header-gourd-wordmark-r113-288\.webp/);
+test("header uses the current Style G wordmark", () => {
+  assert.match(brand, /header-logo-g1-144\.webp/);
+  assert.match(brand, /header-logo-g1-288\.webp/);
   assert.match(brand, /<img className="zhaowu-brand-seal__image"/);
   assert.doesNotMatch(brand, /logo-icon-gourd|<svg|zhaowu-brand-seal__canopy|__character/);
   assert.match(design, /zhaowu-brand-seal__image/);

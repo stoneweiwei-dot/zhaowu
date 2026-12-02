@@ -52,12 +52,12 @@ test("icons are generated from scripts/home-icons, never edited in public/", () 
   // itself is binary and cannot be pushed through this tooling, so it is
   // verified by hash at push time, not by this test.
   const writer = read("scripts/write-home-icons.mjs");
-  assert.ok(writer.includes("home-icons/zhaowu-gourd-wordmark-r113-192.png"), "192 source must be wired");
-  assert.ok(writer.includes("home-icons/zhaowu-gourd-wordmark-r113-512.png"), "512 source must be wired");
-  assert.ok(writer.includes('["public/icons/zhaowu-gourd-wordmark-r113-192.png",192]'), "192 must regenerate the public icon");
-  assert.ok(writer.includes('["public/icons/zhaowu-gourd-wordmark-r113-512.png",512]'), "512 must regenerate the public icon");
-  assert.ok(existsSync(new URL("scripts/home-icons/zhaowu-gourd-wordmark-r113-192.png", root)), "192 source must exist");
-  assert.ok(existsSync(new URL("scripts/home-icons/zhaowu-gourd-wordmark-r113-512.png", root)), "512 source must exist");
-  assert.deepEqual(pngSize(bytes("scripts/home-icons/zhaowu-gourd-wordmark-r113-192.png")), { width: 192, height: 192 });
-  assert.deepEqual(pngSize(bytes("scripts/home-icons/zhaowu-gourd-wordmark-r113-512.png")), { width: 512, height: 512 });
+  assert.ok(writer.includes("home-icons/zhaowu-logo-g1-192.png"), "192 source must be wired");
+  assert.ok(writer.includes("home-icons/zhaowu-logo-g1-512.png"), "512 source must be wired");
+  assert.ok(writer.includes('["public/icons/zhaowu-logo-g1-192.png",192]'), "192 must regenerate the public icon");
+  assert.ok(writer.includes('["public/icons/zhaowu-logo-g1-512.png",512]'), "512 must regenerate the public icon");
+  assert.ok(existsSync(new URL("scripts/home-icons/zhaowu-logo-g1-192.png", root)), "192 source must exist");
+  assert.ok(existsSync(new URL("scripts/home-icons/zhaowu-logo-g1-512.png", root)), "512 source must exist");
+  assert.deepEqual(pngSize(bytes("scripts/home-icons/zhaowu-logo-g1-192.png")), { width: 192, height: 192 });
+  assert.deepEqual(pngSize(bytes("scripts/home-icons/zhaowu-logo-g1-512.png")), { width: 512, height: 512 });
 });

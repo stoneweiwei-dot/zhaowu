@@ -3,10 +3,10 @@ const CACHE = `zhaowu-shell-${RELEASE.slice(0, 16)}`;
 const SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/apple-touch-icon-r113.png",
-  "/brand-ui/header-gourd-wordmark-r113.png",
+  "/apple-touch-icon-g1.png",
+  "/brand-ui/header-logo-g1.png",
   "/brand-ui/logo-horizontal.svg",
-  "/brand-ui/favicon.svg",
+  "/brand-ui/favicon-g1.svg",
 ];
 
 async function cacheFresh(path) {
