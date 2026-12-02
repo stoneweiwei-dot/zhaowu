@@ -152,8 +152,13 @@ export function isAutomatedBrowser(nav: Pick<Navigator, "webdriver" | "userAgent
   return /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Lighthouse/i.test(nav.userAgent || "");
 }
 
+function isLoginPath(pathname: string): boolean {
+  return /^\/(?:[a-z]{2}(?:-[a-z]+)?\/)?login\/?$/i.test(pathname);
+}
+
 export async function recordVisit() {
   if (!SUPABASE_URL || !SUPABASE_KEY || typeof window === "undefined") return;
+  if (isLoginPath(window.location.pathname)) return;
   if (isAutomatedBrowser()) return;
   if (Date.now() < publicDataBlockedUntil) return;
 
@@ -178,6 +183,7 @@ export async function recordVisit() {
 
 export async function getPublicSiteStats(): Promise<PublicSiteStats> {
   if (!SUPABASE_URL || !SUPABASE_KEY || typeof window === "undefined") return fallbackStats();
+  if (isLoginPath(window.location.pathname)) return fallbackStats();
   if (Date.now() < publicDataBlockedUntil) return fallbackStats();
 
   try {

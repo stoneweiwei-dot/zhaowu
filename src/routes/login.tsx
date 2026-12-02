@@ -197,7 +197,7 @@ function LoginPage() {
 
         <div className="stone-login-footer">
           <span>{t("tagline")}</span>
-          <Link to="/">{t("backHome")}</Link>
+          <Link to="/" preload={false}>{t("backHome")}</Link>
         </div>
       </section>
     </main>
