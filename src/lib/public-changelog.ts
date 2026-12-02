@@ -15,6 +15,22 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-03-full-qa-fixes",
+    date: "2026-12-03",
+    zhHant: {
+      title: "多語言顯示、趣測路由與頁首資訊整理",
+      summary: "修正 /fun-tests/ 結尾斜線空白問題、知識庫導覽連結點擊高度、未翻譯之法律與更新頁回退語言，並補齊部分頁面中繼標籤與譯文。",
+    },
+    zhHans: {
+      title: "多语言显示、趣测路由与页首信息整理",
+      summary: "修正 /fun-tests/ 结尾斜线空白问题、知识库导航链接点击高度、未翻译的法律与更新页回退语言，并补齐部分页面元标签与译文。",
+    },
+    en: {
+      title: "Multilingual fallback, quiz routing and metadata polish",
+      summary: "Fixed trailing-slash rendering on /fun-tests/, improved knowledge nav link tap targets, switched non-Chinese legal/changelog fallbacks to English, and completed missing page metadata and translations.",
+    },
+  },
+  {
     id: "2026-11-18-share-chart-visual-r2",
     date: "2026-11-18",
     zhHant: { title: "命象分享卡與四柱排盤顯示整理", summary: "分享卡改用已計算的日主與命象摘要，移除淡色重複浮水印；四柱天干、地支依既有五行資料著色，十神標籤調整為次要層級。命盤計算不變。" },
@@ -430,9 +446,9 @@ export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
 ] as const;
 
 export function publicChangeText(entry: PublicChangeEntry, language: string) {
-  if (language === "en") return entry.en;
+  if (language === "zh-Hant") return entry.zhHant;
   if (language === "zh-Hans") return entry.zhHans;
-  return entry.zhHant;
+  return entry.en;
 }
 
 /** Newest recorded change; stable source order breaks same-day ties. */

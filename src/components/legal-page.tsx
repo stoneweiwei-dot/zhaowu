@@ -12,7 +12,7 @@ const NAV: ReadonlyArray<{ key: LegalDocKey; to: "/privacy" | "/terms" | "/copyr
 
 export function LegalPage({ doc }: { doc: LegalDocKey }) {
   const { language } = useDisplayLanguage();
-  const locale: LegalLocale = language === "en" ? "en" : language === "zh-Hans" ? "zh-Hans" : "zh-Hant";
+  const locale: LegalLocale = language === "zh-Hant" ? "zh-Hant" : language === "zh-Hans" ? "zh-Hans" : "en";
   const content = LEGAL_DOCS[doc][locale];
   const t = (hant: string, hans: string, en: string) => displayText(locale, hant, hans, en, en, en);
 

@@ -281,7 +281,7 @@ export function IndianAstrologyPage() {
   return <main className="zhaowu-specialist-page" data-specialist-report="indian">
     <section className="zhaowu-specialist-sheet">
       <header className="zhaowu-specialist-hero">
-        <p className="zhaowu-specialist-kicker">INDEPENDENT PARASHARI JYOTISH</p>
+        <p className="zhaowu-specialist-kicker">{locale === "en" ? "INDEPENDENT PARASHARI JYOTISH" : locale === "zh-Hans" ? "独立印度古法占星 · 帕拉夏拉体系" : "獨立印度古法占星 · 帕拉夏拉體系"}</p>
         <h1>{copy.title}</h1>
         <p className="lead">{copy.scope}</p>
       </header>
