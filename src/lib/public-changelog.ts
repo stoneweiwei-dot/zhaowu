@@ -15,6 +15,22 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-03-aesthetic-translucent-cards",
+    date: "2026-12-03",
+    zhHant: {
+      title: "公開示例頁與補丁檔案提示框改為通透半透明",
+      summary: "調整公開命書示例頁主體及 2012 補丁提醒框為半透明毛玻璃底色，與背景畫境更好融合。",
+    },
+    zhHans: {
+      title: "公开示例页与补丁档案提示框改为通透半透明",
+      summary: "调整公开命书示例页主体及 2012 补丁提醒框为半透明毛玻璃底色，与背景画境更好融合。",
+    },
+    en: {
+      title: "Translucent surface blend for sample report and 2012 reminder box",
+      summary: "Updated the public sample report article and 2012 reminder box to use translucent blurred backgrounds over themed paintings.",
+    },
+  },
+  {
     id: "2026-11-18-share-chart-visual-r2",
     date: "2026-11-18",
     zhHant: { title: "命象分享卡與四柱排盤顯示整理", summary: "分享卡改用已計算的日主與命象摘要，移除淡色重複浮水印；四柱天干、地支依既有五行資料著色，十神標籤調整為次要層級。命盤計算不變。" },

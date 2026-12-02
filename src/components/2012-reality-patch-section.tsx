@@ -153,7 +153,7 @@ export function RealityPatchSection() {
               </details>;
             })}
           </div>
-          <div className="mt-5 rounded-lg border border-amber-800/25 bg-[#f4edda] p-4 text-sm leading-7 text-[#56492c]"><strong className="font-mono text-[10px] tracking-[0.14em] text-amber-900">RATIONAL REMINDER</strong><p className="mt-2 mb-0">{copy(locale,["真實事件 ≠ 補丁證據；未解 ≠ 超自然；網路傳說 ≠ 親歷。補丁論是創作梗，不是科學理論。","真实事件 ≠ 补丁证据；未解 ≠ 超自然；网络传说 ≠ 亲历。补丁论是创作梗，不是科学理论。","Recorded events are not proof of a patch; unresolved does not mean supernatural; internet lore is not firsthand evidence. Patch theory is fiction, not science."])}</p></div>
+          <div className="mt-5 rounded-lg border border-amber-800/25 bg-[#f4edda]/75 p-4 text-sm leading-7 text-[#56492c] backdrop-blur-sm"><strong className="font-mono text-[10px] tracking-[0.14em] text-amber-900">RATIONAL REMINDER</strong><p className="mt-2 mb-0">{copy(locale,["真實事件 ≠ 補丁證據；未解 ≠ 超自然；網路傳說 ≠ 親歷。補丁論是創作梗，不是科學理論。","真实事件 ≠ 补丁证据；未解 ≠ 超自然；网络传说 ≠ 亲历。补丁论是创作梗，不是科学理论。","Recorded events are not proof of a patch; unresolved does not mean supernatural; internet lore is not firsthand evidence. Patch theory is fiction, not science."])}</p></div>
         </section>
 
         <section aria-labelledby="awake-test-title">
