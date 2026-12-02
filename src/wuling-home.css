@@ -23,11 +23,11 @@ html body #root .zw-painted-home.zw-v2-home:has(.wl-scroll) {
 .wl-mast { display:flex; justify-content:space-between; align-items:center; min-height:58px; position:relative; z-index:2; }
 .wl-brand, .wl-menu summary { min-height:44px; display:inline-flex; align-items:center; }
 .wl-brand { gap:9px; font-size:19px; color:#283b32; font-weight:700; }
-.wl-brand b, #zw-v2-title .zw-season-mark {
+#zw-v2-title .zw-season-mark {
   display:inline-grid; place-items:center; color:#fff5df; background:#954433;
   border-radius:999px; font-family:serif; transform:rotate(-3deg);
 }
-.wl-brand b { width:32px; height:32px; font-size:13px; }
+.wl-brand .wl-brand-mark { display:block; width:36px; height:36px; object-fit:contain; flex:none; }
 .wl-menu { position:relative; margin-left:auto; }
 .wl-menu summary { justify-content:center; min-width:44px; cursor:pointer; font-size:23px; list-style:none; }
 .wl-menu summary::-webkit-details-marker { display:none; }

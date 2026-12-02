@@ -76,7 +76,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     <div className="zw-stage" aria-hidden="true" /><div className="zw-veil" aria-hidden="true" />
     <div className="wl-scroll">
       <header className="wl-mast">
-        <Link className="wl-brand" to="/" aria-label="昭 梧 ZHAOWU"><b aria-hidden="true">昭梧</b>昭 梧</Link>
+        <Link className="wl-brand" to="/" aria-label="昭 梧 ZHAOWU"><img className="wl-brand-mark" src="/brand-ui/header-logo-g1-144.webp" srcSet="/brand-ui/header-logo-g1-144.webp 1x, /brand-ui/header-logo-g1-288.webp 2x" width={36} height={36} alt="" aria-hidden="true" decoding="async" />昭 梧</Link>
         <details className="wl-menu">
           <summary aria-label={t('網站選單','网站菜单','Site menu')}><HomeLineIcon name="menu" /></summary>
           <nav aria-label={t('主要導覽','主要导航','Main navigation')}>

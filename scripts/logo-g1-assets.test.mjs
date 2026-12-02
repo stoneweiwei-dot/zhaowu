@@ -111,11 +111,12 @@ test("every -g1 asset referenced in HTML, manifests, sw.js, and brand-seal.tsx e
     "public/manifest.zh-Hans.webmanifest",
     "public/sw.js",
     "src/components/brand-seal.tsx",
+    "src/components/painted-home.tsx",
   ];
   const g1Paths = new Set();
   for (const rel of sources) {
     const content = readText(rel);
-    for (const match of content.matchAll(/["'](?:https:\/\/zhao-wu\.com)?(\/[A-Za-z0-9._/-]*-g1[A-Za-z0-9._/-]*\.(?:png|webp|jpg|ico|svg))["']/g)) {
+    for (const match of content.matchAll(/["'](?:https:\/\/zhao-wu\.com)?(\/[A-Za-z0-9._/-]*-g1[A-Za-z0-9._/-]*\.(?:png|webp|jpg|ico|svg))/g)) {
       g1Paths.add(match[1]);
     }
   }
@@ -142,4 +143,10 @@ test("no r113 icon or /og.jpg reference remains in HTML, manifests, sw, or compo
     assert.doesNotMatch(content, /r113/, `${rel} still references r113`);
     assert.doesNotMatch(content, /\/og\.jpg\b/, `${rel} still references /og.jpg`);
   }
+});
+
+test("homepage painted-home header uses Style G mark instead of old red CSS disc", () => {
+  const paintedHome = readText("src/components/painted-home.tsx");
+  assert.match(paintedHome, /header-logo-g1-144\.webp/);
+  assert.ok(!paintedHome.includes('<b aria-hidden="true">昭梧</b>'), "painted-home.tsx must not render old <b>昭梧</b>");
 });
