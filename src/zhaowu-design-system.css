@@ -9331,8 +9331,15 @@ html body #daily-almanac .zhaowu-today-guide__spirit-reading small { color: #8d6
  * Modern seven-colour chakra styling is optional and never mapped to BaZi.
  * Keep this in the canonical visual layer; do not reintroduce legacy CSS patches. */
 html body #daily-almanac .zhaowu-today-chakra-fold {
-  margin: 0 10px 12px;
-  padding: 2px 16px 8px;
+  margin: 4px 12px 6px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body #daily-almanac .zhaowu-today-chakra-fold:has([data-chakra-colour-ideas][open]) {
+  margin: 4px 10px 12px;
+  padding: 4px 16px 10px;
   border: 1px solid rgba(188, 157, 94, .36);
   border-radius: 16px;
   background: rgba(255, 252, 244, .92);
@@ -9340,6 +9347,20 @@ html body #daily-almanac .zhaowu-today-chakra-fold {
 html body #daily-almanac .zhaowu-today-chakra-fold [data-chakra-colour-ideas] {
   margin-top: 0;
   border-top: 0;
+}
+html body #daily-almanac .zhaowu-today-chakra-fold [data-chakra-colour-ideas]:not([open]) > summary {
+  min-height: 36px;
+  padding: 6px 2px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+html body #daily-almanac .zhaowu-today-guide__footer,
+html body .zhaowu-home-sheet-shell main.zhaowu-home-layout .zhaowu-today-guide__footer {
+  padding-right: calc(max(12px, env(safe-area-inset-right)) + 58px) !important;
+}
+html body #daily-almanac .zhaowu-today-guide__footer > span {
+  display: inline-block;
+  max-width: 100%;
 }
 html body #daily-almanac [data-daily-colour-choices-fold],
 html body #daily-almanac [data-wardrobe-additional],

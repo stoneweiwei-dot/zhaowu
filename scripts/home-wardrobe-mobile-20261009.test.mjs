@@ -15,6 +15,8 @@ test("chakra palette is trilingual, optional, and separate from BaZi calculation
     assert.ok(moduleSource.includes(label), `missing ${label}`);
   }
   assert.match(moduleSource, /<details data-chakra-colour-ideas>/);
+  assert.doesNotMatch(moduleSource, /<details[^>]*data-chakra-colour-ideas[^>]*\bopen\b/);
+  assert.match(css, /\.zhaowu-today-chakra-fold:has\(\[data-chakra-colour-ideas\]\[open\]\)/);
   assert.match(moduleSource, /不與五行或命盤喜忌直接對應，也不代表療效/);
   assert.match(moduleSource, /Not a fixed five-element or birth-chart mapping/);
   assert.match(almanac, /<ChakraColourIdeas locale=\{locale\} \/>/);

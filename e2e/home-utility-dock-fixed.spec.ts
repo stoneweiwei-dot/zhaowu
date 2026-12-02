@@ -69,6 +69,13 @@ test("chakra colour ideas fold sits after the spirit section and outside the war
 
   const chakra = almanac.locator("[data-chakra-colour-ideas]");
   await expect(chakra).toBeAttached();
+  await expect(chakra).not.toHaveAttribute("open", "");
+  await expect(chakra.locator("[data-chakra-colour-content]")).toBeHidden();
+  await expect(chakra.locator("[data-chakra-colour-grid]")).toBeHidden();
+
+  const collapsedBox = await chakra.boundingBox();
+  expect(collapsedBox).not.toBeNull();
+  expect(collapsedBox!.height).toBeLessThanOrEqual(56);
 
   const placement = await almanac.evaluate((root) => {
     const wardrobe = root.querySelector(".zhaowu-today-section.is-wardrobe");
@@ -85,5 +92,73 @@ test("chakra colour ideas fold sits after the spirit section and outside the war
   expect(placement.afterSpirit).toBe(true);
 
   await chakra.locator("summary").click();
+  await expect(chakra).toHaveAttribute("open", "");
+  await expect(chakra.locator("[data-chakra-colour-grid]")).toBeVisible();
   await expect(chakra).toContainText("不與五行或命盤喜忌直接對應");
+});
+
+test("decorative wl-gallery is removed while seasonal quote remains", async ({ page }) => {
+  await page.goto("/?zw_entry=home", { waitUntil: "networkidle" });
+  await expect(page.locator(".zw-winter-quote")).toBeVisible();
+  await expect(page.locator(".wl-gallery")).toHaveCount(0);
+  await expect(page.locator('img:not(.wl-tile-art)[src*="-560.svg"]')).toHaveCount(0);
+});
+
+test("today-guide footer text never overlaps the fixed bottom-right dock at 390px", async ({ page }) => {
+  await page.goto("/?zw_entry=home", { waitUntil: "networkidle" });
+  await page.locator('#wl-portals a[href="#today"]').click();
+
+  const shell = page.locator(".zhaowu-home-sheet-shell");
+  const footerSpan = page.locator("#daily-almanac .zhaowu-today-guide__footer > span");
+  await expect(footerSpan).toBeVisible();
+
+  await footerSpan.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect(footerSpan).toBeVisible();
+
+  const overlapCheck = await page.evaluate(() => {
+    const span = document.querySelector("#daily-almanac .zhaowu-today-guide__footer > span");
+    const btns = Array.from(document.querySelectorAll(".zhaowu-site-utility-dock .zhaowu-site-utility-buttons > button"));
+    if (!span || btns.length === 0) return { ok: false, overlaps: [] as string[] };
+    const sr = span.getBoundingClientRect();
+    const overlaps: string[] = [];
+    for (const [idx, btn] of btns.entries()) {
+      const br = btn.getBoundingClientRect();
+      const xOverlap = sr.left < br.right - 1 && sr.right > br.left + 1;
+      const yOverlap = sr.top < br.bottom - 1 && sr.bottom > br.top + 1;
+      if (xOverlap && yOverlap) {
+        overlaps.push(`btn-${idx}`);
+      }
+    }
+    return { ok: true, overlaps, spanRight: sr.right };
+  });
+
+  expect(overlapCheck.ok).toBe(true);
+  expect(overlapCheck.overlaps).toEqual([]);
+
+  // Also verify at exact scroll position where footer sits aligned with the bottom of the dock
+  await shell.evaluate((el) => {
+    const footer = document.querySelector("#daily-almanac .zhaowu-today-guide__footer");
+    if (!footer) return;
+    const rect = footer.getBoundingClientRect();
+    el.scrollTop += rect.bottom - (window.innerHeight - 20);
+  });
+
+  const overlapAtBottom = await page.evaluate(() => {
+    const span = document.querySelector("#daily-almanac .zhaowu-today-guide__footer > span");
+    const btns = Array.from(document.querySelectorAll(".zhaowu-site-utility-dock .zhaowu-site-utility-buttons > button"));
+    if (!span || btns.length === 0) return { ok: false, overlaps: [] as string[] };
+    const sr = span.getBoundingClientRect();
+    const overlaps: string[] = [];
+    for (const [idx, btn] of btns.entries()) {
+      const br = btn.getBoundingClientRect();
+      const xOverlap = sr.left < br.right - 1 && sr.right > br.left + 1;
+      const yOverlap = sr.top < br.bottom - 1 && sr.bottom > br.top + 1;
+      if (xOverlap && yOverlap) {
+        overlaps.push(`btn-${idx}`);
+      }
+    }
+    return { ok: true, overlaps };
+  });
+  expect(overlapAtBottom.ok).toBe(true);
+  expect(overlapAtBottom.overlaps).toEqual([]);
 });

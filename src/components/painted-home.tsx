@@ -130,16 +130,6 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     </div>
     {(seasonalAuto || frostOnly) && <p className="zw-season-context" data-seasonal-note data-solar-hou={seasonalAuto ? seasonalAuto.houIndex + 1 : undefined}>{t('節氣為中國傳統名稱；畫作依粗略半球位置調整，位置不明沿用原畫，並非當地天氣預報。', '节气为中国传统名称；画作依粗略半球位置调整，位置不明沿用原画，并非当地天气预报。', 'Traditional Chinese seasonal names; existing artwork follows approximate hemisphere when available, not local weather.')}{seasonalAuto && (locale === 'en' ? ` Pentad ${houNumber} / 72 · Sydney calendar schedule.` : ` 第 ${houNumber} / 72 候 · 悉尼節氣日程。`)}</p>}
     <CuratedVideoShelf placement="home" />
-    <figure className="wl-gallery">
-      <div>
-        {[
-          ['yunlong-tingtian', '雲龍聽天'],
-          ['songxia-qinggong', '松下清供'],
-          ['mengdie-lianxin', '夢蝶蓮心'],
-        ].map(([slug, title]) => <img key={slug} src={`/wuling-art/${slug}-560.svg`} alt={`${title}・昭梧S原創`} width="560" height="995" loading="lazy" />)}
-      </div>
-      <figcaption>昭梧S原創</figcaption>
-    </figure>
     <nav className="ph-bottom-nav" aria-label={t('頁面導覽','页面导航','Page navigation')}><Link to="/" aria-current="page"><BrandIcon name="home"/><span>{t('首頁','首页','Home')}</span></Link><button onClick={() => onOpen('form')}><BrandIcon name="reports"/><span>{t('命盤','命盘','Chart')}</span></button><button onClick={() => onOpen('today')}><BrandIcon name="calendar"/><span>{t('指引','指引','Today')}</span></button><Link to="/history"><BrandIcon name="account"/><span>{t('我的','我的','Account')}</span></Link></nav>
   </section>;
 }
