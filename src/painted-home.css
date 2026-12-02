@@ -163,7 +163,7 @@ html[lang='en'] body #root .zw-painted-home[data-composition='koi'] .ph-title { 
  html body #root .zw-painted-home .ph-guide-panel p {font-size:16px;} html body #root .zw-painted-home[data-composition='flute'] .ph-portal strong {font-size:20px;}
  html body #root .zw-painted-home[data-composition='flute'] .ph-portal {min-height:130px;} html body #root .zw-painted-home .ph-recent-row strong {font-size:26px;}
 }
-html body #root:has(.zw-painted-home) .zhaowu-site-utility-dock {bottom:90px;}
+html body #root:has(.zw-painted-home) .zhaowu-site-utility-dock {bottom:calc(74px + env(safe-area-inset-bottom));}
 html body #root .zw-painted-home[data-tone='light'][data-composition='flute'] .ph-title {top:52%; width:70%;}
 html body #root .zw-painted-home[data-tone='light'][data-composition='flute'] .ph-title h1 {font-size:clamp(32px,9vw,68px) !important;}
 
@@ -176,8 +176,8 @@ html body #root .zw-painted-home[data-composition='scroll'] .ph-title {top:20%;}
 html body #root .zw-painted-home[data-composition='scroll'] .ph-actions {bottom:24%;}
 html body #root .zw-painted-home .ph-portal small {font-size:12px;}
 html body #root .zw-painted-home .ph-guide-panel p {font-size:12px;}
-html body #root:has(.zw-painted-home) .zhaowu-site-utility-dock {position:relative !important; inset:auto !important; width:max-content; max-width:100%; margin:8px auto 80px; z-index:36;}
-html body #root:has(.zw-painted-home) .zhaowu-site-utility-panel {position:fixed; bottom:76px; right:12px; max-height:75dvh; overflow:auto;}
+html body #root:has(.zw-painted-home) .zhaowu-site-utility-dock {position:fixed; right:max(12px, env(safe-area-inset-right)); bottom:calc(74px + env(safe-area-inset-bottom)); left:auto; top:auto; width:max-content; max-width:calc(100vw - 24px); margin:0; z-index:46;}
+html body #root:has(.zw-painted-home) .zhaowu-site-utility-panel {position:static; right:auto; bottom:auto; max-height:min(62dvh, 520px); overflow:auto;}
 html body #root .zw-painted-home .ph-paper-panel,
 html body #root .zw-painted-home .ph-portal {isolation:isolate;}
 

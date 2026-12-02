@@ -499,13 +499,16 @@ export function DailyAlmanacWidget({ embedded = false, onExpand }: { embedded?: 
                   </details>
                 </>
               )}
-              <ChakraColourIdeas locale={locale} />
             </div>
           </section>
 
           <section className="zhaowu-today-section is-spirit" aria-labelledby="zhaowu-today-spirit-title">
             <header className="zhaowu-today-section__head"><span>3/3</span><div><small>{locale === "en" ? "REFLECTION · ACTION" : locale === "zh-Hans" ? "观照・行动" : "觀照・行動"}</small><h2 id="zhaowu-today-spirit-title">{labels.spirit}</h2></div><em>{locale === "en" ? `Slip ${slipSequence}` : locale === "zh-Hans" ? `昭梧签 ${slipSequence}` : `昭梧籤 ${slipSequence}`}</em></header>
             <div className="zhaowu-today-guide__spirit"><div className="zhaowu-today-guide__spirit-paper"><p className="zhaowu-today-guide__spirit-kicker"><img src="/brand-ui/mark-gourd.svg" alt="" width={30} height={30} decoding="async" />{locale === "en" ? `ZHAOWU DAILY SLIP · ${slipSequence}` : locale === "zh-Hans" ? `昭梧今日灵签・${slipSequence}` : `昭梧今日靈籤・${slipSequence}`}</p><h3>{slip[0]}</h3><strong>{slip[1]}</strong><div className="zhaowu-today-guide__spirit-reading"><small>{locale === "en" ? "READING" : locale === "zh-Hans" ? "签意" : "籤意"}</small><span>{slip[2]}</span></div>{personal ? <div className="zhaowu-today-personal-mask"><small>{personalLabels.persona}</small><strong>{personal.persona}</strong></div> : null}<button type="button" onClick={drawSlip}>{locale === "en" ? "Open the full slip" : locale === "zh-Hans" ? "展开完整签文" : "展開完整籤文"}</button></div></div>
+          </section>
+
+          <section className="zhaowu-today-chakra-fold" aria-label={locale === "en" ? "Seven colour ideas" : locale === "zh-Hans" ? "七色搭配灵感" : "七色搭配靈感"}>
+            <ChakraColourIdeas locale={locale} />
           </section>
           <footer className="zhaowu-today-guide__footer"><span>{locale === "en" ? "Location and weather are fetched in the visitor browser; no private API key is exposed." : locale === "zh-Hans" ? "位置与天气由访客浏览器直接读取，不暴露个人位置／隐私。" : "位置與天氣由訪客瀏覽器直接讀取，不暴露個人位置／隱私。"}</span></footer>
         </div> : null}

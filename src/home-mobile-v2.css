@@ -813,32 +813,57 @@ html body #root .zw-painted-home.zw-v2-home .zw-winter-quote {
   box-shadow: none !important;
 }
 
-/* ── home-flat 2026-11-26 (dock): 音乐/导览钮盖内容 ──────────────────
-   根因：home-mobile-v2.css:197-208 的 v2 规则把 dock 钉成 fixed
-   bottom-right（(1,3,2)），盖掉了 painted-home.css:179 让它在首页
-   in-flow 的规则（(1,2,2)）。两个白 pill 滚到哪盖到哪，节气注脚、
-   隐私文字、返回昭梧按钮全被盖住。
-   修法：首页恢复 in-flow——用 [data-site-utility-dock] 把特性提到
-   (1,4,2)，稳赢 v2 规则，不靠源码顺序。dock 落到内容和页脚之间
-   居中，音乐/导览滚到底才看得见，不再盖字。首页已有 fixed 的
-   .ph-bottom-nav，导航不受影响；面板沿用 v2 的 static 规则，就地展开。 */
-html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-dock[data-site-utility-dock] {
-  position: relative !important;
-  inset: auto !important;
+/* Keep the music/guide dock fixed in the bottom-right corner with no rectangular outer plate.
+   Panels open upward above the buttons, and footer/subview padding keeps bottom text clear. */
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] {
+  position: fixed !important;
+  inset: auto max(10px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) + 6px)) auto !important;
   width: max-content !important;
-  max-width: 100% !important;
-  margin: 8px auto 80px !important;
-  z-index: 36 !important;
+  max-width: calc(100vw - 20px) !important;
+  margin: 0 !important;
+  justify-items: end !important;
+  z-index: 46 !important;
+  pointer-events: none !important;
 }
-/* 两个钮顺带改扁平：白 pill → .58 半透明方角（跟导览标题一致）；选中态保留印色 */
-html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-buttons > button:not(.is-active) {
-  background: rgba(247, 241, 228, .58) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-panel {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-height: min(62dvh, 520px);
 }
-html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-buttons > button {
-  border-radius: 0 !important;
+html[data-zws][data-zws][data-zws] body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons,
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: auto !important;
+}
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(146, 112, 64, .24) !important;
+  background: rgba(255, 251, 241, .84) !important;
+  box-shadow: 0 4px 14px rgba(59, 48, 35, .08) !important;
+}
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
+  background: rgba(220, 230, 218, .92) !important;
+}
+html body #root .zhaowu-site-footer {
+  padding-bottom: max(120px, calc(env(safe-area-inset-bottom) + 112px)) !important;
+}
+html body #root .zw-subview-panel {
+  padding-bottom: max(116px, calc(env(safe-area-inset-bottom) + 108px));
 }
 
 /* ── home-layout 2026-11-26: 首页排版收尾 ──────────────────────────
@@ -867,14 +892,9 @@ html body #root .zw-painted-home.zw-v2-home #birth-form {
   box-shadow: none !important;
 }
 
-/* 2. dock in-flow 扩到非首页（文章页、今日指引以外的所有非首页） */
-html body #root:not(:has(.zw-painted-home.zw-v2-home)) .zhaowu-site-utility-dock[data-site-utility-dock] {
-  position: relative !important;
-  inset: auto !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  margin: 8px auto 80px !important;
-  z-index: 36 !important;
+/* Sit the fixed dock above .ph-bottom-nav when the non-v2 painted bottom bar is visible. */
+html body #root:has(.zw-painted-home:not(.zw-v2-home) .ph-bottom-nav) .zhaowu-site-utility-dock[data-site-utility-dock] {
+  bottom: calc(74px + env(safe-area-inset-bottom)) !important;
 }
 
 /* 3a. hero 不再撑满一屏，内容往上提；顶雾减淡 */
@@ -995,9 +1015,6 @@ html body #root .zw-painted-home.zw-v2-home .zw-season-context {
 html body #root .zw-painted-home.zw-v2-home .ph-bottom-nav {
   margin-top: 6px;
 }
-html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-dock[data-site-utility-dock] {
-  margin-bottom: 40px !important;
-}
 
 @media (max-width: 767px) {
   html body #root .zw-painted-home.zw-v2-home .zw-v2-season {
@@ -1007,18 +1024,14 @@ html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-dock[data-
     -webkit-text-fill-color: #fffdf8 !important;
     padding-inline: 8px !important;
   }
-  html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-dock[data-site-utility-dock] {
-    justify-items: center;
-    margin-block: 16px !important;
-  }
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-utility-buttons > button {
     /* Dock buttons share a grid alignment and need no standalone music offsets. */
     --music-control-inset: auto;
     box-sizing: border-box;
-    width: 48px;
-    height: 48px;
-    min-width: 48px !important;
-    min-height: 48px !important;
+    width: 44px;
+    height: 44px;
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-footer-top-links,
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-views {
