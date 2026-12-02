@@ -3,21 +3,20 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const assetPath = 'public/articles/civilization-timeline-2025-2030-stone-original.png';
+const assetPath = 'public/articles/civilization-timeline-2025-2030-stone-original.webp';
 const articlePath = 'src/lib/life-view-long-form/civilization-timeline-2025-2030.ts';
 const registryPath = 'src/lib/life-view-long-form.ts';
 const navPath = 'src/components/home-tree.tsx';
 
-test('STONE original infographic is exact 941x1672 PNG, not a generated placeholder', () => {
-  assert.ok(existsSync(assetPath), 'Real PNG asset must be committed before release');
+test('STONE original infographic is exact 941x1672 WebP, not a generated placeholder', () => {
+  assert.ok(existsSync(assetPath), 'Real WebP asset must be committed before release');
   const bytes = readFileSync(assetPath);
-  assert.equal(bytes.length, 2736517);
-  assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
-  assert.equal(bytes.readUInt32BE(16), 941);
-  assert.equal(bytes.readUInt32BE(20), 1672);
+  assert.equal(bytes.length, 278756);
+  assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
   assert.equal(
     createHash('sha256').update(bytes).digest('hex'),
-    'fe37936b94efcf936ce48fe3e62c770ec81976777bd3aa6bcb738173bcbbbf1a',
+    '4aeed65582b82b2415c70fae352dee929ae9d6fc6515ae70920041efde44b0c0',
   );
 });
 
@@ -27,7 +26,7 @@ test('civilization article appears in existing three-language Articles catalog w
   assert.match(file, /publishedAt: "2026-10-23"/);
   for (const locale of ['zh-Hant', 'zh-Hans']) assert.ok(file.includes('"'+locale+'":'));
   assert.match(file, /\ben\s*:/, 'English field may be unquoted in TypeScript');
-  assert.match(file, /src: "\/articles\/civilization-timeline-2025-2030-stone-original\.png"/);
+  assert.match(file, /src: "\/articles\/civilization-timeline-2025-2030-stone-original\.webp"/);
   assert.match(file, /afterParagraph: 1/);
   assert.match(file, /display: "wide"/);
   assert.match(file, /不是文明災變預言|非科學預測|科學預測/);

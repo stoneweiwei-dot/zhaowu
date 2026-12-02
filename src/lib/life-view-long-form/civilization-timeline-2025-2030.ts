@@ -77,7 +77,7 @@ The more responsible conceptual sequence is 2025 emergence → 2026 visibility �
 Conclusion: 2027 may have special symbolic significance in some schools, but current evidence does not show that civilization must collapse then. Calendrical conventions can be checked; metaphysical interpretations must be labelled as interpretations; specific collapse percentages remain unsupported. Artwork: STONE Original.`,
   },
   illustrations: [{
-    src: "/articles/civilization-timeline-2025-2030-stone-original.png",
+    src: "/articles/civilization-timeline-2025-2030-stone-original.webp",
     afterParagraph: 1,
     alt: {
       "zh-Hant": "STONE 原創 9:16 文明時間軸圖鑑，2025–2030 六年干支與玄學、文明週期分層分析，標示非科學預測",

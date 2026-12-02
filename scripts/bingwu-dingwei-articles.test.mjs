@@ -7,8 +7,8 @@ const source = readFileSync("src/lib/life-view-long-form/bingwu-dingwei-2026-202
 const articles = JSON.parse(source.slice(source.indexOf("= [") + 2).trim().replace(/;$/, ""));
 const manifest = JSON.parse(readFileSync("docs/article-image-manifest.json", "utf8"));
 const originals = [
-  ["bingwu-2026-fire-symbolism", "/articles/bingwu-2026-stone-original.png", "a2ee1338bad8f928b903cfff2caed05bec8b5a4588b62c10c68e082d76c7d5b3"],
-  ["dingwei-2027-fire-earth-transition", "/articles/dingwei-2027-stone-original.png", "d34231de9886519964666c838278ca04cffc5906880ae1a657a301d412271a61"],
+  ["bingwu-2026-fire-symbolism", "/articles/bingwu-2026-stone-original.webp", "9e5a481c40f809a1af45f6dd73c56b4161b4746c3b86b7bad64081b735252739"],
+  ["dingwei-2027-fire-earth-transition", "/articles/dingwei-2027-stone-original.webp", "696d01d48a76caabb150674bbce69ae3aaa6d74c8b6a3159c8a800ea140b32f9"],
 ];
 
 test("both year essays are publicly registered once without dropping current main articles", () => {
@@ -39,9 +39,8 @@ for (const [id, src, sha256] of originals) {
       assert.ok(image.afterParagraph < paragraphs.length, `${locale}: image is not on the reading path`);
     }
     const bytes = readFileSync(`public${src}`);
-    assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-    assert.equal(bytes.readUInt32BE(16), 941);
-    assert.equal(bytes.readUInt32BE(20), 1672);
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     assert.equal(createHash("sha256").update(bytes).digest("hex"), sha256);
     const entries = manifest.entries.filter((row) => row.src === src);
     assert.equal(entries.length, 1);

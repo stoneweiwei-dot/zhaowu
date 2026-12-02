@@ -192,10 +192,10 @@ const ARTICLE_THUMBNAILS: Record<string, { src: string; alt: string }> = {
   "a-day-with-incense": { src: "/today/almanac-mist-v1.webp", alt: "香事與日常" },
   "time-is-it-really-faster": { src: "/articles/time-objective-subjective.webp", alt: "時間" },
   "see-break-return": { src: "/articles/stone-cause-and-action.webp", alt: "因果與行動" },
-  "seven-cultural-atlases-20261023": { src: "/articles/stone-cultural-atlas-01.png", alt: "文化圖譜" },
+  "seven-cultural-atlases-20261023": { src: "/articles/stone-cultural-atlas-01.webp", alt: "文化圖譜" },
   "abhidhamma-thirty-one-planes": { src: "/articles/abhidhamma-31-realms-overview.svg", alt: "三十一界" },
   "face-mind-cultivation": { src: "/articles/face-mind-cultivation-2026-09-14.webp", alt: "面相與修心" },
-  "civilization-timeline-2025-2030-cross-analysis": { src: "/articles/civilization-timeline-2025-2030-stone-original.png", alt: "文明時間線" },
+  "civilization-timeline-2025-2030-cross-analysis": { src: "/articles/civilization-timeline-2025-2030-stone-original.webp", alt: "文明時間線" },
 };
 
 function articleThumbnail(article: IllustratedArticle) {

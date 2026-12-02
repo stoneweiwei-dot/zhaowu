@@ -21,7 +21,7 @@ export const SEVEN_CULTURAL_ATLASES_20261023: LifeViewArticle = {
   },
   "illustrations": [
     {
-      "src": "/articles/stone-cultural-atlas-01.png",
+      "src": "/articles/stone-cultural-atlas-01.webp",
       "afterParagraph": 2,
       "display": "wide",
       "alt": {

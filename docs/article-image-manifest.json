@@ -66,12 +66,12 @@
       "note": "檔名標示站主原創；issue #826 仍開啟，待站主確認為正式批准版本（prebuild 由 assemble-abhidhamma-art.mjs 組裝）。"
     },
     {
-      "src": "/articles/civilization-timeline-2025-2030-stone-original.png",
+      "src": "/articles/civilization-timeline-2025-2030-stone-original.webp",
       "article": "civilization-timeline-2025-2030",
       "kind": "painting",
       "source": "stone-original",
       "status": "approved",
-      "note": "INSTRUCTION-REGISTRY 已記錄原件 SHA-256 與 941×1672 比例。"
+      "note": "INSTRUCTION-REGISTRY 已記錄原件 941×1672 比例；WebP 壓縮版 278756 bytes，SHA-256 4aeed65582b82b2415c70fae352dee929ae9d6fc6515ae70920041efde44b0c0（原 PNG 留存於同目錄）。"
     },
     {
       "src": "/hero-gallery/dragon-scholar.webp",
@@ -194,12 +194,12 @@
       "note": "CERN 科普資訊圖（資料圖，非畫作）。"
     },
     {
-      "src": "/articles/stone-cultural-atlas-01.png",
+      "src": "/articles/stone-cultural-atlas-01.webp",
       "article": "seven-cultural-atlases-20261023",
       "kind": "painting",
       "source": "stone-original",
       "status": "approved",
-      "note": "站主於 PR #871 聲明為原創 1080×1920 PNG（七張，無 SVG／程式圖替代）。"
+      "note": "站主於 PR #871 聲明為原創 1080×1920，轉為 WebP 壓縮版（254980 bytes）；原 PNG 留存於同目錄。"
     },
     {
       "src": "/articles/stone-cultural-atlas-02.png",
@@ -250,26 +250,26 @@
       "note": "站主於 PR #871 聲明為原創 1080×1920 PNG（七張，無 SVG／程式圖替代）。"
     },
     {
-      "src": "/articles/bingwu-2026-stone-original.png",
+      "src": "/articles/bingwu-2026-stone-original.webp",
       "article": "bingwu-dingwei-2026-2027",
       "articleId": "bingwu-2026-fire-symbolism",
       "kind": "infographic",
       "source": "stone-original",
       "status": "approved",
-      "note": "2026-10-25 接入先前已要求發布的 STONE 原創圖；原始 PNG 941×1672、3222144 bytes、SHA-256 a2ee1338bad8f928b903cfff2caed05bec8b5a4588b62c10c68e082d76c7d5b3。未裁切、未重繪、保留署名。圖內推論由圖前三語說明限定；圖片本身保留繁體中文字。",
+      "note": "2026-10-25 接入先前已要求發布的 STONE 原創圖；WebP 壓縮版 941×1672、284158 bytes、SHA-256 9e5a481c40f809a1af45f6dd73c56b4161b4746c3b86b7bad64081b735252739（原 PNG 留存）。",
       "libraryFileId": "libfile_c2113b75b8248191a8cfc907fa8a87ce",
-      "sha256": "a2ee1338bad8f928b903cfff2caed05bec8b5a4588b62c10c68e082d76c7d5b3"
+      "sha256": "9e5a481c40f809a1af45f6dd73c56b4161b4746c3b86b7bad64081b735252739"
     },
     {
-      "src": "/articles/dingwei-2027-stone-original.png",
+      "src": "/articles/dingwei-2027-stone-original.webp",
       "article": "bingwu-dingwei-2026-2027",
       "articleId": "dingwei-2027-fire-earth-transition",
       "kind": "infographic",
       "source": "stone-original",
       "status": "approved",
-      "note": "2026-10-25 接入先前已要求發布的 STONE 原創圖；原始 PNG 941×1672、3114001 bytes、SHA-256 d34231de9886519964666c838278ca04cffc5906880ae1a657a301d412271a61。未裁切、未重繪、保留署名。圖內推論由圖前三語說明限定；圖片本身保留繁體中文字。",
+      "note": "2026-10-25 接入先前已要求發布的 STONE 原創圖；WebP 壓縮版 941×1672、294522 bytes、SHA-256 696d01d48a76caabb150674bbce69ae3aaa6d74c8b6a3159c8a800ea140b32f9（原 PNG 留存）。",
       "libraryFileId": "libfile_c867bec331d48191b6f06bd64e19c795",
-      "sha256": "d34231de9886519964666c838278ca04cffc5906880ae1a657a301d412271a61"
+      "sha256": "696d01d48a76caabb150674bbce69ae3aaa6d74c8b6a3159c8a800ea140b32f9"
     },
     {
       "src": "/articles/cai-sheng-zhe-ge/01-zhangliu-spirit.webp",
