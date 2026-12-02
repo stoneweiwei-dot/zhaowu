@@ -25,6 +25,8 @@ export const HOME_IMAGE_SIZES: Readonly<Record<string, readonly [width: number, 
   "/images/soul-chapters/zh/volume-1.webp": [941, 1672],
   "/sky-universe/cosmic-nebula.webp": [1672, 941],
   "/bajinggong/01-hanhai-cangming.webp": [941, 1672],
+  "/brand-ui/header-logo-g1-144.webp": [144, 144],
+  "/brand-ui/header-logo-g1-288.webp": [288, 288],
 };
 
 export function homeImageDimensions(src: string): { width: number; height: number } | undefined {

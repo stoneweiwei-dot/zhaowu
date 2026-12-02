@@ -6,7 +6,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 const SINGLE = resolve(HERE, "og-preview.jpg.b64");
 const PREFIX = "og-preview.jpg.b64.";
-const DEST = resolve(ROOT, "public/og.jpg");
+const DEST = resolve(ROOT, "public/og-g1.jpg");
 function readLocalPayload() {
   if (existsSync(SINGLE)) {
     return readFileSync(SINGLE, "utf8").replace(/\s+/g, "");
@@ -38,11 +38,11 @@ export function writeOgPreview() {
       ? validateJpeg(readFileSync(DEST))
       : null;
   if (!raw) {
-    throw new Error("og preview source is missing: restore public/og.jpg or a local scripts/og-preview payload");
+    throw new Error("og preview source is missing: restore public/og-g1.jpg or a local scripts/og-preview payload");
   }
   mkdirSync(dirname(DEST), { recursive: true });
   writeFileSync(DEST, raw);
-  return { rel: "public/og.jpg", bytes: raw.length };
+  return { rel: "public/og-g1.jpg", bytes: raw.length };
 }
 
 const runningDirect = fileURLToPath(import.meta.url) === process.argv[1] || process.argv[1]?.endsWith("write-og-preview.mjs");
