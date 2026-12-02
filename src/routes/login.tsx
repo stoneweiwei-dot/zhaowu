@@ -6,6 +6,8 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { ownerSignIn } from "@/lib/auth/owner-api";
 import { passkeySignIn, passkeySupported } from "@/lib/auth/passkey-client";
 import { useI18n } from "@/lib/i18n";
+import { sydneyDate } from "@/lib/daily-sky-date";
+import { loginDailyBackdrop } from "@/lib/login-daily-backdrop";
 import { useSkin } from "@/lib/theme-skins";
 
 function ownerText(locale: string, hant: string, hans: string, en: string) {
@@ -13,13 +15,14 @@ function ownerText(locale: string, hant: string, hans: string, en: string) {
   return locale === "zh-Hans" ? hans : hant;
 }
 
-const LOGIN_BACKDROP = "/hero-gallery/dragon-scholar.webp";
+const LOGIN_BACKDROP_FALLBACK = "/hero-gallery/dragon-scholar.webp";
 
 export const Route = createFileRoute("/login")({ head: pageHead, component: LoginPage });
 
 function LoginPage() {
   const { t, locale } = useI18n();
   const { skin } = useSkin();
+  const dailyBackdrop = loginDailyBackdrop(sydneyDate(new Date()));
   const navigate = useNavigate();
   const { user, reload } = useCurrentUserState();
   const [email, setEmail] = useState("");
@@ -91,8 +94,11 @@ function LoginPage() {
     >
       <img
         className="stone-login-stage-media"
-        src={skin && (skin.id === "sydney-jacaranda" || skin.id.startsWith("southern-")) ? skin.hero : LOGIN_BACKDROP}
-        onError={(event) => { if (!event.currentTarget.src.endsWith(LOGIN_BACKDROP)) event.currentTarget.src = LOGIN_BACKDROP; }}
+        src={skin && (skin.id === "sydney-jacaranda" || skin.id.startsWith("southern-")) ? skin.hero : dailyBackdrop}
+        onError={(event) => {
+          const fallback = event.currentTarget.src.endsWith(dailyBackdrop) ? LOGIN_BACKDROP_FALLBACK : dailyBackdrop;
+          if (!event.currentTarget.src.endsWith(fallback)) event.currentTarget.src = fallback;
+        }}
         alt=""
         aria-hidden="true"
         width={1248}
