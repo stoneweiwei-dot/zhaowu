@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SOCIAL_CONTENT_BANK, bankPostText, pickBankEntry } from "../lib/social-content-bank.js";
+import { BIO_LINK_CTA, SOCIAL_CONTENT_BANK, bankPostText, formatCaptionForChannel, pickBankEntry } from "../lib/social-content-bank.js";
 import { isPublishDay, runAutopublish, taipeiClock } from "../lib/social-scheduler.js";
 import { upcomingPublishDates, autopublishOverview } from "../lib/social-owner-actions.js";
 import { encryptMetaAccessToken } from "../lib/meta-oauth.js";
@@ -213,4 +213,133 @@ test("autopublish overview stays readable when optional Meta account lookup retu
   assert.deepEqual(status.accountWarnings, ["META_ACCOUNTS_UNAVAILABLE"]);
   assert.deepEqual(status.channels.metaAccounts, []);
   assert.equal(calls.length, 5);
+});
+
+test("bank posts for Instagram and Xiaohongshu replace URLs with the bio-link CTA while Threads/Facebook keep the URL", () => {
+  const entry = SOCIAL_CONTENT_BANK[0];
+  for (const channel of ["instagram", "xiaohongshu"]) {
+    const caption = bankPostText(entry, { channel });
+    assert.ok(caption.startsWith(entry.body));
+    assert.ok(caption.endsWith(BIO_LINK_CTA));
+    assert.doesNotMatch(caption, /http/i);
+  }
+  for (const channel of ["threads", "facebook", "x"]) {
+    const caption = bankPostText(entry, { channel });
+    assert.match(caption, /^[\s\S]*https:\/\/zhao-wu\.com/);
+    assert.ok(!caption.includes(BIO_LINK_CTA));
+  }
+  assert.ok(bankPostText(entry).includes("https://zhao-wu.com"));
+});
+
+test("owner-written captions with UTM URLs rewrite for Instagram and Xiaohongshu without double CTAs or extra blank lines", () => {
+  const ownerBody = [
+    "看盤先抓主軸，再決定今年節奏。@zhaowu #八字 #命理",
+    "",
+    "單次 A$14.90 / 雙人合盤 A$24.90",
+    "",
+    "https://zhao-wu.com/numerology?utm_source=instagram&utm_medium=social&utm_campaign=zhaowu_20261129_7d",
+    "",
+    "",
+    "昭梧・S 原創",
+  ].join("\n");
+
+  for (const channel of ["instagram", "xiaohongshu"]) {
+    const formatted = formatCaptionForChannel(ownerBody, channel);
+    assert.ok(formatted.includes(BIO_LINK_CTA));
+    assert.doesNotMatch(formatted, /http/i);
+    assert.ok(formatted.includes("@zhaowu #八字 #命理"));
+    assert.ok(formatted.includes("A$14.90"));
+    assert.ok(formatted.includes("A$24.90"));
+    assert.ok(formatted.includes("昭梧・S 原創"));
+    assert.doesNotMatch(formatted, /\n{3,}/);
+    assert.equal(formatted.split(BIO_LINK_CTA).length - 1, 1);
+  }
+
+  const withExistingCta = `歡迎先看說明\n\n${BIO_LINK_CTA}\n\nhttps://zhao-wu.com/numerology?utm_source=instagram`;
+  const collapsed = formatCaptionForChannel(withExistingCta, "instagram");
+  assert.doesNotMatch(collapsed, /http/i);
+  assert.equal(collapsed.split(BIO_LINK_CTA).length - 1, 1);
+  assert.doesNotMatch(collapsed, /\n{3,}/);
+
+  assert.equal(formatCaptionForChannel(ownerBody, "threads"), ownerBody);
+  assert.equal(formatCaptionForChannel(ownerBody, "facebook"), ownerBody);
+});
+
+test("scheduler strips links only for Instagram and Xiaohongshu while Facebook/Threads keep URLs in the same tick", async () => {
+  const env = {
+    ...ENV_THREADS,
+    META_APP_SECRET: "meta-app-secret-for-scheduler-test-123456",
+    ZHAOWU_OWNER_BRIDGE_SECRET: "bridge-secret-for-scheduler-test-123456",
+  };
+  const ownerUrl = "https://zhao-wu.com/numerology?utm_source=instagram&utm_medium=social&utm_campaign=zhaowu_20261129_7d";
+  const ownerBody = `今日重點整理\n\n${ownerUrl}\n\n昭梧・S 原創`;
+  const state = {
+    settings: { enabled: true, publish_days: [5], channels: ["threads", "facebook", "instagram", "xiaohongshu"] },
+    ownerItem: {
+      id: "55555555-5555-5555-5555-555555555555",
+      body: ownerBody,
+      image_url: "https://zhao-wu.com/og-preview.png",
+      alt_text: "昭梧",
+      channels: ["threads", "facebook", "instagram", "xiaohongshu"],
+    },
+    metaAccounts: [{
+      id: "66666666-6666-6666-6666-666666666666",
+      page_id: "123456789",
+      page_name: "昭梧",
+      instagram_user_id: "987654321",
+      instagram_username: "fkofflove",
+      access_token_ciphertext: encryptMetaAccessToken("page-token-secret", env),
+      token_expires_at: null,
+    }],
+  };
+  const g = gateway(state);
+  const posted = [];
+  const fetchImpl = async (url, init = {}) => {
+    const target = String(url);
+    if (target.includes("graph.threads.net")) {
+      const values = Object.fromEntries(new URLSearchParams(String(init.body || "")));
+      posted.push({ target, values });
+      return { ok: true, status: 200, json: async () => ({ id: "th-1" }) };
+    }
+    if (target.includes("graph.facebook.com")) {
+      if ((init.method || "GET") === "GET") return { ok: true, status: 200, json: async () => ({ username: "fkofflove" }) };
+      const values = Object.fromEntries(new URLSearchParams(String(init.body || "")));
+      posted.push({ target, values });
+      return { ok: true, status: 200, json: async () => ({ id: target.endsWith("/media") ? "ig-container" : "published" }) };
+    }
+    return g.fetchImpl(url, init);
+  };
+
+  const result = await runAutopublish({ env, fetchImpl, now: FRIDAY });
+  assert.equal(result.status, "published");
+
+  const igMedia = posted.find((call) => call.target.endsWith("/987654321/media"));
+  assert.ok(igMedia);
+  assert.ok(igMedia.values.caption.includes(BIO_LINK_CTA));
+  assert.doesNotMatch(igMedia.values.caption, /http/i);
+
+  const fbPhoto = posted.find((call) => call.target.endsWith("/123456789/photos"));
+  assert.ok(fbPhoto);
+  assert.equal(fbPhoto.values.caption, ownerBody);
+
+  const threadsCreate = posted.find((call) => call.target.endsWith("/1/threads"));
+  assert.ok(threadsCreate);
+  assert.equal(threadsCreate.values.text, ownerBody);
+
+  assert.equal(state.finished.results.xiaohongshu.manual, true);
+  assert.ok(state.finished.results.xiaohongshu.caption.includes(BIO_LINK_CTA));
+  assert.doesNotMatch(state.finished.results.xiaohongshu.caption, /http/i);
+});
+
+test("manual Instagram and Xiaohongshu tasks from the bank also receive the no-http caption", async () => {
+  const state = { settings: { enabled: true, publish_days: [5], channels: ["threads", "instagram", "xiaohongshu"] } };
+  const result = await runAutopublish({ env: ENV_THREADS, fetchImpl: withThreads(gateway(state)), now: FRIDAY });
+  assert.equal(result.status, "published");
+  assert.equal(state.finished.results.instagram.manual, true);
+  assert.ok(state.finished.results.instagram.caption.includes(BIO_LINK_CTA));
+  assert.doesNotMatch(state.finished.results.instagram.caption, /http/i);
+  assert.equal(state.finished.results.xiaohongshu.manual, true);
+  assert.ok(state.finished.results.xiaohongshu.caption.includes(BIO_LINK_CTA));
+  assert.doesNotMatch(state.finished.results.xiaohongshu.caption, /http/i);
+  assert.ok(state.claimed.body.includes("https://zhao-wu.com"));
 });
