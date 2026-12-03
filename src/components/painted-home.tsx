@@ -103,18 +103,16 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
       <HomeAlmanacSpotlight />
-      <nav id="wl-portals" aria-label={t('四個入口','四个入口','Explore Zhaowu')}>
+      <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
-          ['#today', t('今日指引','今日指引','Daily guide'), t('讀今日黃曆','读今日黄历','Read the almanac'), t('看節氣宜忌','看节气宜忌','Follow the seasons'), '/wuling-art/songxia-qinggong-560.svg'],
           ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report'), t('細看解讀脈絡','细看解读脉络','Trace the interpretation'), '/theme-skins/verdant-pavilion-art.webp'],
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
-          ['#spirit-slip', t('靈籤','灵签','Spirit slip'), t('展讀今日籤文','展读今日签文','Read today’s verse'), t('留一念自省','留一念自省','Take time to reflect'), '/today/spirit-slip-song-mineral-v1.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
           <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
           <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
-      <p className="wl-colophon">{t('山水有相，心自有答','山水有相，心自有答','In quiet landscapes, the heart finds its answer.')}</p>
+      <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       <HomeTree t={t} onOpen={onOpen} />
       <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
           <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">

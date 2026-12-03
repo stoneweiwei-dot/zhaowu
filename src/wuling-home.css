@@ -58,8 +58,6 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   opacity: .94;
 }
 #wl-portals a[href="/sample-report"] img { opacity: .82; }
-#wl-portals a[href="#spirit-slip"] img { opacity: .88; }
-#wl-portals a[href="#today"] img { object-position: center 79%; }
 #wl-portals a[href="#birth-form"] img { object-position: center 27%; }
 #wl-portals :is(strong, span) {
   position: relative;
@@ -88,7 +86,7 @@ html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,2
 
 html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:#913e30!important; color:#fffaf0!important; border-radius:999px!important; box-shadow:none!important; min-height:44px; }
 .wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
-@media(min-width:760px) { #wl-portals { grid-template-columns:repeat(4,minmax(0,1fr)); } #wl-portals a { min-height:156px; } }
+@media(min-width:760px) { #wl-portals a { min-height:156px; } }
 
 /* A selected theme occupies the entire painted field. */
 .wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {

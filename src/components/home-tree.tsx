@@ -56,9 +56,7 @@ export function homeTree(t: T): TreeNode[] {
           id: 'today-guide', title: t('查今日', '查今日', 'Check today'),
           hint: t('黃曆、星象與色彩', '黄历、星象与色彩', 'Almanac, sky and daily colour'),
           children: [
-            { kind: 'action', section: 'today', title: t('看今天的運勢', '看今天的运势', 'Today’s fortune'), hint: t('宜忌、節氣與今日提醒', '宜忌、节气与今日提醒', 'Dos and don’ts, solar terms and daily guidance'), thumb: '/today/almanac-lotus-v1.webp' },
             { kind: 'link', href: '/sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/sky-universe/cosmic-nebula.webp' },
-            { kind: 'link', href: '/daily-colors', title: t('每日幸運色', '每日幸运色', 'Colour of the day'), hint: t('今天穿什麼顏色比較順。', '今天穿什么颜色比较顺。', 'Which colour to wear today.'), thumb: '/home-tiles/daily-colors.webp' },
           ],
         },
         {

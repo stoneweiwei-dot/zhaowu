@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-04-home-dedupe-almanac",
+    date: "2026-12-04",
+    zhHant: { title: "首頁入口精簡", summary: "移除與今日黃曆重複的四個首頁入口，保留深度解讀、命書與今日星象。" },
+    zhHans: { title: "首页入口精简", summary: "移除与今日黄历重复的四个首页入口，保留深度解读、命书与今日星象。" },
+    en: { title: "Fewer homepage shortcuts", summary: "Removed four shortcuts that repeated the daily almanac. In-depth reading, Destiny book and Today’s sky remain on the homepage." },
+  },
+  {
     id: "2026-12-03-hepan-nav",
     date: "2026-12-03",
     zhHant: {
