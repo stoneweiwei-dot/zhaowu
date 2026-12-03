@@ -157,7 +157,7 @@
 .sky-events-page .sky-events-hero>p{margin:0 0 18px;font-size:.92rem}
 .sky-events-page .sky-events-shortcuts{margin-bottom:9px}
 .sky-events-page .sky-event-article{padding-top:8px}
-.sky-event-impact{border-top:3px solid #315e50;background:#f5efe1;padding:clamp(20px,3.5vw,34px) clamp(18px,3.5vw,34px);margin:0 0 12px;scroll-margin-top:16px}
+.sky-event-impact{border-top:3px solid #315e50;background:rgba(245,239,225,.84);backdrop-filter:blur(5px);padding:clamp(20px,3.5vw,34px) clamp(18px,3.5vw,34px);margin:0 0 12px;scroll-margin-top:16px}
 .sky-event-impact .sky-layer-tag{display:block;color:#8c6539;letter-spacing:.17em;font-size:.75rem;font-weight:750}
 .sky-event-impact h2{font-size:clamp(1.65rem,4vw,2.45rem);margin:8px 0 7px;font-weight:600;color:#24483e;line-height:1.4}
 .sky-event-impact .sky-impact-intro{font-size:.92rem;color:#4b6357;margin:0 0 19px;line-height:1.8}
