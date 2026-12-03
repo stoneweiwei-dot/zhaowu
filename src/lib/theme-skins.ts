@@ -298,6 +298,12 @@ function legacyOwnerChoice(): string | null {
 }
 
 let inflightSharedSkinRefresh: Promise<string | null> | null = null;
+let bootstrapSkinConsumed = false;
+
+type SkinBootstrapWindow = Window & {
+  __zwSkinBootstrap?: Promise<Record<string, unknown> | null>;
+  __zwSkinBootstrapData?: { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown };
+};
 
 /** Fetch the same active skin for the owner and every guest, on every device. */
 export async function refreshSharedSkin(): Promise<string | null> {
@@ -307,13 +313,21 @@ export async function refreshSharedSkin(): Promise<string | null> {
     const token = ++syncSerial;
     const signal = AbortSignal.timeout(SKIN_REQUEST_TIMEOUT_MS);
     try {
-      let response = await fetch("/api/owner-data?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
-      // Read-only fallback: mirror the publish route recovery without changing stored preferences.
-      if (response.status === 404) {
-        response = await fetch("/api/owner-session?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
+      let payload: { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown } | null = null;
+      const win = window as SkinBootstrapWindow;
+      if (!bootstrapSkinConsumed && win.__zwSkinBootstrap) {
+        bootstrapSkinConsumed = true;
+        payload = await win.__zwSkinBootstrap.catch(() => null);
       }
-      if (!response.ok) throw new Error("Theme settings unavailable");
-      const payload = await response.json() as { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown };
+      if (!payload) {
+        let response = await fetch("/api/owner-data?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
+        // Read-only fallback: mirror the publish route recovery without changing stored preferences.
+        if (response.status === 404) {
+          response = await fetch("/api/owner-session?view=site-skin", { cache: "no-store", credentials: "same-origin", signal });
+        }
+        if (!response.ok) throw new Error("Theme settings unavailable");
+        payload = await response.json() as { skin?: unknown; configured?: boolean; settingsAvailable?: boolean; allowedSkins?: unknown };
+      }
       const selected = payload.skin === "none" ? "none" : typeof payload.skin === "string" && skinById(payload.skin) ? payload.skin : null;
       if (token !== syncSerial) return null;
       if (selected === null) throw new Error("Invalid theme settings");
@@ -424,8 +438,10 @@ function refreshAutoSkinIfDue() {
 /** Boot uses server state, never the previous visitor's device-local preference. */
 export function hydrateSkin() {
   if (typeof window === "undefined") return;
+  const pre = (window as SkinBootstrapWindow).__zwSkinBootstrapData;
+  const preSkin = pre?.skin === "none" ? "none" : typeof pre?.skin === "string" && skinById(pre.skin) ? pre.skin : null;
   // Last server-confirmed skin first; the koi default only for a first-ever visit.
-  applySkin(cachedPublishedSkin() ?? SITE_DEFAULT_SKIN);
+  applySkin(preSkin ?? cachedPublishedSkin() ?? SITE_DEFAULT_SKIN);
   void refreshSharedSkin();
   void fetch('/api/zhaowu-capabilities?mode=visitor-hemisphere', { cache: 'no-store', credentials: 'same-origin' })
     .then(response => response.ok ? response.json() : null)

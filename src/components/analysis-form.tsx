@@ -2,14 +2,10 @@ import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
 import { publicShareUrl } from "@/lib/share-url";
 import "./result-page.css";
 import { BaziReadingUnlock, useBaziReadingAccess } from "@/components/bazi-reading-unlock";
-import { FreeSummaryEmail } from "@/components/free-summary-email";
 import { JourneySteps } from "@/components/journey-steps";
 import { currentJourneyStep, type JourneyStep } from "@/lib/site-journey";
-import { CharacterPanel } from "@/components/character-panel";
-import { FreeStemBranchAtlas } from "@/components/free-stem-branch-atlas";
 import { BirthDataNotice } from "@/components/birth-data-notice";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { analyzeLife } from "@/lib/actions";
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { AnalyzeInput, BirthTimeSource, CityHit } from "@/lib/bazi/types";
 import { assessBirthRecord } from "@/lib/bazi/data-grade";
 import { useI18n } from "@/lib/i18n";
@@ -26,13 +22,17 @@ import {
   type SharedBirthRecord,
 } from "@/lib/shared-birth";
 import { CityPicker } from "@/components/city-picker";
-import { BaziChart } from "@/components/bazi-chart";
 import { buildChart } from "@/lib/bazi/chart";
 import { analyzeStructure } from "@/lib/bazi/structure";
 import { chartTerm, pillarName, ganzhiLabel, UNKNOWN_TIME_COPY } from "@/lib/bazi/presentation";
-import { UnifiedBirthReport } from "@/components/unified-birth-report";
-import { ChartTrustPanel, copyPlainText } from "@/components/chart-trust-panel";
 import { buildPlainChartSummary } from "@/lib/bazi/plain-summary";
+
+const FreeSummaryEmail = lazy(() => import("@/components/free-summary-email").then((m) => ({ default: m.FreeSummaryEmail })));
+const CharacterPanel = lazy(() => import("@/components/character-panel").then((m) => ({ default: m.CharacterPanel })));
+const FreeStemBranchAtlas = lazy(() => import("@/components/free-stem-branch-atlas").then((m) => ({ default: m.FreeStemBranchAtlas })));
+const BaziChart = lazy(() => import("@/components/bazi-chart").then((m) => ({ default: m.BaziChart })));
+const UnifiedBirthReport = lazy(() => import("@/components/unified-birth-report").then((m) => ({ default: m.UnifiedBirthReport })));
+const ChartTrustPanel = lazy(() => import("@/components/chart-trust-panel").then((m) => ({ default: m.ChartTrustPanel })));
 
 const EN_STRENGTH: Record<string, string> = {
   "偏旺": "Relatively strong",
@@ -364,6 +364,7 @@ export function AnalysisForm() {
       const payload: AnalyzeInput = { ...rememberedRecord, question: question.trim(), locale };
       trackConversion("chart_started", { system: "bazi", locale });
       trackConversion("zhaowu_birth_submitted", { system: "bazi" });
+      const { analyzeLife } = await import("@/lib/actions");
       const result = await analyzeLife({ data: payload });
       setCurrent(result);
       // Persistence is deliberately best effort: a backend outage must not interrupt chart delivery.
@@ -436,6 +437,7 @@ export function AnalysisForm() {
           ? ganzhiLabel(pillar.ganZhi, locale) : copy.unknownHour;
         return pillarName(pillar.key, locale) + " · " + value;
       }).join("\n");
+      const { copyPlainText } = await import("@/components/chart-trust-panel");
       await copyPlainText(action === "share" ? publicShareUrl() : summary);
       setActionStatus(copy.copied);
     } catch {
@@ -594,7 +596,8 @@ export function AnalysisForm() {
 
       {showQuestion && !questionOpen ? <section id="bazi" className="zhaowu-bazi-stage zw-result-v2" aria-label={copy.chartTitle}>
         {previewChart && rememberedRecord ? (
-          <div className="zw-result-paper">
+          <Suspense fallback={null}>
+            <div className="zw-result-paper">
             <section data-result-section="01" aria-labelledby="bazi-title-01">
               <h2 id="bazi-title-01"><span className="zw-result-number">01</span>{copy.chartTitle}</h2>
               <p>{formatSharedBirthRecord(rememberedRecord, locale)}</p>
@@ -664,7 +667,8 @@ export function AnalysisForm() {
               <span role="status">{actionStatus}</span>
               <FreeSummaryEmail locale={locale} />
             </section>
-          </div>
+            </div>
+          </Suspense>
         ) : <p role="status">{locale === "en" ? "Your chart could not be shown. Edit your birth details to try again." : locale === "zh-Hans" ? "命盘暂时无法显示，请修改出生资料后重试。" : "命盤暫時無法顯示，請修改出生資料後重試。"}</p>}
       </section> : null}
 
