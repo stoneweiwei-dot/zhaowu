@@ -47,7 +47,7 @@ test("new group has three language SEO entries and a public sitemap URL", () => 
     assert.ok(m[lang]?.title?.length > 18);
     assert.ok(m[lang]?.description?.length > 45);
   }
-  assert.match(sitemap, /https:\/\/zhao-wu\.com\/guaili-luanshen<\/loc>/);
+  assert.match(sitemap, /https:\/\/zhao-wu\.com\/guaili-luanshen\/<\/loc>/);
   assert.ok(seo.routes["/mythic-atlas"], "existing mythic route preserved");
 });
 test("new group remains text-oriented, mobile-friendly and retains original artwork", () => {

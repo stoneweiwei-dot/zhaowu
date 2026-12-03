@@ -9,7 +9,7 @@ const wrangler = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf
 const functionFiles = readdirSync(new URL('../functions/api/', import.meta.url));
 
 test('Pages redirects retain app routes, Supabase proxy and canonical guide redirect', () => {
-  for (const route of ['/login', '/account', '/member', '/history', '/auth/callback', '/gallery', '/social', '/mythic-atlas', '/tianji-dual', '/tianji-xinggong']) {
+  for (const route of ['/login', '/account', '/member', '/history', '/auth/callback', '/gallery', '/social', '/tianji-dual', '/tianji-xinggong']) {
     assert.match(redirects, new RegExp(`^${route.replaceAll('/', '\\/')} \/ 200$`, 'm'));
   }
   // Wildcard rewrites for paths that hold static files must target /index.html:
@@ -17,6 +17,10 @@ test('Pages redirects retain app routes, Supabase proxy and canonical guide redi
   // (verified live 2026-11-25: all 109 files under /mythic-atlas/* returned
   // text/html). Bare routes keep "/ 200": no file lives at the bare path,
   // and "/index.html" there 308-redirects the route home.
+
+  // Public prerendered pages must not be rewritten to the homepage shell.
+  assert.doesNotMatch(redirects, /^\/mythic-atlas \/ 200$/m);
+  assert.doesNotMatch(redirects, /^\/yunyi-shenxiang(?:\/\*)? \/ 200$/m);
   for (const route of ['/social', '/mythic-atlas']) {
     assert.match(redirects, new RegExp(`^${route.replaceAll('/', '\\/')}/\\* \/index\\.html 200$`, 'm'));
   }
