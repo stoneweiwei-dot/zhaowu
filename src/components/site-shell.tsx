@@ -1,4 +1,4 @@
-import { seoPath, languagePath, languageAlternates } from "@/lib/language-routing.js";
+import { seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
 import { FROST_PHASES } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -436,7 +436,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
     const origin = "https://zhao-wu.com";
     const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
     const isPrivate = PRIVATE_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
-    const canonicalUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", language));
+    // Canonical follows the URL language, not the display-language picker, so "/" never advertises "/en/".
+    const urlLanguage = parseLanguagePath(pathname).language;
+    const canonicalUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", urlLanguage));
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = canonicalUrl;
     updateMeta('meta[property="og:url"]', canonicalUrl);
