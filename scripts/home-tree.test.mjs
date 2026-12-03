@@ -17,6 +17,7 @@ test("home shows daily entries and a shared study in three languages", async () 
   const hrefs = [...tree.matchAll(/href: '([^']+)'/g)].map(match => match[1]);
   assert.deepEqual(hrefs.sort(), [
     "/sample-report",
+    "/hepan",
     "/history",
     "/soul-chapters",
     "/sky-events",
@@ -43,7 +44,7 @@ test("home shows daily entries and a shared study in three languages", async () 
 test("each section groups its exact links and actions under localized task labels", async () => {
   const tree = await source("src/components/home-tree.tsx");
   const expected = [
-    ["form","start",["開始排盤","开始排盘","Start a chart"],["form","/sample-report"]],
+    ["form","start",["開始排盤","开始排盘","Start a chart"],["form","/sample-report","/hepan"]],
     ["form","reports",["建立命書","建立命书","Build a destiny book"],["/history","/soul-chapters"]],
     ["wuxing","today-guide",["查今日","查今日","Check today"],["today","/sky-events","/daily-colors"]],
     ["wuxing","element-lore",["尋五行","寻五行","Explore the elements"],["/knowledge/five-elements-tone-qi","quiz","/tea-guardian"]],
