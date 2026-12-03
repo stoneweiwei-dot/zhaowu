@@ -18,21 +18,17 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await page.goto(home);
     const portals = page.locator('#wl-portals a');
-    await expect(portals).toHaveCount(4);
+    await expect(portals).toHaveCount(2);
     await checkLayout(page, portals);
     const daily = page.locator('.zw-daily-entries');
     const study = page.locator('.zw-study');
     const summary = study.locator('summary');
     const targets = page.locator('.zw-study-guide :is(button, a, summary):visible, .zw-langpick__toggle');
-    await expect(daily.locator('button, a')).toHaveCount(3);
+    await expect(daily.locator('button, a')).toHaveCount(1);
     await expect(daily.getByRole('link', { name: /今日星象/ })).toHaveAttribute('href', '/sky-events');
-    await expect(daily.getByRole('link', { name: /每日幸運色/ })).toHaveAttribute('href', '/daily-colors');
     await expect(summary).toContainText('梧下文房');
     await expect(study).toHaveJSProperty('open', false);
     await checkLayout(page, targets);
-    await daily.getByRole('button', { name: /看今天的運勢/ }).click();
-    await expect(page.locator('#home-today-guide')).toBeVisible();
-
     await page.goto(home);
     await summary.click();
     await expect(study).toHaveJSProperty('open', true);
@@ -54,9 +50,9 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
   for (const [language, titles, studyTitle] of [
-    ['繁體中文', ['看今天的運勢', '今日星象', '每日幸運色'], '梧下文房'],
-    ['简体中文', ['看今天的运势', '今日星象', '每日幸运色'], '梧下文房'],
-    ['English', ['Today’s fortune', 'Today’s sky', 'Colour of the day'], 'The Wutong Study'],
+    ['繁體中文', ['今日星象'], '梧下文房'],
+    ['简体中文', ['今日星象'], '梧下文房'],
+    ['English', ['Today’s sky'], 'The Wutong Study'],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
@@ -64,14 +60,14 @@ test('homepage supports all three languages', async ({ page }) => {
     if (language !== '简体中文') await expect(toggle).toHaveText('中 / EN');
     await expect(page.locator('.zw-daily-entries strong')).toHaveText([...titles]);
     const portalTitles = language === 'English'
-      ? ['Daily guide', 'In-depth reading', 'Destiny book', 'Spirit slip']
-      : language === '简体中文' ? ['今日指引', '深度解读', '命书', '灵签'] : ['今日指引', '深度解讀', '命書', '靈籤'];
+      ? ['In-depth reading', 'Destiny book']
+      : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
     await expect(page.locator('#wl-portals strong')).toHaveText(portalTitles);
     await expect(page.locator('.zw-study summary strong')).toHaveText(studyTitle);
   }
 });
 
-test('the menu opens by keyboard and the four entries reach the existing reading flows', async ({ page }) => {
+test('the menu opens by keyboard and the remaining entries reach the existing reading flows', async ({ page }) => {
   await page.goto(home);
   const menu = page.locator('.wl-menu');
   await menu.locator('summary').focus();
@@ -83,10 +79,7 @@ test('the menu opens by keyboard and the four entries reach the existing reading
   await page.locator('.wl-explore').click();
   const portals = page.locator('#wl-portals');
   await expect(portals).toBeInViewport();
-  await expect(portals.locator('a').nth(1)).toHaveAttribute('href', '/sample-report');
-  await portals.locator('a[href="#spirit-slip"]').click();
-  await expect(page.locator('#zhaowu-today-spirit-title')).toBeInViewport();
-  await page.goto(home);
+  await expect(portals.locator('a').nth(0)).toHaveAttribute('href', '/sample-report');
   await portals.locator('a[href="#birth-form"]').click();
   await expect(page.locator('#birth-form')).toBeVisible();
 });

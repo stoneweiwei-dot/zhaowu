@@ -61,8 +61,7 @@ test("utility dock stays fixed inside the 390x844 viewport at top and bottom scr
 });
 
 test("chakra colour ideas fold sits after the spirit section and outside the wardrobe card", async ({ page }) => {
-  await page.goto("/?zw_entry=home", { waitUntil: "networkidle" });
-  await page.locator('#wl-portals a[href="#today"]').click();
+  await page.goto("/?zw_entry=home#today", { waitUntil: "networkidle" });
 
   const almanac = page.locator("#daily-almanac");
   await expect(almanac).toBeVisible();
@@ -105,8 +104,7 @@ test("decorative wl-gallery is removed while seasonal quote remains", async ({ p
 });
 
 test("today-guide footer text never overlaps the fixed bottom-right dock at 390px", async ({ page }) => {
-  await page.goto("/?zw_entry=home", { waitUntil: "networkidle" });
-  await page.locator('#wl-portals a[href="#today"]').click();
+  await page.goto("/?zw_entry=home#today", { waitUntil: "networkidle" });
 
   const shell = page.locator(".zhaowu-home-sheet-shell");
   const footerSpan = page.locator("#daily-almanac .zhaowu-today-guide__footer > span");

@@ -63,7 +63,7 @@ test("homepage images including portals and HomeTree tiles carry intrinsic width
   expect(missing).toEqual([]);
 
   const portalCount = await page.locator("#wl-portals img.wl-tile-art").count();
-  expect(portalCount).toBe(4);
+  expect(portalCount).toBe(2);
   const treeImgCount = await page.locator(".zw-study img").count();
   expect(treeImgCount).toBe(14);
 
