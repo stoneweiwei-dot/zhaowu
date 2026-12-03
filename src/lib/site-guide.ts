@@ -8,6 +8,7 @@ export const SITE_GUIDE_ROUTES = [
   "/account",
   "/login",
   "/member",
+  "/hepan",
 ] as const;
 export type SiteGuideRoute = (typeof SITE_GUIDE_ROUTES)[number];
 
@@ -30,6 +31,19 @@ const COPY = Object.fromEntries(
   Object.entries(SITE_LOCALIZATION).map(([language, copy]) => [language, copy.guide])
 ) as Record<DisplayLanguage, GuideCopy>;
 
+const HEPAN_CTA: Record<DisplayLanguage, string> = {
+  "zh-Hant": "開啟合盤",
+  "zh-Hans": "打开合盘",
+  "en": "Open compatibility",
+  "ja": "相性を見る",
+  "ko": "궁합 보기",
+  "hi": "अनुकूलता देखें",
+  "th": "ดูดวงคู่",
+  "id": "Lihat kecocokan",
+  "vi": "Xem độ hợp nhau",
+  "fil": "Tingnan ang compatibility",
+};
+const HEPAN = /合盤|合盘|緣分|缘分|\b(?:compatibility|synastry|kecocokan|keserasian)\b|相性|합반|궁합|अनुकूलता|कुंडली मिलान|ดูคู่|ดวงคู่|xem hợp|hợp tuổi|pagkakatugma/i;
 const ANALYSIS = /分析|八字|工作|事業|事业|感情|戀愛|恋爱|婚姻|時機|时机|選擇|选择|運勢|运势|命理|report|analysis|career|work|love|relationship|timing|choice|destiny/i;
 const FULL_REPORT = /完整(?:綜合|综合)?報告|完整(?:綜合|综合)?分析|complete\s+report|full\s+report|complete\s+analysis|full\s+analysis/i;
 const HISTORY = /保存|儲存|存档|存檔|報告|报告|紀錄|记录|歷史|历史|saved|report|history|record/i;
@@ -265,6 +279,7 @@ export function resolveLocalSiteGuide(message: string, locale: DisplayLanguage):
   const words = LOCALIZED_INTENTS[locale];
   if (LOGIN.test(text) || matchesLocalizedIntent(text, words?.login)) return answer(copy.login, "/member");
   if (ACCOUNT.test(text) || matchesLocalizedIntent(text, words?.account)) return answer(copy.account, "/account");
+  if (HEPAN.test(text)) return answer([SITE_LOCALIZATION[locale].advanced.hepan, HEPAN_CTA[locale]], "/hepan");
   if (SPECIALIST.test(text)) return answer(copy.analysis, "/#birth-form");
   if (FULL_REPORT.test(text) || matchesLocalizedIntent(text, words?.full)) return answer(copy.analysis, "/#birth-form");
   if (HISTORY.test(text) || matchesLocalizedIntent(text, words?.history)) return answer(copy.history, "/history");

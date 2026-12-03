@@ -33,6 +33,25 @@ test("common navigation requests resolve locally in all three languages", () => 
   );
 });
 
+test("compatibility requests open the pair chart in the active language", () => {
+  for (const [locale, message, cta] of [
+    ["zh-Hant", "八字合盤", "開啟合盤"],
+    ["zh-Hans", "缘分", "打开合盘"],
+    ["en", "relationship compatibility", "Open compatibility"],
+    ["ja", "相性", "相性を見る"],
+    ["ko", "궁합", "궁합 보기"],
+    ["hi", "अनुकूलता", "अनुकूलता देखें"],
+    ["th", "ดูคู่", "ดูดวงคู่"],
+    ["id", "Kecocokan", "Lihat kecocokan"],
+    ["vi", "Xem hợp", "Xem độ hợp nhau"],
+    ["fil", "synastry", "Tingnan ang compatibility"],
+  ]) {
+    const result = resolveLocalSiteGuide(message, locale);
+    assert.equal(result?.route, "/hepan");
+    assert.equal(result.cta, cta);
+  }
+});
+
 test("the guide can only recommend real public site routes", () => {
   assert.deepEqual(SITE_GUIDE_ROUTES, [
     "/",
@@ -41,6 +60,7 @@ test("the guide can only recommend real public site routes", () => {
     "/account",
     "/login",
     "/member",
+    "/hepan",
   ]);
 });
 
@@ -53,14 +73,13 @@ test("the shell mounts the non-blocking local-only site guide inside the utility
     new URL("../src/components/green-dragon-guide.tsx", import.meta.url),
     "utf8",
   );
-  const styles = await readFile(
-    new URL("../src/green-dragon-guide.css", import.meta.url),
+  const stylesheet = await readFile(
+    new URL("../src/zhaowu-layered-styles.css", import.meta.url),
     "utf8",
   );
-  const layout = await readFile(
-    new URL("../src/content-layout-fixes.css", import.meta.url),
-    "utf8",
-  );
+  const sections = stylesheet.split(/\/\* ─── /);
+  const styles = sections.find(section => section.startsWith("green-dragon-guide.css"));
+  const layout = sections.find(section => section.startsWith("content-layout-fixes.css"));
   const edge = await readFile(
     new URL("../supabase/functions/site-guide/index.ts", import.meta.url),
     "utf8",

@@ -15,6 +15,22 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-03-hepan-nav",
+    date: "2026-12-03",
+    zhHant: {
+      title: "合盤入口補上導覽",
+      summary: "在網站導覽「其他命盤與文化工具」與首頁「我的命盤」補上合盤・緣分指數入口，直接連到 /hepan。",
+    },
+    zhHans: {
+      title: "导航新增合盘入口",
+      summary: "在网站导航「其他命盘与文化工具」和首页「我的命盘」新增合盘・缘分指数入口，直接连到 /hepan。",
+    },
+    en: {
+      title: "Compatibility added to navigation",
+      summary: "Open /hepan from Other charts and cultural tools in the site menu or from My chart on the homepage to compare two birth records.",
+    },
+  },
+  {
     id: "2026-12-03-image-weight-optimization",
     date: "2026-12-03",
     zhHant: {

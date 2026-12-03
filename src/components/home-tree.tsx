@@ -34,6 +34,7 @@ export function homeTree(t: T): TreeNode[] {
           children: [
             { kind: 'action', section: 'form', title: t('開始免費排盤', '开始免费排盘', 'Start my free chart'), hint: t('免費 · 免登入 · 約 1 分鐘', '免费 · 免登录 · 约 1 分钟', 'Free · no sign-in · about 1 minute') },
             { kind: 'link', href: '/sample-report', title: t('看範例報告', '看范例报告', 'View a sample report'), hint: t('用虛構個案看解讀範圍', '用虚构个案看解读范围', 'See what a fictional report covers'), thumb: '/home-tiles/sample-report.webp' },
+            { kind: 'link', href: '/hepan', title: t('合盤・緣分指數', '合盘・缘分指数', 'Compatibility'), hint: t('兩人出生資料對照', '两人出生资料对照', 'Compare two birth records') },
           ],
         },
         {

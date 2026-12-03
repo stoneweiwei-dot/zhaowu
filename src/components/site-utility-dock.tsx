@@ -30,6 +30,7 @@ export function SiteUtilityDock() {
     ["/ziwei", advanced.ziwei], ["/qizheng", advanced.qizheng],
     ["/astrology", advanced.astrology], ["/indian-astrology", advanced.indian],
     ["/yizhangjing", advanced.palm], ["/numerology", advanced.numerology],
+    ["/hepan", advanced.hepan],
     ["/knowledge", advanced.knowledge], ["/auspicious-atlas", advanced.atlas],
   ];
   const [panel, setPanel] = useState<UtilityPanel>(null);
