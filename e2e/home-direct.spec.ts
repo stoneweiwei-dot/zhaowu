@@ -68,6 +68,7 @@ test('homepage supports all three languages', async ({ page }) => {
 });
 
 test('the menu opens by keyboard and the remaining entries reach the existing reading flows', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('zhaowu.display-language', 'zh-Hant'));
   await page.goto(home);
   const menu = page.locator('.wl-menu');
   await menu.locator('summary').focus();
