@@ -1236,7 +1236,7 @@ html body #root .zw-painted-home.zw-v2-home .ph-tree-tiles[hidden] { display: no
 html body #root .zw-painted-home.zw-v2-home .ph-tree-wide { grid-column: 1 / -1; }
 
 .zw-study-guide { width:min(100%,48rem); margin:1rem auto; text-align:start; color:#21483e; }
-.zw-daily-entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.zw-daily-entries { display:grid; grid-template-columns:minmax(0,1fr); }
 .zw-daily-entries .ph-tree-tile { display:flex; flex-direction:column; align-items:stretch; height:100%; padding:0; overflow:hidden; border:1px solid #b9cabe; border-radius:10px; background:#faf7ec; color:#21483e; text-align:start; }
 .zw-daily-entries .ph-tree-tile img { width:100%; height:clamp(64px,18vw,110px); object-fit:cover; }
 .zw-daily-entries .ph-tree-tile span { display:grid; gap:3px; padding:8px; }
