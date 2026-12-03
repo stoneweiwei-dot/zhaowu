@@ -196,7 +196,7 @@ function FiveElementsToneQiArticle() {
   return (
     <main className="mx-auto max-w-3xl space-y-5 pb-16">
       <header className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
-        <Link to="/knowledge" className="text-sm text-cinnabar">
+        <Link to="/knowledge" className="inline-flex min-h-6 items-center py-0.5 text-sm text-cinnabar">
           {tr(locale, "← 返回昭梧 · 知識庫", "← 返回昭梧 · 知识库", "← Back to Zhaowu Knowledge")}
         </Link>
         <p className="mt-5 text-xs tracking-[0.24em] text-cinnabar">

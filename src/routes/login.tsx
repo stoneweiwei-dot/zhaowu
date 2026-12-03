@@ -1,6 +1,6 @@
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { BrandSeal } from "@/components/brand-seal";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { ownerSignIn } from "@/lib/auth/owner-api";
@@ -28,7 +28,11 @@ function LoginPage() {
   const [showForgot, setShowForgot] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<"email" | "secret" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const secretRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (user?.isOwner) void navigate({ to: "/account" });
@@ -37,14 +41,31 @@ function LoginPage() {
   async function onOwnerSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    setPasskeyError(null);
+    setInvalidField(null);
     setNotice(null);
-    if (!email.trim() || secret.length < 8) {
-      setError(ownerText(locale, "請輸入帳號與站主密碼。", "请输入账号与站主密码。", "Enter the owner account and passcode."));
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setInvalidField("email");
+      setError(ownerText(locale, "請輸入帳號（Email）。", "请输入账号（Email）。", "Enter your account email."));
+      emailRef.current?.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setInvalidField("email");
+      setError(ownerText(locale, "帳號 Email 格式不正確。", "账号 Email 格式不正确。", "Enter a valid email address."));
+      emailRef.current?.focus();
+      return;
+    }
+    if (secret.length < 8) {
+      setInvalidField("secret");
+      setError(ownerText(locale, "站主密碼至少需要 8 個字元。", "站主密码至少需要 8 个字符。", "Owner password must be at least 8 characters."));
+      secretRef.current?.focus();
       return;
     }
     setBusy(true);
     try {
-      const mode = await ownerSignIn(email.trim(), secret);
+      const mode = await ownerSignIn(trimmedEmail, secret);
       setSecret("");
       if (mode === "tester") {
         setNotice(ownerText(locale, "測試帳號登入成功。此帳號僅供驗證登入流程，沒有任何後台權限。", "测试账号登录成功。此账号仅供验证登录流程，没有任何后台权限。", "Test account sign-in succeeded. This account only verifies the sign-in flow and has no console access."));
@@ -61,6 +82,8 @@ function LoginPage() {
 
   async function onPasskey() {
     setError(null);
+    setPasskeyError(null);
+    setInvalidField(null);
     setBusy(true);
     try {
       await passkeySignIn();
@@ -69,7 +92,7 @@ function LoginPage() {
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "PASSKEY_CANCELLED") return;
-      setError(code === "PASSKEY_TIMEOUT"
+      setPasskeyError(code === "PASSKEY_TIMEOUT"
         ? ownerText(locale, "Face ID 等待逾時，請重試，或使用下方站主密碼登入。", "Face ID 等待超时，请重试，或使用下方站主密码登录。", "Face ID timed out. Try again or sign in with your owner password below.")
         : code === "PASSKEY_DEVICE_UNKNOWN"
         ? ownerText(locale, "這支手機還不是受信任裝置。請先用密碼登入，再到站主後台加入。", "这支手机还不是受信任设备。请先用密码登录，再到站主后台加入。", "This phone is not a trusted device yet. Sign in with the password first, then add it in the owner console.")
@@ -121,22 +144,28 @@ function LoginPage() {
             <button type="button" disabled={busy} onClick={() => void onPasskey()} className="stone-login-primary" data-owner-passkey-login>
               {busy ? t("processing") : ownerText(locale, "用 Face ID 登入", "用 Face ID 登录", "Sign in with Face ID")}
             </button>
-            {error ? <p className="stone-login-error" role="alert">{error}</p> : null}
+            {passkeyError ? <p className="stone-login-error" role="alert">{passkeyError}</p> : null}
             <p className="stone-login-message" data-owner-passkey-hint>
               {ownerText(locale, "手機已加入受信任裝置就直接按。第一次請用下方帳號密碼登入，再到後台「登入與裝置」加入。", "手机已加入受信任设备就直接按。第一次请用下方账号密码登录，再到后台“登录与设备”加入。", "Tap if this phone is already trusted. First time: sign in below, then add this phone under “Sign-in” in the owner console.")}
             </p>
           </div>
         ) : null}
 
-        <form onSubmit={onOwnerSubmit} className="stone-login-form">
+        <form noValidate onSubmit={onOwnerSubmit} className="stone-login-form">
           <label>
             <span>{ownerText(locale, "帳號", "账号", "Account")}</span>
             <input
+              ref={emailRef}
               id="owner-account"
               type="email"
               autoComplete="username"
+              aria-invalid={invalidField === "email" ? true : undefined}
+              aria-describedby={invalidField === "email" && error ? "owner-login-error" : undefined}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (invalidField === "email") setInvalidField(null);
+              }}
               placeholder={ownerText(locale, "輸入帳號（Email）", "输入账号（Email）", "Enter account email")}
             />
           </label>
@@ -147,14 +176,20 @@ function LoginPage() {
                 (which hashes the password verbatim) answered INVALID_OWNER_CREDENTIAL. */}
             <span className="owner-password-field">
               <input
+                ref={secretRef}
                 id="login-secret"
                 type={showSecret ? "text" : "password"}
                 autoComplete="current-password"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
+                aria-invalid={invalidField === "secret" ? true : undefined}
+                aria-describedby={invalidField === "secret" && error ? "owner-login-error" : undefined}
                 value={secret}
-                onChange={(event) => setSecret(event.target.value)}
+                onChange={(event) => {
+                  setSecret(event.target.value);
+                  if (invalidField === "secret") setInvalidField(null);
+                }}
                 placeholder={ownerText(locale, "輸入站主密碼", "输入站主密码", "Enter owner password")}
               />
               <button
@@ -188,7 +223,7 @@ function LoginPage() {
               )}
             </p>
           ) : null}
-          {!passkeySupported() && error ? <p className="stone-login-error" role="alert">{error}</p> : null}
+          {error ? <p id="owner-login-error" className="stone-login-error" role="alert">{error}</p> : null}
           {notice ? <p className="stone-login-message" role="status" data-login-test-account="true">{notice}</p> : null}
           <button type="submit" disabled={busy} className="stone-login-primary">
             {busy ? t("processing") : ownerText(locale, "用帳號密碼登入", "用账号密码登录", "Sign in with password")}

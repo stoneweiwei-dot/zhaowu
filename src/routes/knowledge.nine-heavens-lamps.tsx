@@ -92,7 +92,7 @@ function LampsParable() {
   return (
     <main className="mx-auto max-w-3xl pb-20">
       <header className="mx-auto px-5 pb-9 pt-12 sm:pt-16">
-        <p className="text-xs tracking-[0.22em] text-cinnabar">ZHAOWU · STONE 原創 · {t(locale, ["玄學寓言", "玄学寓言", "PHILOSOPHICAL PARABLE"])}</p>
+        <p className="text-xs tracking-[0.22em] text-cinnabar">ZHAOWU · {t(locale, ["STONE 原創", "STONE 原创", "STONE ORIGINAL"])} · {t(locale, ["玄學寓言", "玄学寓言", "PHILOSOPHICAL PARABLE"])}</p>
         <h1 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-5xl">{t(locale, ["九重天外，無人掌燈", "九重天外，无人掌灯", "Beyond Nine Heavens, No Keeper of the Lamp"])}</h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-ink-soft">{t(locale, ["四段故事、四幅畫。直到結尾，才揭開少年尋找千年的答案。", "四段故事、四幅画。直到结尾，才揭开少年寻找千年的答案。", "Four illustrated chapters. The secret the seeker has pursued for a thousand years is disclosed only at the end."])}</p>
       </header>
@@ -101,7 +101,7 @@ function LampsParable() {
           <article key={chapter.image} aria-labelledby={`lamp-chapter-${index}`}>
             <figure className="mx-auto max-w-[560px]">
               <img src={chapter.image} alt={t(locale,chapter.alt)} width={941} height={1672} loading={index===0?"eager":"lazy"} decoding="async" className="block aspect-[9/16] h-auto w-full object-contain"/>
-              <figcaption className="px-5 pt-2 text-xs tracking-[0.08em] text-ink-soft">{t(locale, ["圖境", "图境", "Scene"])} {String(index+1).padStart(2,"0")} · STONE 原創</figcaption>
+              <figcaption className="px-5 pt-2 text-xs tracking-[0.08em] text-ink-soft">{t(locale, ["圖境", "图境", "Scene"])} {String(index+1).padStart(2,"0")} · {t(locale, ["STONE 原創", "STONE 原创", "STONE ORIGINAL"])}</figcaption>
             </figure>
             <div className="mx-auto max-w-2xl px-5 pt-8 sm:pt-10">
               <p className="text-xs tracking-[0.22em] text-cinnabar">{t(locale,chapter.subtitle)}</p>
