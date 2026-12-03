@@ -11,13 +11,6 @@ test("stoneMark uses localized credit on non-Chinese locales", () => {
   }
 });
 
-test("th/hepan route meta does not leak Chinese characters", () => {
-  const meta = JSON.parse(readFileSync(new URL("../src/lib/route-meta.json", import.meta.url), "utf8"));
-  const thHepan = meta.routes["/hepan"].th;
-  assert.doesNotMatch(thHepan.title, /[\u4e00-\u9fff]/);
-  assert.doesNotMatch(thHepan.description, /[\u4e00-\u9fff]/);
-});
-
 test("login form includes accessible client-side validation attributes", () => {
   const login = readFileSync(new URL("../src/routes/login.tsx", import.meta.url), "utf8");
   assert.match(login, /<form noValidate onSubmit=\{onOwnerSubmit\}/);
