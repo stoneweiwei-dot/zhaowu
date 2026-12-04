@@ -17,12 +17,13 @@ const [client, gate, specialist, palm, numerology, unified, personalComponent, p
 
 // 2026-10-19: quick remains free. Paid prices are fixed manually in
 // USD/AUD/CNY; no live exchange-rate calculation is performed.
-test("the report catalogue keeps quick free and exposes the new canonical USD prices", () => {
+test("the report catalogue keeps quick free and exposes the new canonical USD prices", async () => {
   assert.match(client, /quick: \{ amountCents: 0, price: "\$0" \}/);
   assert.match(client, /system: FIXED_REPORT_PRICES\.standard\.usd/);
   assert.match(client, /usd: \{ amountCents: 990, price: "US\$9\.90" \}/);
-  assert.match(gate, /basic chart is free/i);
-  assert.match(gate, /不自動續費/);
+  assert.match(gate, /freeBody: "Basic chart and calculated placements"/);
+  assert.match(gate, /<PaymentNote locale=\{locale\} price=/);
+  assert.match(await read("src/components/paywall-teaser.tsx"), /一次性、不續訂/);
 });
 
 test("standard and deep tiers use fixed AUD and CNY amounts", () => {
