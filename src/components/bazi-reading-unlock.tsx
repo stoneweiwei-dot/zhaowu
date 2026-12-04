@@ -1,3 +1,4 @@
+import { PaywallTeaser, PaymentNote } from "./paywall-teaser";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { reportAccessPrice, resolveReportAccess, startReportCheckout } from "@/lib/report-access";
@@ -19,14 +20,11 @@ export function useBaziReadingAccess() {
   return { unlocked, pending };
 }
 
-export function BaziReadingUnlock({ locale, reportId, grade, pending = false }: { locale: Locale; reportId?: string; grade?: DataGradeReport | null; pending?: boolean }) {
+export function BaziReadingUnlock({ locale, freeResults = [], reportId, grade, pending = false }: { locale: Locale; freeResults?: string[]; reportId?: string; grade?: DataGradeReport | null; pending?: boolean }) {
   const consent = usePurchaseConsent(grade);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const text = (hant: string, hans: string, en: string) => locale === "en" ? en : locale === "zh-Hans" ? hans : hant;
-  // The three fixed lines use the same price as the unlock button, so the
-  // copy can never drift from what checkout charges. Free page sells bazi
-  // only: no other system, no six-system bundle, is mentioned here.
+  const text = (hant: string, hans: string, en: string) => locale === "zh-Hant" ? hant : locale === "zh-Hans" ? hans : en;
   const deepPrice = reportAccessPrice("system", "bazi").price;
   useEffect(() => {
     // Rendered only while the reading is locked, so mounting == paywall visible.
@@ -44,11 +42,12 @@ export function BaziReadingUnlock({ locale, reportId, grade, pending = false }: 
     <ul className="mt-2 space-y-1 text-sm leading-6" data-free-summary-lines>
       <li>{text("免費看到什麼：基本命盤、四柱、兩段核心試讀、大運起止年份。", "免费看到什么：基本命盘、四柱、两段核心试读、大运起止年份。", "Free includes: your basic chart, the four pillars, two core preview paragraphs, and your major-luck start and end years.")}</li>
       <li>{text(`${deepPrice} 多看什麼：完整解讀、詳細時運（大運流年）、連續追問。`, `${deepPrice} 多看什么：完整解读、详细时运（大运流年）、连续追问。`, `${deepPrice} unlocks more: the full reading, detailed timing (major luck and annual luck), and follow-up questions.`)}</li>
-      <li>{text("單次付費，不自動續費。", "单次付费，不自动续费。", "One-time payment. No automatic renewal.")}</li>
     </ul>
+    <PaywallTeaser locale={locale} freeResults={freeResults} />
     <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} grade={grade} gradeAck={consent.gradeAck} gradeNeeded={consent.gradeNeeded} onGradeChange={consent.toggleGrade} />
     <button type="button" disabled={busy} onClick={() => void unlock()} className="mt-3 min-h-11 rounded-lg bg-cinnabar px-5 text-sm text-cream disabled:opacity-50">{busy ? "…" : text("解鎖", "解锁", "Unlock") + " " + deepPrice}</button>
-    <p className="mt-2 text-xs leading-5 opacity-80">{text("支援信用卡、Apple Pay、Google Pay、支付寶及微信支付（依買家所在地與裝置而定）。單次付款，不自動續費。", "支持信用卡、Apple Pay、Google Pay、支付宝及微信支付（视买家所在地与设备而定）。单次付款，不自动续费。", "Pay by card, Apple Pay, Google Pay, Alipay or WeChat Pay (availability depends on your region and device). One-time payment, no auto-renewal.")}</p>
+    <PaymentNote locale={locale} price={deepPrice} />
+    <p className="mt-2 text-xs leading-5 opacity-80">{text("支援信用卡、Apple Pay、Google Pay、支付寶及微信支付（依買家所在地與裝置而定）。", "支持信用卡、Apple Pay、Google Pay、支付宝及微信支付（视买家所在地与设备而定）。", "Pay by card, Apple Pay, Google Pay, Alipay or WeChat Pay (availability depends on your region and device).")}</p>
     {pending ? <p role="status" className="mt-2 text-sm">{text("正在確認付款狀態。如等待較久，請先重新整理本頁，避免重複付款。", "正在确认付款状态。如等待较久，请先刷新本页，避免重复付款。", "Checking payment status. If this takes longer, refresh this page before trying to pay again.")}</p> : null}
     {error ? <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p> : null}
   </section>;
