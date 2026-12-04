@@ -4,13 +4,15 @@ import { customerChrome } from "@/lib/customer-chrome";
 import { Link } from '@tanstack/react-router';
 import { FROST_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, SOLAR_TERMS_24, seasonalState, frostEdition } from '@/lib/seasonal-skins';
 import { HomeLanguageMount } from "@/components/language-switcher";
-import { useContext, useEffect, type CSSProperties } from 'react';
+import { useContext, useEffect, useState, type CSSProperties } from 'react';
 import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
 import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
+import { startBundleCheckout } from '@/lib/report-access';
+import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
 import '@/wuling-home.css';
@@ -34,6 +36,22 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
   const { locale } = useI18n();
   useDisplayLanguage((state) => state.language);
   const t = customerChrome;
+  const consent = usePurchaseConsent();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function buyBundle() {
+    if (busy || !consent.require()) return;
+    setBusy(true);
+    setError('');
+    try {
+      await startBundleCheckout();
+    } catch (cause) {
+      setBusy(false);
+      setError(cause instanceof Error && cause.message === 'CONSENT_REQUIRED'
+        ? consentNeededText(locale)
+        : t('無法開啟付款頁。請確認瀏覽器允許網站儲存資料後再試。', '无法打开付款页。请确认浏览器允许网站存储数据后再试。', 'Checkout could not open. Allow site storage and try again.'));
+    }
+  }
   const layout = homeComposition(skin);
   const seasonalAuto = id === SEASONAL_AUTO_ID ? seasonalState() : null;
   const frostOnly = !seasonalAuto && skin?.id === FROST_SKIN_ID ? frostEdition() : null;
@@ -101,6 +119,13 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
         <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
+      <div className="mx-auto w-full max-w-md px-5 py-4">
+        <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} />
+        <button type="button" className="wl-explore mt-2 min-h-11 bg-transparent" disabled={busy} onClick={buyBundle}>
+          {t('購買藏書套裝', '购买藏书套装', 'Buy the six-system bundle')} · A$39.90
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
       <HomeAlmanacSpotlight />
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
