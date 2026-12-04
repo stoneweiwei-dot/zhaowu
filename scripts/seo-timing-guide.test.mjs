@@ -49,7 +49,7 @@ test('robots.txt and sitemap.xml agree: private routes crawlable with edge noind
     assert.ok(noindexEntry.source.includes(p), `X-Robots-Tag rule missing ${p}`);
   }
   const sitemap = read('public/sitemap.xml');
-  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => parseLanguagePath(m[1].replace('https://zhao-wu.com', '') || '/').rest);
+  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => parseLanguagePath(m[1].replace('https://zhao-wu.com', '') || '/').rest.replace(/\/$/, '') || '/');
   assert.ok(locs.includes('/') && locs.includes('/hepan'));
   for (const path of ['/pricing', '/yunyi-shenxiang']) assert.ok(locs.includes(path));
   const tree = read('src/routeTree.gen.ts');

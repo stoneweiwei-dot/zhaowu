@@ -31,7 +31,7 @@ test("route-meta.json is well-formed with 10 languages per route", () => {
 test("every sitemap URL has a route-meta entry (and vice versa)", () => {
   const { routes } = readRouteMeta();
   const sitemap = read("public/sitemap.xml");
-  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => parseLanguagePath(m[1].replace("https://zhao-wu.com", "") || "/").rest);
+  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => parseLanguagePath(m[1].replace("https://zhao-wu.com", "") || "/").rest.replace(/\/$/, '') || '/');
   for (const loc of locs) assert.ok(routes[loc], `sitemap URL ${loc} has no route-meta entry`);
   for (const path of Object.keys(routes)) assert.ok(locs.includes(path), `route-meta entry ${path} is not in the sitemap`);
 });
@@ -65,8 +65,8 @@ test("injectRouteMeta writes per-route title/description/og/canonical and drops 
   const out = injectRouteMeta(fixture, { title: "T", description: "D" }, "/ziwei", "https://zhao-wu.com");
   assert.match(out, /<title>T<\/title>/);
   assert.match(out, /<meta name="description" content="D" \/>/);
-  assert.match(out, /<link rel="canonical" href="https:\/\/zhao-wu\.com\/ziwei" \/>/);
-  assert.match(out, /<meta property="og:url" content="https:\/\/zhao-wu\.com\/ziwei" \/>/);
+  assert.match(out, /<link rel="canonical" href="https:\/\/zhao-wu\.com\/ziwei\/" \/>/);
+  assert.match(out, /<meta property="og:url" content="https:\/\/zhao-wu\.com\/ziwei\/" \/>/);
   assert.match(out, /<meta name="twitter:title" content="T" \/>/);
   assert.doesNotMatch(out, /application\/ld\+json/);
   assert.match(out, /<script type="module" src="\/app\.js"><\/script>/);

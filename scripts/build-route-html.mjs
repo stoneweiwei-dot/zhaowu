@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, realpathSync } from
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { LANGUAGES, languagePath, languageAlternates } from "../src/lib/language-routing.js";
+import { LANGUAGES, seoPath, languagePath, languageAlternates } from "../src/lib/language-routing.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const META_PATH = join(ROOT, "src/lib/route-meta.json");
@@ -39,7 +39,7 @@ function replaceMetaTag(html, pattern, value) {
  * duplicated across every public URL.
  */
 export function injectRouteMeta(html, entry, routePath, origin, language = "zh-Hant") {
-  const url = `${origin}${routePath === "/" ? "/" : routePath}`;
+  const url = `${origin}${seoPath(routePath)}`;
   let out = html.replace(/(<html[^>]* lang=")[^"]*(")/, `$1${language}$2`);
   out = out.replace(/<link[^>]*hreflang=[^>]*>\s*/g, "");
   const alternates = languageAlternates(routePath, origin).map(({ language, href }) =>
@@ -114,7 +114,7 @@ export function renderTrueSolarStatic(origin, language = "zh-Hant") {
     "</main>",
   ].join("\n");
 
-  const url = `${origin}${languagePath(c.path, language)}`;
+  const url = `${origin}${seoPath(languagePath(c.path, language))}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -137,7 +137,7 @@ export function renderTrueSolarStatic(origin, language = "zh-Hant") {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "\u662d\u68a7", item: `${origin}/` },
-          { "@type": "ListItem", position: 2, name: "\u77e5\u8b58\u5eab", item: `${origin}/knowledge` },
+          { "@type": "ListItem", position: 2, name: "\u77e5\u8b58\u5eab", item: `${origin}/knowledge/` },
           { "@type": "ListItem", position: 3, name: t.h1, item: url },
         ],
       },
@@ -150,7 +150,7 @@ export function renderTrueSolarStatic(origin, language = "zh-Hant") {
 export function renderKaimingStatic(origin) {
   const c = JSON.parse(readFileSync(join(ROOT, "src/lib/kaiming-content.json"), "utf8"));
   const t = c.locales["zh-Hant"];
-  const url = `${origin}${c.path}`;
+  const url = `${origin}${seoPath(c.path)}`;
   const main = `<main class="zw-static-shell" lang="zh-Hant"><h1>${esc(t.title)}</h1><p>${esc(t.lead)}</p><figure><img src="/mythic-atlas/web/kaiming-beast-stone-original.webp" alt="開明獸虎身九首皆人面，面向東方立於崑崙晨光之間" width="941" height="1672"><figcaption>取意《山海經》的昭梧原創圖像。 · STONE 原創</figcaption></figure>${t.sections.map(([h, p]) => `<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join("")}<section><h2>古籍出處</h2><p>《山海經·海內西經》記載：「開明獸身大類虎而九首，皆人面，東嚮立崑崙上。」本頁守界與觀心象徵屬昭梧原創詮釋。</p><a href="https://ctext.org/shan-hai-jing/hai-nei-xi-jing">Chinese Text Project · 海內西經</a></section><nav><a href="/mythic-atlas">${esc(t.atlas)}</a> · <a href="/knowledge/five-elements-tone-qi">${esc(t.related)}</a> · <a href="/#birth-form">${esc(t.chart)}</a></nav></main>`;
   return { main, jsonLd: { "@context": "https://schema.org", "@type": "Article", headline: t.title, description: t.lead, inLanguage: "zh-Hant", mainEntityOfPage: url, author: { "@type": "Organization", name: "昭梧", url: `${origin}/` } } };
 }
@@ -210,16 +210,14 @@ export function buildRouteHtml(distDir = join(ROOT, "dist")) {
   const { origin, routes } = readRouteMeta();
   const shell = readFileSync(indexPath, "utf8");
   const written = [];
-  for (const [route, entries] of Object.entries({ ...routes, ...clientRouteMeta })) {
+  for (const [route, entries] of Object.entries({ ...clientRouteMeta, ...routes })) {
     for (const language of LANGUAGES) {
       const path = languagePath(route, language);
       const entry = entries[language] ?? entries["zh-Hant"];
       let html = injectRouteMeta(shell, entry, path, origin, language);
-      if (clientRouteMeta[route]) {
+      if (!routes[route]) {
         html = html.replace(/<link[^>]*hreflang=[^>]*>\s*/g, "");
-        if (route !== "/yunyi-shenxiang") {
-          html = html.replace('<meta name="robots" content="index,follow"', '<meta name="robots" content="noindex,nofollow"');
-        }
+        html = html.replace('<meta name="robots" content="index,follow"', '<meta name="robots" content="noindex,nofollow"');
       }
       // Preserve the established rich default homepage and its reader recovery links.
       if (route !== "/" || language !== "zh-Hant") html = injectStaticPage(html, route, origin, language);

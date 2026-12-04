@@ -11,9 +11,12 @@ export function languagePath(path, language) {
   const rest = parseLanguagePath(path).rest;
   return `${prefix}${rest === '/' && prefix ? '' : rest}`;
 }
+export function seoPath(path) {
+  return path.replace(/\/+$/, '') + '/';
+}
 export function languageAlternates(path, origin) {
   const rest = parseLanguagePath(path).rest;
-  return [...LANGUAGES.map(language => ({ language, href: `${origin}${languagePath(rest, language)}` })), { language: 'x-default', href: `${origin}${rest}` }];
+  return [...LANGUAGES.map(language => ({ language, href: `${origin}${seoPath(languagePath(rest, language))}` })), { language: 'x-default', href: `${origin}${seoPath(rest)}` }];
 }
 /** TanStack's in/out rewrite applies to Link and navigate without duplicating route trees. */
 export function createLanguageRewrite(getLanguage) {

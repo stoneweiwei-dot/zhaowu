@@ -1,5 +1,5 @@
 import clientRouteData from "./client-route-meta.json";
-import { languagePath, parseLanguagePath, type UrlLanguage } from "./language-routing.js";
+import { seoPath, languagePath, parseLanguagePath, type UrlLanguage } from "./language-routing.js";
 import routeMetaData from "./route-meta.json";
 
 export const SITE_ORIGIN: string = routeMetaData.origin;
@@ -53,7 +53,7 @@ export function pageHead({ matches }: { matches: readonly { pathname: string }[]
       { property: "og:description", content: description },
       { property: "og:image", content: SITE_ORIGIN + "/og-g1.jpg" },
     ],
-    links: [{ rel: "canonical", href: SITE_ORIGIN + languagePath(normalizePathname(rest), language) }],
+    links: [{ rel: "canonical", href: SITE_ORIGIN + seoPath(languagePath(normalizePathname(rest), language)) }],
   };
 }
 

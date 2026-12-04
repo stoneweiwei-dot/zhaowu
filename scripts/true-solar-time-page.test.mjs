@@ -78,7 +78,7 @@ test("route, route-meta (3 languages), sitemap, knowledge link and llms.txt are 
     assert.ok(routes[PATH][lang].title.length >= 20, `${lang} title`);
     assert.ok(routes[PATH][lang].description.length >= 60, `${lang} description`);
   }
-  assert.match(read("public/sitemap.xml"), /<loc>https:\/\/zhao-wu\.com\/knowledge\/true-solar-time<\/loc>/);
+  assert.match(read("public/sitemap.xml"), /<loc>https:\/\/zhao-wu\.com\/knowledge\/true-solar-time\/<\/loc>/);
   assert.match(read("public/llms.txt"), /knowledge\/true-solar-time/);
   assert.match(read("src/routes/knowledge.tsx"), /to="\/knowledge\/true-solar-time"/);
   assert.match(read("index.html"), /href="\/knowledge\/true-solar-time"/);
@@ -93,7 +93,7 @@ test("static HTML: route-specific body, own JSON-LD (Article + FAQPage + Breadcr
 <script type="application/ld+json">{"@type":"WebSite"}</script></head>
 <body><div id="root"><main class="zw-static-shell" lang="zh-Hant"><h1>昭梧｜昭於未見，梧於有歸</h1></main></div></body></html>`;
   const html = injectStaticPage(injectRouteMeta(shell, routes[PATH]["zh-Hant"], PATH, origin), PATH, origin);
-  assert.match(html, /<link rel="canonical" href="https:\/\/zhao-wu\.com\/knowledge\/true-solar-time"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/zhao-wu\.com\/knowledge\/true-solar-time\/"/);
   assert.match(html, /<title>真太陽時怎麼算/);
   assert.ok(!html.includes("昭於未見，梧於有歸"), "homepage shell must be replaced");
   assert.match(html, /<h1>真太陽時怎麼算：經度差、均時差與夏令時<\/h1>/);

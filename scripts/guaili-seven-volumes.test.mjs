@@ -65,5 +65,5 @@ test("seven-volume mythic archive is indexed by canonical sitemap and localized 
     const item=routeMeta.routes["/mythic-atlas"][language];
     assert.ok(item.title.length > 15 && item.description.length > 50, language);
   }
-  assert.match(sitemap, /https:\/\/zhao-wu\.com\/mythic-atlas<\/loc>/);
+  assert.match(sitemap, /https:\/\/zhao-wu\.com\/mythic-atlas\/<\/loc>/);
 });
