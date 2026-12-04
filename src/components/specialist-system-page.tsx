@@ -1,5 +1,6 @@
 import { ChartTable, SpecialistChart } from "@/components/specialist-chart";
 import { ReportAccessGate } from "@/components/report-access-gate";
+import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
 import { PersonalPaidProfile } from "@/components/personal-paid-profile";
 import { useEffect, useMemo, useState } from "react";
 import { D60ReliabilityGate } from "@/components/d60-reliability-gate";
@@ -120,6 +121,11 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
 
   const reading = useMemo(() => birth ? buildReading(id, birth, locale) : null, [birth, id, locale]);
   const headlineSystem: HeadlineSystem = id === "past" || id === "dharma" ? "palm" : id;
+  useEffect(() => {
+    if (reading?.chart && oncePerSession(`chart-completed:${headlineSystem}`)) {
+      trackConversion("chart_completed", { system: headlineSystem });
+    }
+  }, [reading, headlineSystem]);
   const headline = useMemo(() => specialistHeadline(headlineSystem, reading, locale), [headlineSystem, reading, locale]);
   // D60 only runs for a documented minute-level birth time and place.
   const d60Birth = birth && !birth.timeUnknown && birth.city

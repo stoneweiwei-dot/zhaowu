@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ReportAccessGate } from "@/components/report-access-gate";
+import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
 import { D60ReliabilityGate } from "@/components/d60-reliability-gate";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -264,6 +265,7 @@ export function IndianAstrologyPage() {
       const computed = await calculateJyotishChart(input, ephemeris);
       if (cancelled) return;
       setChart(computed);
+      if (oncePerSession("chart-completed:indian")) trackConversion("chart_completed", { system: "indian" });
       persistChart(computed);
     })().catch((e: unknown) => {
       if (cancelled) return;
