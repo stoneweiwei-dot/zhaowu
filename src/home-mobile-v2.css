@@ -853,11 +853,19 @@ html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-u
   padding: 0 !important;
   border-radius: 999px !important;
   border: 1px solid rgba(146, 112, 64, .24) !important;
-  background: rgba(255, 251, 241, .84) !important;
-  box-shadow: 0 4px 14px rgba(59, 48, 35, .08) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+html body #root .zhaowu-site-utility-buttons > button svg {
+  color: var(--zw-jade-deep, #315e50) !important;
+}
+html body #root .zhaowu-site-utility-buttons > button.is-active svg {
+  stroke-width: 2.5;
 }
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
-  background: rgba(220, 230, 218, .92) !important;
+  background: transparent !important;
+  border-color: #1f5a4a !important;
 }
 html body #root .zhaowu-site-footer {
   padding-bottom: max(120px, calc(env(safe-area-inset-bottom) + 112px)) !important;

@@ -3,6 +3,12 @@
  * Songti headings, no card walls. 390px first; nothing here may cause
  * horizontal overflow at 390px. Tokens come from zhaowu-design-system.css. */
 
+#root .hepan-page.zhaowu-report-continuous-sheet {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
 .hepan-page {
   box-sizing: border-box;
   max-width: var(--zw-readable);
@@ -68,18 +74,24 @@
   color: var(--zw-ink-soft);
 }
 
-.hepan-person input[type="text"],
-.hepan-person input[type="date"],
-.hepan-person input[type="time"],
-.hepan-person select {
+#root .hepan-person input[role="combobox"],
+#root .hepan-person input[type="text"],
+#root .hepan-person input[type="date"],
+#root .hepan-person input[type="time"],
+#root .hepan-person select {
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--zw-line);
+  border: 1px solid var(--zw-line) !important;
   border-radius: var(--zw-control-radius);
-  background: var(--zw-paper-strong);
+  background: rgb(250 247 239 / 18%) !important;
   color: var(--zw-ink);
   font-size: 1rem;
+}
+
+#root .hepan-person input::placeholder {
+  color: var(--zw-ink-soft);
+  opacity: .85;
 }
 
 .hepan-person input:disabled {
@@ -126,13 +138,15 @@
   margin-top: 1.25rem;
 }
 
-.hepan-form-actions button[type="submit"] {
-  min-height: 48px;
+#root .hepan-form-actions button[type="submit"] {
+  min-height: 48px !important;
   padding: 0.7rem 1.6rem;
-  border: none;
+  border: 1px solid #9b4438 !important;
   border-radius: var(--zw-control-radius);
-  background: var(--zw-cinnabar);
-  color: #fdf9f0;
+  background: transparent !important;
+  color: #9b4438 !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none !important;
   font-family: var(--zw-font-heading);
   font-size: 1.05rem;
   cursor: pointer;

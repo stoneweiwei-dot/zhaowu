@@ -310,14 +310,18 @@ test("owner theme manager groups manual themes and keeps solar and Sydney season
   assert.doesNotMatch(readFileSync("src/theme-skins-full.css", "utf8"), /@keyframes/);
 });
 
-test("all published skins keep the owner footer action, not the obsolete header-only transparency override", () => {
+test("all published skins keep the footer owner login transparent", () => {
   const shell = readFileSync("src/components/site-shell.tsx", "utf8");
   const painted = readFileSync("src/painted-home.css", "utf8");
-  assert.match(shell, /data-owner-login-entry/);
+  const designSystem = readFileSync("src/zhaowu-design-system.css", "utf8");
+  const ownerLogin = shell.match(/<Link\b[^>]*\bdata-owner-login-entry\b[^>]*>/)?.[0] ?? "";
+  assert.match(ownerLogin, /\bto="\/login"/);
+  assert.match(ownerLogin, /\bclassName="zhaowu-home-login-inline"/);
   assert.match(shell, /data-footer-status-strip/);
-  assert.match(shell, /to="\/login"/);
-  assert.match(css, /html\[data-zws\] body \.zhaowu-home-login-inline/);
-  assert.match(full, /\.zhaowu-home-login-inline, \.zhaowu-header-owner-login/);
+  for (const skinSheet of [css, full]) {
+    assert.match(skinSheet, /\.zhaowu-header-owner-login:not\(\.zhaowu-home-login-inline\)/);
+  }
+  assert.match(designSystem, /#root \.zhaowu-home-login-inline\s*\{[^}]*\bbackground:\s*transparent\s*(?:!important\s*)?;/);
   assert.doesNotMatch(painted, /#root:has\(\.zw-painted-home\) \.zhaowu-home-login-inline/);
   assert.ok(ids.every(({ id }) => full.includes(`html[data-zws="${id}"]`)));
 });

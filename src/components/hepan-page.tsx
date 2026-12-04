@@ -316,7 +316,6 @@ function PersonForm({
           <span>{copy.timeUnknownLabel}</span>
         </label>
       </div>
-      <p className="hepan-hint">{copy.timeUnknownNote}</p>
       <CityPicker
         id={`${idPrefix}-city`}
         label={copy.cityLabel}
@@ -470,6 +469,7 @@ export function HepanPage() {
 
       <form className="hepan-form" onSubmit={handleCompare}>
         <h2 className="zhaowu-section-heading">{copy.formTitle}</h2>
+        <p className="hepan-hint">{copy.timeUnknownNote}</p>
         <div className="hepan-form-grid">
           <PersonForm
             title={copy.personA}
