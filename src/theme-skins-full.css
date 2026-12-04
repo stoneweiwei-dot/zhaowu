@@ -232,10 +232,10 @@ html[data-zws] body .zhaowu-app-frame h1:not(.zw-hero-inscription-title)::after 
 /* ── 3. cards — one frame language on every card of every page ────────────────────────────────────────── */
 html[data-zws][data-zws][data-zws][data-zws] body :is(
   .seal-border, .zhaowu-result-card, .zhaowu-customer-record, .zhaowu-updates-card, .zhaowu-updates-hero,
-  .history-hero, .history-empty, .zhaowu-specialist-sheet, .stone-login-sheet,
+  .history-hero, .history-empty, .zhaowu-specialist-sheet,
   main article.rounded-xl, main section.rounded-2xl, main a.rounded-2xl.border, main details.rounded-xl,
   .zw-birth-entry-ticket
-):not(.zw-hero-card) {
+):not(.zw-hero-card):not(.stone-login-sheet) {
   background: var(--zws-card-orn, none), var(--zws-card) !important;
   border: var(--zws-card-border, 1px solid var(--zws-line)) !important;
   border-radius: var(--zws-card-r, var(--zws-radius)) !important;
@@ -1301,10 +1301,10 @@ html[data-zws] body .zhaowu-home-sheet-shell {
 html[data-zws][data-zws][data-zws][data-zws] body :is(
   .seal-border, .zhaowu-result-card, .zhaowu-customer-record,
   .zhaowu-updates-card, .zhaowu-updates-hero, .history-hero, .history-empty,
-  .zhaowu-specialist-sheet, .stone-login-sheet, .zw-birth-entry-ticket,
+  .zhaowu-specialist-sheet, .zw-birth-entry-ticket,
   main article.rounded-xl, main section.rounded-2xl,
   main a.rounded-2xl.border, main details.rounded-xl
-):not(.zw-hero-card) {
+):not(.zw-hero-card):not(.stone-login-sheet) {
   background:
     linear-gradient(165deg,
       color-mix(in srgb, var(--zws-card) 96%, var(--zws-gold) 4%),
@@ -1748,9 +1748,9 @@ html[data-zws="verdant-rain"][data-zws] { --zws-card-radius: 10px; --zws-btn-rad
 
 html[data-zws]:not([data-zws^="solar-"]):not([data-zws^="southern-"]):not([data-zws="sydney-jacaranda"])[data-zws][data-zws][data-zws] body :is(
   .seal-border, .zhaowu-result-card, .zhaowu-customer-record,
-  .zhaowu-updates-card, .history-hero, .history-empty, .stone-login-sheet, .zw-birth-entry-ticket,
+  .zhaowu-updates-card, .history-hero, .history-empty, .zw-birth-entry-ticket,
   main article.rounded-xl, main section.rounded-2xl, main details.rounded-xl
-):not(.zw-hero-card) {
+):not(.zw-hero-card):not(.stone-login-sheet) {
   border-radius: var(--zws-card-radius, 8px) !important;
   box-shadow: var(--zws-card-frame, none) !important;
   background-image: var(--zws-card-orn, none), linear-gradient(165deg, color-mix(in srgb, var(--zws-card) 96%, var(--zws-gold) 4%), var(--zws-card) 48%) !important;
@@ -1760,6 +1760,21 @@ html[data-zws]:not([data-zws^="solar-"]):not([data-zws^="southern-"]):not([data-
   width: var(--zws-rule-w, 36px) !important;
   height: var(--zws-rule-h, 2px) !important;
   background: var(--zws-rule, var(--zws-gold)) !important;
+}
+
+/* Login sheet: frosted glass blending into the backdrop across every skin. */
+html[data-zws] body .stone-login-sheet {
+  background: color-mix(in srgb, var(--zws-card, #fffdf7) 58%, transparent) !important;
+  border: 1px solid var(--zws-line, rgba(139, 115, 77, .32)) !important;
+  border-radius: var(--zws-card-radius, var(--zws-card-r, var(--zws-radius, 18px))) !important;
+  box-shadow: 0 12px 34px rgba(19, 12, 5, .10) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+}
+html[data-zws][data-zws-mode="dark"] body .stone-login-sheet {
+  background: color-mix(in srgb, var(--zws-card, #0f201c) 62%, transparent) !important;
+  border-color: var(--zws-line, rgba(224, 190, 128, .38)) !important;
+  color: var(--zws-ink, #f1e8d0) !important;
 }
 
 /* Owner controls keep a 44px touch target and a small, consistent footprint. */
