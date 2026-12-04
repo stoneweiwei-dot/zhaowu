@@ -1173,7 +1173,10 @@ html[data-zw-theme="night"] .zhaowu-specialist-node { border-top-color: rgba(236
   bottom: var(--music-control-inset, max(.75rem, env(safe-area-inset-bottom))) !important;
 }
 
-.zhaowu-site-footer { width: min(100%, 760px); }
+.zhaowu-site-footer {
+  width: min(100%, 760px);
+  background: transparent !important;
+}
 
 /* r229: homepage version-update + owner-admin entry relocated from the sticky header to the
    footer. Deliberately its own attribute (not [data-site-status-strip]) so the existing

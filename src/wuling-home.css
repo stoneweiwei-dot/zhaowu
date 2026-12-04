@@ -329,7 +329,7 @@ html body #root .zhaowu-route-home :is(button, a, input, select, textarea, summa
 html body #root .zhaowu-route-home :is(
   #wl-portals a, .zw-home-birth-desk-container, .zw-study, .zw-daily-entries .ph-tree-tile,
   .wl-menu nav, .zw-langpick__track, [role="listbox"], [aria-labelledby="home-install-title"],
-  .zhaowu-site-footer, .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
+  .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
   .zhaowu-today-section, .zhaowu-today-card, .zw-result-paper, .zw-report-wayfinding, .zw-report-edit
 ) {
   background: var(--wl-paper) !important;
