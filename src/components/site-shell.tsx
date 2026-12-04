@@ -35,7 +35,7 @@ import { routeMetaFor, routeMetaForLanguage, ROUTE_META_PATHS } from "@/lib/rout
 import { applyBrandTheme, hydrateBrandTheme, NIGHT_MODE_ENABLED, useBrandTheme } from "@/lib/brand-theme";
 import { applySkin, readSkinId, hydrateSkin, refreshSharedSkin, chooseVisitorSkin, useSkin, skinById } from "@/lib/theme-skins";
 import { backgroundPublicUrl, chooseDailyBackground, listPublicBackgrounds } from "@/lib/background-assets";
-import { trackConversion } from "@/lib/observability/conversion-telemetry";
+import { oncePerSession, trackConversion, visitProperties } from "@/lib/observability/conversion-telemetry";
 import "@/legal-pages.css";
 import "@/brand-watermark.css";
 
@@ -246,7 +246,12 @@ function displayShellText(...args: Parameters<typeof displayText>): string {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  useEffect(() => {
+    if (oncePerSession("visit")) {
+      trackConversion("zhaowu_visit", visitProperties(new URL(window.location.href), document.referrer, locale));
+    }
+  }, [locale]);
   const { language, setLanguage } = useDisplayLanguage();
   const { user, isPending } = useCurrentUserState();
   const { night } = useBrandTheme();
