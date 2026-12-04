@@ -8,7 +8,6 @@ import { useContext, useEffect, type CSSProperties } from 'react';
 import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
-import { HomeTree } from '@/components/home-tree';
 import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
@@ -103,17 +102,20 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
       <HomeAlmanacSpotlight />
+      <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
           ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report'), t('細看解讀脈絡','细看解读脉络','Trace the interpretation'), '/theme-skins/verdant-pavilion-art.webp'],
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
+          ['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象','本周天象','This week’s sky'), t('占星解讀','占星解读','Astrology notes'), '/sky-universe/cosmic-nebula.webp'],
+          ['/wutong-study', t('梧下文房','梧下文房','The Wutong Study'), t('命盤、五行','命盘、五行','Charts and elements'), t('測驗與文章','测验与文章','Quizzes and readings'), '/theme-skins/verdant-mist-art.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
           <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
           <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
-      <HomeTree t={t} onOpen={onOpen} />
+      </div>
       <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
           <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
             <AnalysisForm />

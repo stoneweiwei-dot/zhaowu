@@ -18,30 +18,16 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await page.goto(home);
     const portals = page.locator('#wl-portals a');
-    await expect(portals).toHaveCount(2);
+    await expect(portals).toHaveCount(4);
     await checkLayout(page, portals);
-    const daily = page.locator('.zw-daily-entries');
-    const study = page.locator('.zw-study');
-    const summary = study.locator('summary');
-    const targets = page.locator('.zw-study-guide :is(button, a, summary):visible, .zw-langpick__toggle');
-    await expect(daily.locator('button, a')).toHaveCount(1);
-    await expect(daily.getByRole('link', { name: /今日星象/ })).toHaveAttribute('href', '/sky-events');
-    await expect(summary).toContainText('梧下文房');
-    await expect(study).toHaveJSProperty('open', false);
-    await checkLayout(page, targets);
-    await page.goto(home);
-    await summary.click();
-    await expect(study).toHaveJSProperty('open', true);
-    for (const branch of await study.locator('button[aria-expanded]').all()) {
-      if (await branch.getAttribute('aria-expanded') === 'false') await branch.click();
-    }
-    await expect(study.getByRole('button', { name: /尋五行/ })).toBeVisible();
-    for (const path of ['/tea-guardian', '/knowledge/five-elements-tone-qi', '/quiz/divine-affinity', '/knowledge', '/bajinggong']) {
-      await expect(study.locator('a[href="' + path + '"]')).toBeVisible();
-    }
-    await checkLayout(page, targets);
-    await study.getByRole('button', { name: /開始免費排盤/ }).click();
-    await expect(page.getByRole('heading', { name: '開始排盤與提問' })).toBeVisible();
+    await expect(portals.nth(2)).toHaveAttribute('href', '/sky-events');
+    await expect(portals.nth(3)).toHaveAttribute('href', '/wutong-study');
+    await expect(page.locator('.zw-study, .zw-daily-entries')).toHaveCount(0);
+    const boxes = await portals.evaluateAll(links => links.map(link => link.getBoundingClientRect().toJSON()));
+    expect(boxes[0].x).toEqual(boxes[2].x);
+    expect(boxes[1].x).toEqual(boxes[3].x);
+    expect(boxes[0].y).toEqual(boxes[1].y);
+    expect(boxes[2].y).toEqual(boxes[3].y);
   }
 });
 
@@ -58,12 +44,10 @@ test('homepage supports all three languages', async ({ page }) => {
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     if (language !== '简体中文') await expect(toggle).toHaveText('中 / EN');
-    await expect(page.locator('.zw-daily-entries strong')).toHaveText([...titles]);
     const portalTitles = language === 'English'
       ? ['In-depth reading', 'Destiny book']
       : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
-    await expect(page.locator('#wl-portals strong')).toHaveText(portalTitles);
-    await expect(page.locator('.zw-study summary strong')).toHaveText(studyTitle);
+    await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles, ...titles, studyTitle]);
   }
 });
 
@@ -81,6 +65,6 @@ test('the menu opens by keyboard and the remaining entries reach the existing re
   const portals = page.locator('#wl-portals');
   await expect(portals).toBeInViewport();
   await expect(portals.locator('a').nth(0)).toHaveAttribute('href', '/sample-report');
-  await portals.locator('a[href="#birth-form"]').click();
+  await portals.locator('a').nth(1).click();
   await expect(page.locator('#birth-form')).toBeVisible();
 });

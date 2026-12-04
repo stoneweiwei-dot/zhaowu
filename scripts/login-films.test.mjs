@@ -7,7 +7,7 @@ test("temporary public entrance withdrawal restores existing artwork and feature
  assert.ok(!home.includes("VisitorEntrance"));
  assert.ok(!home.includes("VisitorWelcomeFilms"));
  assert.ok(home.includes('<div className="ph-hero">'));
- assert.ok(home.includes("<HomeTree t={t} onOpen={onOpen} />"));
+ assert.ok(home.includes('id="wl-portals"'));
 
 });
 test("standalone owner login stays intact and about section is separate", () => {

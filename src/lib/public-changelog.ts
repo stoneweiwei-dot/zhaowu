@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-04-home-sky-wenfang-tiles",
+    date: "2026-12-04",
+    zhHant: { title: "首頁四格圖卡", summary: "今日星象與梧下文房改用與深度解讀、命書相同的圖卡，排成兩行兩列。梧下文房開啟命盤、五行、測驗與文章導覽，命書則開啟排盤表單。" },
+    zhHans: { title: "首页四格图卡", summary: "今日星象与梧下文房改用与深度解读、命书相同的图卡，排成两行两列。梧下文房打开命盘、五行、测验与文章导览，命书则打开排盘表单。" },
+    en: { title: "Four homepage image tiles", summary: "Today’s sky and The Wutong Study now share the image tile style of In-depth reading and Destiny book in a two-by-two grid. The study opens the guide to charts, elements, quizzes and readings. Destiny book opens the birth form." },
+  },
+  {
     id: "2026-12-04-home-dedupe-almanac",
     date: "2026-12-04",
     zhHant: { title: "首頁入口精簡", summary: "移除與今日黃曆重複的四個首頁入口，保留深度解讀、命書與今日星象。" },

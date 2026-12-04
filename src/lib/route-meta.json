@@ -1638,6 +1638,48 @@
         "title": "Presyo ng ulat",
         "description": "Gumawa ng libreng chart at magbayad nang isang beses para sa buong ulat."
       }
+    },
+    "/wutong-study": {
+      "zh-Hant": {
+        "title": "梧下文房｜昭梧",
+        "description": "命盤、五行、測驗與文章導覽。"
+      },
+      "zh-Hans": {
+        "title": "梧下文房｜昭梧",
+        "description": "命盘、五行、测验与文章导览。"
+      },
+      "en": {
+        "title": "The Wutong Study | ZHAOWU",
+        "description": "Explore charts, the five elements, quizzes and readings."
+      },
+      "ja": {
+        "title": "梧下書房",
+        "description": "命盤、五行、診断、読み物の案内。"
+      },
+      "ko": {
+        "title": "오동나무 서재",
+        "description": "명식, 오행, 퀴즈와 글을 둘러보세요."
+      },
+      "hi": {
+        "title": "वुतोंग अध्ययन कक्ष",
+        "description": "जन्म कुंडली, पाँच तत्वों, प्रश्नोत्तरी और लेखों की मार्गदर्शिका।"
+      },
+      "th": {
+        "title": "ห้องหนังสืออู๋ถง",
+        "description": "สำรวจผังดวง ธาตุทั้งห้า แบบทดสอบ และบทความ"
+      },
+      "id": {
+        "title": "Ruang Baca Wutong",
+        "description": "Panduan bagan kelahiran, lima unsur, kuis dan bacaan."
+      },
+      "vi": {
+        "title": "Thư phòng Ngô Đồng",
+        "description": "Khám phá lá số, ngũ hành, trắc nghiệm và bài đọc."
+      },
+      "fil": {
+        "title": "Silid-aralan ng Wutong",
+        "description": "Gabay sa mga tsart ng kapanganakan, limang elemento, pagsusulit at babasahin."
+      }
     }
   }
 }

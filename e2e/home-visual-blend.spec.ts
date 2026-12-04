@@ -15,20 +15,12 @@ for (const width of [390, 320]) {
     await expect(shell.locator(".zhaowu-site-utility-dock")).toHaveCSS("position", "fixed");
     await expect(home.locator(".zw-stage")).toHaveCSS("position", "absolute");
     await expect(home.locator(".zw-stage")).toHaveCSS("mask-image", /gradient/);
-    await home.locator("#home-guide .zw-study > summary").click();
-    await home.locator('[aria-controls="ph-tree-branch-galleries"]').click();
-    const painting = home.locator('#ph-tree-branch-galleries a[href$="/bajinggong"] img');
-    await expect(painting).toBeVisible();
-    await expect(painting).toHaveAttribute("src", "/bajinggong/01-hanhai-cangming.webp");
-    await expect.poll(() => painting.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expect(painting).toHaveCSS("mask-image", /gradient/);
-    const containers = home.locator(".ph-tree-tile:has(img), .ph-tree-branch-tile");
-    for (const container of await containers.all()) {
-      const blended = await container.evaluate(el => {
-        const style = getComputedStyle(el);
-        return style.maskImage !== "none" || style.boxShadow === "none";
-      });
-      expect(blended).toBe(true);
+    const paintings = home.locator('#wl-portals img.wl-tile-art');
+    await expect(paintings).toHaveCount(4);
+    for (const painting of await paintings.all()) {
+      await painting.scrollIntoViewIfNeeded();
+      await expect.poll(() => painting.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      await expect(painting).toHaveCSS("object-fit", "cover");
     }
 
     let previousTop = 0;
