@@ -1,0 +1,25 @@
+name: Email recall
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 23 * * *'
+permissions: {}
+concurrency:
+  group: email-recall
+  cancel-in-progress: false
+jobs:
+  send:
+    if: ${{ vars.EMAIL_RECALL_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send due reminders
+        env:
+          SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SERVICE_KEY" ]; then
+            echo "::error::Missing SUPABASE_SERVICE_ROLE_KEY"
+            exit 1
+          fi
+          curl --silent --show-error --fail --request POST \
+            --header "Authorization: Bearer $SERVICE_KEY" \
+            https://gyisxbkjzvdretbqzeuw.supabase.co/functions/v1/email-recall-send

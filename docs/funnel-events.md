@@ -16,12 +16,4 @@
 
 ## Email 現況
 
-免費摘要表單僅將 email 存在使用者瀏覽器的 localStorage。依任務指定關鍵字搜尋 supabase/、functions/、api/、infra/、src/、package.json、wrangler.toml 與 .github/ 的 Git 追蹤內容，未找到寄信服務整合或相符的 secret 名稱。此盤點只涵蓋原始碼。
-
-若日後寄送 D1、D3、D7 召回信，需要：
-
-- 選定寄信服務，驗證寄件網域的 SPF、DKIM、DMARC。
-- 先取得 Stone 同意建新 Supabase 表，再儲存 email、同意時間、退訂 token 及各封寄送狀態。
-- 用 Supabase cron 搭配 Edge Function，或用 Cloudflare cron 排程。寄送前檢查退訂與既有寄送紀錄，避免重寄。
-- 每封信提供退訂連結，並更新隱私條款，說明資料用途與保存期限。
-- 費用依服務及名單規模決定。Resend 公開列有免費與付費級別，召回信用量應依行銷郵件方案核算。[官方價格](https://resend.com/pricing)
+預設保留本機儲存的八字表單。啟用後，明確同意的訪客可收到三封閱讀提醒，每封可退訂。信箱不進入轉換事件。啟用、排程與關閉方式見 [Email 召回](email-recall.md)。
