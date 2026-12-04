@@ -47,7 +47,7 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
 .wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
 #wl-portals { margin:auto; max-width:910px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; scroll-margin-top:64px; }
-#wl-portals a { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
+#wl-portals a { aspect-ratio:1; position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
 .wl-tile-art {
   position: absolute;
   z-index: -1;
@@ -58,7 +58,7 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   opacity: .94;
 }
 #wl-portals a[href="/sample-report"] img { opacity: .82; }
-#wl-portals a[href="#birth-form"] img { object-position: center 27%; }
+#wl-portals img[src="/wuling-art/mengdie-lianxin-560.svg"] { object-position: center 27%; }
 #wl-portals :is(strong, span) {
   position: relative;
   isolation: isolate;

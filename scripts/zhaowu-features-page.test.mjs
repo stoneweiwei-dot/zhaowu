@@ -27,7 +27,7 @@ test("ZHAOWU story is public, multilingual and linked from login without touchin
   assert.match(read("index.html"), /<h2>網站特色<\/h2>[\s\S]*<h2>常見問題<\/h2>/);
   assert.match(about, /<Link to="\/" /);
   assert.doesNotMatch(home, /<VisitorEntrance|<VisitorWelcomeFilms/);
-  assert.match(home, /<HomeTree t=\{t\} onOpen=\{onOpen\} \/>/);
+  assert.match(home, /id="wl-portals"/);
   assert.doesNotMatch(login, /data-zhaowu-discover-link/);
   assert.match(login, /passkeySignIn/);
   assert.match(login, /ownerSignIn/);

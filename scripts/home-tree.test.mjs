@@ -5,15 +5,18 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("home shows daily entries and a shared study in three languages", async () => {
+test("home tiles link directly to the sky and the full study guide", async () => {
   const tree = await source("src/components/home-tree.tsx");
   for (const name of ["我的命盤", "五行流轉", "五行流转", "Five Elements Flow", "趣味測驗", "文章與知識", "我的命盘", "趣味测验", "文章与知识", "My chart", "Quizzes", "Articles & knowledge"]) assert.ok(tree.includes(name), name);
   for (const child of ["開始免費排盤", "看範例報告", "我的報告", "人生十章對照", "五行", "尋仙緣", "找原型", "看近況", "看畫集", "命理小知識", "幽明萬象錄", "三界異聞錄", "最新更新", "關於昭梧"]) assert.ok(tree.includes(child), child);
-  assert.match(tree, /className="zw-daily-entries"[\s\S]*daily\?\.children.map/);
-  assert.match(tree, /<details className="zw-study">[\s\S]*group => group !== daily/);
-  for (const title of ["今日星象", "梧下文房", "The Wutong Study"]) assert.ok(tree.includes(title));
+  const home = await source("src/components/painted-home.tsx");
+  assert.ok(home.includes("['/sky-events', t('今日星象','今日星象','Today’s sky')"));
+  assert.ok(home.includes("['/wutong-study', t('梧下文房','梧下文房','The Wutong Study')"));
   assert.doesNotMatch(tree, /ph-tree-next|openId/);
   assert.doesNotMatch(tree, /從哪裡開始/);
+  const hub = await source("src/routes/wutong-study.tsx");
+  assert.match(hub, /homeTree\(t\)\.map/);
+  assert.match(hub, /group\.children\.map/);
   const hrefs = [...tree.matchAll(/href: '([^']+)'/g)].map(match => match[1]);
   assert.deepEqual(hrefs.sort(), [
     "/sample-report",
@@ -73,9 +76,9 @@ test("tree lists only public pages, never gated professional routes", async () =
   }
 });
 
-test("painted home mounts the tree and no longer shows the jade dragon", async () => {
+test("painted home uses direct tiles and no longer shows the jade dragon", async () => {
   const home = await source("src/components/painted-home.tsx");
-  assert.match(home, /<HomeTree t=\{t\} onOpen=\{onOpen\} \/>/);
+  assert.doesNotMatch(home, /<HomeTree/);
   assert.doesNotMatch(home, /ph-scroll-panels|ph-guide-panel|sc-entry-strip/, "duplicate home portals stay inside the homepage tree");
   assert.doesNotMatch(home, /zw-bajinggong-feature|\/bajinggong/);
   assert.doesNotMatch(home, /青玉小龍|青玉小龙|jade dragon/i);

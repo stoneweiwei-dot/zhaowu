@@ -5,21 +5,18 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("homepage renders the birth form inline and daily entries and the study", async () => {
+test("homepage renders the inline birth form and four direct portals", async () => {
   const home = await source("src/routes/index.tsx");
 
   const painted = await source("src/components/painted-home.tsx");
-  const tree = await source("src/components/home-tree.tsx");
+  assert.match(painted, /id="wl-portals"/);
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm \/>/);
   const form = await source("src/components/analysis-form.tsx");
   assert.match(form, /<JourneySteps/);
   assert.doesNotMatch(home, /data-home-steps/);
   assert.match(home, /<AnalysisForm \/>/);
-  assert.match(painted, /<HomeTree t=\{t\} onOpen=\{onOpen\}/);
-  assert.match(tree, /className="zw-daily-entries"/);
-  assert.match(tree, /<Branch key=\{group.id\} branch=\{group\} initiallyOpen=\{index === 0\}/);
-  assert.match(tree, /<details className="zw-study">/);
+  assert.doesNotMatch(painted, /<HomeTree/);
   assert.match(home, /type Section = "form" \| "today" \| "quiz" \| "notes"/);
 
   // Dedicated view switching condition
