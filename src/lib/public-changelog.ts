@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-05-bundle-checkout-button",
+    date: "2026-12-05",
+    zhHant: { title: "藏書套裝", summary: "首頁新增藏書套裝購買按鈕，顯示 A$39.90。" },
+    zhHans: { title: "藏书套装", summary: "首页新增藏书套装购买按钮，显示 A$39.90。" },
+    en: { title: "Six-system bundle", summary: "The homepage now offers the six-system bundle for A$39.90." },
+  },
+  {
     id: "2026-12-04-home-sky-wenfang-tiles",
     date: "2026-12-04",
     zhHant: { title: "首頁四格圖卡", summary: "今日星象與梧下文房改用與深度解讀、命書相同的圖卡，排成兩行兩列。梧下文房開啟命盤、五行、測驗與文章導覽，命書則開啟排盤表單。" },

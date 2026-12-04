@@ -128,6 +128,23 @@ export async function handle(req: Request) {
   const definition = PAYMENT_LINKS[linkId] as PaymentDefinition | undefined;
   const accessKey = String(session.client_reference_id || "").trim();
   const currency = String(session.currency || "").toLowerCase();
+  if (session.client_reference_id == null || session.client_reference_id === "") {
+    const directBundle = session.metadata?.system === "bundle" || linkId === "plink_1UgCyHFAzopdCCaxmKlvAkVT";
+    if (!directBundle || session.livemode !== true || !/^cs_live_[A-Za-z0-9]{10,200}$/.test(sessionId)
+      || session.mode !== "payment" || session.payment_status !== "paid"
+      || eventType === "checkout.session.async_payment_failed" || currency !== "aud" || session.amount_total !== 3990) {
+      return response({ ok: false, error: "INVALID_CHECKOUT_SESSION" }, 400);
+    }
+    const admin = createClient(supabaseUrl, supabaseSecret, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await admin.from("report_purchase_entitlements").select("status")
+      .eq("checkout_session_id", sessionId).maybeSingle();
+    if (error) return response({ ok: false, error: "ENTITLEMENT_READ_FAILED" }, 500);
+    if (data?.status === "refunded") return response({ ok: true, ignored: "ALREADY_REFUNDED" });
+    if (data?.status === "paid") return response({ ok: true, ignored: "ALREADY_PAID" });
+    // Browser-generated access keys have no verified Auth account association in the current schema.
+    console.warn("Direct bundle skipped: no verified account-to-access-key binding", event.id);
+    return response({ ok: true, skipped: "NO_VERIFIED_ACCESS_KEY" });
+  }
   const allowedAmounts = expectedAmounts(definition, currency);
   const amount = Number(session.amount_total);
 
