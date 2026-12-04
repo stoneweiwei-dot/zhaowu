@@ -268,7 +268,7 @@ html[data-zws] body .zhaowu-site-header {
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
-html[data-zws] body :is(button[type="submit"], .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary) {
+html[data-zws] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary) {
   background: var(--zws-btn-bg, var(--zws-accent)) !important;
   color: var(--zws-on-accent) !important;
   border: 1px solid color-mix(in srgb, var(--zws-gold) 70%, transparent) !important;
@@ -564,7 +564,7 @@ html[data-zws^="song-"] body .zw-hero-inscription-title {
 html[data-zws^="song-"] body :is(.zw-hero-nav-item.zw-hero-card, .seal-border, .zw-birth-entry-ticket) {
   outline: none;
 }
-html[data-zws^="song-"] body :is(button[type="submit"], .bg-cinnabar, .zhaowu-primary-button) {
+html[data-zws^="song-"] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button) {
   box-shadow: 0 2px 8px rgba(32, 54, 48, .08) !important;
 }
 
@@ -701,9 +701,9 @@ html[data-zws="verdant-rain"][data-zws-mode="light"] {
 
 /* A reading sheet carries the fill once. Popups stay opaque and independent. */
 html[data-zws][data-zws][data-zws][data-zws] body :is(
-  #birth-form, .zhaowu-report-continuous-sheet,
+  #birth-form, .zhaowu-report-continuous-sheet:not(.hepan-page),
   .zhaowu-specialist-sheet, .history-hero, .history-empty,
-  .zhaowu-site-utility-panel, .zhaowu-site-utility-buttons
+  .zhaowu-site-utility-panel
 ) {
   background: var(--zws-surface) !important;
   color: var(--zws-ink) !important;
@@ -768,9 +768,9 @@ html[data-zws][data-zws][data-zws][data-zws] body #birth-form .zw-flow-progress 
 }
 /* One solid accent for actions, one ink for the text on that accent. */
 html[data-zws][data-zws][data-zws][data-zws] body :is(
-  button[type="submit"], .bg-cinnabar, .zhaowu-primary-button,
+  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button,
   .stone-login-primary, .zw-flow-next, .zw-saved-report-card button:first-of-type,
-  .zhaowu-home-login-inline, .zhaowu-header-owner-login
+  .zhaowu-header-owner-login:not(.zhaowu-home-login-inline)
 ) {
   min-height: 44px !important;
   background: var(--zws-action-bg) !important;
@@ -780,9 +780,9 @@ html[data-zws][data-zws][data-zws][data-zws] body :is(
   box-shadow: none !important;
 }
 html[data-zws][data-zws][data-zws][data-zws] body :is(
-  button[type="submit"], .bg-cinnabar, .zhaowu-primary-button,
+  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button,
   .stone-login-primary, .zw-flow-next, .zw-saved-report-card button:first-of-type,
-  .zhaowu-home-login-inline, .zhaowu-header-owner-login
+  .zhaowu-header-owner-login:not(.zhaowu-home-login-inline)
 ) :is(span, strong, small, b) {
   color: var(--zws-on-accent) !important;
   -webkit-text-fill-color: currentColor !important;
@@ -1121,11 +1121,11 @@ html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-
 
 /* accent buttons: label in the skin's on-accent ink (night accents are light) */
 html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content :is(
-  button[type="submit"], .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary, .zw-flow-next,
+  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary, .zw-flow-next,
   .zhaowu-report-pricing article > button
 ),
 html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content :is(
-  button[type="submit"], .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary, .zw-flow-next
+  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary, .zw-flow-next
 ) * {
   color: var(--zws-on-accent) !important;
   -webkit-text-fill-color: currentColor !important;

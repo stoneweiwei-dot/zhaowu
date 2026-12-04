@@ -96,14 +96,13 @@ html[data-zws] body .zhaowu-site-header {
   backdrop-filter: blur(10px);
 }
 html[data-zws] body .zhaowu-site-header :is(a, button, span):not(.zhaowu-home-login-inline):not(.zhaowu-home-login-inline *) { color: var(--zws-ink) !important; }
-html[data-zws] body .zhaowu-home-login-inline,
-html[data-zws] body .zhaowu-site-header .zhaowu-header-owner-login {
+html[data-zws] body .zhaowu-site-header .zhaowu-header-owner-login:not(.zhaowu-home-login-inline) {
   background: var(--zws-accent) !important;
   color: var(--zws-on-accent) !important;
   border: 1px solid var(--zws-gold) !important;
   border-radius: 999px !important;
 }
-html[data-zws] body .zhaowu-home-login-inline * { color: var(--zws-on-accent) !important; }
+
 
 /* hero art banner at top of the home page (the painted crop from the owner's mood-board) */
 html[data-zws] body main.zhaowu-home-layout::before {
@@ -130,7 +129,6 @@ html[data-zws="pine-ink"] body :is(h1, h2, h3) { font-weight: 800 !important; }
 /* primary entry ticket, portal cards, utility dock, nav links */
 html[data-zws] body .zw-birth-entry-ticket,
 html[data-zws] body .zw-hero-nav-item.zw-hero-card,
-html[data-zws] body .zhaowu-site-utility-buttons,
 html[data-zws] body .zhaowu-home-sheet-shell a[class=""]:not(:where(.sky-events-shortcuts a, .sky-observation-brief a)),
 html[data-zws] body .zhaowu-home-sheet-shell a:not([class]):not(:where(.sky-events-shortcuts a, .sky-observation-brief a)) {
   background: var(--zws-card) !important;

@@ -853,12 +853,18 @@ html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-u
   padding: 0 !important;
   border-radius: 999px !important;
   border: 1px solid rgba(146, 112, 64, .24) !important;
-  background: rgb(167 122 49 / 6%) !important;
+  background: transparent !important;
   box-shadow: none !important;
-  backdrop-filter: blur(2px);
+  backdrop-filter: none;
+}
+html body #root .zhaowu-site-utility-buttons > button svg {
+  color: var(--zw-jade-deep, #315e50) !important;
+}
+html body #root .zhaowu-site-utility-buttons > button.is-active svg {
+  stroke-width: 2.5;
 }
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
-  background: rgb(31 90 74 / 12%) !important;
+  background: transparent !important;
   border-color: #1f5a4a !important;
 }
 html body #root .zhaowu-site-footer {

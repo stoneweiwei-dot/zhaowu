@@ -6324,9 +6324,8 @@ html body .zhaowu-site-footer .zhaowu-site-views {
   box-sizing: border-box;
   margin: 4px auto 12px;
   padding: 6px 14px 7px;
-  border: 1px solid var(--zw-line, rgba(50, 76, 66, .19));
-  border-radius: var(--zw-card-radius, 7px);
-  background: var(--zw-paper-soft, rgba(250, 247, 239, .91));
+  border: 0;
+  background: transparent !important;
   color: var(--zw-muted, #69736b);
   font-size: 12px;
   line-height: 1.25;
@@ -8228,7 +8227,7 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   font-size: 13px !important;
 }
 
-.zhaowu-home-login-inline {
+#root .zhaowu-home-login-inline {
   display: inline-flex;
   min-width: 84px;
   min-height: 44px;
@@ -8236,12 +8235,12 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid rgba(168, 134, 82, .42);
-  border-radius: 999px;
+  border: 1px solid currentColor !important;
+  border-radius: 3px !important;
   padding: 0 14px;
-  color: #fffaf0;
-  background: linear-gradient(180deg, #b98d4a, #98713c);
-  box-shadow: 0 6px 18px rgba(92, 64, 30, .12);
+  color: var(--zw-jade-deep, #315e50) !important;
+  background: transparent !important;
+  box-shadow: none !important;
   font-size: 13px;
   font-weight: 720;
   line-height: 1;
@@ -8249,14 +8248,13 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   white-space: nowrap;
 }
 
+#root .zhaowu-home-login-inline span { color: inherit !important; }
 .zhaowu-home-login-inline svg { width: 17px; height: 17px; }
 .zhaowu-home-login-inline.is-pending { opacity: .48; }
 
-.zhaowu-home-login-inline:focus-visible,
-.zhaowu-home-login-inline:hover {
-  color: #fffdf6;
-  border-color: rgba(125, 88, 41, .62);
-  background: linear-gradient(180deg, #a77d40, #875f31);
+#root .zhaowu-home-login-inline:is(:focus-visible, :hover) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* The mascot is retired. Music and guide live in one low-noise paper utility dock. */
@@ -8339,10 +8337,8 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   border: 1px solid rgba(146, 112, 64, .26);
   border-radius: 999px;
   padding: 4px;
-  background: rgba(255, 251, 241, .88);
-  box-shadow: 0 8px 24px rgba(59, 48, 35, .10);
-  backdrop-filter: blur(12px) saturate(.92);
-  -webkit-backdrop-filter: blur(12px) saturate(.92);
+  background: transparent;
+  box-shadow: none;
   pointer-events: auto;
 }
 
@@ -8370,7 +8366,8 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
 
 .zhaowu-site-utility-buttons > button.is-active {
   color: var(--zw-jade-deep);
-  background: rgba(226, 235, 225, .72);
+  background: transparent;
+  border-color: currentColor;
 }
 
 .zhaowu-site-utility-icon {
