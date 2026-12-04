@@ -380,16 +380,6 @@ html body #root .zhaowu-route-home .wl-language .zw-langpick__toggle { padding-i
 .wl-scroll .zw-v2-sample { gap: 8px; padding-inline: 18px; }
 html body #root .zhaowu-route-home .zhaowu-site-footer { margin-block: 16px; }
 
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button,
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button:not(.is-active) {
-  border-radius: 999px !important;
-  border: 1px solid var(--wl-line) !important;
-  color: var(--wl-ink) !important;
-  background: var(--wl-paper) !important;
-}
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
-  background: #dce6da !important;
-}
 html body #root .zhaowu-route-home .zw-painted-home.zw-v2-home .zw-v2-season {
   padding: 7px 16px !important;
   border: 0 !important;

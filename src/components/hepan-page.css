@@ -126,13 +126,15 @@
   margin-top: 1.25rem;
 }
 
-.hepan-form-actions button[type="submit"] {
+#root .hepan-form-actions button[type="submit"] {
   min-height: 48px;
   padding: 0.7rem 1.6rem;
-  border: none;
+  border: 1px solid #a85343 !important;
   border-radius: var(--zw-control-radius);
-  background: var(--zw-cinnabar);
-  color: #fdf9f0;
+  background: rgb(165 69 52 / 9%) !important;
+  color: var(--zws-ink, #522e27) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none !important;
   font-family: var(--zw-font-heading);
   font-size: 1.05rem;
   cursor: pointer;
