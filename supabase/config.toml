@@ -9,3 +9,9 @@ verify_jwt = false
 
 [functions.visitor-chart-save]
 verify_jwt = false
+
+[functions.email-leads]
+verify_jwt = false
+
+[functions.email-recall-send]
+verify_jwt = false

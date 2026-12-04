@@ -1,3 +1,4 @@
+import { EmailRecallOptIn, useEmailRecallEnabled } from "./email-recall-optin";
 import { PaywallTeaser, PaymentNote } from "./paywall-teaser";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FiveToneGift } from "@/components/five-tone-gift";
@@ -161,6 +162,7 @@ export function ReportAccessGate({
   preview?: string;
   poeticContext?: PremiumPoeticContext;
 }) {
+  const enabled = useEmailRecallEnabled();
   const copy = copyFor(locale);
   const [level, setLevel] = useState<ReportAccessLevel>("none");
   const [owner, setOwner] = useState(false);
@@ -235,7 +237,7 @@ export function ReportAccessGate({
 
   return (
     <section className="zhaowu-report-paywall" data-report-paywall={system}>
-      {level === "quick" ? <div className="zhaowu-report-access-content" data-report-access="quick"><p className="zhaowu-report-access-status" data-welcome-gift>{copy.welcomeGift}</p>{quick}<FiveToneGift birth={birth} locale={locale} level="quick" /></div> : null}
+      {level === "quick" ? <div className="zhaowu-report-access-content" data-report-access="quick"><p className="zhaowu-report-access-status" data-welcome-gift>{copy.welcomeGift}</p>{quick}{enabled && <EmailRecallOptIn system={system} locale={locale} />}<FiveToneGift birth={birth} locale={locale} level="quick" /></div> : null}
       <header>
         <h6>{copy.title}</h6>
         <p className="zhaowu-report-distinction">{copy.distinction}</p>
