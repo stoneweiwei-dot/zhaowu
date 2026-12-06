@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import storyCopy from "@/lib/yunyi-story.json";
+import { useImageViewerFullscreen } from "./-mythic-image-viewer";
 import "./yunyi-shenxiang.css";
 import "./-mythic-image-viewer.css";
 
@@ -29,6 +30,7 @@ function YunyiShenxiangPage() {
   const [wallVisible, setWallVisible] = useState(false);
   const viewer = useRef<HTMLDialogElement>(null);
   const wallRef = useRef<HTMLElement>(null);
+  const { fullscreen, enterFullscreen, handleClosed, onDialogClick, onImageClick } = useImageViewerFullscreen(viewer, Boolean(selected));
   useEffect(() => {
     const dialog = viewer.current;
     if (selected && dialog && !dialog.open) dialog.showModal();
@@ -91,9 +93,9 @@ function YunyiShenxiangPage() {
     </section>)}
     <section className="yunyi-season" id="seasonal-reading"><p className="yunyi-kicker">{text("四時意象","四时意象","SEASONAL IMAGERY")}</p><h2>{text("四時讀圖","四时读图","Reading the seasons")}</h2><p>{text("四張畫供選閱。南北半球可依所在地季節閱讀；此處不判定訪客位置，不把畫作象徵當成今日吉凶，也不更動黃曆或節氣日期。","四张画供选阅。南北半球可依所在地季节阅读；此处不判定访客位置，不把画作象征当成今日吉凶，也不更动黄历或节气日期。","Explore these four works by the season where you live. They do not detect location, predict auspiciousness or change calendar dates.")}</p><div>{[57,59,56,58].map(n => <a href={`#plate-${n}`} key={n}>{c(tomes[2].works.find(w=>w.n===n)!.title,locale)}</a>)}</div></section>
     <footer className="yunyi-footer"><p>{text("站用完整畫幅為 WebP；原始圖名溯源見《原圖總目》。","站用完整画幅为 WebP；原始图名溯源见《原图总目》。","Complete WebP artworks for the site. Original image titles are documented in the source catalogue.")}</p><p>{text("昭梧・S 原創", "昭梧・S 原创", "ZHAOWU · STONE ORIGINAL")}</p><a href="/knowledge#guanshilu-articles">{text("返回文章區","返回文章区","Back to articles")}</a></footer>
-    <dialog ref={viewer} className="hq-image-viewer yunyi-viewer" aria-label={selected?.label ?? text("作品全圖","作品全图","Full artwork")} onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <dialog ref={viewer} className={fullscreen ? "hq-image-viewer yunyi-viewer is-fullscreen" : "hq-image-viewer yunyi-viewer"} data-fullscreen={fullscreen ? "true" : undefined} aria-label={selected?.label ?? text("作品全圖","作品全图","Full artwork")} onClose={() => { handleClosed(); setSelected(null); }} onClick={onDialogClick}>
       <button type="button" className="hq-image-viewer-close" onClick={() => viewer.current?.close()}>{text("關閉圖片","关闭图片","Close image")} <span aria-hidden="true">×</span></button>
-      {selected && <><a className="hq-image-viewer-original" href={selected.src} target="_blank" rel="noopener noreferrer">{text("查看原圖","查看原图","Full size")}</a><img src={selected.src} alt={selected.label} /></>}
+      {selected && <><button type="button" className="hq-image-viewer-original" onClick={enterFullscreen} aria-pressed={fullscreen} hidden={fullscreen}>{text("查看原圖","查看原图","Full size")}</button><img src={selected.src} alt={selected.label} onClick={onImageClick} /></>}
     </dialog>
   </main>;
 }
