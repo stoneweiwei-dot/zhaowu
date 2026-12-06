@@ -28,9 +28,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MemberRouteImport } from './routes/member'
 import { Route as MythicAtlasRouteImport } from './routes/mythic-atlas'
 import { Route as NumerologyRouteImport } from './routes/numerology'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QizhengRouteImport } from './routes/qizheng'
-import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SampleReportRouteImport } from './routes/sample-report'
 import { Route as SkyEventsRouteImport } from './routes/sky-events'
 import { Route as SocialRouteImport } from './routes/social'
@@ -40,6 +40,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TianjiDualRouteImport } from './routes/tianji-dual'
 import { Route as TianjiXinggongRouteImport } from './routes/tianji-xinggong'
 import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as WutongStudyRouteImport } from './routes/wutong-study'
 import { Route as YizhangjingRouteImport } from './routes/yizhangjing'
 import { Route as YunyiShenxiangRouteImport } from './routes/yunyi-shenxiang'
 import { Route as ZiweiRouteImport } from './routes/ziwei'
@@ -56,6 +57,7 @@ import { Route as QuizCultivationDestinyRouteImport } from './routes/quiz.cultiv
 import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-affinity'
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
 import { Route as QuizSixRealmsRouteImport } from './routes/quiz.six-realms'
+import { Route as SerialVol1RouteImport } from './routes/serial.vol1'
 import { Route as MythXianhuiChronicleCreaturesKaiMingBeastRouteImport } from './routes/myth.xianhui-chronicle.creatures.kai-ming-beast'
 
 const IndexRoute = IndexRouteImport.update({
@@ -153,6 +155,11 @@ const NumerologyRoute = NumerologyRouteImport.update({
   path: '/numerology',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -161,11 +168,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const QizhengRoute = QizhengRouteImport.update({
   id: '/qizheng',
   path: '/qizheng',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleReportRoute = SampleReportRouteImport.update({
@@ -211,6 +213,11 @@ const TianjiXinggongRoute = TianjiXinggongRouteImport.update({
 const UpdatesRoute = UpdatesRouteImport.update({
   id: '/updates',
   path: '/updates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WutongStudyRoute = WutongStudyRouteImport.update({
+  id: '/wutong-study',
+  path: '/wutong-study',
   getParentRoute: () => rootRouteImport,
 } as any)
 const YizhangjingRoute = YizhangjingRouteImport.update({
@@ -298,6 +305,11 @@ const QuizSixRealmsRoute = QuizSixRealmsRouteImport.update({
   path: '/quiz/six-realms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SerialVol1Route = SerialVol1RouteImport.update({
+  id: '/serial/vol1',
+  path: '/serial/vol1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MythXianhuiChronicleCreaturesKaiMingBeastRoute =
   MythXianhuiChronicleCreaturesKaiMingBeastRouteImport.update({
     id: '/myth/xianhui-chronicle/creatures/kai-ming-beast',
@@ -325,9 +337,9 @@ export interface FileRoutesByFullPath {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
-  '/pricing': typeof PricingRoute
   '/sample-report': typeof SampleReportRoute
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
@@ -337,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/tianji-dual': typeof TianjiDualRoute
   '/tianji-xinggong': typeof TianjiXinggongRoute
   '/updates': typeof UpdatesRoute
+  '/wutong-study': typeof WutongStudyRoute
   '/yizhangjing': typeof YizhangjingRoute
   '/yunyi-shenxiang': typeof YunyiShenxiangRoute
   '/ziwei': typeof ZiweiRoute
@@ -353,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesByTo {
@@ -375,9 +389,9 @@ export interface FileRoutesByTo {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
-  '/pricing': typeof PricingRoute
   '/sample-report': typeof SampleReportRoute
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
@@ -387,6 +401,7 @@ export interface FileRoutesByTo {
   '/tianji-dual': typeof TianjiDualRoute
   '/tianji-xinggong': typeof TianjiXinggongRoute
   '/updates': typeof UpdatesRoute
+  '/wutong-study': typeof WutongStudyRoute
   '/yizhangjing': typeof YizhangjingRoute
   '/yunyi-shenxiang': typeof YunyiShenxiangRoute
   '/ziwei': typeof ZiweiRoute
@@ -403,6 +418,7 @@ export interface FileRoutesByTo {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesById {
@@ -426,9 +442,9 @@ export interface FileRoutesById {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
-  '/pricing': typeof PricingRoute
   '/sample-report': typeof SampleReportRoute
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
@@ -438,6 +454,7 @@ export interface FileRoutesById {
   '/tianji-dual': typeof TianjiDualRoute
   '/tianji-xinggong': typeof TianjiXinggongRoute
   '/updates': typeof UpdatesRoute
+  '/wutong-study': typeof WutongStudyRoute
   '/yizhangjing': typeof YizhangjingRoute
   '/yunyi-shenxiang': typeof YunyiShenxiangRoute
   '/ziwei': typeof ZiweiRoute
@@ -454,6 +471,7 @@ export interface FileRoutesById {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRouteTypes {
@@ -478,9 +496,9 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/pricing'
     | '/privacy'
     | '/qizheng'
-    | '/pricing'
     | '/sample-report'
     | '/sky-events'
     | '/social'
@@ -490,6 +508,7 @@ export interface FileRouteTypes {
     | '/tianji-dual'
     | '/tianji-xinggong'
     | '/updates'
+    | '/wutong-study'
     | '/yizhangjing'
     | '/yunyi-shenxiang'
     | '/ziwei'
@@ -506,6 +525,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -528,9 +548,9 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/pricing'
     | '/privacy'
     | '/qizheng'
-    | '/pricing'
     | '/sample-report'
     | '/sky-events'
     | '/social'
@@ -540,6 +560,7 @@ export interface FileRouteTypes {
     | '/tianji-dual'
     | '/tianji-xinggong'
     | '/updates'
+    | '/wutong-study'
     | '/yizhangjing'
     | '/yunyi-shenxiang'
     | '/ziwei'
@@ -556,6 +577,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   id:
     | '__root__'
@@ -578,9 +600,9 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/pricing'
     | '/privacy'
     | '/qizheng'
-    | '/pricing'
     | '/sample-report'
     | '/sky-events'
     | '/social'
@@ -590,6 +612,7 @@ export interface FileRouteTypes {
     | '/tianji-dual'
     | '/tianji-xinggong'
     | '/updates'
+    | '/wutong-study'
     | '/yizhangjing'
     | '/yunyi-shenxiang'
     | '/ziwei'
@@ -606,6 +629,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesById: FileRoutesById
 }
@@ -629,9 +653,9 @@ export interface RootRouteChildren {
   MemberRoute: typeof MemberRoute
   MythicAtlasRoute: typeof MythicAtlasRoute
   NumerologyRoute: typeof NumerologyRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   QizhengRoute: typeof QizhengRoute
-  PricingRoute: typeof PricingRoute
   SampleReportRoute: typeof SampleReportRoute
   SkyEventsRoute: typeof SkyEventsRoute
   SocialRoute: typeof SocialRoute
@@ -641,6 +665,7 @@ export interface RootRouteChildren {
   TianjiDualRoute: typeof TianjiDualRoute
   TianjiXinggongRoute: typeof TianjiXinggongRoute
   UpdatesRoute: typeof UpdatesRoute
+  WutongStudyRoute: typeof WutongStudyRoute
   YizhangjingRoute: typeof YizhangjingRoute
   YunyiShenxiangRoute: typeof YunyiShenxiangRoute
   ZiweiRoute: typeof ZiweiRoute
@@ -649,6 +674,7 @@ export interface RootRouteChildren {
   QuizDivineAffinityRoute: typeof QuizDivineAffinityRoute
   QuizFiveElementOverdriveRoute: typeof QuizFiveElementOverdriveRoute
   QuizSixRealmsRoute: typeof QuizSixRealmsRoute
+  SerialVol1Route: typeof SerialVol1Route
   MythXianhuiChronicleCreaturesKaiMingBeastRoute: typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 
@@ -787,6 +813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NumerologyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -799,13 +832,6 @@ declare module '@tanstack/react-router' {
       path: '/qizheng'
       fullPath: '/qizheng'
       preLoaderRoute: typeof QizhengRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample-report': {
@@ -869,6 +895,13 @@ declare module '@tanstack/react-router' {
       path: '/updates'
       fullPath: '/updates'
       preLoaderRoute: typeof UpdatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wutong-study': {
+      id: '/wutong-study'
+      path: '/wutong-study'
+      fullPath: '/wutong-study'
+      preLoaderRoute: typeof WutongStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/yizhangjing': {
@@ -983,6 +1016,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizSixRealmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/serial/vol1': {
+      id: '/serial/vol1'
+      path: '/serial/vol1'
+      fullPath: '/serial/vol1'
+      preLoaderRoute: typeof SerialVol1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/myth/xianhui-chronicle/creatures/kai-ming-beast': {
       id: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
       path: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -1049,9 +1089,9 @@ const rootRouteChildren: RootRouteChildren = {
   MemberRoute: MemberRoute,
   MythicAtlasRoute: MythicAtlasRoute,
   NumerologyRoute: NumerologyRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   QizhengRoute: QizhengRoute,
-  PricingRoute: PricingRoute,
   SampleReportRoute: SampleReportRoute,
   SkyEventsRoute: SkyEventsRoute,
   SocialRoute: SocialRoute,
@@ -1061,6 +1101,7 @@ const rootRouteChildren: RootRouteChildren = {
   TianjiDualRoute: TianjiDualRoute,
   TianjiXinggongRoute: TianjiXinggongRoute,
   UpdatesRoute: UpdatesRoute,
+  WutongStudyRoute: WutongStudyRoute,
   YizhangjingRoute: YizhangjingRoute,
   YunyiShenxiangRoute: YunyiShenxiangRoute,
   ZiweiRoute: ZiweiRoute,
@@ -1069,6 +1110,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuizDivineAffinityRoute: QuizDivineAffinityRoute,
   QuizFiveElementOverdriveRoute: QuizFiveElementOverdriveRoute,
   QuizSixRealmsRoute: QuizSixRealmsRoute,
+  SerialVol1Route: SerialVol1Route,
   MythXianhuiChronicleCreaturesKaiMingBeastRoute:
     MythXianhuiChronicleCreaturesKaiMingBeastRoute,
 }

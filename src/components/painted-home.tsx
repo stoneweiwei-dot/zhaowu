@@ -4,14 +4,15 @@ import { customerChrome } from "@/lib/customer-chrome";
 import { Link } from '@tanstack/react-router';
 import { FROST_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, SOLAR_TERMS_24, seasonalState, frostEdition } from '@/lib/seasonal-skins';
 import { HomeLanguageMount } from "@/components/language-switcher";
-import { useContext, useEffect, type CSSProperties } from 'react';
+import { useContext, useEffect, useState, type CSSProperties } from 'react';
 import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
-import { HomeTree } from '@/components/home-tree';
 import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
+import { startBundleCheckout } from '@/lib/report-access';
+import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
 import '@/wuling-home.css';
@@ -35,6 +36,22 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
   const { locale } = useI18n();
   useDisplayLanguage((state) => state.language);
   const t = customerChrome;
+  const consent = usePurchaseConsent();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function buyBundle() {
+    if (busy || !consent.require()) return;
+    setBusy(true);
+    setError('');
+    try {
+      await startBundleCheckout();
+    } catch (cause) {
+      setBusy(false);
+      setError(cause instanceof Error && cause.message === 'CONSENT_REQUIRED'
+        ? consentNeededText(locale)
+        : t('無法開啟付款頁。請確認瀏覽器允許網站儲存資料後再試。', '无法打开付款页。请确认浏览器允许网站存储数据后再试。', 'Checkout could not open. Allow site storage and try again.'));
+    }
+  }
   const layout = homeComposition(skin);
   const seasonalAuto = id === SEASONAL_AUTO_ID ? seasonalState() : null;
   const frostOnly = !seasonalAuto && skin?.id === FROST_SKIN_ID ? frostEdition() : null;
@@ -102,20 +119,28 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
         <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
       </section>
+      <div className="mx-auto w-full max-w-md px-5 py-4">
+        <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} />
+        <button type="button" className="wl-explore mt-2 min-h-11 bg-transparent" disabled={busy} onClick={buyBundle}>
+          {t('購買藏書套裝', '购买藏书套装', 'Buy the six-system bundle')} · A$39.90
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
       <HomeAlmanacSpotlight />
-      <nav id="wl-portals" aria-label={t('四個入口','四个入口','Explore Zhaowu')}>
+      <div id="home-guide">
+      <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
-          ['#today', t('今日指引','今日指引','Daily guide'), t('讀今日黃曆','读今日黄历','Read the almanac'), t('看節氣宜忌','看节气宜忌','Follow the seasons'), '/wuling-art/songxia-qinggong-560.svg'],
           ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report'), t('細看解讀脈絡','细看解读脉络','Trace the interpretation'), '/theme-skins/verdant-pavilion-art.webp'],
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
-          ['#spirit-slip', t('靈籤','灵签','Spirit slip'), t('展讀今日籤文','展读今日签文','Read today’s verse'), t('留一念自省','留一念自省','Take time to reflect'), '/today/spirit-slip-song-mineral-v1.webp'],
+          ['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象','本周天象','This week’s sky'), t('占星解讀','占星解读','Astrology notes'), '/sky-universe/cosmic-nebula.webp'],
+          ['/wutong-study', t('梧下文房','梧下文房','The Wutong Study'), t('命盤、五行','命盘、五行','Charts and elements'), t('測驗與文章','测验与文章','Quizzes and readings'), '/theme-skins/verdant-mist-art.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
           <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
           <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
-      <p className="wl-colophon">{t('山水有相，心自有答','山水有相，心自有答','In quiet landscapes, the heart finds its answer.')}</p>
-      <HomeTree t={t} onOpen={onOpen} />
+      <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
+      </div>
       <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
           <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
             <AnalysisForm />

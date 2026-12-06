@@ -34,6 +34,7 @@ export function homeTree(t: T): TreeNode[] {
           children: [
             { kind: 'action', section: 'form', title: t('開始免費排盤', '开始免费排盘', 'Start my free chart'), hint: t('免費 · 免登入 · 約 1 分鐘', '免费 · 免登录 · 约 1 分钟', 'Free · no sign-in · about 1 minute') },
             { kind: 'link', href: '/sample-report', title: t('看範例報告', '看范例报告', 'View a sample report'), hint: t('用虛構個案看解讀範圍', '用虚构个案看解读范围', 'See what a fictional report covers'), thumb: '/home-tiles/sample-report.webp' },
+            { kind: 'link', href: '/hepan', title: t('合盤・緣分指數', '合盘・缘分指数', 'Compatibility'), hint: t('兩人出生資料對照', '两人出生资料对照', 'Compare two birth records') },
           ],
         },
         {
@@ -55,9 +56,7 @@ export function homeTree(t: T): TreeNode[] {
           id: 'today-guide', title: t('查今日', '查今日', 'Check today'),
           hint: t('黃曆、星象與色彩', '黄历、星象与色彩', 'Almanac, sky and daily colour'),
           children: [
-            { kind: 'action', section: 'today', title: t('看今天的運勢', '看今天的运势', 'Today’s fortune'), hint: t('宜忌、節氣與今日提醒', '宜忌、节气与今日提醒', 'Dos and don’ts, solar terms and daily guidance'), thumb: '/today/almanac-lotus-v1.webp' },
             { kind: 'link', href: '/sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/sky-universe/cosmic-nebula.webp' },
-            { kind: 'link', href: '/daily-colors', title: t('每日幸運色', '每日幸运色', 'Colour of the day'), hint: t('今天穿什麼顏色比較順。', '今天穿什么颜色比较顺。', 'Which colour to wear today.'), thumb: '/home-tiles/daily-colors.webp' },
           ],
         },
         {

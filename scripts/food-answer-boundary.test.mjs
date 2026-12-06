@@ -16,6 +16,7 @@ const { ResultView } = await import("../src/components/result-view.tsx");
 import { buildWriterRequest } from "../src/lib/report/llm-answer.ts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
+import { reportAccessPrice } from "../src/lib/report-access.ts";
 import { BaziReadingUnlock } from "../src/components/bazi-reading-unlock.tsx";
 
 const input = { year: 1990, month: 6, day: 15, hour: 12, minute: 0, timeUnknown: false, gender: "male", relation: "unset", city: FEATURED_CITIES[0], liveCity: null, ziPolicy: "midnight", useTrueSolar: true };
@@ -51,8 +52,8 @@ test("medical food questions do not enter the preference route", () => {
 
 test("locked full-reading card uses the existing BaZi product and preserves consent", () => {
   const html = renderToStaticMarkup(createElement(BaziReadingUnlock, { locale: "zh-Hant" }));
-  assert.match(html, /基本排盤與兩段試讀免費/);
-  assert.match(html, /US\$9\.90/);
+  assert.match(html, /兩段核心試讀/);
+  assert.ok(html.includes(reportAccessPrice("system", "bazi").price));
   assert.match(html, /data-purchase-consent/);
   assert.doesNotMatch(html, /zhaowu-unified-report|follow-up-question/);
 });

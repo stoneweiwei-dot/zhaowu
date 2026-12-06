@@ -15,6 +15,50 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-06-novel-vol1-buyout",
+    date: "2026-12-06",
+    zhHant: { title: "連載卷一買斷", summary: "新增連載卷一買斷頁，A$9.90 一次買斷，前三章免費。" },
+    zhHans: { title: "连载卷一买断", summary: "新增连载卷一买断页，A$9.90 一次买断，前三章免费。" },
+    en: { title: "Serial volume 1 buyout", summary: "A new volume-1 buyout page sells the serial for a one-time A$9.90, with the first three chapters free." },
+  },
+  {
+    id: "2026-12-05-bundle-checkout-button",
+    date: "2026-12-05",
+    zhHant: { title: "藏書套裝", summary: "首頁新增藏書套裝購買按鈕，顯示 A$39.90。" },
+    zhHans: { title: "藏书套装", summary: "首页新增藏书套装购买按钮，显示 A$39.90。" },
+    en: { title: "Six-system bundle", summary: "The homepage now offers the six-system bundle for A$39.90." },
+  },
+  {
+    id: "2026-12-04-home-sky-wenfang-tiles",
+    date: "2026-12-04",
+    zhHant: { title: "首頁四格圖卡", summary: "今日星象與梧下文房改用與深度解讀、命書相同的圖卡，排成兩行兩列。梧下文房開啟命盤、五行、測驗與文章導覽，命書則開啟排盤表單。" },
+    zhHans: { title: "首页四格图卡", summary: "今日星象与梧下文房改用与深度解读、命书相同的图卡，排成两行两列。梧下文房打开命盘、五行、测验与文章导览，命书则打开排盘表单。" },
+    en: { title: "Four homepage image tiles", summary: "Today’s sky and The Wutong Study now share the image tile style of In-depth reading and Destiny book in a two-by-two grid. The study opens the guide to charts, elements, quizzes and readings. Destiny book opens the birth form." },
+  },
+  {
+    id: "2026-12-04-home-dedupe-almanac",
+    date: "2026-12-04",
+    zhHant: { title: "首頁入口精簡", summary: "移除與今日黃曆重複的四個首頁入口，保留深度解讀、命書與今日星象。" },
+    zhHans: { title: "首页入口精简", summary: "移除与今日黄历重复的四个首页入口，保留深度解读、命书与今日星象。" },
+    en: { title: "Fewer homepage shortcuts", summary: "Removed four shortcuts that repeated the daily almanac. In-depth reading, Destiny book and Today’s sky remain on the homepage." },
+  },
+  {
+    id: "2026-12-03-hepan-nav",
+    date: "2026-12-03",
+    zhHant: {
+      title: "合盤入口補上導覽",
+      summary: "在網站導覽「其他命盤與文化工具」與首頁「我的命盤」補上合盤・緣分指數入口，直接連到 /hepan。",
+    },
+    zhHans: {
+      title: "导航新增合盘入口",
+      summary: "在网站导航「其他命盘与文化工具」和首页「我的命盘」新增合盘・缘分指数入口，直接连到 /hepan。",
+    },
+    en: {
+      title: "Compatibility added to navigation",
+      summary: "Open /hepan from Other charts and cultural tools in the site menu or from My chart on the homepage to compare two birth records.",
+    },
+  },
+  {
     id: "2026-12-03-image-weight-optimization",
     date: "2026-12-03",
     zhHant: {

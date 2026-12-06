@@ -2,9 +2,8 @@
  * conversion-telemetry.ts — Issue #1 §6「推廣前的工程前置」转化漏斗埋点
  *
  * 漏斗事件序列（在 PostHog 里按此建 funnel）：
- *   zhaowu_form_opened → zhaowu_birth_submitted → zhaowu_answer_shown → zhaowu_paywall_viewed
- *   → zhaowu_checkout_clicked → zhaowu_purchase_confirmed
- *   （旁路：zhaowu_promo_redeemed）
+ *   進站 zhaowu_visit → 送出出生資料 zhaowu_birth_submitted → 產盤 chart_completed
+ *   → 點擊解鎖 unlock_clicked → 確認付款 zhaowu_purchase_confirmed
  *
  * 设计与 answer-quality-telemetry 保持同一契约：
  *   - 同一 PostHog project / host、同一 session id（复用 zhaowu:qa-session-id），
@@ -54,7 +53,21 @@ function sessionId() {
   }
 }
 
+export function visitProperties(url: URL, referrer: string, locale: string) {
+  let host = "direct";
+  if (referrer) {
+    try { host = new URL(referrer).hostname || "direct"; } catch { /* No usable host. */ }
+  }
+  const properties: Record<string, string> = { landing_path: url.pathname, locale, referrer_host: host };
+  for (const key of ["utm_source", "utm_medium"]) {
+    const value = url.searchParams.get(key)?.toLowerCase();
+    if (value && /^[a-z0-9_-]+$/.test(value)) properties[key] = value.slice(0, 40);
+  }
+  return properties;
+}
+
 export type ConversionEvent =
+  | "zhaowu_visit"
   | "zhaowu_form_opened"
   | "zhaowu_birth_submitted"
   | "zhaowu_answer_shown"

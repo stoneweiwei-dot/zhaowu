@@ -8,6 +8,7 @@ import { readRouteMeta, buildRouteHtml, clientRouteMeta, escapeHtmlAttribute } f
 import { renderSitemap } from './build-sitemap.mjs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const meta = readRouteMeta();
+const directory = path => path.endsWith('/') ? path : path + '/';
 
 test('exact language prefixes only; ordinary and illegal paths are not stripped', () => {
   for (const language of LANGUAGES) {
@@ -35,7 +36,7 @@ test('every static document contains exact localized SEO, reciprocal 11 alternat
   try {
     writeFileSync(join(dir, 'index.html'), read('index.html'));
     const written = buildRouteHtml(dir);
-    assert.equal(written.length, (Object.keys(meta.routes).length + Object.keys(clientRouteMeta).length) * LANGUAGES.length);
+    assert.equal(written.length, Object.keys({ ...meta.routes, ...clientRouteMeta }).length * LANGUAGES.length);
     for (const [path, entries] of Object.entries(clientRouteMeta)) {
       const html = readFileSync(join(dir, path, 'index.html'), 'utf8');
       assert.ok(html.includes('<title>' + entries['zh-Hant'].title + '</title>'), path);
@@ -54,12 +55,12 @@ test('every static document contains exact localized SEO, reciprocal 11 alternat
       const publicPath = languagePath(path, language);
       const html = readFileSync(join(dir, publicPath, 'index.html'), 'utf8');
       assert.ok(html.includes(`<html lang="${language}">`), publicPath);
-      assert.ok(html.includes(`rel="canonical" href="${meta.origin}${publicPath}"`), publicPath);
+      assert.ok(html.includes(`rel="canonical" href="${meta.origin}${directory(publicPath)}"`), publicPath);
       const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
       assert.equal(alternates.length, 11, publicPath);
       assert.equal(new Set(alternates.map(a => a[1])).size, 11);
-      for (const other of LANGUAGES) assert.equal(alternates.find(a => a[1] === other)?.[2], `${meta.origin}${languagePath(path, other)}`);
-      assert.equal(alternates.find(a => a[1] === 'x-default')[2], `${meta.origin}${path}`);
+      for (const other of LANGUAGES) assert.equal(alternates.find(a => a[1] === other)?.[2], `${meta.origin}${directory(languagePath(path, other))}`);
+      assert.equal(alternates.find(a => a[1] === 'x-default')[2], `${meta.origin}${directory(path)}`);
       assert.ok(html.includes(`<title>${meta.routes[path][language].title.replaceAll('&', '&amp;')}</title>`));
       assert.ok(html.includes(meta.routes[path][language].description.replaceAll('&', '&amp;')));
       if (summaries.includes(path)) {
@@ -80,17 +81,19 @@ test('every static document contains exact localized SEO, reciprocal 11 alternat
 });
 test('sitemap method B covers all public URLs with reciprocal alternates and stays reproducible', () => {
   const xml = read('public/sitemap.xml');
-  assert.ok(xml.includes('<loc>https://zhao-wu.com/hepan</loc>'));
+  assert.ok(xml.includes('<loc>https://zhao-wu.com/hepan/</loc>'));
   assert.equal(renderSitemap(meta, xml), xml);
   assert.match(xml, /xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"/);
   const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
   assert.equal(blocks.length, Object.keys(meta.routes).length * 10);
   const urls = blocks.map(b => b[1].match(/<loc>([^<]+)<\/loc>/)[1]);
+  assert.ok(urls.includes(meta.origin + '/'));
+  assert.ok(urls.every(url => url.endsWith('/')));
   assert.equal(new Set(urls).size, urls.length);
   for (const [i, block] of blocks.entries()) {
     const path = parseLanguagePath(new URL(urls[i]).pathname).rest;
     assert.equal((block[1].match(/hreflang=/g) ?? []).length, 11);
-    for (const language of LANGUAGES) assert.ok(block[1].includes(`hreflang="${language}" href="${meta.origin}${languagePath(path, language)}"`));
+    for (const language of LANGUAGES) assert.ok(block[1].includes(`hreflang="${language}" href="${meta.origin}${directory(languagePath(path, language))}"`));
   }
 });
 test('only language rewrites added; unknown prefixes retain a real host 404', () => {
@@ -109,4 +112,8 @@ test('only language rewrites added; unknown prefixes retain a real host 404', ()
   assert.ok(!config.rewrites.some(r => /xx|zh-hant/.test(r.source)));
   assert.ok(!config.rewrites.some(r => r.source === '/:path*'));
   assert.ok(!config.redirects.some(r => r.has?.some(h => h.key?.toLowerCase() === 'accept-language')));
+});
+
+test('gallery directories resolve through static Pages routing', () => {
+  assert.doesNotMatch(read('public/_redirects'), /^\/(?:mythic-atlas|yunyi-shenxiang)(?:\/\*?)?\s+\/\s+200\s*$/m);
 });

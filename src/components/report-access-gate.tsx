@@ -1,3 +1,5 @@
+import { EmailRecallOptIn, useEmailRecallEnabled } from "./email-recall-optin";
+import { PaywallTeaser, PaymentNote } from "./paywall-teaser";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FiveToneGift } from "@/components/five-tone-gift";
 import { PremiumPoeticAfterword, type PremiumPoeticContext } from "@/components/premium-poetic-afterword";
@@ -22,7 +24,6 @@ import "@/report-access.css";
 
 type Copy = {
   title: string;
-  lead: string;
   free: string;
   freeBody: string;
   quick: string;
@@ -36,7 +37,6 @@ type Copy = {
   unavailable: string;
   distinction: string;
   toneBoundary: string;
-  previewLabel: string;
   bonus: Record<ReportAccessProduct, string>;
   welcomeGift: string;
   promoToggle: string;
@@ -47,9 +47,8 @@ type Copy = {
 };
 
 function copyFor(locale: Locale): Copy {
-  if (locale === "en") return {
+  if (locale !== "zh-Hant" && locale !== "zh-Hans") return {
     title: "Choose how far to read",
-    lead: "The basic chart is free. Paid reports are one-time purchases shown in a fixed local currency when available, never auto-renewed.",
     free: "Free",
     freeBody: "Basic chart and calculated placements",
     quick: "Quick read",
@@ -57,13 +56,12 @@ function copyFor(locale: Locale): Copy {
     system: "Full system",
     systemBody: "Every section of this system, plus the personal profile written from your own chart",
       buy: "Unlock",
-    payments: "Pay by card, Apple Pay, Google Pay, Alipay or WeChat Pay (availability depends on your region and device). One-time purchase, no auto-renewal.",
+    payments: "Pay by card, Apple Pay, Google Pay, Alipay or WeChat Pay (availability depends on your region and device).",
     unlocked: "Unlocked",
     pending: "Checking payment status. If this takes longer, refresh this page before trying to pay again.",
     unavailable: "Checkout is not active yet. The prices and free/paid boundary are already fixed.",
     distinction: "You are purchasing the chart interpretation. A playable five-tone sequence matched to the chart is included as an additional gift.",
     toneBoundary: "Five-tone listening is a traditional cultural practice for rest and self-care, not medical or mental-health treatment.",
-    previewLabel: "Your chart in one line",
     bonus: {
       quick: "Included with the report · 1 chart-matched primary-tone track",
       system: "Included with the report · 3 support, primary, and release tracks",
@@ -81,7 +79,6 @@ function copyFor(locale: Locale): Copy {
   };
   if (locale === "zh-Hans") return {
     title: "选择读取深度",
-    lead: "基本盘免费；付费解读按次购买、不自动续费，并优先显示已固定的当地货币价格，不按实时汇率变化。",
     free: "免费",
     freeBody: "基本盘、落位与计算结果",
     quick: "快速读",
@@ -89,13 +86,12 @@ function copyFor(locale: Locale): Copy {
     system: "完整单盘",
     systemBody: "本系统的全部段落，加上依你这张盘写成的个人命格专页",
     buy: "解锁",
-    payments: "支持信用卡、Apple Pay、Google Pay、支付宝及微信支付（视买家所在地与设备而定）。单次购买，不自动续费。",
+    payments: "支持信用卡、Apple Pay、Google Pay、支付宝及微信支付（视买家所在地与设备而定）。",
     unlocked: "已解锁",
     pending: "正在确认付款状态。如等待较久，请先刷新本页，避免重复付款。",
     unavailable: "付款通道尚未启用；价格与免费／付费边界已经固定。",
     distinction: "你购买的是命盘解读；昭梧另随报告附赠依命盘功能取向配置、可直接播放的五音聆听曲。",
     toneBoundary: "此处“疗愈”指放松、调息与自我照顾的文化聆听，不替代医疗、心理治疗或专业诊断。",
-    previewLabel: "你这张盘的一句结论",
     bonus: {
       quick: "随报告附赠｜命盘主音 1 首",
       system: "随报告附赠｜生扶音・主音・疏导音 3 首",
@@ -113,7 +109,6 @@ function copyFor(locale: Locale): Copy {
   };
   return {
     title: "選擇讀取深度",
-    lead: "基本盤免費；付費解讀按次購買、不自動續費，並優先顯示已固定的當地貨幣價格，不按即時匯率變化。",
     free: "免費",
     freeBody: "基本盤、落位與計算結果",
     quick: "快速讀",
@@ -121,13 +116,12 @@ function copyFor(locale: Locale): Copy {
     system: "完整單盤",
     systemBody: "本系統的全部段落，加上依你這張盤寫成的個人命格專頁",
     buy: "解鎖",
-    payments: "支援信用卡、Apple Pay、Google Pay、支付寶及微信支付（視買家所在地與裝置而定）。單次購買，不自動續費。",
+    payments: "支援信用卡、Apple Pay、Google Pay、支付寶及微信支付（視買家所在地與裝置而定）。",
     unlocked: "已解鎖",
     pending: "正在確認付款狀態。如等待較久，請先重新整理本頁，避免重複付款。",
     unavailable: "付款通道尚未啟用；價格與免費／付費邊界已經固定。",
     distinction: "你購買的是命盤解讀；昭梧另隨報告附贈依命盤功能取向配置、可直接播放的五音聆聽曲。",
     toneBoundary: "此處「療癒」指放鬆、調息與自我照顧的文化聆聽，不替代醫療、心理治療或專業診斷。",
-    previewLabel: "你這張盤的一句結論",
     bonus: {
       quick: "隨報告附贈｜命盤主音 1 首",
       system: "隨報告附贈｜生扶音・主音・疏導音 3 首",
@@ -168,6 +162,7 @@ export function ReportAccessGate({
   preview?: string;
   poeticContext?: PremiumPoeticContext;
 }) {
+  const enabled = useEmailRecallEnabled();
   const copy = copyFor(locale);
   const [level, setLevel] = useState<ReportAccessLevel>("none");
   const [owner, setOwner] = useState(false);
@@ -242,13 +237,12 @@ export function ReportAccessGate({
 
   return (
     <section className="zhaowu-report-paywall" data-report-paywall={system}>
-      {level === "quick" ? <div className="zhaowu-report-access-content" data-report-access="quick"><p className="zhaowu-report-access-status" data-welcome-gift>{copy.welcomeGift}</p>{quick}<FiveToneGift birth={birth} locale={locale} level="quick" /></div> : null}
+      {level === "quick" ? <div className="zhaowu-report-access-content" data-report-access="quick"><p className="zhaowu-report-access-status" data-welcome-gift>{copy.welcomeGift}</p>{quick}{enabled && <EmailRecallOptIn system={system} locale={locale} />}<FiveToneGift birth={birth} locale={locale} level="quick" /></div> : null}
       <header>
         <h6>{copy.title}</h6>
-        {preview ? <p className="zhaowu-report-preview" data-report-preview><span>{copy.previewLabel}</span>{preview}</p> : null}
-        <p>{copy.lead}</p>
         <p className="zhaowu-report-distinction">{copy.distinction}</p>
       </header>
+      <PaywallTeaser locale={locale} freeResults={[preview?.trim() || (typeof quick === "string" ? quick : "")]} />
       <div className="zhaowu-report-pricing" role="list">
         <article role="listitem" className="is-free">
           <strong>{copy.free}</strong>
@@ -264,6 +258,7 @@ export function ReportAccessGate({
             <button type="button" disabled={busy !== null} onClick={() => void purchase(tier.id)}>
               {busy === tier.id ? "…" : `${copy.buy} ${reportAccessPrice(tier.id, system).price}`}
             </button>
+            <PaymentNote locale={locale} price={reportAccessPrice(tier.id, system).price} />
           </article>
         ))}
       </div>

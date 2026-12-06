@@ -25,7 +25,7 @@ test("public sample report is fictional, complete in three languages and discove
   assert.match(route, /不是醫療診斷/);
   assert.match(route, /not a medical diagnosis/);
   assert.match(tree, /href: '\/sample-report'/);
-  assert.match(sitemap, /https:\/\/zhao-wu\.com\/sample-report<\/loc>/);
+  assert.match(sitemap, /https:\/\/zhao-wu\.com\/sample-report\/<\/loc>/);
   assert.match(llms, /zhao-wu\.com\/sample-report/);
   for (const language of ["zh-Hant", "zh-Hans", "en"]) assert.ok(meta.routes["/sample-report"]?.[language]);
   assert.ok(existsSync(new URL("../src/routes/sample-report.tsx", import.meta.url)));

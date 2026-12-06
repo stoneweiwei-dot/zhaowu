@@ -5,22 +5,25 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("home shows daily entries and a shared study in three languages", async () => {
+test("home tiles link directly to the sky and the full study guide", async () => {
   const tree = await source("src/components/home-tree.tsx");
   for (const name of ["我的命盤", "五行流轉", "五行流转", "Five Elements Flow", "趣味測驗", "文章與知識", "我的命盘", "趣味测验", "文章与知识", "My chart", "Quizzes", "Articles & knowledge"]) assert.ok(tree.includes(name), name);
   for (const child of ["開始免費排盤", "看範例報告", "我的報告", "人生十章對照", "五行", "尋仙緣", "找原型", "看近況", "看畫集", "命理小知識", "幽明萬象錄", "三界異聞錄", "最新更新", "關於昭梧"]) assert.ok(tree.includes(child), child);
-  assert.match(tree, /className="zw-daily-entries"[\s\S]*daily\?\.children.map/);
-  assert.match(tree, /<details className="zw-study">[\s\S]*group => group !== daily/);
-  for (const title of ["看今天的運勢", "今日星象", "每日幸運色", "梧下文房", "The Wutong Study"]) assert.ok(tree.includes(title));
+  const home = await source("src/components/painted-home.tsx");
+  assert.ok(home.includes("['/sky-events', t('今日星象','今日星象','Today’s sky')"));
+  assert.ok(home.includes("['/wutong-study', t('梧下文房','梧下文房','The Wutong Study')"));
   assert.doesNotMatch(tree, /ph-tree-next|openId/);
   assert.doesNotMatch(tree, /從哪裡開始/);
+  const hub = await source("src/routes/wutong-study.tsx");
+  assert.match(hub, /homeTree\(t\)\.map/);
+  assert.match(hub, /group\.children\.map/);
   const hrefs = [...tree.matchAll(/href: '([^']+)'/g)].map(match => match[1]);
   assert.deepEqual(hrefs.sort(), [
     "/sample-report",
+    "/hepan",
     "/history",
     "/soul-chapters",
     "/sky-events",
-    "/daily-colors",
     "/knowledge/five-elements-tone-qi",
     "/fun-tests?test=element",
     "/quiz/five-element-overdrive",
@@ -43,9 +46,9 @@ test("home shows daily entries and a shared study in three languages", async () 
 test("each section groups its exact links and actions under localized task labels", async () => {
   const tree = await source("src/components/home-tree.tsx");
   const expected = [
-    ["form","start",["開始排盤","开始排盘","Start a chart"],["form","/sample-report"]],
+    ["form","start",["開始排盤","开始排盘","Start a chart"],["form","/sample-report","/hepan"]],
     ["form","reports",["建立命書","建立命书","Build a destiny book"],["/history","/soul-chapters"]],
-    ["wuxing","today-guide",["查今日","查今日","Check today"],["today","/sky-events","/daily-colors"]],
+    ["wuxing","today-guide",["查今日","查今日","Check today"],["/sky-events"]],
     ["wuxing","element-lore",["尋五行","寻五行","Explore the elements"],["/knowledge/five-elements-tone-qi","quiz","/tea-guardian"]],
     ["quiz","myth",["尋仙緣","寻仙缘","Explore divine ties"],["/quiz/divine-affinity","/quiz/cultivation-destiny"]],
     ["quiz","archetypes",["找原型","找原型","Find an archetype"],["/fun-tests?test=animal","/brand-archetypes.html"]],
@@ -73,9 +76,9 @@ test("tree lists only public pages, never gated professional routes", async () =
   }
 });
 
-test("painted home mounts the tree and no longer shows the jade dragon", async () => {
+test("painted home uses direct tiles and no longer shows the jade dragon", async () => {
   const home = await source("src/components/painted-home.tsx");
-  assert.match(home, /<HomeTree t=\{t\} onOpen=\{onOpen\} \/>/);
+  assert.doesNotMatch(home, /<HomeTree/);
   assert.doesNotMatch(home, /ph-scroll-panels|ph-guide-panel|sc-entry-strip/, "duplicate home portals stay inside the homepage tree");
   assert.doesNotMatch(home, /zw-bajinggong-feature|\/bajinggong/);
   assert.doesNotMatch(home, /青玉小龍|青玉小龙|jade dragon/i);
@@ -88,7 +91,7 @@ test("grouped destinations retain every existing thumbnail and the Bajinggong pa
   assert.match(tree, /ph-tree-tiles/);
   assert.match(tree, /ph-tree-tile/);
   const thumbs = tree.match(/thumb: '[^']+'/g) || [];
-  assert.equal(thumbs.length, 16, `expected 16 tile thumbs, found ${thumbs.length}`);
-  for (const path of ["/bajinggong/01-hanhai-cangming.webp", "/articles/list-thumbs/five-elements-as-movement.webp", "/home-tiles/quiz-who.webp", "/home-tiles/quiz-state.webp", "/home-tiles/quiz-brand.webp", "/home-tiles/sample-report.webp", "/home-tiles/my-reports.webp", "/home-tiles/daily-colors.webp", "/home-tiles/knowledge-basics.webp", "/home-tiles/mythic-atlas.webp", "/home-tiles/guaili.webp", "/home-tiles/updates.webp", "/home-tiles/about.webp", "/images/soul-chapters/zh/volume-1.webp", "/sky-universe/cosmic-nebula.webp", "/today/almanac-lotus-v1.webp"]) assert.ok(tree.includes(path), path);
+  assert.equal(thumbs.length, 14, `expected 14 tile thumbs, found ${thumbs.length}`);
+  for (const path of ["/bajinggong/01-hanhai-cangming.webp", "/articles/list-thumbs/five-elements-as-movement.webp", "/home-tiles/quiz-who.webp", "/home-tiles/quiz-state.webp", "/home-tiles/quiz-brand.webp", "/home-tiles/sample-report.webp", "/home-tiles/my-reports.webp", "/home-tiles/knowledge-basics.webp", "/home-tiles/mythic-atlas.webp", "/home-tiles/guaili.webp", "/home-tiles/updates.webp", "/home-tiles/about.webp", "/images/soul-chapters/zh/volume-1.webp", "/sky-universe/cosmic-nebula.webp"]) assert.ok(tree.includes(path), path);
   assert.match(tree, /loading="lazy"/);
 });

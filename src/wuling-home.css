@@ -47,7 +47,7 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
 .wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
 #wl-portals { margin:auto; max-width:910px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; scroll-margin-top:64px; }
-#wl-portals a { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
+#wl-portals a { aspect-ratio:1; position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
 .wl-tile-art {
   position: absolute;
   z-index: -1;
@@ -58,9 +58,7 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   opacity: .94;
 }
 #wl-portals a[href="/sample-report"] img { opacity: .82; }
-#wl-portals a[href="#spirit-slip"] img { opacity: .88; }
-#wl-portals a[href="#today"] img { object-position: center 79%; }
-#wl-portals a[href="#birth-form"] img { object-position: center 27%; }
+#wl-portals img[src="/wuling-art/mengdie-lianxin-560.svg"] { object-position: center 27%; }
 #wl-portals :is(strong, span) {
   position: relative;
   isolation: isolate;
@@ -88,7 +86,7 @@ html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,2
 
 html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:#913e30!important; color:#fffaf0!important; border-radius:999px!important; box-shadow:none!important; min-height:44px; }
 .wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
-@media(min-width:760px) { #wl-portals { grid-template-columns:repeat(4,minmax(0,1fr)); } #wl-portals a { min-height:156px; } }
+@media(min-width:760px) { #wl-portals a { min-height:156px; } }
 
 /* A selected theme occupies the entire painted field. */
 .wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {
@@ -331,7 +329,7 @@ html body #root .zhaowu-route-home :is(button, a, input, select, textarea, summa
 html body #root .zhaowu-route-home :is(
   #wl-portals a, .zw-home-birth-desk-container, .zw-study, .zw-daily-entries .ph-tree-tile,
   .wl-menu nav, .zw-langpick__track, [role="listbox"], [aria-labelledby="home-install-title"],
-  .zhaowu-site-footer, .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
+  .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
   .zhaowu-today-section, .zhaowu-today-card, .zw-result-paper, .zw-report-wayfinding, .zw-report-edit
 ) {
   background: var(--wl-paper) !important;
@@ -382,16 +380,6 @@ html body #root .zhaowu-route-home .wl-language .zw-langpick__toggle { padding-i
 .wl-scroll .zw-v2-sample { gap: 8px; padding-inline: 18px; }
 html body #root .zhaowu-route-home .zhaowu-site-footer { margin-block: 16px; }
 
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button,
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button:not(.is-active) {
-  border-radius: 999px !important;
-  border: 1px solid var(--wl-line) !important;
-  color: var(--wl-ink) !important;
-  background: var(--wl-paper) !important;
-}
-html body #root .zhaowu-route-home:has(.zw-hero-home) [data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
-  background: #dce6da !important;
-}
 html body #root .zhaowu-route-home .zw-painted-home.zw-v2-home .zw-v2-season {
   padding: 7px 16px !important;
   border: 0 !important;

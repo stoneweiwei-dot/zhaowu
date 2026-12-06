@@ -1153,10 +1153,12 @@ body:has(.zhaowu-has-wallpaper) .zhaowu-site-header {
     linear-gradient(rgba(39,36,31,.032) 1px, transparent 1px),
     linear-gradient(90deg, rgba(39,36,31,.024) 1px, transparent 1px),
     radial-gradient(circle at 50% -10%, rgba(167,53,43,.075), transparent 34%),
-    #fffdf7;
+    color-mix(in srgb, #fffdf7 58%, transparent);
   background-size: 24px 24px, 24px 24px, auto, auto;
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   padding: 1.1rem 1rem max(1.2rem, env(safe-area-inset-bottom));
-  box-shadow: 0 -14px 52px rgba(19,12,5,.24), 0 18px 40px rgba(19,12,5,.16);
+  box-shadow: 0 12px 32px rgba(19,12,5,.12);
 }
 
 .stone-login-sheet::before {
@@ -2489,12 +2491,17 @@ body:has(.zhaowu-has-wallpaper) .zhaowu-site-header {
 }
 
 /* Login remains readable while still visibly sharing the selected site wallpaper. */
-.zhaowu-has-wallpaper .zhaowu-login-card,
-.zhaowu-has-wallpaper .stone-login-sheet {
+.zhaowu-has-wallpaper .zhaowu-login-card {
   background: rgba(255, 252, 244, .62) !important;
   background-image: none !important;
   backdrop-filter: blur(5px) saturate(106%) !important;
   -webkit-backdrop-filter: blur(5px) saturate(106%) !important;
+}
+.zhaowu-has-wallpaper .stone-login-sheet {
+  background: color-mix(in srgb, #fffcf4 58%, transparent) !important;
+  background-image: none !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 .zhaowu-has-wallpaper .zhaowu-login-home-link,
@@ -2522,9 +2529,11 @@ body:has(.zhaowu-has-wallpaper) .zhaowu-site-header {
     background: rgba(38, 16, 52, .70) !important;
   }
 
-  .zhaowu-has-wallpaper .zhaowu-login-card,
-  .zhaowu-has-wallpaper .stone-login-sheet {
+  .zhaowu-has-wallpaper .zhaowu-login-card {
     background: rgba(255, 252, 244, .66) !important;
+  }
+  .zhaowu-has-wallpaper .stone-login-sheet {
+    background: color-mix(in srgb, #fffcf4 60%, transparent) !important;
   }
 }
 
@@ -3755,12 +3764,12 @@ footer {
   border: 1px solid rgba(255,255,255,.62) !important;
   border-radius: 28px !important;
   padding: 28px 20px 20px !important;
-  background: rgba(251,247,239,.80) !important;
+  background: color-mix(in srgb, #fbf7ef 58%, transparent) !important;
   background-image: none !important;
   color: var(--zv-ink) !important;
-  box-shadow: 0 24px 70px rgba(28,42,34,.14) !important;
-  backdrop-filter: blur(16px) saturate(104%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(104%) !important;
+  box-shadow: 0 12px 36px rgba(28,42,34,.10) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 .stone-login-kicker {
@@ -5113,12 +5122,16 @@ body:has(.zhaowu-has-wallpaper) .zhaowu-site-header,
 }
 
 /* Login shares the owner wallpaper but never sacrifices text/input contrast. */
-.zhaowu-has-wallpaper .zhaowu-login-card,
-.zhaowu-has-wallpaper .stone-login-sheet {
+.zhaowu-has-wallpaper .zhaowu-login-card {
   background-color: rgba(250, 245, 236, .94) !important;
   background-image: linear-gradient(180deg, rgba(255, 252, 246, .12), rgba(239, 224, 198, .04)) !important;
   backdrop-filter: blur(1px) !important;
   -webkit-backdrop-filter: blur(1px) !important;
+}
+.zhaowu-has-wallpaper .stone-login-sheet {
+  background: color-mix(in srgb, #faf5ec 58%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 @media (max-width: 430px) {
@@ -5682,11 +5695,16 @@ body:has(.zhaowu-login-shell),
 .zhaowu-home-sheet-shell .zhaowu-tool-card,
 .zhaowu-home-sheet-shell .zhaowu-home-dual-entry,
 .zhaowu-home-sheet-shell section.seal-border,
-.zhaowu-login-shell .stone-login-sheet,
 .zhaowu-login-shell .stone-login-panel {
   background-color: #fbf5e9 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+.zhaowu-login-shell .stone-login-sheet {
+  background: color-mix(in srgb, #fbf5e9 58%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 .zhaowu-home-sheet-shell #birth-form input,
@@ -6201,7 +6219,8 @@ html[lang="en"] .zhaowu-home-sheet-shell nav {
 .zhaowu-home-sheet-shell .zhaowu-home-portal-copy small { font-size:15px !important; line-height:1.8 !important; color:#504735 !important; }
 .zhaowu-home-sheet-shell #life-view summary { padding-block:6px; min-height:44px; }
 .zhaowu-home-sheet-shell #life-view .life-view-prose { font-size:16px; line-height:1.95; border-left:0; padding-left:0; }
-.zhaowu-login-shell .stone-login-sheet,.zhaowu-login-shell .stone-login-panel { background:rgba(250,243,230,.73) !important; box-shadow:0 8px 30px #5b44290b !important; border:1px solid #baa482 !important; border-radius:20px !important; }
+.zhaowu-login-shell .stone-login-panel { background:rgba(250,243,230,.73) !important; box-shadow:0 8px 30px #5b44290b !important; border:1px solid #baa482 !important; border-radius:20px !important; }
+.zhaowu-login-shell .stone-login-sheet { background:color-mix(in srgb, #faf3e6 58%, transparent) !important; box-shadow:0 8px 28px rgba(91,68,41,.08) !important; border:1px solid #baa482 !important; border-radius:20px !important; backdrop-filter:blur(18px) saturate(1.15) !important; -webkit-backdrop-filter:blur(18px) saturate(1.15) !important; }
 @media(max-width:430px){
   .zhaowu-home-sheet-shell:has(.zhaowu-home-sheet-page) .zhaowu-home-app-frame { padding:16px 12px 30px !important; }
   .zhaowu-home-sheet-page { gap:22px !important; }
@@ -7583,10 +7602,10 @@ body::before {
   padding: 30px 22px 22px !important;
   border: 1px solid var(--z41-line) !important;
   border-radius: 14px !important;
-  background: var(--z41-paper-2) !important;
-  box-shadow: 0 16px 42px rgba(60,48,31,.07) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background: color-mix(in srgb, var(--z41-paper-2, #fffdf7) 58%, transparent) !important;
+  box-shadow: 0 12px 32px rgba(60,48,31,.07) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
 }
 
 .zhaowu-login-shell .stone-login-title {
@@ -9668,12 +9687,12 @@ body:has(.zhaowu-home-layout) .zhaowu-has-wallpaper #birth-form select {
   border: 1px solid rgba(163, 119, 57, .48) !important;
   border-radius: 20px !important;
   background:
-    linear-gradient(180deg, rgba(255, 252, 244, .91), rgba(248, 237, 217, .86)) !important;
+    linear-gradient(180deg, rgba(255, 252, 244, .60), rgba(248, 237, 217, .54)) !important;
   box-shadow:
-    0 22px 58px rgba(63, 46, 27, .14),
+    0 14px 36px rgba(63, 46, 27, .10),
     inset 0 0 0 1px rgba(255, 255, 255, .34) !important;
-  backdrop-filter: blur(4px) saturate(.94) !important;
-  -webkit-backdrop-filter: blur(4px) saturate(.94) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
   animation: stone-login-sheet-enter .46s cubic-bezier(.22, 1, .36, 1) both !important;
 }
 
@@ -10521,12 +10540,11 @@ html[data-zw-theme="night"] .zhaowu-site-footer p {
   color: #eae6d7 !important;
 }
 
-html[data-zw-theme="night"] .seal-border,
+html[data-zw-theme="night"] .seal-border:not(.stone-login-sheet),
 html[data-zw-theme="night"] [class*="bg-cream"],
 html[data-zw-theme="night"] [class*="bg-paper"],
 html[data-zw-theme="night"] .zhaowu-question-sheet,
 html[data-zw-theme="night"] .zhaowu-daily-almanac,
-html[data-zw-theme="night"] .stone-login-sheet,
 html[data-zw-theme="night"] .zhaowu-home-portals a,
 html[data-zw-theme="night"] .zhaowu-brand-ui-library__asset {
   background: #0f332b !important;
@@ -10632,12 +10650,19 @@ html[data-zw-theme="night"] .stone-login-signature {
 .zhaowu-home-sheet-shell .zhaowu-question-sheet,
 .zhaowu-home-layout .zhaowu-daily-almanac,
 .zhaowu-home-sheet-shell .zhaowu-home-portal,
-.zhaowu-home-sheet-shell #birth-form,
-.zhaowu-login-sheet,
-.stone-login-sheet {
+.zhaowu-home-sheet-shell #birth-form {
   background-color: var(--zw-card-day) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(196, 160, 90, 0.28) !important;
+  box-shadow: 0 10px 28px rgba(76, 55, 33, 0.06) !important;
+}
+
+.zhaowu-login-sheet,
+.stone-login-sheet {
+  background: color-mix(in srgb, var(--zw-card-day, #faf8f1) 74%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   border-color: rgba(196, 160, 90, 0.28) !important;
   box-shadow: 0 10px 28px rgba(76, 55, 33, 0.06) !important;
 }
@@ -10646,10 +10671,17 @@ html[data-zw-theme="night"] .stone-login-signature {
 [data-zw-theme="night"] .zhaowu-home-sheet-shell .zhaowu-question-sheet,
 [data-zw-theme="night"] .zhaowu-home-layout .zhaowu-daily-almanac,
 [data-zw-theme="night"] .zhaowu-home-sheet-shell .zhaowu-home-portal,
-[data-zw-theme="night"] .zhaowu-home-sheet-shell #birth-form,
+[data-zw-theme="night"] .zhaowu-home-sheet-shell #birth-form {
+  background-color: var(--zw-card-night) !important;
+  border-color: rgba(212, 176, 116, 0.28) !important;
+  color: #eae6d7;
+}
+
 [data-zw-theme="night"] .zhaowu-login-sheet,
 [data-zw-theme="night"] .stone-login-sheet {
-  background-color: var(--zw-card-night) !important;
+  background: color-mix(in srgb, var(--zw-card-night) 62%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   border-color: rgba(212, 176, 116, 0.28) !important;
   color: #eae6d7;
 }

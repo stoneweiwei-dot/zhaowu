@@ -653,7 +653,7 @@ export function AnalysisForm() {
                   </dl>
                 } /> : null}
                 <ChartTrustPanel chart={previewChart} locale={locale} />
-              </> : <BaziReadingUnlock locale={locale} grade={rememberedGrade} pending={readingPaymentPending} />}
+              </> : <BaziReadingUnlock locale={locale} grade={rememberedGrade} freeResults={plainItems.slice(0, 2).map(item => item.body)} pending={readingPaymentPending} />}
               <BaziChart chart={previewChart} showHeader={false} expandDetails={false} referenceOnly />
             </section>
             <section data-result-section="06" aria-labelledby="bazi-title-06">

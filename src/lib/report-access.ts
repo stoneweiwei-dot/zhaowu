@@ -1,6 +1,7 @@
 import { readOwnerSession } from "@/lib/auth/owner-api";
 import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
 import { hasPurchaseConsent } from "@/lib/purchase-consent";
+import { novelVol1ClientReference, SERIES_ID } from "@/lib/novel-vol1";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
 export type ReportSystemId = "bazi" | "ziwei" | "qizheng" | "western" | "indian" | "palm" | "numerology";
@@ -74,7 +75,7 @@ type Verification = {
   paid?: boolean;
   pending?: boolean;
   revoked?: boolean;
-  product?: ReportAccessProduct | "bundle";
+  product?: ReportAccessProduct | "bundle" | "novel-vol1";
   system?: ReportSystemId | null;
   createdAt?: string;
   updatedAt?: string;
@@ -141,9 +142,10 @@ async function verifySession(sessionId: string): Promise<Verification> {
   return payloadOf(response);
 }
 
-async function verifyLatestEntitlement(accessKey: string): Promise<Verification> {
+async function verifyLatestEntitlement(accessKey: string, product?: "novel-vol1"): Promise<Verification> {
   const url = new URL(ACCESS_ENDPOINT);
   url.searchParams.set("access_key", accessKey);
+  if (product) url.searchParams.set("product", product);
   const response = await fetch(url, { headers: apiHeaders(), cache: "no-store" });
   return payloadOf(response);
 }
@@ -199,7 +201,7 @@ function levelFor(verification: Verification, system: ReportSystemId): ReportAcc
   if (!verification.paid || !verification.product) return "none";
   // Legacy bundle grants are returned by the live promo service with system: null.
   if (verification.product === "bundle" && verification.system === null) return "system";
-  if (verification.system !== system || verification.product === "bundle") return "none";
+  if (verification.system !== system || verification.product === "bundle" || verification.product === "novel-vol1") return "none";
   return verification.product;
 }
 
@@ -359,8 +361,8 @@ export async function startReportCheckout(product: ReportAccessProduct, system: 
   window.location.assign(url.toString());
 }
 
-export async function startBundleCheckout() {
-  // 藏書六系統套裝：same consent + storage guards as a single-system checkout.
+
+function requireCheckoutReady() {
   if (!hasPurchaseConsent()) throw new Error("CONSENT_REQUIRED");
   try {
     const probeKey = "zhaowu.checkout-storage-probe";
@@ -378,6 +380,12 @@ export async function startBundleCheckout() {
   } catch {
     throw new Error("CHECKOUT_STORAGE_UNAVAILABLE");
   }
+  return accessKey;
+}
+
+export async function startBundleCheckout() {
+  // 藏書六系統套裝：same consent + storage guards as a single-system checkout.
+  const accessKey = requireCheckoutReady();
   const url = new URL(BUNDLE_PAYMENT_LINK);
   url.searchParams.set("client_reference_id", accessKey);
   trackConversion("zhaowu_checkout_clicked", {
@@ -387,4 +395,61 @@ export async function startBundleCheckout() {
     has_report_id: false,
   });
   window.location.assign(url.toString());
+}
+
+export async function resolveNovelVol1Access() {
+  const accessKey = typeof window === "undefined" ? "" : reportAccessKey();
+  const query = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("session_id") || "";
+  if (query) rememberSession(query);
+  let paid = false;
+  let pending = false;
+  let revoked = false;
+  for (const sessionId of [...new Set([query, ...storedSessions()].filter(Boolean))]) {
+    try {
+      const verification = await verifySession(sessionId);
+      if (verification.product === SERIES_ID && verification.paid && !verification.revoked) paid = true;
+      if (verification.product === SERIES_ID && verification.revoked) revoked = true;
+      if (verification.product === SERIES_ID && verification.pending && !verification.paid) pending = true;
+    } catch {
+      if (sessionId === query) pending = true;
+    }
+  }
+  if (accessKey) {
+    try {
+      const verification = await verifyLatestEntitlement(accessKey, SERIES_ID);
+      if (verification.product === SERIES_ID && verification.paid && !verification.revoked) paid = true;
+      if (verification.product === SERIES_ID && verification.revoked) revoked = true;
+      if (verification.product === SERIES_ID && verification.pending && !verification.paid) pending = true;
+    } catch {
+      /* A missing novel entitlement is unpaid, not an in-flight payment. */
+    }
+  }
+  if (paid) return { paid: true, pending: false, revoked: false };
+  return { paid: false, pending, revoked };
+}
+
+export async function startNovelVol1Checkout() {
+  const accessKey = requireCheckoutReady();
+  const response = await fetch(ACCESS_ENDPOINT, {
+    method: "POST",
+    headers: apiHeaders(),
+    cache: "no-store",
+    body: JSON.stringify({ product: SERIES_ID, access_key: accessKey, client_reference_id: novelVol1ClientReference(accessKey) }),
+  });
+  const payload = await response.json().catch(() => ({})) as { ok?: boolean; url?: string; error?: { code?: string } | string };
+  const code = typeof payload.error === "string" ? payload.error : payload.error?.code;
+  if (code === "PRICE_NOT_CONFIGURED") throw new Error("PRICE_NOT_CONFIGURED");
+  const checkoutUrl = typeof payload.url === "string" ? payload.url : "";
+  let parsed: URL | null = null;
+  try { parsed = new URL(checkoutUrl); } catch { parsed = null; }
+  if (!response.ok || !parsed || parsed.protocol !== "https:" || parsed.hostname !== "checkout.stripe.com") {
+    throw new Error("CHECKOUT_UNAVAILABLE");
+  }
+  trackConversion("zhaowu_checkout_clicked", {
+    system: SERIES_ID,
+    product: SERIES_ID,
+    currency: "aud",
+    has_report_id: false,
+  });
+  window.location.assign(parsed.toString());
 }

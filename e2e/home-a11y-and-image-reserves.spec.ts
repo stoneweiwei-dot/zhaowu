@@ -36,18 +36,9 @@ test("brand link and language toggle accessible names contain their visible labe
   }
 });
 
-test("homepage images including portals and HomeTree tiles carry intrinsic width and height attributes", async ({ page }) => {
+test("homepage images including the four portals carry intrinsic width and height attributes", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
   await page.goto("/?zw_entry=home");
-
-  const study = page.locator(".zw-study");
-  await study.locator("summary").click();
-  await expect(study).toHaveJSProperty("open", true);
-  for (const branch of await study.locator("button[aria-expanded]").all()) {
-    if ((await branch.getAttribute("aria-expanded")) === "false") {
-      await branch.click();
-    }
-  }
 
   const missing = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>(".zw-painted-home img"));
@@ -64,11 +55,9 @@ test("homepage images including portals and HomeTree tiles carry intrinsic width
 
   const portalCount = await page.locator("#wl-portals img.wl-tile-art").count();
   expect(portalCount).toBe(4);
-  const treeImgCount = await page.locator(".zw-study img").count();
-  expect(treeImgCount).toBe(14);
 
   const loadedMismatches = await page.evaluate(() => {
-    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("#wl-portals img, .zw-study img"));
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("#wl-portals img"));
     return imgs
       .filter((img) => img.complete && img.naturalWidth > 0)
       .map((img) => ({

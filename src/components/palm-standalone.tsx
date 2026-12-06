@@ -1,5 +1,6 @@
 import { ChartTable } from "@/components/specialist-chart";
 import { ReportAccessGate } from "@/components/report-access-gate";
+import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
 import { PersonalPaidProfile } from "@/components/personal-paid-profile";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -112,6 +113,7 @@ export function PalmStandalone() {
       return;
     }
 
+    if (oncePerSession("birth-submitted:palm")) trackConversion("zhaowu_birth_submitted", { system: "palm" });
     const reading = buildPalm({ year: y, month: m, day: d, hour: h, timeUnknown, gender });
     if (!reading.palaces.length) {
       setError("invalid");
@@ -160,6 +162,7 @@ export function PalmStandalone() {
     setHistorySaved(Boolean(savedEntry));
     setError("");
     setResult(reading);
+    if (oncePerSession("chart-completed:palm")) trackConversion("chart_completed", { system: "palm" });
     window.requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 

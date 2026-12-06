@@ -238,12 +238,8 @@ html body .zhaowu-gender-capsule.is-active {
     border-radius: 8px;
   }
 
-  /* --- 1b: the footer scrolls over the fixed painting; give it a paper band
-     on the home page so ink text never sits on the dark part of the painting.
-     Legal links get an explicit readable green (the pine CTA and member links
-     keep their own colours). --- */
+  /* Keep footer text legible over the painting. */
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-footer {
-    background: rgba(250, 247, 239, 0.95);
     color: #23302d;
   }
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-footer .zhaowu-footer-legal a {
@@ -376,18 +372,7 @@ html body #root #birth-form .zhaowu-gender-capsule.is-active * {
 }
 
 @media (max-width: 700px) {
-  /* --- 3. 頁尾：全頁紙面底＋直接寫死文字色 ---------------------------
-     #1112 只修了首頁（#root:has(.zw-painted-home.zw-v2-home)），
-     而且只在 footer 元素上寫 color（會被繼承），但主題規則是直接寫在
-     p/span/a 子元素上的（html[data-zws] body .zhaowu-site-footer
-     :is(p,span,a){color:var(--zws-soft)!important}，(0,2,3)），
-     所以報告頁根本沒有紙面底，文字仍是淡灰綠。這裡全頁給實色紙底，
-     文字色直接寫在 p/a/summary 上（(0,5,3)），不寫 span——
-     讓站主登入連結與瀏覽數小條保持主題原來的配色，再把瀏覽數的
-     數字／標籤單獨恢復成松綠／墨灰。 --- */
-  html[data-zws][data-zws] body .zhaowu-site-footer {
-    background: #faf7ef !important;
-  }
+  /* Preserve footer text colours across theme skins. */
   html[data-zws][data-zws] body .zhaowu-site-footer :is(p, a, summary):not(.bg-pine):not(.zhaowu-home-login-inline) {
     color: #23302d !important;
     -webkit-text-fill-color: #23302d !important;

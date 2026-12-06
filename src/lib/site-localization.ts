@@ -4,7 +4,7 @@ import type { DisplayLanguage } from "@/lib/display-language";
 export type SiteLocalizedCopy = {
   navigation: { home: string; book: string; reports: string; aria: string; help: string };
   utility: { siteAria: string; music: string; guide: string; close: string; title: string; placeholder: string; ask: string; report: string; today: string; tests: string; history: string; more: string; help: string; notes: string; advanced: string };
-  advanced: { ziwei: string; qizheng: string; astrology: string; indian: string; palm: string; numerology: string; knowledge: string; atlas: string };
+  advanced: { ziwei: string; qizheng: string; astrology: string; indian: string; palm: string; numerology: string; hepan: string; knowledge: string; atlas: string };
   journey: { title: string; steps: readonly [string, string, string]; hints: readonly [string, string, string] };
   guide: { analysis: readonly [string, string]; history: readonly [string, string]; account: readonly [string, string]; login: readonly [string, string]; home: readonly [string, string] };
 };
@@ -42,6 +42,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "印度占星",
       "palm": "一掌經",
       "numerology": "生命靈數",
+      "hepan": "合盤",
       "knowledge": "文化知識",
       "atlas": "吉象圖鑑"
     },
@@ -113,6 +114,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "印度占星",
       "palm": "一掌经",
       "numerology": "生命灵数",
+      "hepan": "合盘",
       "knowledge": "文化知识",
       "atlas": "吉象图鉴"
     },
@@ -184,6 +186,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "Indian astrology",
       "palm": "Palm scripture",
       "numerology": "Numerology",
+      "hepan": "Compatibility",
       "knowledge": "Cultural knowledge",
       "atlas": "Artwork atlas"
     },
@@ -255,6 +258,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "インド占星術",
       "palm": "一掌経",
       "numerology": "数秘術",
+      "hepan": "合盤",
       "knowledge": "文化と基礎知識",
       "atlas": "吉祥図鑑"
     },
@@ -326,6 +330,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "인도 점성술",
       "palm": "일장경",
       "numerology": "수비학",
+      "hepan": "합반",
       "knowledge": "문화 지식",
       "atlas": "길상 도감"
     },
@@ -397,6 +402,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "भारतीय ज्योतिष",
       "palm": "एक हथेली का शास्त्र",
       "numerology": "अंक ज्योतिष",
+      "hepan": "अनुकूलता",
       "knowledge": "सांस्कृतिक ज्ञान",
       "atlas": "शुभ चित्र संग्रह"
     },
@@ -468,6 +474,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "โหราศาสตร์อินเดีย",
       "palm": "คัมภีร์หนึ่งฝ่ามือ",
       "numerology": "เลขศาสตร์",
+      "hepan": "ดูคู่",
       "knowledge": "ความรู้ทางวัฒนธรรม",
       "atlas": "ภาพสัญลักษณ์มงคล"
     },
@@ -539,6 +546,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "Astrologi India",
       "palm": "Kitab Satu Telapak",
       "numerology": "Numerologi",
+      "hepan": "Kecocokan",
       "knowledge": "Pengetahuan budaya",
       "atlas": "Atlas karya seni"
     },
@@ -610,6 +618,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "Chiêm tinh Ấn Độ",
       "palm": "Kinh Nhất Chưởng",
       "numerology": "Thần số học",
+      "hepan": "Xem hợp",
       "knowledge": "Kiến thức văn hóa",
       "atlas": "Bộ sưu tập biểu tượng"
     },
@@ -681,6 +690,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "indian": "Astrolohiyang Indian",
       "palm": "Dharma Palm",
       "numerology": "Numerolohiya",
+      "hepan": "Compatibility",
       "knowledge": "Kaalamang pangkultura",
       "atlas": "Koleksiyon ng sining"
     },

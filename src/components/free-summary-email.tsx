@@ -1,3 +1,4 @@
+import { EmailRecallOptIn, useEmailRecallEnabled } from "./email-recall-optin";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
@@ -15,6 +16,7 @@ const EMAIL_SHAPE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
  * emailed until one is built. The success copy says "saved", never "sent".
  */
 export function FreeSummaryEmail({ locale }: { locale: Locale }) {
+  const enabled = useEmailRecallEnabled();
   const [email, setEmail] = useState("");
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(false);
@@ -50,6 +52,7 @@ export function FreeSummaryEmail({ locale }: { locale: Locale }) {
     setError(false);
     setSaved(true);
   }
+  if (enabled) return <EmailRecallOptIn locale={locale} system="bazi" />;
   return (
     <section className="mb-4 mt-4 border-t border-line/60 pt-4" data-free-summary-email>
       <h3 className="font-display text-lg">{text("把這份概要寄到信箱（選填）", "把这份概要寄到邮箱（选填）", "Email me this summary (optional)")}</h3>

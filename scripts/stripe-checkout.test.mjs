@@ -5,7 +5,7 @@ import { tsImport } from "tsx/esm/api";
 
 const checkoutTestUrl = new URL("./.stripe-checkout-runtime.test.ts", import.meta.url);
 let checkoutSource = await readFile(new URL("../supabase/functions/stripe-checkout/index.ts", import.meta.url), "utf8");
-checkoutSource = checkoutSource.replace(/^import .*;\n/, "").replace("if (D?.serve) D.serve((req: Request) => handle(req));", "");
+checkoutSource = checkoutSource.replace(/^import .*;\r?\n/, "").replace("if (D?.serve) D.serve((req: Request) => handle(req));", "");
 checkoutSource = checkoutSource.replace(/const admin = adminClient\(env\);/, "const admin = adminOverride ?? adminClient(env);");
 await writeFile(checkoutTestUrl, checkoutSource);
 const { handle } = await tsImport(checkoutTestUrl.href, import.meta.url);
@@ -81,14 +81,14 @@ test("the webhook accepts exact fixed local amounts and preserves legacy checkou
 // never to Stripe. The two assertions below are scoped to startReportCheckout's own body so a
 // legitimate, unrelated POST or "access_key" query param elsewhere in the file (the promo path)
 // cannot be confused with a browser-side Stripe session creation, which remains forbidden.
-const startCheckoutFn = client.match(/export async function startReportCheckout[\s\S]*?\n}\n/)?.[0] ?? "";
+const startCheckoutFn = client.match(/export async function startReportCheckout[\s\S]*?\r?\n}\r?\n/)?.[0] ?? "";
 
 test("BaZi and all six specialist systems use the new live Stripe Payment Links", () => {
   assert.ok(startCheckoutFn, "startReportCheckout function body not found in report-access.ts");
   for (const system of ["bazi", "ziwei", "qizheng", "western", "indian", "palm", "numerology"]) {
     assert.match(client, new RegExp(`${system}:`));
   }
-  assert.equal((client.match(/https:\/\/buy\.stripe\.com\//g) || []).length, 7);
+  assert.equal((client.split("const BUNDLE_PAYMENT_LINK")[0].match(/https:\/\/buy\.stripe\.com\//g) || []).length, 7);
   assert.match(client, /9B600ja510QNgoH5582sM0C/);
   assert.match(client, /9B69AT0urbvr6O77dg2sM0B/);
   assert.match(client, /dRm00jgtpgPL1tN2X02sM0w/);
