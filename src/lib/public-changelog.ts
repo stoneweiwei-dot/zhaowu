@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-06-novel-vol1-buyout",
+    date: "2026-12-06",
+    zhHant: { title: "連載卷一買斷", summary: "新增連載卷一買斷頁，A$9.90 一次買斷，前三章免費。" },
+    zhHans: { title: "连载卷一买断", summary: "新增连载卷一买断页，A$9.90 一次买断，前三章免费。" },
+    en: { title: "Serial volume 1 buyout", summary: "A new volume-1 buyout page sells the serial for a one-time A$9.90, with the first three chapters free." },
+  },
+  {
     id: "2026-12-05-bundle-checkout-button",
     date: "2026-12-05",
     zhHant: { title: "藏書套裝", summary: "首頁新增藏書套裝購買按鈕，顯示 A$39.90。" },
