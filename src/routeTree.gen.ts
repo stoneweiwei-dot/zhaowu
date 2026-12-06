@@ -57,6 +57,7 @@ import { Route as QuizCultivationDestinyRouteImport } from './routes/quiz.cultiv
 import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-affinity'
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
 import { Route as QuizSixRealmsRouteImport } from './routes/quiz.six-realms'
+import { Route as SerialVol1RouteImport } from './routes/serial.vol1'
 import { Route as MythXianhuiChronicleCreaturesKaiMingBeastRouteImport } from './routes/myth.xianhui-chronicle.creatures.kai-ming-beast'
 
 const IndexRoute = IndexRouteImport.update({
@@ -304,6 +305,11 @@ const QuizSixRealmsRoute = QuizSixRealmsRouteImport.update({
   path: '/quiz/six-realms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SerialVol1Route = SerialVol1RouteImport.update({
+  id: '/serial/vol1',
+  path: '/serial/vol1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MythXianhuiChronicleCreaturesKaiMingBeastRoute =
   MythXianhuiChronicleCreaturesKaiMingBeastRouteImport.update({
     id: '/myth/xianhui-chronicle/creatures/kai-ming-beast',
@@ -360,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesByTo {
@@ -411,6 +418,7 @@ export interface FileRoutesByTo {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesById {
@@ -463,6 +471,7 @@ export interface FileRoutesById {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/serial/vol1': typeof SerialVol1Route
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRouteTypes {
@@ -516,6 +525,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -567,6 +577,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   id:
     | '__root__'
@@ -618,6 +629,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/serial/vol1'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesById: FileRoutesById
 }
@@ -662,6 +674,7 @@ export interface RootRouteChildren {
   QuizDivineAffinityRoute: typeof QuizDivineAffinityRoute
   QuizFiveElementOverdriveRoute: typeof QuizFiveElementOverdriveRoute
   QuizSixRealmsRoute: typeof QuizSixRealmsRoute
+  SerialVol1Route: typeof SerialVol1Route
   MythXianhuiChronicleCreaturesKaiMingBeastRoute: typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 
@@ -1003,6 +1016,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizSixRealmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/serial/vol1': {
+      id: '/serial/vol1'
+      path: '/serial/vol1'
+      fullPath: '/serial/vol1'
+      preLoaderRoute: typeof SerialVol1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/myth/xianhui-chronicle/creatures/kai-ming-beast': {
       id: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
       path: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -1090,6 +1110,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuizDivineAffinityRoute: QuizDivineAffinityRoute,
   QuizFiveElementOverdriveRoute: QuizFiveElementOverdriveRoute,
   QuizSixRealmsRoute: QuizSixRealmsRoute,
+  SerialVol1Route: SerialVol1Route,
   MythXianhuiChronicleCreaturesKaiMingBeastRoute:
     MythXianhuiChronicleCreaturesKaiMingBeastRoute,
 }

@@ -75,6 +75,26 @@ function paymentLinkId(value: unknown): string {
   return "";
 }
 
+
+function parseNovelVol1AccessKey(clientReference: string): string | null {
+  const raw = String(clientReference || "").trim();
+  const prefix = "novel-vol1-";
+  if (!raw.startsWith(prefix)) return null;
+  const accessKey = raw.slice(prefix.length);
+  if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey) || raw.length > 100) return null;
+  return accessKey;
+}
+
+function isNovelVol1Checkout(session: { metadata?: Record<string, unknown>; client_reference_id?: unknown }) {
+  const clientRef = String(session.client_reference_id || "").trim();
+  const metaSeries = session.metadata?.series === "novel-vol1" || session.metadata?.product === "novel-vol1";
+  const parsed = parseNovelVol1AccessKey(clientRef);
+  if (!metaSeries && !parsed) return null;
+  if (parsed) return parsed;
+  if (metaSeries && /^[A-Za-z0-9-]{20,100}$/.test(clientRef) && !clientRef.startsWith("novel-vol1-")) return clientRef;
+  return null;
+}
+
 export async function handle(req: Request) {
   if (req.method !== "POST") return response({ ok: false }, 405);
 
@@ -145,6 +165,48 @@ export async function handle(req: Request) {
     console.warn("Direct bundle skipped: no verified account-to-access-key binding", event.id);
     return response({ ok: true, skipped: "NO_VERIFIED_ACCESS_KEY" });
   }
+
+  const novelAccessKey = isNovelVol1Checkout(session);
+  if (novelAccessKey) {
+    const amount = Number(session.amount_total);
+    if (
+      !/^cs_live_[A-Za-z0-9]{10,200}$/.test(sessionId)
+      || session.mode !== "payment"
+      || currency !== "aud"
+      || amount !== 990
+    ) {
+      return response({ ok: false, error: "INVALID_CHECKOUT_SESSION" }, 400);
+    }
+    const paid = eventType === "checkout.session.async_payment_succeeded"
+      || (eventType === "checkout.session.completed" && session.payment_status === "paid");
+    const failed = eventType === "checkout.session.async_payment_failed";
+    const nextStatus = paid ? "paid" : failed ? "failed" : "pending";
+    const admin = createClient(supabaseUrl, supabaseSecret, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: existing, error: readError } = await admin
+      .from("report_purchase_entitlements")
+      .select("status")
+      .eq("checkout_session_id", sessionId)
+      .maybeSingle();
+    if (readError) return response({ ok: false, error: "ENTITLEMENT_READ_FAILED" }, 500);
+    if (existing?.status === "refunded") return response({ ok: true, ignored: "ALREADY_REFUNDED" });
+    const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+    if (existing?.status === "paid") return response({ ok: true, ignored: nextStatus === "paid" ? "ALREADY_PAID" : "STALE_NONPAID_EVENT" });
+    const { error } = await admin.from("report_purchase_entitlements").upsert({
+      checkout_session_id: sessionId,
+      stripe_event_id: String(event.id),
+      access_key: novelAccessKey,
+      product_id: "novel-vol1",
+      system_id: null,
+      amount_cents: amount,
+      currency,
+      ...(typeof paymentIntentId === "string" && /^pi_[A-Za-z0-9]{10,200}$/.test(paymentIntentId) ? { payment_intent_id: paymentIntentId } : {}),
+      status: nextStatus,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "checkout_session_id" });
+    if (error) return response({ ok: false, error: "ENTITLEMENT_WRITE_FAILED" }, 500);
+    return response({ ok: true, status: nextStatus });
+  }
+
   const allowedAmounts = expectedAmounts(definition, currency);
   const amount = Number(session.amount_total);
 
