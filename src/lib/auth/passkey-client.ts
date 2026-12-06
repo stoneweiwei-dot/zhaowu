@@ -1,4 +1,5 @@
 // Browser side of the owner Passkey flow. The server does all verification; this only talks WebAuthn and /api/owner-session.
+import { clearOwnerSessionRead, readOwnerSessionDetails } from "./owner-api";
 import { PASSKEY_CEREMONY_TIMEOUT_MS, PASSKEY_REQUEST_TIMEOUT_MS, runPasskeyWithDeadline } from "./passkey-deadline";
 
 export type OwnerDevice = { id: string; label: string; created_at?: string; last_used_at?: string | null; revoked_at?: string | null };
@@ -76,6 +77,7 @@ export async function passkeySignIn() {
         },
       },
     });
+    clearOwnerSessionRead();
   } catch (error) {
     throw new Error(describeError(error));
   }
@@ -130,8 +132,6 @@ export async function revokeOwnerDevice(id: string) {
 
 /** "secret" = signed in with the password, "device" = signed in with a Passkey, null = not signed in. */
 export async function readOwnerSessionKind(): Promise<"secret" | "device" | null> {
-  const response = await fetch("/api/owner-session", { method: "GET", credentials: "include", cache: "no-store" }).catch(() => null);
-  if (!response?.ok) return null;
-  const body = (await response.json().catch(() => ({}))) as { authenticated?: boolean; kind?: string };
+  const body = await readOwnerSessionDetails();
   return body.authenticated && (body.kind === "secret" || body.kind === "device") ? body.kind : null;
 }

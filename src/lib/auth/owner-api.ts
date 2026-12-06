@@ -13,17 +13,32 @@ export async function ownerSignIn(email: string, secret: string): Promise<"owner
   if (!response.ok) {
     throw new Error(body.error === "INVALID_OWNER_CREDENTIAL" ? "帳號或站主密碼不正確。" : "站主登入暫時不可用。");
   }
+  clearOwnerSessionRead();
   return body.mode === "tester" ? "tester" : "owner";
 }
 
+let pendingOwnerSession: Promise<Record<string, unknown>> | undefined;
+
+export function clearOwnerSessionRead() {
+  pendingOwnerSession = undefined;
+}
+
+export function readOwnerSessionDetails() {
+  if (!pendingOwnerSession) {
+    const pending = fetch("/api/owner-session", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    }).then(response => response.ok ? jsonOrEmpty(response) : {}).catch(() => ({})).finally(() => {
+      if (pendingOwnerSession === pending) clearOwnerSessionRead();
+    });
+    pendingOwnerSession = pending;
+  }
+  return pendingOwnerSession;
+}
+
 export async function readOwnerSession() {
-  const response = await fetch("/api/owner-session", {
-    method: "GET",
-    credentials: "include",
-    cache: "no-store",
-  }).catch(() => null);
-  if (!response?.ok) return false;
-  const body = await jsonOrEmpty(response);
+  const body = await readOwnerSessionDetails();
   return body.authenticated === true;
 }
 
@@ -32,4 +47,5 @@ export async function ownerSignOut() {
     method: "POST",
     credentials: "include",
   }).catch(() => undefined);
+  clearOwnerSessionRead();
 }

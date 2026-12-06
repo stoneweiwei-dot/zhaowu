@@ -1,3 +1,4 @@
+import { chartTerm } from "@/lib/bazi/presentation";
 import type { Chart, Element } from "@/lib/bazi/types";
 import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
 
@@ -73,7 +74,7 @@ export function buildPlainChartSummary(chart: Chart, locale: PlainLocale): Plain
 
   if (stem) {
     items.push(en
-      ? { key: "nature", title: "Who you are at heart", body: `Your core is ${chart.dayMaster} (${chart.dayMasterElement}) — like ${stem.image.en}. ${stem.en}` }
+      ? { key: "nature", title: "Who you are at heart", body: `Your core is ${chartTerm(chart.dayMaster, locale).split(" · ")[0]} (${chartTerm(chart.dayMasterElement, locale)}) — like ${stem.image.en}. ${stem.en}` }
       : { key: "nature", title: "你是什麼樣的人", body: `你的本命是「${chart.dayMaster}${chart.dayMasterElement}」，像${stem.image.zh}。${stem.zh}` });
   }
 
