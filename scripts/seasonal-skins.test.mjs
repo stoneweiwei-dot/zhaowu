@@ -120,9 +120,9 @@ test('homepage and theme manager display the individual pentad artworks',()=>{
   assert.match(themes,/data-phenology-auto/);
   assert.match(themes,/data-phenology-rule/);
   assert.match(themes,/data-sydney-seasons/);
-  assert.match(themes,/藍花楹/);
+  assert.match(themes,/SYDNEY_SEASON_SKINS\.map/);
   assert.doesNotMatch(themes,/data-seasonal-72-list/);
-  assert.doesNotMatch(themes,/SEASONAL_SKINS/);
+  assert.match(themes,/SEASONAL_SKINS\.map/);
   assert.doesNotMatch(themes,/藍花榆/);
   assert.match(resolver,/window\.setInterval\(refreshAutoSkinIfDue, 30_000\)/);
   assert.match(resolver,/visibilitychange/);

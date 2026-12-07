@@ -1,5 +1,5 @@
 import { seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
-import { FROST_PHASES } from '@/lib/seasonal-skins';
+import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BrandSeal } from "@/components/brand-seal";
@@ -33,7 +33,7 @@ import { runLocalHousekeeping } from "@/lib/local-housekeeping";
 import { resolveReportAccess } from "@/lib/report-access";
 import { routeMetaFor, routeMetaForLanguage, ROUTE_META_PATHS } from "@/lib/route-meta";
 import { applyBrandTheme, hydrateBrandTheme, NIGHT_MODE_ENABLED, useBrandTheme } from "@/lib/brand-theme";
-import { applySkin, readSkinId, hydrateSkin, refreshSharedSkin, chooseVisitorSkin, useSkin, skinById } from "@/lib/theme-skins";
+import { applySkin, readSkinId, hydrateSkin, refreshSharedSkin, chooseVisitorSkin, useSkin, skinById, MANUAL_THEME_FAMILIES, SEASONAL_SKINS, SYDNEY_SEASON_IDS } from "@/lib/theme-skins";
 import { backgroundPublicUrl, chooseDailyBackground, listPublicBackgrounds } from "@/lib/background-assets";
 import { oncePerSession, trackConversion, visitProperties } from "@/lib/observability/conversion-telemetry";
 import "@/legal-pages.css";
@@ -255,7 +255,24 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { language, setLanguage } = useDisplayLanguage();
   const { user, isPending } = useCurrentUserState();
   const { night } = useBrandTheme();
-  const { id: activeSkin, publishedDefault, visitorSkins } = useSkin();
+  const { id: activeSkin, publishedDefault, visitorSkins, policyReady } = useSkin();
+  const customThemeLabel = displayShellText(language, "自訂主題", "自定义主题", "Custom theme", "テーマ選択", "테마 선택", "थीम चुनें");
+  const themeText = (hant: string, hans: string, en: string) => displayShellText(language, hant, hans, en, en, en);
+  const visitorOptions = new Set(visitorSkins.filter(id => id !== publishedDefault));
+  const visitorThemeOption = (id: string) => {
+    if (!visitorOptions.has(id)) return null;
+    const skin = id === SEASONAL_AUTO_ID ? null : skinById(id);
+    const label = id === SEASONAL_AUTO_ID
+      ? displayShellText(language, "七十二候・自動", "七十二候・自动", "Automatic pentads", "七十二候", "칠십이후", "मौसमी")
+      : skin ? themeText(skin.zh, skin.hans, skin.en)
+        : displayShellText(language, "素紙", "素纸", "Plain paper", "和紙", "한지", "सादा काग़ज़");
+    return <option key={id} value={id}>{label}</option>;
+  };
+  const visitorThemeGroups = [
+    { id: "sydney", zh: "悉尼四季", hans: "悉尼四季", en: "Sydney seasons", skins: SYDNEY_SEASON_IDS },
+    { id: "solar", zh: "二十四節氣", hans: "二十四节气", en: "24 solar terms", skins: SEASONAL_SKINS.map(skin => skin.id) },
+    ...MANUAL_THEME_FAMILIES,
+  ];
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
@@ -518,21 +535,28 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {!isOwnerWorkspace ? <SiteUtilityDock /> : null}
 
       {!isLogin && !isOwnerWorkspace ? <footer className="zhaowu-site-footer zhaowu-site-footer--minimal relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-2 text-center">
-        {visitorSkins.some(id => id !== publishedDefault) && (
-          <label className="mx-auto mb-3 flex max-w-sm flex-wrap items-center justify-center gap-2 text-sm text-ink">
-            {displayShellText(language, "主題", "主题", "Theme", "テーマ", "테마", "थीम")}
-            <select className="min-h-11 max-w-full rounded-lg border border-line bg-paper px-3"
-              value={activeSkin === publishedDefault ? "" : activeSkin}
+        <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
+          <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
+          {policyReady && visitorOptions.size > 0 ? (
+            <select className="mb-2 min-h-11 max-w-full rounded-lg border border-line bg-transparent px-3"
+              aria-label={displayShellText(language, "主題", "主题", "Theme", "テーマ", "테마", "थीम")}
+              value={visitorOptions.has(activeSkin) ? activeSkin : ""}
               onChange={event => chooseVisitorSkin(event.target.value)}>
               <option value="">{displayShellText(language, "全站預設", "全站默认", "Site default", "サイト既定", "기본 테마", "डिफ़ॉल्ट")}</option>
-              {visitorSkins.filter(id => id !== publishedDefault).map(id => {
-                const skin = skinById(id);
-                const label = id === "solar-auto" ? displayShellText(language, "七十二候・自動", "七十二候・自动", "Automatic pentads", "七十二候", "칠십이후", "मौसमी") : skin ? (language === "zh-Hant" ? skin.zh : language === "zh-Hans" ? skin.hans : skin.en) : displayShellText(language, "素紙", "素纸", "Plain paper", "和紙", "한지", "सादा काग़ज़");
-                return <option key={id} value={id}>{label}</option>;
-              })}
+              {visitorThemeOption("none")}
+              {visitorThemeOption(SEASONAL_AUTO_ID)}
+              {visitorThemeGroups.filter(group => group.skins.some(id => visitorOptions.has(id))).map(group => (
+                <optgroup key={group.id} label={themeText(group.zh, group.hans, group.en)}>
+                  {group.skins.map(visitorThemeOption)}
+                </optgroup>
+              ))}
             </select>
-          </label>
-        )}
+          ) : (
+            <p className="pb-3">{policyReady
+              ? themeText("目前使用全站預設主題。", "目前使用全站默认主题。", "The site default is currently in use.")
+              : themeText("目前無法選擇其他主題。", "目前无法选择其他主题。", "Theme choices are currently unavailable.")}</p>
+          )}
+        </details>
         <div className="zhaowu-footer-top-links" data-footer-status-strip>
           {isHome ? (
             <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>

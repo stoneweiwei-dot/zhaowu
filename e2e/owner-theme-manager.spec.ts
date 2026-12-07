@@ -59,6 +59,7 @@ test("owner can recover a missing policy and publish a theme with confirmation",
   delayRead = false;
   available = true;
   await manager.getByRole("button", { name: "重試", exact: true }).click();
+  await manager.getByText("自訂主題", { exact: true }).click();
   const spring = button("sydney-jacaranda");
   const summer = button("southern-summer");
   const autumn = button("southern-autumn");
@@ -72,6 +73,7 @@ test("owner can recover a missing policy and publish a theme with confirmation",
   await expect(manager.getByRole("status")).toContainText("已同步");
   await shot("after-apply-success");
   await page.reload({ waitUntil: "domcontentloaded" });
+  await manager.getByText("自訂主題", { exact: true }).click();
   await expect(summer).toContainText("使用中");
   outcome = "error";
   await autumn.click();
