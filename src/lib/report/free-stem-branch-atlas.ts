@@ -1,5 +1,6 @@
 import type { Chart } from "@/lib/bazi/types";
 import type { Locale } from "@/lib/i18n";
+import type { ReportVisualAsset } from "@/lib/report/report-visual-assets";
 
 /** Symbolic educational copy only; never determines a chart, relation, or forecast. */
 export type FreeAtlasEntry = {
@@ -594,7 +595,13 @@ export function freeAtlasGenderCopy(gender: Chart["gender"], locale: Locale): st
 
 export function freeAtlasImage(entry: FreeAtlasEntry, locale: Locale): string {
   // Localized report copy is rendered separately from lettering in the artwork.
-  return VERIFIED_ATLAS_POSTERS
-    ? `${FREE_ATLAS_POSTERS[entry.symbol]}?v=20261208`
-    : FREE_ATLAS_FALLBACK_ART[entry.symbol];
+  return getReportAtlasAsset(entry.symbol)?.thumbnailUrl ?? FREE_ATLAS_FALLBACK_ART[entry.symbol];
+}
+
+/** The free guide, report artwork and image viewer share the owner-selected source. */
+export function getReportAtlasAsset(symbol: string): ReportVisualAsset | null {
+  const path = VERIFIED_ATLAS_POSTERS ? FREE_ATLAS_POSTERS[symbol] : undefined;
+  if (typeof path !== "string") return null;
+  const url = `${path}?v=20261208`;
+  return { id: `atlas-${symbol}`, src: url, index: 0, count: 1, thumbnailUrl: url, fullImageUrl: url };
 }

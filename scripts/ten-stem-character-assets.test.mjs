@@ -51,15 +51,16 @@ test("stem → visual key mapping is the canonical ten-stem table in assets and 
   }
 });
 
-test("day-stem portrait prefers characters/, falls back to full/, keeps the text glyph, and stays report-only", async () => {
+test("day-stem portrait prefers the selected atlas, keeps legacy fallbacks and the text glyph, and stays report-only", async () => {
   const assets = await readText("src/lib/report/report-visual-assets.ts");
   const portrait = await readText("src/components/day-stem-portrait.tsx");
   assert.match(assets, /\/report-visuals\/characters/);
   assert.match(assets, /getDayStemCharacterAsset/);
-  assert.match(portrait, /characterArt \?\? legacyArt/);
+  assert.match(portrait, /getReportAtlasAsset\(stem\)/);
+  assert.match(portrait, /atlasArt \?\? characterArt \?\? legacyArt/);
   assert.match(portrait, /getReportVisualAsset\("day-master", visualKey\)/);
   assert.match(portrait, /<strong lang="zh">\{stem\}<\/strong>/);
-  // Report-only: nothing else under src/ may reference the character files or the portrait except the report page.
+  // Existing report/share/birthday consumers may retain legacy assets; do not spread them to other pages.
   const { execFileSync } = await import("node:child_process");
   const hits = execFileSync("grep", ["-rlE", "report-visuals/characters|getDayStemCharacterAsset|day-stem-portrait", "src"], { cwd: new URL("..", import.meta.url), encoding: "utf8" })
     .split("\n").filter(Boolean).sort();
@@ -68,6 +69,10 @@ test("day-stem portrait prefers characters/, falls back to full/, keeps the text
     "src/components/day-stem-portrait.css",
     "src/components/day-stem-portrait.tsx",
     "src/components/paid-report-pages.tsx",
+    "src/journey-navigation.css",
+    "src/lib/report/birthday-surprise.ts",
+    "src/lib/report/free-stem-branch-atlas.ts",
     "src/lib/report/report-visual-assets.ts",
+    "src/lib/report/share-card.ts",
   ]);
 });

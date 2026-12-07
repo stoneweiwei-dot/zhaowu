@@ -12,8 +12,8 @@ type Props = {
   fallbackText: string;
   compact?: boolean;
   gallery?: ImageViewerItem[];
-  /** "character" keeps the near-square 720x773 illustration uncropped; default is the 9:16 sprite cell. */
-  variant?: "sprite" | "character";
+  /** Preserve the atlas (807x1080) or legacy character (720x773) proportions; default is a 9:16 sprite cell. */
+  variant?: "sprite" | "character" | "atlas";
   /** Lets a caller swap to a legacy asset when this one fails to load. */
   onAssetError?: () => void;
 };
@@ -44,7 +44,7 @@ export function ReportSpriteArtwork({ asset, alt, fallbackText, compact = false,
       : [];
 
   return (
-    <figure className={`zhaowu-sprite-artwork ${compact ? "is-compact" : ""} ${variant === "character" ? "is-character" : ""}`}>
+    <figure className={`zhaowu-sprite-artwork ${compact ? "is-compact" : ""} ${variant === "character" ? "is-character" : variant === "atlas" ? "is-atlas" : ""}`}>
       {useFallback ? (
         <>
           <img src={FALLBACK_SRC} alt={alt} loading="lazy" decoding="async" className="zhaowu-sprite-image is-fallback" />
@@ -64,8 +64,8 @@ export function ReportSpriteArtwork({ asset, alt, fallbackText, compact = false,
           <img
             src={thumb}
             alt={alt}
-            width={variant === "character" ? 720 : 420}
-            height={variant === "character" ? 773 : 747}
+            width={variant === "atlas" ? 807 : variant === "character" ? 720 : 420}
+            height={variant === "atlas" ? 1080 : variant === "character" ? 773 : 747}
             loading="lazy"
             decoding="async"
             className="zhaowu-sprite-image is-single"

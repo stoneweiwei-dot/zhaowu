@@ -17,6 +17,9 @@ test("component is report-only, deduped/capped, text-layer titled, and degrades 
   const comp = readFileSync("src/components/branch-scenery.tsx", "utf8");
   const report = readFileSync("src/components/paid-report-pages.tsx", "utf8");
   assert.match(src, /max = 4/);
+  assert.match(comp, /getReportAtlasAsset\(s\.zhi\)\?\.thumbnailUrl \?\? branchSceneryUrl\(s\.key\)/);
+  assert.match(comp, /width=\{807\}/);
+  assert.match(comp, /height=\{1080\}/);
   assert.match(comp, /onError=/);
   assert.match(comp, /<strong lang="zh">\{s\.zhi\}<\/strong>/);
   assert.match(report, /<BranchScenery result=\{result\} \/>/);
