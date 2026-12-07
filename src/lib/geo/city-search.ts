@@ -84,8 +84,9 @@ export function findLocalExactPlace(q: string): CityHit | null {
 export function localizePlaceHit(city: CityHit, locale: "zh-Hant" | "zh-Hans" | "en"): CityHit {
   const featured = localizeCityHit(city, locale);
   if (featured !== city) return featured;
-  const display = localizeChinaPlace(city, locale);
-  return display ? { ...city, display } : city;
+  const localized = localizeChinaPlace(city, locale) ?? city.display;
+  const display = locale === "en" ? localized.replace(/，\s*/g, ", ") : localized;
+  return display === city.display ? city : { ...city, display };
 }
 
 async function openMeteo(q: string, signal: AbortSignal): Promise<CityHit[]> {

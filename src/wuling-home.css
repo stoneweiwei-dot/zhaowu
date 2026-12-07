@@ -93,6 +93,14 @@ html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=
   opacity: 1;
   background-image: radial-gradient(ellipse at center, #fff8e8ef, #fff8e894 48%, transparent), var(--zw-scene);
 }
+.zw-painted-home[data-koi-scene="loading"] .wl-scroll::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zw-painted-home[data-koi-scene] .wl-scroll::before {
+    transition: opacity 220ms ease-out;
+  }
+}
 html body #root:has(.wl-scroll) .zhaowu-site-header { position:absolute!important; top:0!important; height:0!important; }
 html body #root:has(.wl-scroll) .zw-journey-nav { display:none!important; }
 html body #root:has(.wl-scroll) .wl-menu button { min-height:44px; text-align:start; }

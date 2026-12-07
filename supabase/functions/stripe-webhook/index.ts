@@ -31,6 +31,8 @@ const PAYMENT_LINKS = Object.freeze({
   plink_1UNcooFAzopdCCaxtCLspxXX: { product: "system", system: "numerology", amount: 499 },
 } as const);
 
+const NOVEL_VOL1_PAYMENT_LINK_ID = "plink_1UjqpvFAzopdCCaxMnbC1mGM";
+
 type PaymentLinkId = keyof typeof PAYMENT_LINKS;
 
 type PaymentDefinition = {
@@ -81,18 +83,16 @@ function parseNovelVol1AccessKey(clientReference: string): string | null {
   const prefix = "novel-vol1-";
   if (!raw.startsWith(prefix)) return null;
   const accessKey = raw.slice(prefix.length);
-  if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey) || raw.length > 100) return null;
+  if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey)) return null;
   return accessKey;
 }
 
-function isNovelVol1Checkout(session: { metadata?: Record<string, unknown>; client_reference_id?: unknown }) {
-  const clientRef = String(session.client_reference_id || "").trim();
-  const metaSeries = session.metadata?.series === "novel-vol1" || session.metadata?.product === "novel-vol1";
-  const parsed = parseNovelVol1AccessKey(clientRef);
-  if (!metaSeries && !parsed) return null;
-  if (parsed) return parsed;
-  if (metaSeries && /^[A-Za-z0-9-]{20,100}$/.test(clientRef) && !clientRef.startsWith("novel-vol1-")) return clientRef;
-  return null;
+function novelVol1AccessKey(session: { metadata?: Record<string, unknown>; client_reference_id?: unknown }, linkId: string) {
+  // Stripe copies the Payment Link's metadata to its Checkout Sessions.
+  // The customer can change the reference in the URL, so it only identifies the browser.
+  if (linkId && linkId !== NOVEL_VOL1_PAYMENT_LINK_ID) return null;
+  if (session.metadata?.series !== "novel-vol1" || session.metadata?.product !== "novel-vol1") return null;
+  return parseNovelVol1AccessKey(String(session.client_reference_id || ""));
 }
 
 export async function handle(req: Request) {
@@ -166,11 +166,12 @@ export async function handle(req: Request) {
     return response({ ok: true, skipped: "NO_VERIFIED_ACCESS_KEY" });
   }
 
-  const novelAccessKey = isNovelVol1Checkout(session);
+  const novelAccessKey = novelVol1AccessKey(session, linkId);
   if (novelAccessKey) {
     const amount = Number(session.amount_total);
     if (
       !/^cs_live_[A-Za-z0-9]{10,200}$/.test(sessionId)
+      || session.livemode !== true
       || session.mode !== "payment"
       || currency !== "aud"
       || amount !== 990

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { startReportCheckout } from "../src/lib/report-access.ts";
+import { startNovelVol1Checkout, startReportCheckout } from "../src/lib/report-access.ts";
 import {
   PURCHASE_CONSENT_VERSION,
   clearPurchaseConsent,
@@ -51,6 +51,21 @@ test("checkout is refused until the buyer has consented to the current Terms/Pri
 
     clearPurchaseConsent();
     assert.equal(hasPurchaseConsent(), false, "unticking withdraws consent");
+  } finally { clearPurchaseConsent(); browser.restore(); }
+});
+
+test("serial checkout sends the saved browser reference to its own Stripe Payment Link", async () => {
+  const browser = browserFixture();
+  try {
+    clearPurchaseConsent();
+    await assert.rejects(startNovelVol1Checkout(), /CONSENT_REQUIRED/);
+    assert.equal(browser.redirected(), "");
+
+    recordPurchaseConsent();
+    await startNovelVol1Checkout();
+    const target = new URL(browser.redirected());
+    assert.equal(target.origin + target.pathname, "https://buy.stripe.com/bJe00jgtp2YV6O7fJM2sM0L");
+    assert.equal(target.searchParams.get("client_reference_id"), "novel-vol1-" + browser.data.get("zhaowu.report-access-key.v1"));
   } finally { clearPurchaseConsent(); browser.restore(); }
 });
 

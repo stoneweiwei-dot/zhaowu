@@ -18,6 +18,5 @@ export function parseNovelVol1ClientReference(value: string): string | null {
   if (!raw.startsWith(SERIES_CLIENT_REF_PREFIX)) return null;
   const accessKey = raw.slice(SERIES_CLIENT_REF_PREFIX.length);
   if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey)) return null;
-  if (raw.length > 100) return null;
   return accessKey;
 }

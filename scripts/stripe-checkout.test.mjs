@@ -116,6 +116,7 @@ test("latest access-key entitlement lookup returns only safe entitlement fields"
       return {
         select(fields) { assert.equal(fields, "product_id,system_id,status,created_at,updated_at"); return this; },
         eq(column, value) { assert.equal(column, "access_key"); assert.equal(value, "12345678-1234-4234-8234-123456789abc"); return this; },
+        neq(column, value) { assert.equal(column, "product_id"); assert.equal(value, "novel-vol1"); return this; },
         order() { return this; }, limit() { return this; },
         async then(resolve) { resolve({ data: [{ product_id: "system", system_id: "bazi", status: "refunded" }], error: null }); },
       };

@@ -23,7 +23,7 @@ function PricingPage() {
     "/ziwei": t("從宮位與時限看性格、關係、事業與財務，以及各階段的重心。", "从宫位与时限看性格、关系、事业与财务，以及各阶段的重心。", "Palaces and timing periods frame the reading of character, relationships, career and finances."),
     "/qizheng": t("從七曜運行看性情、生活節奏，以及面對壓力時的反應。", "从七曜运行看性情、生活节奏，以及面对压力时的反应。", "The movements of the seven luminaries inform the reading of temperament, daily rhythms and responses to pressure."),
     "/astrology": t("本命行星、事業與資源、關係與家庭。行運解讀依已算出的相位與日期。", "本命行星、事业与资源、关系与家庭。行运解读依已算出的相位与日期。", "Natal planets, work and resources, relationships and family. Transit readings use the aspects and dates available for your chart."),
-    "/indian-astrology": t("免費盤列出可判定的三層大運及起訖年月。付費解讀「家族與人生敘事」，包括家庭劇本底色與實際建議。", "免费盘列出可判定的三层大运及起讫年月。付费解读「家族与人生叙事」，包括家庭剧本底色与实际建议。", "The free chart shows the start and end of each active dasha period when birth-time accuracy allows. The paid family reading explores recurring family patterns and practical steps."),
+    "/indian-astrology": t("免費盤列出可判定的三層大運及起訖年月。付費解讀「家族與人生敘事」，包括家庭劇本底色與實際建議。", "免费盘列出可判定的三层大运及起讫年月。付费解读「家族与人生叙事」，包括家庭剧本底色与实际建议。", "The free chart shows the start and end of each active dasha period when birth-time accuracy allows. The paid Vedic astrology reading explores recurring family patterns and offers practical steps."),
     "/yizhangjing": t("「前四世來自哪一道」依序解讀年、月、日、時四宮；「四世合看」整理反覆出現的習性。缺出生時辰時只讀前三宮。報告可存於本機，在「我的紀錄」重讀。", "「前四世来自哪一道」依序解读年、月、日、时四宫；「四世合看」整理反复出现的习性。缺出生时辰时只读前三宫。报告可存于本机，在「我的记录」重读。", "The Four Lives reading follows the year, month, day and hour palaces, then brings them together to explore recurring habits. Without a birth time, it covers the first three palaces. You can revisit the locally saved reading in My history."),
     "/numerology": t("人生角色、五項天賦、容易卡在哪裡、真正的人生課題與現實行動。", "人生角色、五项天赋、容易卡在哪里、真正的人生课题与现实行动。", "Life role, five strengths, common sticking points, core life lesson and practical action."),
   };
@@ -34,6 +34,7 @@ function PricingPage() {
     <table className="w-full text-left"><thead><tr><th scope="col">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</th><th scope="col">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</th></tr></thead>
       <tbody>{systems.map(row => <tr key={row[0]} className="border-b"><th scope="row" className="py-3"><Link className="underline" to={row[0]}>{row[label]}</Link><p className="mt-1 pr-4 text-sm font-normal">{contents[row[0]]}</p></th><td className="align-top whitespace-nowrap py-3">{row[4]}</td></tr>)}</tbody>
     </table>
+    <p>{t("八字報告依地區幣別計價，A$39.90 的六系統套裝與 A$9.90 的連載單章為個別販售的產品。", "八字报告按地区币种定价，A$39.90 的六系统套装与 A$9.90 的连载单章为单独销售的产品。", "BaZi report prices vary by regional currency, and the A$39.90 six-system bundle and A$9.90 serial chapter are sold separately.")}</p>
     <section className="space-y-2">
       <h2 className="text-xl">{t("計算依據", "计算依据", "How the charts are calculated")}</h2>
       <p>{t("八字依出生年月日時排四柱，按節氣定月。啟用真太陽時且出生時間已知時，會先校正時間。印度占星採整宮制，預設使用 Lahiri 近似值。生命靈數逐步加總出生日期的數字，盤中可看每一步。", "八字依出生年月日时排四柱，按节气定月。启用真太阳时且出生时间已知时，会先校正时间。印度占星采用整宫制，默认使用 Lahiri 近似值。生命灵数逐步加总出生日期的数字，盘中可看每一步。", "BaZi uses the birth year, month, day and hour for its Four Pillars. Solar terms mark the month boundaries. When the birth time is known and true solar time is enabled, the time is corrected first. Vedic astrology uses whole-sign houses and a Lahiri approximation by default. Numerology shows how the birth-date digits add up to the life number.")}</p>
