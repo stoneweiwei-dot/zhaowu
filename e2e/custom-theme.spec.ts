@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
+
 test("custom theme pickers open, apply and retain unique choices after reload", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const allowedSkins = ["pastel-koi", "southern-autumn", "pastel-koi"];

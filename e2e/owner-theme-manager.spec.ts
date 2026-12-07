@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { join } from "node:path";
 
+test.use({ serviceWorkers: "block" });
+
 test("owner can recover a missing policy and publish a theme with confirmation", async ({ page, baseURL }) => {
   test.setTimeout(180_000);
   const origin = new URL(baseURL!).origin;
