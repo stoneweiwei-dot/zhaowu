@@ -25,9 +25,9 @@ const CHAPTERS = {
     buyLink: "前往買斷卷一",
     preview: "第一章預覽",
     bodies: [
-      "天條改制，人間為薪。這一章是免費預覽：天上改了規矩，人間被寫進新的章程。後續章節仍在寫作中，此處先以占位正文讓你讀完前三章的結構。",
-      "第二章占位正文。人間尚未聽見完整的解釋，卻已經被算進代價裡。此章免費開放。",
-      "第三章占位正文。前三章到此結束。若要繼續讀下去，請在文末前往買斷卷一。",
+      "天條改制，人間為薪。這一章是免費預覽：天上改了規矩，人間被寫進新的章程。第二章與第三章仍在寫作中。",
+      "即將推出。",
+      "即將推出。",
       "第四章起的正文將在買斷後開通。在此之前，這一章保持關閉。",
     ],
     paidBody: "第四章已開通。後續正文會依連載進度更新。",
@@ -48,9 +48,9 @@ const CHAPTERS = {
     buyLink: "前往买断卷一",
     preview: "第一章预览",
     bodies: [
-      "天条改制，人间为薪。这一章是免费预览：天上改了规矩，人间被写进新的章程。后续章节仍在写作中，此处先以占位正文让你读完前三章的结构。",
-      "第二章占位正文。人间尚未听见完整的解释，却已经被算进代价里。此章免费开放。",
-      "第三章占位正文。前三章到此结束。若要继续读下去，请在文末前往买断卷一。",
+      "天条改制，人间为薪。这一章是免费预览：天上改了规矩，人间被写进新的章程。第二章与第三章仍在写作中。",
+      "即将推出。",
+      "即将推出。",
       "第四章起的正文将在买断后开通。在此之前，这一章保持关闭。",
     ],
     paidBody: "第四章已开通。后续正文会依连载进度更新。",
@@ -71,9 +71,9 @@ const CHAPTERS = {
     buyLink: "Go to the volume 1 buyout",
     preview: "Chapter 1 preview",
     bodies: [
-      "Heaven rewrote the laws and counted the human world as fuel. This free preview stands in for the opening chapter. Later chapters are still being written; the first three are here so you can read the shape of the volume.",
-      "Chapter 2 placeholder. The human world has already been counted as the cost, before a full explanation arrives. This chapter is free.",
-      "Chapter 3 placeholder. The free chapters end here. To keep reading, use the buyout link at the end of this chapter.",
+      "Heaven rewrote the laws and counted the human world as fuel. This is a free preview of the opening chapter. Chapters 2 and 3 are still being written.",
+      "Coming soon.",
+      "Coming soon.",
       "Chapter 4 and later open after the volume-1 buyout. Until then this chapter stays closed.",
     ],
     paidBody: "Chapter 4 is unlocked. Later text will be added as the serial continues.",
@@ -118,7 +118,9 @@ function NovelVol1Page() {
   return (
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-6" data-novel-vol1-page>
       <p className="text-xs tracking-[0.26em] text-cinnabar">{copy.eyebrow}</p>
-      <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">{SERIES_TITLE}</h1>
+      <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
+        <span lang="zh-Hant">{SERIES_TITLE}</span>{locale === "en" ? " (ZHAOWU serial, Volume 1 · Title pending)" : null}
+      </h1>
       <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-soft">{copy.lead}</p>
       <p className="mt-2 text-sm text-ink">{copy.ch[0]}–{copy.ch[2]} {copy.free} · {copy.ch[3]} {copy.included} · {SERIES_PRICE_LABEL}</p>
 

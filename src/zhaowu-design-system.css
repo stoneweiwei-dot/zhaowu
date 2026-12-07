@@ -8523,9 +8523,9 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   display: grid !important;
   min-height: 100svh !important;
   min-height: 100dvh !important;
-  place-items: end center !important;
+  place-items: start center !important;
   overflow: hidden !important;
-  padding: max(92px, calc(env(safe-area-inset-top) + 74px)) 18px max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+  padding: max(72px, min(24svh, 165px), env(safe-area-inset-top)) 18px max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
   background: #f4eddf !important;
 }
 
@@ -8534,7 +8534,7 @@ body > .zhaowu-spirit-slip .zhaowu-spirit-slip-layout {
   inset: 0 !important;
   z-index: 0 !important;
   width: 100% !important;
-  height: 100% !important;
+  height: min(30svh, 220px) !important;
   object-fit: cover !important;
   object-position: 50% 42% !important;
   filter: saturate(.90) contrast(.98) brightness(1.035) !important;

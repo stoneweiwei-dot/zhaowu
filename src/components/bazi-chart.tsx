@@ -86,7 +86,7 @@ export function BaziChartContent({ chart, locale, showHeader = true, expandDetai
   </>;
 
   return (
-    <article className="zhaowu-bazi-chart seal-border" aria-label={c.title} data-bazi-chart={referenceOnly ? undefined : true}>
+    <article className={referenceOnly ? undefined : "zhaowu-bazi-chart seal-border"} aria-label={c.title} data-bazi-chart={referenceOnly ? undefined : true}>
       {showHeader ? <header>
         <p className="zhaowu-section-kicker">ZHAOWU · BAZI</p>
         <h2>{c.title}</h2>

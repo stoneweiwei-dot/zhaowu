@@ -19,7 +19,7 @@ import {
   formatCumulativeVisitsLabel,
   formatCumulativeVisitsNumber,
   getPublicSiteStats,
-  LEGACY_VISITS_BASE,
+  getDisplayedTotalVisits,
   recordVisit,
   SITE_RELEASE_FALLBACK,
   type PublicSiteStats,
@@ -52,7 +52,7 @@ function formatReleaseDate(value: string | null, language: DisplayLanguage) {
   if (!value) return "";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlTagFor(language), { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return new Intl.DateTimeFormat(intlTagFor(language), { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
 const PRIVATE_ROUTES = ["/login", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
@@ -256,7 +256,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { user, isPending } = useCurrentUserState();
   const { night } = useBrandTheme();
   const { id: activeSkin, publishedDefault, visitorSkins } = useSkin();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
@@ -370,7 +370,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => { alive = false; };
   }, [isLogin]);
 
-  const releaseDate = formatReleaseDate(stats.publishedAt, language);
+  const latestUpdateDate = formatReleaseDate(SORTED_PUBLIC_CHANGELOG[0]?.date ?? null, language);
   const releaseSummary = SORTED_PUBLIC_CHANGELOG[0] ? publicChangeText(SORTED_PUBLIC_CHANGELOG[0], language).summary : releaseSummaryForLanguage(stats.latestSummary, stats.version, language);
   const numberLocale = intlTagFor(language);
   // Public language picker keeps the three fully maintained languages.
@@ -382,7 +382,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Release number", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
   // Owner 2026-10-01 / 2026-11-11: cumulative visit counts must always be visible in the footer as legacy base + new DB count.
-  const displayedTotal = LEGACY_VISITS_BASE + (stats.totalVisits > 0 ? stats.totalVisits : 0);
+  const displayedTotal = getDisplayedTotalVisits(stats.totalVisits);
   const cumulativeVisitsNumber = formatCumulativeVisitsNumber(displayedTotal, language);
   const displayedVisitsNumber = statsLoaded ? cumulativeVisitsNumber : "—";
   const todayDate = new Intl.DateTimeFormat(intlTagFor(language), { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -468,9 +468,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="zhaowu-header-shell mx-auto max-w-5xl px-3 py-2 sm:px-4">
             {!isOwnerWorkspace && !isHome ? (
               <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line/50 pb-1 text-[11px] leading-4 text-ink-mute" data-site-status-strip>
-                <span data-site-release className="min-w-0 break-all">{stats.version}{stats.updateNumber > 0 ? ` · ${updateLabel} ${stats.updateNumber}` : ""}{releaseDate ? ` · ${releaseDate}` : ""}</span>
+                <span data-site-release className="min-w-0 break-all">{stats.version}{stats.updateNumber > 0 ? ` · ${updateLabel} ${stats.updateNumber}` : ""}</span>
                 <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
-                  <span>{latestLabel}</span><span aria-hidden="true">›</span>
+                  <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
                 </Link>
               </div>
             ) : null}

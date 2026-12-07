@@ -231,7 +231,7 @@ function LoginPage() {
         </form>
 
         <div className="stone-login-footer">
-          <span>{t("tagline")}</span>
+          <span>{t("tagline")}</span>{" "}
           <Link to="/" preload={false}>{t("backHome")}</Link>
         </div>
       </section>

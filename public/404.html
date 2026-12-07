@@ -30,10 +30,36 @@
     <h1>此頁無蹤，如露如電</h1>
     <p>你尋找的頁面不存在或已遷移。<br />昭梧的完整內容請從首頁或知識庫進入。</p>
     <nav class="links">
-      <a class="primary" href="https://zhao-wu.com/">返回首頁</a>
-      <a href="https://zhao-wu.com/knowledge">知識庫</a>
-      <a href="https://zhao-wu.com/daily-colors">今日色彩</a>
+      <a class="primary" href="/">返回首頁</a>
+      <a href="/knowledge/">知識庫</a>
+      <a href="/daily-colors/">今日色彩</a>
     </nav>
   </main>
+  <script>
+    // The host serves this document with HTTP 404 and retains the requested path.
+    const prefix = location.pathname.split("/")[1];
+    const pages = {
+      "zh-hans": ["页面不存在｜昭梧", "你寻找的页面不存在或已迁移。", "返回首页", "知识库", "今日色彩"],
+      en: ["Page not found | ZHAOWU", "The page you’re looking for may have moved.", "Back home", "Knowledge library", "Today’s colours"],
+      ja: ["ページが見つかりません｜昭梧", "お探しのページは移動した可能性があります。", "ホーム", "知識ライブラリ", "今日の色"],
+      ko: ["페이지를 찾을 수 없습니다 | ZHAOWU", "찾으시는 페이지가 이동했을 수 있습니다.", "홈으로", "지식 자료실", "오늘의 색"],
+      hi: ["पृष्ठ नहीं मिला | ZHAOWU", "यह पृष्ठ किसी दूसरे पते पर हो सकता है।", "मुखपृष्ठ", "ज्ञान संग्रह", "आज के रंग"],
+      th: ["ไม่พบหน้านี้ | ZHAOWU", "หน้าที่คุณกำลังหาอาจถูกย้ายแล้ว", "หน้าแรก", "คลังความรู้", "สีประจำวัน"],
+      id: ["Halaman tidak ditemukan | ZHAOWU", "Halaman yang Anda cari mungkin telah dipindahkan.", "Beranda", "Pustaka", "Warna hari ini"],
+      vi: ["Không tìm thấy trang | ZHAOWU", "Trang bạn đang tìm có thể đã được chuyển đi.", "Trang chủ", "Thư viện kiến thức", "Màu sắc hôm nay"],
+      fil: ["Hindi makita ang pahina | ZHAOWU", "Maaaring inilipat na ang pahinang hinahanap mo.", "Pangunahing pahina", "Aklatan", "Mga kulay ngayon"]
+    };
+    if (Object.hasOwn(pages, prefix)) {
+      const [title, message, ...labels] = pages[prefix];
+      document.documentElement.lang = prefix === "zh-hans" ? "zh-Hans" : prefix;
+      document.title = title;
+      document.querySelector("h1").textContent = title.split(/ ?[|｜]/)[0];
+      document.querySelector(".card p").textContent = message;
+      document.querySelectorAll(".links a").forEach((link, index) => {
+        link.href = "/" + prefix + link.getAttribute("href");
+        link.textContent = labels[index];
+      });
+    }
+  </script>
 </body>
 </html>
