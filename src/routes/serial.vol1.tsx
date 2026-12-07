@@ -3,10 +3,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
+import chapterOne from "@/content/serial-vol1/ch01.md?raw";
+import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
+import chapterThree from "@/content/serial-vol1/ch03.md?raw";
 import { SERIES_PRICE_LABEL, SERIES_TITLE } from "@/lib/novel-vol1";
 import { resolveNovelVol1Access, startNovelVol1Checkout } from "@/lib/report-access";
 
 export const Route = createFileRoute("/serial/vol1")({ head: pageHead, component: NovelVol1Page });
+
+const FREE_CHAPTERS = [chapterOne, chapterTwo, chapterThree].map((chapter) => {
+  const [title, ...lines] = chapter.trim().split(/\r?\n/);
+  return { title, lines: lines.filter((line) => line.trim()) };
+});
 
 const CHAPTERS = {
   "zh-Hant": {
@@ -23,13 +31,7 @@ const CHAPTERS = {
     included: "含在買斷內",
     locked: "買斷後開通",
     buyLink: "前往買斷卷一",
-    preview: "第一章預覽",
-    bodies: [
-      "天條改制，人間為薪。這一章是免費預覽：天上改了規矩，人間被寫進新的章程。第二章與第三章仍在寫作中。",
-      "即將推出。",
-      "即將推出。",
-      "第四章起的正文將在買斷後開通。在此之前，這一章保持關閉。",
-    ],
+    lockedBody: "第四章起的正文將在買斷後開通。在此之前，這一章保持關閉。",
     paidBody: "第四章已開通。後續正文會依連載進度更新。",
   },
   "zh-Hans": {
@@ -46,13 +48,7 @@ const CHAPTERS = {
     included: "含在买断内",
     locked: "买断后开通",
     buyLink: "前往买断卷一",
-    preview: "第一章预览",
-    bodies: [
-      "天条改制，人间为薪。这一章是免费预览：天上改了规矩，人间被写进新的章程。第二章与第三章仍在写作中。",
-      "即将推出。",
-      "即将推出。",
-      "第四章起的正文将在买断后开通。在此之前，这一章保持关闭。",
-    ],
+    lockedBody: "第四章起的正文将在买断后开通。在此之前，这一章保持关闭。",
     paidBody: "第四章已开通。后续正文会依连载进度更新。",
   },
   en: {
@@ -69,13 +65,7 @@ const CHAPTERS = {
     included: "Included in the buyout",
     locked: "Unlocks after purchase",
     buyLink: "Go to the volume 1 buyout",
-    preview: "Chapter 1 preview",
-    bodies: [
-      "Heaven rewrote the laws and counted the human world as fuel. This is a free preview of the opening chapter. Chapters 2 and 3 are still being written.",
-      "Coming soon.",
-      "Coming soon.",
-      "Chapter 4 and later open after the volume-1 buyout. Until then this chapter stays closed.",
-    ],
+    lockedBody: "Chapter 4 and later open after the volume-1 buyout. Until then this chapter stays closed.",
     paidBody: "Chapter 4 is unlocked. Later text will be added as the serial continues.",
   },
 } as const;
@@ -119,8 +109,9 @@ function NovelVol1Page() {
     <main className="mx-auto max-w-3xl px-5 pb-20 pt-6" data-novel-vol1-page>
       <p className="text-xs tracking-[0.26em] text-cinnabar">{copy.eyebrow}</p>
       <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
-        <span lang="zh-Hant">{SERIES_TITLE}</span>{locale === "en" ? " (ZHAOWU serial, Volume 1 · Title pending)" : null}
+        <span lang="zh-Hant">{SERIES_TITLE}</span>
       </h1>
+      <p lang="zh-Hant" className="mt-2 text-sm text-ink">昭梧・S 原創</p>
       <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-soft">{copy.lead}</p>
       <p className="mt-2 text-sm text-ink">{copy.ch[0]}–{copy.ch[2]} {copy.free} · {copy.ch[3]} {copy.included} · {SERIES_PRICE_LABEL}</p>
 
@@ -139,29 +130,21 @@ function NovelVol1Page() {
         )}
       </section>
 
-      <section id="ch-1" className="mt-12" data-novel-vol1-chapter="1">
-        <h2 className="font-display text-2xl text-ink">{copy.preview}</h2>
-        <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{copy.ch[0]} · {copy.free}</p>
-        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.bodies[0]}</p>
-      </section>
-
-      <section id="ch-2" className="mt-10" data-novel-vol1-chapter="2">
-        <h2 className="font-display text-2xl text-ink">{copy.ch[1]}</h2>
-        <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{copy.free}</p>
-        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.bodies[1]}</p>
-      </section>
-
-      <section id="ch-3" className="mt-10" data-novel-vol1-chapter="3">
-        <h2 className="font-display text-2xl text-ink">{copy.ch[2]}</h2>
-        <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{copy.free}</p>
-        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.bodies[2]}</p>
-        {!paid ? <p className="mt-6 text-[15px] leading-8"><a href="#buy" className="text-cinnabar underline underline-offset-4" data-novel-vol1-ch3-buy-link>{copy.buyLink}</a> · {SERIES_PRICE_LABEL}</p> : null}
-      </section>
+      {FREE_CHAPTERS.map(({ title, lines }, index) => (
+        <section key={title} id={`ch-${index + 1}`} className="mt-12" data-novel-vol1-chapter={index + 1}>
+          <h2 lang="zh-Hant" className="font-display text-2xl text-ink">{title}</h2>
+          <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{copy.free}</p>
+          <div lang="zh-Hant" className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
+            {lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
+          </div>
+          {index === 2 && !paid ? <p className="mt-6 text-[15px] leading-8"><a href="#buy" className="text-cinnabar underline underline-offset-4" data-novel-vol1-ch3-buy-link>{copy.buyLink}</a> · {SERIES_PRICE_LABEL}</p> : null}
+        </section>
+      ))}
 
       <section id="ch-4" className="mt-10" data-novel-vol1-chapter="4" data-locked={paid ? "false" : "true"}>
-        <h2 className="font-display text-2xl text-ink">{copy.ch[3]}</h2>
+        <h2 className="font-display text-2xl text-ink"><span lang="zh-Hant">第四章　以骨為爐</span></h2>
         <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{paid ? copy.included : copy.locked}</p>
-        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{paid ? copy.paidBody : copy.bodies[3]}</p>
+        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{paid ? copy.paidBody : copy.lockedBody}</p>
       </section>
     </main>
   );
