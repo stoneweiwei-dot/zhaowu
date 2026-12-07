@@ -61,10 +61,11 @@
   mask-image: none;
 }
 .zhaowu-sprite-artwork.is-atlas::after { display: none; }
-.zhaowu-sprite-artwork.is-atlas .zhaowu-sprite-image {
+.zhaowu-sprite-artwork.is-atlas .zhaowu-sprite-open > img.zhaowu-sprite-image {
   object-fit: contain;
-  filter: none;
-  mix-blend-mode: normal;
+  /* Legacy report styles use !important; keep it scoped to the selected atlas. */
+  filter: none !important;
+  mix-blend-mode: normal !important;
 }
 
 .zhaowu-image-viewer-hint {

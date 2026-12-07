@@ -23,9 +23,13 @@
 .zhaowu-image-viewer-stage {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   display: grid;
+  /* Keep the image's intrinsic height from expanding the available stage. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   background: #100e0c;
 }
