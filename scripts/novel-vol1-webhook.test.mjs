@@ -91,7 +91,7 @@ test("keeps an already refunded novel-vol1 session refunded", async () => {
 test("source files use one title constant and no candidate book titles", async () => {
   const root = new URL("../", import.meta.url);
   const constant = await readFile(new URL("../src/lib/novel-vol1.ts", import.meta.url), "utf8");
-  assert.match(constant, /export const SERIES_TITLE = "昭梧連載・卷一（書名待定）"/);
+  assert.match(constant, /export const SERIES_TITLE = "《昭梧・黃泉紀》"/);
   const banned = ["日光無主", "人間不跪", "人間火種", "天條請附理由", "神權已讀不回", "萬物皆有席位"];
   const files = [
     "src/lib/novel-vol1.ts",

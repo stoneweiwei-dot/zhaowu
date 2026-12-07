@@ -1,5 +1,5 @@
 /** Display title for volume 1. Change this one line when Stone approves a title. */
-export const SERIES_TITLE = "昭梧連載・卷一（書名待定）";
+export const SERIES_TITLE = "《昭梧・黃泉紀》";
 
 export const SERIES_ID = "novel-vol1";
 export const SERIES_PRICE_LABEL = "A$9.90";
