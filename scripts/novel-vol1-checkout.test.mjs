@@ -1,84 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, writeFile, rm } from "node:fs/promises";
-import { tsImport } from "tsx/esm/api";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
 
-const checkoutTestUrl = new URL("./.novel-vol1-checkout-runtime.test.ts", import.meta.url);
-let checkoutSource = await readFile(new URL("../supabase/functions/stripe-checkout/index.ts", import.meta.url), "utf8");
-checkoutSource = checkoutSource.replace(/^import .*;\r?\n/, "").replace("if (D?.serve) D.serve((req: Request) => handle(req));", "");
-await writeFile(checkoutTestUrl, checkoutSource);
-const { handle } = await tsImport(checkoutTestUrl.href, import.meta.url);
-await rm(checkoutTestUrl);
-
-let lastStripe;
-const originalFetch = globalThis.fetch;
-globalThis.fetch = async (url, init) => {
-  lastStripe = { url: String(url), init };
-  if (init?.signal === "throw") throw new Error("no");
-  return Response.json({
-    id: "cs_test_mocknovel1234567890",
-    mode: "payment",
-    url: "https://checkout.stripe.com/c/pay/cs_test_mocknovel1234567890",
-  });
-};
-test.after(() => { globalThis.fetch = originalFetch; });
-
-const env = {
-  supabaseUrl: "https://mock.supabase.co",
-  supabaseSecretKey: "service_role_mock_only",
-  stripeSecretKey: "sk_test_mock",
-  stripePriceNovelVol1: "price_1234567890abcdefghij",
-  origins: "https://zhao-wu.com",
-};
+const source = await readFile(new URL("../supabase/functions/stripe-checkout/index.ts", import.meta.url), "utf8");
+const fixture = source.replace(/^import .*;\r?\n/, "");
+const { outputText } = ts.transpileModule(fixture, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+});
+const { handle } = await import("data:text/javascript;base64," + Buffer.from(outputText).toString("base64"));
+const endpoint = "https://zhao-wu.com/functions/v1/stripe-checkout";
 const accessKey = "12345678-1234-4234-8234-123456789abc";
 
-function post(body, extraEnv = {}) {
-  return handle(new Request("https://zhao-wu.com/functions/v1/stripe-checkout", {
-    method: "POST",
-    headers: { origin: "https://zhao-wu.com", "content-type": "application/json" },
-    body: JSON.stringify(body),
-  }), { ...env, ...extraEnv });
-}
-
-test("creates a one-time checkout session for novel-vol1", async () => {
-  lastStripe = null;
-  const response = await post({ product: "novel-vol1", access_key: accessKey });
-  const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.ok, true);
-  assert.equal(body.url, "https://checkout.stripe.com/c/pay/cs_test_mocknovel1234567890");
-  const params = new URLSearchParams(lastStripe.init.body);
-  assert.equal(params.get("mode"), "payment");
-  assert.equal(params.get("client_reference_id"), "novel-vol1-" + accessKey);
-  assert.equal(params.get("metadata[series]"), "novel-vol1");
-  assert.equal(params.get("line_items[0][price]"), "price_1234567890abcdefghij");
-  assert.equal(params.get("mode") === "subscription", false);
+test("checkout session creation stays on Stripe Payment Links", async () => {
+  const response = await handle(new Request(endpoint, { method: "POST" }), {});
+  assert.equal(response.status, 405);
+  assert.equal((await response.json()).error.code, "PAYMENT_LINKS_ONLY");
 });
 
-test("returns PRICE_NOT_CONFIGURED when the price env is missing", async () => {
-  const response = await post({ product: "novel-vol1", access_key: accessKey }, { stripePriceNovelVol1: "" });
-  const body = await response.json();
-  assert.equal(response.status, 503);
-  assert.equal(body.error.code, "PRICE_NOT_CONFIGURED");
-});
-
-test("existing GET verification still works", async () => {
+test("looks up the latest serial entitlement for this browser and product", async () => {
+  const filters = [];
+  const row = { product_id: "novel-vol1", system_id: null, status: "paid" };
   const admin = {
-    from() {
+    from(table) {
+      assert.equal(table, "report_purchase_entitlements");
       return {
         select() { return this; },
-        eq() { return this; },
-        async maybeSingle() { return { data: { product_id: "system", system_id: "bazi", status: "paid" }, error: null }; },
+        eq(column, value) { filters.push([column, value]); return this; },
+        order() { return this; },
+        async limit() { return { data: [row], error: null }; },
       };
     },
   };
-  const response = await handle(
-    new Request("https://zhao-wu.com/functions/v1/stripe-checkout?session_id=cs_test_mockpaid1234567890"),
-    { supabaseUrl: "https://mock.supabase.co", supabaseSecretKey: "service_role_mock_only" },
-    admin,
-  );
+  const response = await handle(new Request(endpoint + "?" + new URLSearchParams({
+    access_key: accessKey,
+    product: "novel-vol1",
+  })), {}, admin);
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.paid, true);
-  assert.equal(body.product, "system");
+  assert.equal(body.product, "novel-vol1");
+  assert.deepEqual(filters, [["access_key", accessKey], ["product_id", "novel-vol1"]]);
 });

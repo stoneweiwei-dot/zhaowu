@@ -35,6 +35,7 @@ async function novel(overrides = {}) {
     mode: "payment",
     livemode: true,
     payment_status: "paid",
+    payment_link: "plink_1UjqpvFAzopdCCaxMnbC1mGM",
     amount_total: 990,
     currency: "AUD",
     client_reference_id: "novel-vol1-" + ACCESS_KEY,
@@ -64,6 +65,9 @@ for (const [name, input] of Object.entries({
   amount: { amount_total: 3990 },
   currency: { currency: "usd" },
   mode: { mode: "subscription" },
+  liveSession: { livemode: false },
+  unrelatedProduct: { metadata: {} },
+  unrelatedLink: { payment_link: "plink_unrelated" },
 })) {
   test("rejects novel-vol1 with invalid " + name, async () => {
     status = null;
