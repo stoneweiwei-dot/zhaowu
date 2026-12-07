@@ -41,9 +41,13 @@ test("visual and luck books consume the shared mother-art registry", async () =>
   const visual = await read("src/components/report-visual-book.tsx");
   const luck = await read("src/components/report-luck-book.tsx");
   assert.match(visual, /getReportVisualAsset/);
+  assert.match(visual, /getReportAtlasAsset\(model\.dayMaster\.stem\)/);
+  assert.match(visual, /getReportAtlasAsset\(model\.season\.branch\)/);
   assert.match(visual, /ReportSpriteArtwork/);
   assert.doesNotMatch(visual, /model\.dayMaster\.imagePath/);
   assert.doesNotMatch(visual, /model\.season\.imagePath/);
   assert.match(luck, /getLuckVisualAsset/);
+  assert.match(luck, /getReportAtlasAsset\(model\.current\.ganZhi\.trim\(\)\.charAt\(0\)\)/);
+  assert.match(luck, /getReportAtlasAsset\(model\.annualStemBranch\.trim\(\)\.charAt\(0\)\)/);
   assert.match(luck, /ReportSpriteArtwork/);
 });

@@ -32,7 +32,20 @@ assert.match(component,/data-free-atlas-gender=\{chart.gender\}/);
 console.log("Free atlas: 10 stems + 12 branches, 3 locales, gender safety, dedupe and free path PASS");
 
 // Runtime contract: the exact chart determines the symbols; the submitted gender only selects the copy.
-const { selectFreeAtlas, freeAtlasGenderCopy, freeAtlasImage } = await import("../src/lib/report/free-stem-branch-atlas.ts");
+const { selectFreeAtlas, freeAtlasGenderCopy, freeAtlasImage, getReportAtlasAsset } = await import("../src/lib/report/free-stem-branch-atlas.ts");
+for (const [symbols, directory, names] of [
+  ["甲乙丙丁戊己庚辛壬癸", "stems", "jia yi bing ding wu ji geng xin ren gui"],
+  ["子丑寅卯辰巳午未申酉戌亥", "branches", "zi chou yin mao chen si wu wei shen you xu hai"],
+]) {
+  [...symbols].forEach((symbol, index) => {
+    const expected = `/report-visuals/atlas/${directory}/${names.split(" ")[index]}.webp?v=20261208`;
+    const asset = getReportAtlasAsset(symbol);
+    assert.equal(asset?.thumbnailUrl, expected, `${symbol}: report thumbnail`);
+    assert.equal(asset?.fullImageUrl, expected, `${symbol}: viewer uses the same selected art`);
+  });
+}
+assert.equal(getReportAtlasAsset("unknown"), null);
+assert.equal(getReportAtlasAsset("__proto__"), null);
 const example = { dayMaster: "壬", gender: "female", pillars: [
   { zhi: "辰", ready: true }, { zhi: "酉", ready: true },
   { zhi: "辰", ready: true }, { zhi: "巳", ready: false },

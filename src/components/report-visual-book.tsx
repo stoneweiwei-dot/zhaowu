@@ -3,6 +3,7 @@ import type { AnalysisResult, Element } from "@/lib/bazi/types";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { buildReportVisualModel, type ReportVisualTab } from "@/lib/report/report-visual-model";
 import { getReportVisualAsset, REPORT_OVERVIEW_ASSET } from "@/lib/report/report-visual-assets";
+import { getReportAtlasAsset } from "@/lib/report/free-stem-branch-atlas";
 import { ReportSpriteArtwork, toViewerItem } from "@/components/report-sprite-artwork";
 
 const COPY: Record<Locale, {
@@ -263,8 +264,8 @@ export function ReportVisualBook({ result }: { result: AnalysisResult }) {
   const { locale } = useI18n();
   const copy = COPY[locale];
   const model = useMemo(() => buildReportVisualModel(result.chart, locale), [result.chart, locale]);
-  const dayAsset = useMemo(() => getReportVisualAsset("day-master", model.dayMaster.visualKey), [model.dayMaster.visualKey]);
-  const seasonAsset = useMemo(() => getReportVisualAsset("month", model.season.visualKey), [model.season.visualKey]);
+  const dayAsset = useMemo(() => getReportAtlasAsset(model.dayMaster.stem) ?? getReportVisualAsset("day-master", model.dayMaster.visualKey), [model.dayMaster.stem, model.dayMaster.visualKey]);
+  const seasonAsset = useMemo(() => getReportAtlasAsset(model.season.branch) ?? getReportVisualAsset("month", model.season.visualKey), [model.season.branch, model.season.visualKey]);
   const gallery = useMemo(() => {
     const items = [];
     items.push(toViewerItem(REPORT_OVERVIEW_ASSET, copy.title));
@@ -330,7 +331,7 @@ export function ReportVisualBook({ result }: { result: AnalysisResult }) {
               <p>{copy.day}</p>
               <h5>{model.dayMaster.title}</h5>
             </div>
-            <ReportSpriteArtwork asset={dayAsset} alt={model.dayMaster.imageAlt} fallbackText={copy.imageFallback} gallery={gallery} />
+            <ReportSpriteArtwork asset={dayAsset} alt={model.dayMaster.imageAlt} fallbackText={copy.imageFallback} gallery={gallery} variant={dayAsset?.id.startsWith("atlas-") ? "atlas" : "sprite"} />
             <p className="zhaowu-visual-summary">{model.dayMaster.summary}</p>
             <div className="zhaowu-visual-tags">{model.dayMaster.keywords.map((keyword) => <span key={keyword}>{keyword}</span>)}</div>
             <dl className="zhaowu-visual-facts">
@@ -348,7 +349,7 @@ export function ReportVisualBook({ result }: { result: AnalysisResult }) {
               <h5>{model.season.title}</h5>
               <span>{model.season.seasonLabel}</span>
             </div>
-            <ReportSpriteArtwork asset={seasonAsset} alt={model.season.imageAlt} fallbackText={copy.imageFallback} gallery={gallery} />
+            <ReportSpriteArtwork asset={seasonAsset} alt={model.season.imageAlt} fallbackText={copy.imageFallback} gallery={gallery} variant={seasonAsset?.id.startsWith("atlas-") ? "atlas" : "sprite"} />
             <p className="zhaowu-visual-summary">{model.season.summary}</p>
             <div className="zhaowu-season-period">
               <span>{copy.period}</span>

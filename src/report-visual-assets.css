@@ -54,6 +54,19 @@
   object-fit: cover;
 }
 
+/* Owner-selected atlas plates retain the complete composition and original colours. */
+.zhaowu-sprite-artwork.is-atlas {
+  aspect-ratio: 807 / 1080;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.zhaowu-sprite-artwork.is-atlas::after { display: none; }
+.zhaowu-sprite-artwork.is-atlas .zhaowu-sprite-image {
+  object-fit: contain;
+  filter: none;
+  mix-blend-mode: normal;
+}
+
 .zhaowu-image-viewer-hint {
   display: none;
 }

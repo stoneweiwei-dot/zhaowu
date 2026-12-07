@@ -3,6 +3,7 @@ import type { AnalysisResult } from "@/lib/bazi/types";
 import { useI18n } from "@/lib/i18n";
 import { buildReportLuckModel } from "@/lib/report/report-luck-model";
 import { getLuckVisualAsset } from "@/lib/report/report-visual-assets";
+import { getReportAtlasAsset } from "@/lib/report/free-stem-branch-atlas";
 import { ReportSpriteArtwork, toViewerItem } from "@/components/report-sprite-artwork";
 
 function periodAge(locale: "zh-Hant" | "zh-Hans" | "en", startAge: number, endAge: number) {
@@ -17,8 +18,8 @@ function periodYears(startYear: number, endYear: number) {
 export function ReportLuckBook({ result }: { result: AnalysisResult }) {
   const { locale } = useI18n();
   const model = useMemo(() => buildReportLuckModel(result.chart, locale), [result.chart, locale]);
-  const currentAsset = model.current && model.timingAvailable ? getLuckVisualAsset(model.current.ganZhi) : null;
-  const annualAsset = getLuckVisualAsset(model.annualStemBranch);
+  const currentAsset = model.current && model.timingAvailable ? getReportAtlasAsset(model.current.ganZhi.trim().charAt(0)) ?? getLuckVisualAsset(model.current.ganZhi) : null;
+  const annualAsset = getReportAtlasAsset(model.annualStemBranch.trim().charAt(0)) ?? getLuckVisualAsset(model.annualStemBranch);
   const gallery = [currentAsset && model.current ? toViewerItem(currentAsset, `${model.currentLabel} ${model.current.ganZhi}`) : null, annualAsset ? toViewerItem(annualAsset, `${model.annualLabel} ${model.annualStemBranch}`) : null].filter(Boolean) as ReturnType<typeof toViewerItem>[];
   const imageFallback = locale === "en"
     ? "The matching timing artwork did not load. Timing and report text are unaffected."
@@ -63,13 +64,13 @@ export function ReportLuckBook({ result }: { result: AnalysisResult }) {
           {currentAsset && model.current ? (
             <article className="zhaowu-luck-visual-card">
               <span>{model.currentLabel} · {model.current.ganZhi}</span>
-              <ReportSpriteArtwork asset={currentAsset} alt={`${model.currentLabel} ${model.current.ganZhi}`} fallbackText={imageFallback} compact gallery={gallery} />
+              <ReportSpriteArtwork asset={currentAsset} alt={`${model.currentLabel} ${model.current.ganZhi}`} fallbackText={imageFallback} compact gallery={gallery} variant={currentAsset.id.startsWith("atlas-") ? "atlas" : "sprite"} />
             </article>
           ) : null}
           {annualAsset ? (
             <article className="zhaowu-luck-visual-card">
               <span>{model.annualLabel} · {model.annualStemBranch}</span>
-              <ReportSpriteArtwork asset={annualAsset} alt={`${model.annualLabel} ${model.annualStemBranch}`} fallbackText={imageFallback} compact gallery={gallery} />
+              <ReportSpriteArtwork asset={annualAsset} alt={`${model.annualLabel} ${model.annualStemBranch}`} fallbackText={imageFallback} compact gallery={gallery} variant={annualAsset.id.startsWith("atlas-") ? "atlas" : "sprite"} />
             </article>
           ) : null}
         </div>

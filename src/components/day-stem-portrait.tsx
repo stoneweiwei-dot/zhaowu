@@ -4,6 +4,7 @@ import { ReportSpriteArtwork } from "@/components/report-sprite-artwork";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { getDayStemCharacterAsset, getReportVisualAsset } from "@/lib/report/report-visual-assets";
 import { buildReportVisualModel } from "@/lib/report/report-visual-model";
+import { getReportAtlasAsset } from "@/lib/report/free-stem-branch-atlas";
 import "./day-stem-portrait.css";
 
 /** Visual names only. This catalogue never supplies chart or fortune judgements. */
@@ -48,14 +49,15 @@ const COPY: Record<Locale, {
 
 /**
  * This is a report-only placement, not a homepage mascot or a parallel reading engine.
- * The ten-stem character illustration (`/report-visuals/characters/<key>.webp`) loads first;
- * the reviewed ten-stem mother image in `/report-visuals/full/` is the fallback if it fails.
+ * The owner-selected atlas loads first, including in the image viewer. The former character
+ * illustration and reviewed mother image are retained only as load-failure fallbacks.
  * The stem glyph is always rendered as text in the heading — glyphs painted inside the
  * artwork are decoration only and are never the source of truth. Never substitute
  * reference-site screenshots.
  */
 export function DayStemPortrait({ result, chart = result?.chart }: { result?: AnalysisResult; chart?: Chart }) {
   const { locale } = useI18n();
+  const [failedAtlasKey, setFailedAtlasKey] = useState<string | null>(null);
   const [failedCharacterKey, setFailedCharacterKey] = useState<string | null>(null);
   if (!chart) return null;
   const model = buildReportVisualModel(chart, locale);
@@ -63,9 +65,10 @@ export function DayStemPortrait({ result, chart = result?.chart }: { result?: An
   const english = STEM_ENGLISH[stem];
   if (!english) return null;
   const visualKey = model.dayMaster.visualKey;
+  const atlasArt = failedAtlasKey === visualKey ? null : getReportAtlasAsset(stem);
   const legacyArt = getReportVisualAsset("day-master", visualKey);
   const characterArt = failedCharacterKey === visualKey ? null : getDayStemCharacterAsset(visualKey);
-  const art = characterArt ?? legacyArt;
+  const art = atlasArt ?? characterArt ?? legacyArt;
   const isYin = model.dayMaster.yinYang === "陰";
   const copy = COPY[locale];
 
@@ -84,8 +87,8 @@ export function DayStemPortrait({ result, chart = result?.chart }: { result?: An
         alt={`${stem} · ${english} · ${model.dayMaster.imageAlt}`}
         fallbackText={copy.artworkUnavailable}
         compact
-        variant={characterArt ? "character" : "sprite"}
-        onAssetError={characterArt ? () => setFailedCharacterKey(visualKey) : undefined}
+        variant={atlasArt ? "atlas" : characterArt ? "character" : "sprite"}
+        onAssetError={atlasArt ? () => setFailedAtlasKey(visualKey) : characterArt ? () => setFailedCharacterKey(visualKey) : undefined}
       />
       <div className="zhaowu-day-stem-portrait__caption">
         <p className="zhaowu-day-stem-portrait__nature">{model.dayMaster.heavenImage}</p>

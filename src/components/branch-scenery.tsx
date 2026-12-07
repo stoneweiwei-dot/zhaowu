@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { AnalysisResult, Chart } from "@/lib/bazi/types";
 import { useI18n } from "@/lib/i18n";
 import { BRANCH_COPY, branchSceneryUrl, branchesInChart } from "@/lib/report/branch-scenery";
+import { getReportAtlasAsset } from "@/lib/report/free-stem-branch-atlas";
 import "./branch-scenery.css";
 
 /**
@@ -36,9 +37,9 @@ export function BranchScenery({ result, chart = result?.chart }: { result?: Anal
             <p className="zhaowu-branch-scenery__fallback">{copy.unavailable}</p>
           ) : (
             <img
-              src={branchSceneryUrl(s.key)}
-              alt={s.alt[locale]}
-              width={1080}
+              src={getReportAtlasAsset(s.zhi)?.thumbnailUrl ?? branchSceneryUrl(s.key)}
+              alt={`${s.zhi} · ${copy.eyebrow}`}
+              width={807}
               height={1080}
               loading="lazy"
               decoding="async"
