@@ -34,6 +34,7 @@ function PricingPage() {
     <table className="w-full text-left"><thead><tr><th scope="col">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</th><th scope="col">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</th></tr></thead>
       <tbody>{systems.map(row => <tr key={row[0]} className="border-b"><th scope="row" className="py-3"><Link className="underline" to={row[0]}>{row[label]}</Link><p className="mt-1 pr-4 text-sm font-normal">{contents[row[0]]}</p></th><td className="align-top whitespace-nowrap py-3">{row[4]}</td></tr>)}</tbody>
     </table>
+    <p>{t("八字報告依地區幣別計價，A$39.90 的六系統套裝與 A$9.90 的連載單章為個別販售的產品。", "八字报告按地区币种定价，A$39.90 的六系统套装与 A$9.90 的连载单章为单独销售的产品。", "BaZi report prices vary by regional currency, and the A$39.90 six-system bundle and A$9.90 serial chapter are sold separately.")}</p>
     <section className="space-y-2">
       <h2 className="text-xl">{t("計算依據", "计算依据", "How the charts are calculated")}</h2>
       <p>{t("八字依出生年月日時排四柱，按節氣定月。啟用真太陽時且出生時間已知時，會先校正時間。印度占星採整宮制，預設使用 Lahiri 近似值。生命靈數逐步加總出生日期的數字，盤中可看每一步。", "八字依出生年月日时排四柱，按节气定月。启用真太阳时且出生时间已知时，会先校正时间。印度占星采用整宫制，默认使用 Lahiri 近似值。生命灵数逐步加总出生日期的数字，盘中可看每一步。", "BaZi uses the birth year, month, day and hour for its Four Pillars. Solar terms mark the month boundaries. When the birth time is known and true solar time is enabled, the time is corrected first. Vedic astrology uses whole-sign houses and a Lahiri approximation by default. Numerology shows how the birth-date digits add up to the life number.")}</p>

@@ -9,7 +9,6 @@ type Runtime = {
   publishableKey?: string;
   origins?: string;
   stripeSecretKey?: string;
-  stripePriceNovelVol1?: string;
 };
 
 function runtimeFromDeno(): Runtime {
@@ -24,7 +23,6 @@ function runtimeFromDeno(): Runtime {
     publishableKey: jsonKey("SUPABASE_PUBLISHABLE_KEYS") || env?.get("SUPABASE_ANON_KEY"),
     origins: env?.get("PUBLIC_SITE_ORIGINS"),
     stripeSecretKey: env?.get("STRIPE_SECRET_KEY"),
-    stripePriceNovelVol1: env?.get("STRIPE_PRICE_NOVEL_VOL1"),
   };
 }
 
@@ -50,7 +48,7 @@ function corsHeaders(req: Request, env: Runtime) {
   return {
     "Access-Control-Allow-Origin": requestOrigin(req, env),
     "Access-Control-Allow-Headers": "apikey, content-type",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
     Vary: "Origin",
   };
 }
@@ -74,7 +72,6 @@ function validBrowserKey(req: Request, env: Runtime) {
 export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adminOverride?: ReturnType<typeof adminClient>): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req, env) });
   if (!validBrowserKey(req, env)) return json(req, env, { ok: false, error: { code: "CLIENT_KEY_REJECTED" } }, 401);
-  if (req.method === "POST") return createNovelVol1Session(req, env);
   if (req.method !== "GET") return json(req, env, { ok: false, error: { code: "PAYMENT_LINKS_ONLY" } }, 405);
 
   const url = new URL(req.url);
@@ -95,8 +92,12 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
   entitlementQuery = byAccessKey
     ? entitlementQuery.eq("access_key", accessKey)
     : entitlementQuery.eq("checkout_session_id", sessionId);
-  if (byAccessKey && productFilter === "novel-vol1") entitlementQuery = entitlementQuery.eq("product_id", "novel-vol1");
-  if (byAccessKey) entitlementQuery = entitlementQuery.order("created_at", { ascending: false }).limit(1);
+  if (byAccessKey) {
+    entitlementQuery = productFilter === "novel-vol1"
+      ? entitlementQuery.eq("product_id", "novel-vol1")
+      : entitlementQuery.neq("product_id", "novel-vol1");
+    entitlementQuery = entitlementQuery.order("created_at", { ascending: false }).limit(1);
+  }
   const { data: rows, error } = byAccessKey
     ? await entitlementQuery
     : await entitlementQuery.maybeSingle();
@@ -143,59 +144,6 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
   });
 }
 
-
-async function createNovelVol1Session(req: Request, env: Runtime) {
-  let body: { product?: string; access_key?: string } = {};
-  try { body = await req.json() as { product?: string; access_key?: string }; } catch { return json(req, env, { ok: false, error: { code: "INVALID_JSON" } }, 400); }
-  const accessKey = String(body.access_key || "").trim();
-  if (body.product !== "novel-vol1" || !/^[A-Za-z0-9-]{20,100}$/.test(accessKey)) {
-    return json(req, env, { ok: false, error: { code: "BAD_CHECKOUT_REQUEST" } }, 400);
-  }
-  const priceId = String(env.stripePriceNovelVol1 || "").trim();
-  if (!/^price_[A-Za-z0-9]{10,200}$/.test(priceId)) {
-    return json(req, env, { ok: false, error: { code: "PRICE_NOT_CONFIGURED" } }, 503);
-  }
-  if (!env.stripeSecretKey) return json(req, env, { ok: false, error: { code: "PAYMENT_STORE_NOT_CONFIGURED" } }, 503);
-
-  const origin = requestOrigin(req, env);
-  const success = `${origin}/serial/vol1?session_id={CHECKOUT_SESSION_ID}`;
-  const cancel = `${origin}/serial/vol1`;
-  const form = new URLSearchParams();
-  form.set("mode", "payment");
-  form.set("success_url", success);
-  form.set("cancel_url", cancel);
-  form.set("client_reference_id", `novel-vol1-${accessKey}`);
-  form.set("metadata[series]", "novel-vol1");
-  form.set("metadata[product]", "novel-vol1");
-  form.set("payment_intent_data[metadata][series]", "novel-vol1");
-  form.set("line_items[0][price]", priceId);
-  form.set("line_items[0][quantity]", "1");
-
-  let stripeResponse: Response;
-  try {
-    stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.stripeSecretKey}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: form,
-      cache: "no-store",
-    });
-  } catch {
-    return json(req, env, { ok: false, error: { code: "CHECKOUT_UNAVAILABLE" } }, 502);
-  }
-  const session = await stripeResponse.json().catch(() => ({})) as { url?: string; mode?: string };
-  if (!stripeResponse.ok || typeof session.url !== "string" || session.mode === "subscription") {
-    return json(req, env, { ok: false, error: { code: "CHECKOUT_UNAVAILABLE" } }, 502);
-  }
-  let parsed: URL;
-  try { parsed = new URL(session.url); } catch { return json(req, env, { ok: false, error: { code: "CHECKOUT_UNAVAILABLE" } }, 502); }
-  if (parsed.protocol !== "https:" || parsed.hostname !== "checkout.stripe.com") {
-    return json(req, env, { ok: false, error: { code: "CHECKOUT_UNAVAILABLE" } }, 502);
-  }
-  return json(req, env, { ok: true, url: parsed.toString() });
-}
 
 const D = (globalThis as { Deno?: { serve(handler: (req: Request) => Response | Promise<Response>): void } }).Deno;
 if (D?.serve) D.serve((req: Request) => handle(req));

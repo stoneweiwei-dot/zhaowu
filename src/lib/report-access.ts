@@ -70,6 +70,8 @@ const PAYMENT_LINKS: Record<ReportSystemId, string> = {
 
 const BUNDLE_PAYMENT_LINK = "https://buy.stripe.com/28EcN55OL5731tN1SW2sM0K"; // 藏書六系統套裝 A$39.90 (plink_1UgCyHFAzopdCCaxmKlvAkVT), 2026-11-27; replaces the US$26.90 link 3cI5kD6SP42Zc8rfJM2sM0J
 
+const NOVEL_VOL1_PAYMENT_LINK = "https://buy.stripe.com/bJe00jgtp2YV6O7fJM2sM0L";
+
 type Verification = {
   ok?: boolean;
   paid?: boolean;
@@ -430,26 +432,13 @@ export async function resolveNovelVol1Access() {
 
 export async function startNovelVol1Checkout() {
   const accessKey = requireCheckoutReady();
-  const response = await fetch(ACCESS_ENDPOINT, {
-    method: "POST",
-    headers: apiHeaders(),
-    cache: "no-store",
-    body: JSON.stringify({ product: SERIES_ID, access_key: accessKey, client_reference_id: novelVol1ClientReference(accessKey) }),
-  });
-  const payload = await response.json().catch(() => ({})) as { ok?: boolean; url?: string; error?: { code?: string } | string };
-  const code = typeof payload.error === "string" ? payload.error : payload.error?.code;
-  if (code === "PRICE_NOT_CONFIGURED") throw new Error("PRICE_NOT_CONFIGURED");
-  const checkoutUrl = typeof payload.url === "string" ? payload.url : "";
-  let parsed: URL | null = null;
-  try { parsed = new URL(checkoutUrl); } catch { parsed = null; }
-  if (!response.ok || !parsed || parsed.protocol !== "https:" || parsed.hostname !== "checkout.stripe.com") {
-    throw new Error("CHECKOUT_UNAVAILABLE");
-  }
+  const url = new URL(NOVEL_VOL1_PAYMENT_LINK);
+  url.searchParams.set("client_reference_id", novelVol1ClientReference(accessKey));
   trackConversion("zhaowu_checkout_clicked", {
     system: SERIES_ID,
     product: SERIES_ID,
     currency: "aud",
     has_report_id: false,
   });
-  window.location.assign(parsed.toString());
+  window.location.assign(url.toString());
 }
