@@ -112,7 +112,7 @@ test("all selected skins show the matching painting on report cover surfaces onl
   assert.ok(full.includes('html[data-zws][data-zws-mode="dark"] body main'), "night report ink stays readable");
   assert.ok(full.includes("body .zhaowu-report-header .zhaowu-report-art { display: none"), "do not show a second unrelated lotus image");
   const manager = readFileSync("src/components/owner-theme-skins-manager.tsx", "utf8");
-  assert.match(manager, /data-owner-theme-card=\{skin\.id\}/);
+  assert.match(manager, /data-owner-theme-card=\{themeId\}/);
   assert.match(manager, /onPreview\(\{ src: skin\.hero/);
 });
 
@@ -285,7 +285,7 @@ test("all selectable skins share the Song editorial shell without overwriting th
   assert.match(skinCss, /SONG GALLERY EDITION/);
   assert.match(skinCss, /--zws-card-orn: none/);
   assert.match(skinCss, /html\[data-zws\]\[data-zws-mode="dark"\]/);
-  assert.match(manager, /data-owner-theme-card=\{skin\.id\}/);
+  assert.match(manager, /data-owner-theme-card=\{themeId\}/);
   assert.match(manager, /src=\{skin\.hero\}/);
 });
 
