@@ -67,6 +67,18 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
   const art = skin?.hero || (dark ? '/theme-skins/reference-dragon.webp' : '/theme-skins/reference-koi.webp');
   // Keep published, owner-selected paintings; replace the disliked flute/default hero with an existing Song-style mist painting.
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
+  const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
+  const [koiSceneReady, setKoiSceneReady] = useState(false);
+  useEffect(() => {
+    if (!koiScene) return;
+    let active = true;
+    const image = new Image();
+    image.src = editorialArt;
+    void image.decode().then(() => {
+      if (active) setKoiSceneReady(true);
+    }, () => {});
+    return () => { active = false; };
+  }, [editorialArt, koiScene]);
   useEffect(() => {
     const shell = document.querySelector<HTMLElement>('#root > .zhaowu-home-sheet-shell:not(.zhaowu-login-shell)');
     const update = () => {
@@ -89,7 +101,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     '--ph-highlight': skin?.swatch[2] || '#c7a468',
     '--ph-on-accent': dark ? '#142b32' : '#fff9e9',
   } as CSSProperties;
-  return <section className="zw-painted-home zw-v2-home" data-home-v2 data-composition={layout} data-reference-art={!skin || FULL_PAINTING_HOMES.has(skin.id) || !!seasonalPackForSkin(skin.id)} data-tone={dark ? 'dark' : 'light'} style={style}>
+  return <section className="zw-painted-home zw-v2-home" data-home-v2 data-koi-scene={koiScene ? (koiSceneReady ? 'ready' : 'loading') : undefined} data-composition={layout} data-reference-art={!skin || FULL_PAINTING_HOMES.has(skin.id) || !!seasonalPackForSkin(skin.id)} data-tone={dark ? 'dark' : 'light'} style={style}>
     <div className="zw-stage" aria-hidden="true" /><div className="zw-veil" aria-hidden="true" />
     <div className="wl-scroll">
       <header className="wl-mast">
