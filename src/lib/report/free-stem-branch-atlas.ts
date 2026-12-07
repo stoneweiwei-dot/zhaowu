@@ -478,51 +478,48 @@ export const FREE_ATLAS_COPY: Record<Locale, { title: string; lead: string; male
   "zh-Hant": {
     "title": "免費天干地支圖鑑",
     "lead": "依實際四柱，顯示一位日主天干與命盤中出現的地支（去重，最多四支）。文化象徵不等於個人命運判斷。",
-    "male": "你填寫的是男性：採用男性資料標示；畫中男女形象都只是同一地支／天干的象徵，不代表對象或配偶。",
-    "female": "你填寫的是女性：採用女性資料標示；畫中男女形象都只是同一地支／天干的象徵，不代表對象或配偶。",
+    "male": "你填寫的是男性；圖像為天干地支的文化意象。",
+    "female": "你填寫的是女性；圖像為天干地支的文化意象。",
     "unspecified": "未提供性別：這裡使用中性描述，不代入男性或女性的推論。",
     "stem": "日主天干",
     "branch": "命盤地支",
     "strength": "象徵優勢",
     "watch": "值得留意",
     "source": "圖像與文字是文化意象；無法替代八字全局分析。",
-    "original": "圖為原創人物場景節選；畫內裝飾性字樣不作推演依據，請以本頁正文為準。",
+    "original": "圖像為文化意象；畫內字樣不作推演依據，請以本頁正文為準。",
     "open": "展開圖鑑"
   },
   "zh-Hans": {
     "title": "免费天干地支图鉴",
     "lead": "按实际四柱展示一位日主天干，以及命盘中出现的地支（去重，最多四支）。文化象征并非个人命运断语。",
-    "male": "你填写的是男性：沿用男性资料标示。图中男女形象都是文化象征，不代表对象或配偶。",
-    "female": "你填写的是女性：沿用女性资料标示。图中男女形象都是文化象征，不代表对象或配偶。",
+    "male": "你填写的是男性；图像为天干地支的文化意象。",
+    "female": "你填写的是女性；图像为天干地支的文化意象。",
     "unspecified": "未提供性别：使用中性说明，不代入男性或女性推论。",
     "stem": "日主天干",
     "branch": "命盘地支",
     "strength": "象征优势",
     "watch": "值得留意",
     "source": "图像和文字只是文化象征，不能代替完整八字分析。",
-    "original": "图像仅展示人物场景；画内装饰文字不作为推演依据，请以本页正文为准。",
+    "original": "图像为文化意象；画内文字不作为推演依据，请以本页正文为准。",
     "open": "展开图鉴"
   },
   "en": {
     "title": "Free Stem & Branch Illustrated Guide",
     "lead": "Shows your calculated day stem and the distinct branches in your actual pillars (up to four). These are cultural images, not a personal fate verdict.",
-    "male": "Gender supplied: male. The male and female figures in each illustration are symbolic, not a prediction of a partner or spouse.",
-    "female": "Gender supplied: female. The male and female figures in each illustration are symbolic, not a prediction of a partner or spouse.",
+    "male": "Gender supplied: male. The artwork depicts cultural imagery associated with the stems and branches.",
+    "female": "Gender supplied: female. The artwork depicts cultural imagery associated with the stems and branches.",
     "unspecified": "Gender not specified. This guide remains gender-neutral and makes no male/female assumption.",
     "stem": "Day stem",
     "branch": "Branches in your chart",
     "strength": "Symbolic strengths",
     "watch": "What to watch",
     "source": "Symbolic cultural imagery, not a substitute for interpreting the full birth chart.",
-    "original": "The artwork shows a cropped character scene. The translated text here, not lettering in the art, is the reading.",
+    "original": "The artwork is cultural imagery. The text here, not lettering in the art, is the reading.",
     "open": "Open illustration"
   }
 };
 
-/** 22 generated 9:16 originals exist as an offline staging package, not yet approved for Production.
- * Keep this switch false until art-level accuracy, third-party signatures and all three locales have
- * a passing acceptance record and the real image binaries exist at the atlas paths.
- */
+/** Owner-selected replacement artwork, with fallback art retained for load failures. */
 export const VERIFIED_ATLAS_POSTERS = true;
 export const FREE_ATLAS_POSTERS: Record<string, string> = {
   "甲": "/report-visuals/atlas/stems/jia.webp",
@@ -596,9 +593,8 @@ export function freeAtlasGenderCopy(gender: Chart["gender"], locale: Locale): st
 }
 
 export function freeAtlasImage(entry: FreeAtlasEntry, locale: Locale): string {
-  // This is a pre-cropped scene with both characters; the three-language report copy
-  // is rendered as separate HTML, never lifted from source poster lettering.
+  // Localized report copy is rendered separately from lettering in the artwork.
   return VERIFIED_ATLAS_POSTERS
-    ? FREE_ATLAS_POSTERS[entry.symbol]
+    ? `${FREE_ATLAS_POSTERS[entry.symbol]}?v=20261208`
     : FREE_ATLAS_FALLBACK_ART[entry.symbol];
 }

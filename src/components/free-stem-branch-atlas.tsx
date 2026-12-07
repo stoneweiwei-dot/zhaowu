@@ -31,8 +31,8 @@ export function FreeStemBranchAtlas({ chart, embedded = false }: { chart: Chart;
               <img
                 src={imagePath}
                 alt={embedded ? "" : entry.heading[locale]}
-                width={720}
-                height={536}
+                width={807}
+                height={1080}
                 loading="lazy"
                 decoding="async"
                 onError={() => setFailedArt(prev => prev.includes(entry.symbol) ? prev : [...prev, entry.symbol])}

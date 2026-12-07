@@ -85,7 +85,7 @@
 }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item summary { display: grid; gap: .25rem; padding: .5rem; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item summary span { min-width: 0; line-height: 1.4; }
-.zw-result-v2 .zw-result-paper .zw-free-atlas__item .zw-free-atlas__art { display: block; width: 100%; aspect-ratio: 1.8; }
+.zw-result-v2 .zw-result-paper .zw-free-atlas__item .zw-free-atlas__art { display: block; width: 100%; aspect-ratio: 807 / 1080; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__art img { object-fit: contain; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__words { padding: .5rem; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item[open] { grid-column: 1 / -1; }
