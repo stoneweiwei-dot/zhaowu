@@ -142,15 +142,32 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
-          ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report'), t('細看解讀脈絡','细看解读脉络','Trace the interpretation'), '/theme-skins/verdant-pavilion-art.webp'],
-          ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
-          ['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象','本周天象','This week’s sky'), t('占星解讀','占星解读','Astrology notes'), '/sky-universe/cosmic-nebula.webp'],
-          ['/wutong-study', t('梧下文房','梧下文房','The Wutong Study'), t('命盤、五行','命盘、五行','Charts and elements'), t('測驗與文章','测验与文章','Quizzes and readings'), '/theme-skins/verdant-mist-art.webp'],
-          ['/serial/vol1', t('九天破妄記','九天破妄記','Jiu Tian Po Wang Ji'), t('前三章免費閱讀','前三章免费阅读','First three chapters free'), '', '/home-tiles/guaili.webp'],
-        ].map(([href,title,first,second,image]) => <a href={href} key={href}>
-          <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
-          <strong className={href === '/serial/vol1' ? 'wl-tile-title--serial' : undefined}>{title}</strong><span>{first}{second && <><br/>{second}</>}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
-        </a>)}
+          {
+            artwork: ['/theme-skins/verdant-pavilion-art.webp', '/wuling-art/mengdie-lianxin-560.svg'],
+            links: [
+              ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report')],
+              ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰，免費讀核心解讀','录入生辰，免费读核心解读','Enter your birth details for free insights')],
+            ],
+          },
+          {
+            artwork: ['/sky-universe/cosmic-nebula.webp'],
+            links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
+          },
+          {
+            artwork: ['/theme-skins/verdant-mist-art.webp'],
+            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
+          },
+          {
+            artwork: ['/home-tiles/guaili.webp'],
+            links: [['/serial/vol1', t('九天破妄記','九天破妄記','Jiu Tian Po Wang Ji'), t('前三章免費閱讀','前三章免费阅读','First three chapters free')]],
+          },
+        ].map(({ artwork, links }) => <div className="wl-tile" key={links[0][0]}>
+          {artwork.map(image => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" />)}
+          {links.map(([href, title, detail]) => <a href={href} key={href}>
+            <div><strong>{title}</strong><span>{detail}</span></div>
+            <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+          </a>)}
+        </div>)}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>

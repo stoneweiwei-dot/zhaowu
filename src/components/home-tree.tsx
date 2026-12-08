@@ -181,7 +181,7 @@ export function HomeTree({ t, onOpen }: { t: T; onOpen: (s: HomeSubview) => void
     </div>
     <details className="zw-study">
       <summary><img src="/theme-skins/verdant-mist-art.webp" {...homeImageDimensions("/theme-skins/verdant-mist-art.webp")} alt="" />
-        <span><strong>{t('梧下文房', '梧下文房', 'The Wutong Study')}</strong>
+        <span><strong>{t('命理知識', '命理知识', 'Chinese Astrology')}</strong>
           <small>{t('命盤、五行、測驗與文章', '命盘、五行、测验与文章', 'Charts, elements, quizzes and readings')}</small></span>
         <i aria-hidden className="wl-study-toggle"><HomeLineIcon name="plus" /><HomeLineIcon name="minus" /></i>
       </summary>

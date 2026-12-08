@@ -17,28 +17,26 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
   for (const width of [320, 390, 430, 760, 1440]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await page.goto(home);
-    const portals = page.locator('#wl-portals a');
-    await expect(portals).toHaveCount(5);
-    await checkLayout(page, portals);
-    await expect(portals.nth(2)).toHaveAttribute('href', '/sky-events');
-    await expect(portals.nth(3)).toHaveAttribute('href', '/wutong-study');
-    await expect(portals.nth(4)).toHaveAttribute('href', '/serial/vol1');
+    const cards = page.locator('#wl-portals > .wl-tile');
+    await expect(cards).toHaveCount(4);
+    await checkLayout(page, cards.locator('a'));
+    const destinations = [['/sample-report', '#birth-form'], ['/sky-events'], ['/wutong-study'], ['/serial/vol1']];
+    for (const [index, links] of destinations.entries()) {
+      const card = cards.nth(index);
+      await expect(card.locator('a')).toHaveCount(links.length);
+      for (const [linkIndex, href] of links.entries()) {
+        await expect(card.locator('a').nth(linkIndex)).toHaveAttribute('href', href);
+      }
+    }
+    await expect(cards.last().locator('img')).toHaveAttribute('src', '/home-tiles/guaili.webp');
     await expect(page.locator('.zw-study, .zw-daily-entries')).toHaveCount(0);
-    const boxes = await portals.evaluateAll(links => links.map(link => link.getBoundingClientRect().toJSON()));
-    for (const box of boxes) {
-      expect(box.width).toBeCloseTo(box.height, 0);
+    const boxes = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+    for (const [index, box] of boxes.entries()) {
+      expect(box.width).toBeGreaterThan(box.height);
       expect(box.width).toBeCloseTo(boxes[0].width, 0);
       expect(box.height).toBeCloseTo(boxes[0].height, 0);
-    }
-    if (width >= 760) {
-      expect(new Set(boxes.map(box => box.y)).size).toBe(1);
-    } else {
-      expect(boxes[0].x).toEqual(boxes[2].x);
-      expect(boxes[1].x).toEqual(boxes[3].x);
-      expect(boxes[0].y).toEqual(boxes[1].y);
-      expect(boxes[2].y).toEqual(boxes[3].y);
-      expect(boxes[4].y).toBeGreaterThan(boxes[3].y);
-      expect(boxes[4].x).toBeCloseTo((boxes[0].x + boxes[1].x) / 2, 0);
+      expect(box.x).toEqual(boxes[0].x);
+      if (index > 0) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
     }
   }
 });
@@ -48,9 +46,9 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
   for (const [language, skyTitle, studyTitle, serialTitle] of [
-    ['繁體中文', '今日星象', '梧下文房', '九天破妄記'],
-    ['简体中文', '今日星象', '梧下文房', '九天破妄記'],
-    ['English', 'Today’s sky', 'The Wutong Study', 'Jiu Tian Po Wang Ji'],
+    ['繁體中文', '今日星象', '命理知識', '九天破妄記'],
+    ['简体中文', '今日星象', '命理知识', '九天破妄記'],
+    ['English', 'Today’s sky', 'Chinese Astrology', 'Jiu Tian Po Wang Ji'],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
@@ -60,16 +58,16 @@ test('homepage supports all three languages', async ({ page }) => {
       ? ['In-depth reading', 'Destiny book']
       : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles, skyTitle, studyTitle, serialTitle]);
-    const serial = page.locator('#wl-portals a[href$="/serial/vol1"]');
-    const titleFits = await serial.evaluate(tile => {
-      const title = tile.querySelector('strong')!;
-      const range = document.createRange();
-      range.selectNodeContents(title);
-      const text = range.getBoundingClientRect();
-      const arrow = tile.querySelector('i')!.getBoundingClientRect();
-      return range.getClientRects().length === 1 && text.right <= arrow.left;
-    });
-    expect(titleFits).toBe(true);
+    for (const link of await page.locator('#wl-portals .wl-tile a').all()) {
+      const titleFits = await link.evaluate(anchor => {
+        const range = document.createRange();
+        range.selectNodeContents(anchor.querySelector('strong')!);
+        const text = range.getBoundingClientRect();
+        const arrow = anchor.querySelector('i')!.getBoundingClientRect();
+        return range.getClientRects().length === 1 && text.right <= arrow.left;
+      });
+      expect(titleFits).toBe(true);
+    }
   }
 });
 
@@ -95,7 +93,7 @@ test('Wutong Study lists each destination once across the guide and site shell',
   await page.addInitScript(() => localStorage.setItem('zhaowu.display-language', 'zh-Hant'));
   await page.goto('/wutong-study');
   const guide = page.getByRole('main');
-  await expect(guide.getByRole('heading', { level: 1 })).toHaveText('梧下文房');
+  await expect(guide.getByRole('heading', { level: 1 })).toHaveText('命理知識');
   await expect(guide.getByRole('link')).toHaveCount(23);
   const hrefs = await guide.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
   expect(new Set(hrefs).size).toBe(hrefs.length);
