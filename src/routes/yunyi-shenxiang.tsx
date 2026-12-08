@@ -50,7 +50,7 @@ function YunyiShenxiangPage() {
     return () => observer.disconnect();
   }, []);
   const text = (a: string,b: string,e: string) => c([a,b,e],locale);
-  return <main className="yunyi-page">
+  return <main data-reading-prose className="yunyi-page">
     <header className="yunyi-hero" id="knowledge">
       <a className="yunyi-back" href="/knowledge#guanshilu-articles">{text("← 返回文章區","← 返回文章区","← Back to articles")}</a>
       <p className="yunyi-kicker">{text("昭梧原創圖志　｜　封神、九歌與四時","昭梧原创图志　｜　封神、九歌与四时","ZHAOWU ORIGINAL ATLAS · INVESTITURE, NINE SONGS & SEASONS")}</p>

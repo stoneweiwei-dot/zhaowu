@@ -40,9 +40,9 @@ function NumerologyPage(){
       locale={locale}
       birth={birth}
       poeticContext={{ conclusion: `${tx(locale,p.core)} ${tx(locale,p.lesson)}`, action: tx(locale,p.action) }}
-      quick={<section className="seal-border rounded-2xl bg-paper p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.who}</h3><p className="mt-3 text-[15px] leading-7 text-ink-soft first-letter:font-display first-letter:text-xl first-letter:text-cinnabar">{tx(locale,p.core)}</p></section>}
+      quick={<section data-reading-prose className="seal-border rounded-2xl bg-paper p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.who}</h3><p className="mt-3 text-[15px] leading-7 text-ink-soft first-letter:font-display first-letter:text-xl first-letter:text-cinnabar">{tx(locale,p.core)}</p></section>}
       personal={<PersonalPaidProfile birth={birth} locale={locale} />}
-      full={<div className="space-y-5">
+      full={<div data-reading-prose className="space-y-5">
         <section className="seal-border rounded-2xl bg-[#f7efdc] p-5 sm:p-8" data-numerology-soul><p className="text-xs tracking-[0.22em] text-cinnabar">{c.soul}</p><blockquote className="mt-4 border-l-2 border-cinnabar pl-5 font-display text-[26px] leading-relaxed text-ink">{tx(locale,p.soul)}</blockquote></section>
         <section className="seal-border rounded-2xl bg-cream p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.role}</h3><p className="mt-3 text-[15px] leading-7 text-ink-soft first-letter:font-display first-letter:text-xl first-letter:text-cinnabar">{tx(locale,p.role)}</p></section>
         <section className="seal-border rounded-2xl bg-paper p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.words}</h3><div className="mt-4 flex flex-wrap gap-2">{p.words.map(w=><span key={tx(locale,w)} className="rounded-full border border-[#c9a86a] bg-[#fbf6e9] px-4 py-2 text-sm font-semibold text-cinnabar">{tx(locale,w)}</span>)}</div></section>

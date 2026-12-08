@@ -104,7 +104,7 @@ function SouthernHemisphereBaziArticle() {
   const { locale } = useI18n();
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 pb-16" data-southern-hemisphere-bazi-page>
+    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16" data-southern-hemisphere-bazi-page>
       <article className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
         <Link to="/knowledge" className="text-sm text-cinnabar">
           {tr(locale, "← 返回昭梧 · 知識庫", "← 返回昭梧 · 知识库", "← Back to ZHAOWU Knowledge")}

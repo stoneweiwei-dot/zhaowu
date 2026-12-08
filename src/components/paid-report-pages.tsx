@@ -385,7 +385,7 @@ export function FocusedReportSections({ sections, result, showChartArtwork = tru
   if (!sections.length) return null;
 
   return (
-    <section className="zhaowu-focused-report zhaowu-report-continuous-sheet zhaowu-v6-report-pages" aria-label={locale === "en" ? "Reading and full report" : locale === "zh-Hans" ? "导读与完整命书" : "導讀與完整命書"} data-report-design-v6>
+    <section data-reading-prose className="zhaowu-focused-report zhaowu-report-continuous-sheet zhaowu-v6-report-pages" aria-label={locale === "en" ? "Reading and full report" : locale === "zh-Hans" ? "导读与完整命书" : "導讀與完整命書"} data-report-design-v6>
       <nav className="zhaowu-v6-float-nav" aria-label={chromeCopy.contents}>
         <Link to="/hepan" className="zhaowu-v6-together">{chromeCopy.together}</Link>
         <details className="zhaowu-v6-toc">

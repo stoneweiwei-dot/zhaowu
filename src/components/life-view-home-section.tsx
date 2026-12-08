@@ -461,7 +461,7 @@ export function LifeViewHomeSection({ archiveMode = false }: LifeViewHomeSection
                 </div>
               ) : null}
               {isOpen ? (
-                <div className="mt-4 border-l border-cinnabar/20 pl-4 text-[15px] leading-8 text-ink">
+                <div data-reading-prose={archiveMode ? "" : undefined} className="mt-4 border-l border-cinnabar/20 pl-4 text-[15px] leading-8 text-ink">
                   <div className="mb-3 flex items-center justify-between gap-3 text-xs text-ink-mute"><time dateTime={article.publishedAt}>{article.publishedAt}</time></div>
                   {article.id === "stellar-life-cycle-interactive" ? <StellarLifeCycleInteractive /> : null}
                   {paragraphs.map((paragraph, paragraphIndex) => {

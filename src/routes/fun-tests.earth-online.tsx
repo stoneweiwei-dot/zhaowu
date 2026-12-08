@@ -308,7 +308,7 @@ function EarthOnlineQuiz() {
         </section>
       ) : null}
 
-      <article className="earth-online-article">
+      <article data-reading-prose className="earth-online-article">
         <p className="earth-online-kicker">{copy.articleKicker}</p>
         <h2>{copy.articleTitle}</h2>
         <p className="earth-online-article-lead">{copy.articleLead}</p>

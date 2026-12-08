@@ -43,7 +43,7 @@ function ShushuBoundaryArticle() {
   ];
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 pb-16">
+    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16">
       <article className="seal-border overflow-hidden rounded-2xl bg-paper">
         <img src="/article-shushu-boundary.svg" alt={tr(locale,"遠山晨光前的靜坐人物，昭梧文章《術數的邊界》主圖","远山晨光前的静坐人物，昭梧文章《术数的边界》主图","A seated figure before distant mountains at dawn, hero image for The Boundary of Divination")} className="aspect-video w-full object-cover" />
         <header className="p-5 sm:p-8">

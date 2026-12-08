@@ -106,7 +106,7 @@ function GuailiReadingPage() {
   const { locale } = useI18n();
   const currentIndex = (anchor: string) => ALL_CHAPTERS.findIndex((chapter) => chapter.anchor === anchor);
   const artLabel = tr(l("開啟原畫", "打开原画", "Open original artwork"), locale);
-  return <main className="huangquan hqc-index hqr-reader" data-guaili-collection>
+  return <main data-reading-prose className="huangquan hqc-index hqr-reader" data-guaili-collection>
     <nav className="hqc-breadcrumb" aria-label={tr(l("所在位置", "所在位置", "Breadcrumb"), locale)}>
       <Link to="/">{tr(l("昭梧", "昭梧", "ZHAOWU"), locale)}</Link>
       <span aria-hidden="true">/</span>

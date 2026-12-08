@@ -1,0 +1,115 @@
+:root {
+  --reading-text-size: 18px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --reading-text-size: 19px;
+  }
+}
+
+/* Keep the theme beneath the reading area as a faint, full-width wash. */
+html body .zhaowu-home-sheet-shell:has(
+  main[data-reading-prose], [data-novel-vol1-page], [data-reading-prose]:not([data-life-view-article-body]),
+  [data-plain-item], [data-indian-quick-report]
+):not(.zhaowu-route-home:has([data-life-view-article-body]):not(:has([data-plain-item], [data-unified-birth-report], [data-primary-answer]))) {
+  background-color: var(--zws-page, #f7f3ea) !important;
+}
+
+html body .zhaowu-home-sheet-shell:has(
+  main[data-reading-prose], [data-novel-vol1-page], [data-reading-prose]:not([data-life-view-article-body]),
+  [data-plain-item], [data-indian-quick-report]
+):not(.zhaowu-route-home:has([data-life-view-article-body]):not(:has([data-plain-item], [data-unified-birth-report], [data-primary-answer])))::before {
+  opacity: .08 !important;
+  filter: blur(6px);
+}
+
+html[data-zw-theme="night"]:not([data-zws]) body .zhaowu-home-sheet-shell:has([data-reading-prose], [data-novel-vol1-page], [data-plain-item]) {
+  --zws-page: #192720;
+}
+
+/* Body copy, including text inserted when a saved or paid reading opens. */
+#zhaowu-main-content :is(
+  [data-reading-prose], [data-plain-item], [data-indian-quick-report], [data-indian-full-report]
+) :is(p, li, dd, blockquote, .whitespace-pre-wrap):not(
+  nav *, summary *, [aria-hidden="true"] *, .text-xs[class*="tracking-"],
+  .hqr-kicker, .yunyi-kicker, .bajinggong-eyebrow, .bajinggong-style
+),
+#zhaowu-main-content [data-novel-vol1-page] > p.max-w-2xl,
+#zhaowu-main-content [data-novel-vol1-chapter] > :is(div.whitespace-pre-wrap, p.text-ink-soft),
+#zhaowu-main-content [data-novel-vol1-chapter] > div.whitespace-pre-wrap > p {
+  font-size: max(var(--reading-text-size), 1.125rem) !important;
+  line-height: 1.8 !important;
+  overflow-wrap: anywhere;
+}
+
+#zhaowu-main-content :is([data-reading-prose], [data-plain-item], [data-novel-vol1-page])
+  :is(p, li, dd, blockquote, .whitespace-pre-wrap):is(.text-ink-soft, .text-ink-mute):not(.text-xs[class*="tracking-"]) {
+  color: var(--zws-ink, var(--color-ink));
+}
+
+[data-reading-prose] p + p:not(.text-xs[class*="tracking-"]),
+[data-novel-vol1-chapter] > div.whitespace-pre-wrap > p + p {
+  margin-block-start: 0.85em;
+}
+
+img[data-reading-zoom] {
+  cursor: zoom-in;
+}
+
+img[data-reading-zoom]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.reading-image-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: white;
+  background: #141210;
+  touch-action: pinch-zoom;
+  cursor: zoom-out;
+}
+
+.reading-image-lightbox[open] {
+  display: grid;
+  place-items: center;
+  padding: max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.reading-image-lightbox::backdrop {
+  background: #141210;
+}
+
+.reading-image-lightbox img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.reading-image-lightbox button {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  background: #292623;
+  color: white;
+  font: 26px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.reading-image-lightbox button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}

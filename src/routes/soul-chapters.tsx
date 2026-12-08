@@ -146,7 +146,7 @@ function SoulChaptersPage() {
 
       {/* Selected chapter detail */}
       {selected && (
-        <article className="seal-border rounded-2xl bg-cream/95 p-5 sm:p-8 sc-detail">
+        <article className="seal-border rounded-2xl bg-cream/95 p-5 sm:p-8 sc-detail" data-reading-prose>
           <div className="sc-detail-header">
             <span className="sc-detail-number">{String(selected.number).padStart(2, "0")}</span>
             <div>

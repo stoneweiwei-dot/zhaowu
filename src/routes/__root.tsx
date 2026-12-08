@@ -2,6 +2,7 @@ import { pageHead } from "@/lib/route-meta";
 import { createRootRoute, Link, Outlet, type ErrorComponentProps } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { ReadingImageLightbox } from "@/components/reading-image-lightbox";
 import { SiteShell } from "@/components/site-shell";
 import { OwnerBackgroundMusicManager } from "@/components/owner-background-music-manager";
 import { displayText, useDisplayLanguage } from "@/lib/display-language";
@@ -54,6 +55,7 @@ export const Route = createRootRoute({
         <SiteShell>
           <Outlet />
         </SiteShell>
+        <ReadingImageLightbox />
         <OwnerBackgroundMusicManager />
       </AuthProvider>
     </>

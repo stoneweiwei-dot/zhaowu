@@ -90,7 +90,7 @@ const ANALYSIS: { title: Copy; paragraphs: Copy[] }[] = [
 function LampsParable() {
   const { locale } = useI18n();
   return (
-    <main className="mx-auto max-w-3xl pb-20">
+    <main data-reading-prose className="mx-auto max-w-3xl pb-20">
       <header className="mx-auto px-5 pb-9 pt-12 sm:pt-16">
         <p className="text-xs tracking-[0.22em] text-cinnabar">ZHAOWU · {t(locale, ["STONE 原創", "STONE 原创", "STONE ORIGINAL"])} · {t(locale, ["玄學寓言", "玄学寓言", "PHILOSOPHICAL PARABLE"])}</p>
         <h1 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-5xl">{t(locale, ["九重天外，無人掌燈", "九重天外，无人掌灯", "Beyond Nine Heavens, No Keeper of the Lamp"])}</h1>
