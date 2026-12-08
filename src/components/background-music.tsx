@@ -275,7 +275,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
 
     const unlock = (event: Event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("[data-background-music-control]")) return;
+      if (target?.closest("[data-background-music-control], [data-background-music-player]")) return;
       if (unlockStartedRef.current) return;
       const audio = audioRef.current;
       if (!audio) return;
@@ -540,25 +540,25 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       ? `${shuffleEnabled ? "随机" : "顺序"} · ${loopEnabled ? "循环已开" : "播完停止"}`
       : `${shuffleEnabled ? "隨機" : "順序"} · ${loopEnabled ? "循環已開" : "播完停止"}`;
 
+  const volumePercent = Math.round((muted ? 0 : level) * 100);
   const volumeControl = (
-    <div className="zhaowu-music-volume" data-music-volume data-background-music-control>
-      <button type="button" data-background-music-control aria-pressed={muted} onClick={toggleMute}>
-        {muted ? copy.unmute : copy.mute}
+    <div className="zhaowu-music-volume" data-music-volume>
+      <button type="button" aria-label={muted ? copy.unmute : copy.mute} title={muted ? copy.unmute : copy.mute} aria-pressed={muted} onClick={toggleMute}>
+        <MusicIcon name={muted ? "muted" : "volume"} />
       </button>
       <label>
-        <span>{copy.volume}</span>
+        <span className="zw-music-volume-label">{copy.volume} <span aria-hidden="true">{volumePercent}%</span></span>
         <input
           type="range"
           min={0}
           max={100}
           step={1}
-          value={Math.round((muted ? 0 : level) * 100)}
+          value={volumePercent}
           aria-label={copy.volume}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round((muted ? 0 : level) * 100)}
-          aria-valuetext={`${Math.round((muted ? 0 : level) * 100)}%`}
-          data-background-music-control
+          aria-valuenow={volumePercent}
+          aria-valuetext={`${volumePercent}%`}
           onChange={(event) => {
             const next = Number(event.target.value) / 100;
             setAudibleLevel(next, next === 0);
@@ -602,7 +602,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
         <button type="button" className={transportButton} aria-label={`${copy.previous}: ${musicTitle}`} title={copy.previous} onClick={() => void moveTrack(-1)}>
           <MusicIcon name="prev" />
         </button>
-        <button type="button" data-background-music-control className={transportButton} aria-label={`${playing ? copy.pause : copy.play}: ${musicTitle}`} title={playing ? copy.pause : copy.play} aria-pressed={playing} onClick={togglePlayback}>
+        <button type="button" data-background-music-control className={transportButton} data-music-playback aria-label={`${playing ? copy.pause : copy.play}: ${musicTitle}`} title={playing ? copy.pause : copy.play} aria-pressed={playing} onClick={togglePlayback}>
           <MusicIcon name={playing ? "pause" : "play"} />
         </button>
         <button type="button" className={transportButton} aria-label={`${copy.next}: ${musicTitle}`} title={copy.next} onClick={() => void moveTrack(1)}>
@@ -627,7 +627,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
             const title = musicDisplayName(track.name, locale);
             const selected = track.id === currentId;
             return <li key={track.id}>
-              <button type="button" data-background-music-control data-music-playlist-track={track.id}
+              <button type="button" data-music-playlist-track={track.id}
                 aria-current={selected ? "true" : undefined}
                 aria-label={`${title.primary}${title.secondary ? ` · ${title.secondary}` : ""}`}
                 onClick={() => { if (!previewOwnsAudioRef.current) selectTrack(track, true); }}

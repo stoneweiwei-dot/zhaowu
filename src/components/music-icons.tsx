@@ -3,7 +3,7 @@
  * squares, which looked like stuck-on patches and clashed with the paper/ink theme. One inline-SVG set
  * (line style, currentColor) replaces them everywhere the player appears.
  */
-type IconName = "prev" | "next" | "play" | "pause" | "loop" | "shuffle";
+type IconName = "prev" | "next" | "play" | "pause" | "loop" | "shuffle" | "volume" | "muted" | "close";
 
 export function MusicIcon({ name, size = 18 }: { name: IconName; size?: number }) {
   const common = {
@@ -21,6 +21,16 @@ export function MusicIcon({ name, size = 18 }: { name: IconName; size?: number }
     "data-music-icon": name,
   };
   switch (name) {
+    case "close":
+      return <svg {...common}><path d="m6 6 12 12M18 6 6 18" /></svg>;
+    case "volume":
+    case "muted":
+      return (
+        <svg {...common}>
+          <path d="M3.5 9h4l5-4v14l-5-4h-4z" />
+          {name === "muted" ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11" />}
+        </svg>
+      );
     case "prev":
       return (<svg {...common}><path d="M6.5 5.5v13" /><path d="M18 6.2v11.6L9.4 12 18 6.2Z" fill="currentColor" fillOpacity=".14" /></svg>);
     case "next":

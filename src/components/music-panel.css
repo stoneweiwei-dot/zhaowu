@@ -1,0 +1,214 @@
+.zw-music-panel {
+  --music-paper: #f7f3ea;
+  --music-ink: #243a43;
+  --music-soft: #555d54;
+  --music-jade: #315e50;
+  --music-cinnabar: #934438;
+  --music-line: #d6c7aa;
+  width: min(356px, calc(100dvw - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right))));
+  max-height: min(540px, calc(100dvh - 124px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 16px;
+  border: 1px solid var(--music-line);
+  border-radius: 12px;
+  background: var(--music-paper);
+  color: var(--music-ink);
+  box-shadow: 0 8px 24px rgb(54 43 28 / 12%);
+  pointer-events: auto;
+}
+
+.zhaowu-login-shell .zw-music-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+}
+
+.zw-music-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--music-line);
+}
+
+.zw-music-panel-heading h2 {
+  margin: 0;
+  color: var(--music-ink);
+  font-family: var(--font-display, "Songti TC", Georgia, serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music {
+  margin: 12px 0 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music-title {
+  color: var(--music-soft) !important;
+  font-size: 12px !important;
+}
+
+.zw-music-panel .zhaowu-dragon-music-title strong {
+  display: none;
+}
+
+.zw-music-panel .zhaowu-dragon-music-dot.is-playing {
+  background: var(--music-cinnabar);
+}
+
+html body .zw-music-panel [data-music-track-title] {
+  color: var(--music-ink) !important;
+  font: 600 17px/1.4 var(--font-display, "Songti TC", Georgia, serif) !important;
+  overflow-wrap: anywhere;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music-controls[data-background-music-control] {
+  display: grid !important;
+  grid-template-columns: repeat(5, 44px);
+  justify-content: space-between !important;
+  gap: 4px !important;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music-controls button,
+html body .zw-music-panel .zhaowu-music-volume > button,
+html body .zw-music-panel-heading > button {
+  display: grid;
+  place-items: center;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border: 1px solid var(--music-line) !important;
+  background: #fbf8f0 !important;
+  color: var(--music-jade) !important;
+  box-shadow: none !important;
+  opacity: 1;
+  cursor: pointer;
+}
+
+html body .zw-music-panel-heading > button {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--music-soft) !important;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music-controls [data-music-playback] {
+  background: var(--music-jade) !important;
+  border-color: var(--music-jade) !important;
+  color: #fffdf5 !important;
+}
+
+html body .zw-music-panel .zhaowu-dragon-music-controls [data-active="true"],
+html body .zw-music-panel .zhaowu-music-volume > [aria-pressed="true"] {
+  background: #e1ebe2 !important;
+  border-color: #779487 !important;
+}
+
+.zw-music-panel :is(button, input):focus-visible {
+  outline: 2px solid var(--music-jade);
+  outline-offset: 2px;
+}
+
+html body .zw-music-panel .zhaowu-music-volume {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+  width: 100%;
+  margin: 4px 0 0;
+  border: 0;
+  border-top: 1px solid var(--music-line);
+  border-radius: 0;
+  padding: 10px 0 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.zw-music-panel .zw-music-volume-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--music-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+html body .zw-music-panel .zhaowu-music-volume input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--music-jade);
+}
+
+.zw-music-panel [data-music-mode-status],
+.zw-music-panel [data-public-music-playlist] p {
+  color: var(--music-soft);
+}
+
+.zw-music-panel [data-music-mode-status] {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+.zw-music-panel [data-public-music-playlist] {
+  margin-top: 2px;
+  border-color: var(--music-line);
+}
+
+.zw-music-panel [data-public-music-playlist] h3,
+.zw-music-panel [data-music-playlist-track] > span:nth-child(2) > span {
+  color: var(--music-ink);
+}
+
+html body .zw-music-panel [data-music-playlist-track] {
+  min-height: 44px !important;
+  height: auto !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .zw-music-panel [data-music-playlist-track][aria-current="true"] {
+  border-color: #bacabe !important;
+  background: #e8eee4 !important;
+}
+
+.zw-music-panel [data-music-playlist-track] > :is(:first-child, :last-child) {
+  color: var(--music-jade);
+}
+
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button[aria-controls="site-music-panel"] {
+  border-radius: 10px !important;
+  background: #f7f3ea !important;
+}
+
+html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button[aria-controls="site-music-panel"][aria-expanded="true"] {
+  border-color: #779487 !important;
+  background: #e1ebe2 !important;
+}
+
+@media (hover: hover) {
+  html body .zw-music-panel button:not([data-music-playback]):hover {
+    background: #e8eee4 !important;
+  }
+
+  html body .zw-music-panel [data-music-playback]:hover {
+    background: #254d41 !important;
+  }
+}
+
+/* Keep the music controls square-edged within the homepage's pill-shaped dock. */
+html body #root .zhaowu-site-utility-dock #site-music-panel.zw-music-panel[data-utility-panel="music"] button {
+  border-radius: 8px !important;
+}
+
+html body .zw-music-panel [data-public-music-playlist] > ol {
+  max-height: none;
+  overflow: visible;
+}
