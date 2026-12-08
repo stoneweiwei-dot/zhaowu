@@ -204,7 +204,7 @@ html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-u
 }
 
 /* Keep the music controls square-edged within the homepage's pill-shaped dock. */
-html body #root #site-music-panel.zw-music-panel[data-utility-panel="music"] button {
+html body #root .zhaowu-site-utility-dock #site-music-panel.zw-music-panel[data-utility-panel="music"] button {
   border-radius: 8px !important;
 }
 
