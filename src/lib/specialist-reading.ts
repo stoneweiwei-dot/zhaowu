@@ -1,4 +1,6 @@
 import { toLunar, yearMonthPillars } from "@/lib/bazi/calendar";
+import { timezoneOffsetHours } from "@/lib/bazi/cities";
+import { toTrueSolar } from "@/lib/bazi/solar-time";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
 import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
@@ -505,8 +507,24 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now:
     };
   }
 
+  const civilDate = { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute };
+  // The Ziwei normalizer expects an already corrected wall time. Use the same
+  // birth-place offset and true-solar calculation as the shared Bazi chart.
+  const civilUtc = Date.UTC(birth.year, birth.month - 1, birth.day, birth.hour, birth.minute);
+  let offset = timezoneOffsetHours(birth.city.timezone, new Date(civilUtc));
+  offset = timezoneOffsetHours(birth.city.timezone, new Date(civilUtc - offset * 3_600_000));
+  const ziweiTime = birth.useTrueSolar && !birth.city.standardTimeFallback
+    ? toTrueSolar({ ...civilDate, longitude: birth.city.longitude, tzOffsetHours: offset })
+    : civilDate;
+  if (ziweiTime.year < 1900 || ziweiTime.year > 2100) {
+    return {
+      title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
+      lead: locale === "en" ? "The corrected birth date is outside the supported Zi Wei calendar range." : locale === "zh-Hans" ? "校正后的出生日期超出紫微历法支持范围。" : "校正後的出生日期超出紫微曆法支援範圍。",
+      sections: [],
+    };
+  }
   const normalized = normalizeZiweiCalendarBirth({
-    civilDate: { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute },
+    civilDate: ziweiTime,
     timeConfidence: "certain",
     profile: {
       id: ZHAOWU_ZIWEI_CALCULATION_PROFILE.id,
@@ -556,6 +574,9 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now:
     title: summary.title,
     chart: { kind: "ziwei", data: chart },
     lead: summary.paragraphs[0] ?? "",
+    warning: birth.useTrueSolar && !birth.city.standardTimeFallback
+      ? (locale === "en" ? "Zi Wei uses approximate true solar time adjusted for birthplace longitude and time zone." : locale === "zh-Hans" ? "紫微排盘使用按出生地经度和时区校正的近似真太阳时。" : "紫微排盤使用按出生地經度和時區校正的近似真太陽時。")
+      : (locale === "en" ? "Zi Wei uses the entered clock time; true solar time was not applied." : locale === "zh-Hans" ? "紫微排盘使用输入的钟表时间，未校正真太阳时。" : "紫微排盤使用輸入的鐘錶時間，未校正真太陽時。"),
     sections: summary.paragraphs.slice(1).map((body, index) => ({ title: `${index + 1}`, body })),
   };
 }

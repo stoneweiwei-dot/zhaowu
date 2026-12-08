@@ -4,6 +4,42 @@ import { selectZiweiDecadalIndex, ziweiNominalAge, ziweiCurrentLunarYear, buildZ
 
 const periods = [{ ageStart: 4, ageEnd: 13 }, { ageStart: 14, ageEnd: 23 }, { ageStart: 24, ageEnd: 33 }];
 
+test('Ziwei applies enabled birthplace true solar time across hour and lunar-year boundaries', () => {
+  const city = { name: 'Synthetic', country: 'AU', display: 'Synthetic', latitude: -34, longitude: 120, timezone: 'Australia/Sydney' };
+  const base = { city, timeUnknown: false, gender: 'male', relation: 'unset', ziPolicy: 'midnight' };
+  for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+    const birth = { ...base, year: 1990, month: 6, day: 15, hour: 11, minute: 5 };
+    assert.equal(buildZiweiReading({ ...birth, useTrueSolar: false }, locale).chart.data.input.timeBranch, '午');
+    const corrected = buildZiweiReading({ ...birth, useTrueSolar: true }, locale);
+    assert.equal(corrected.chart.data.input.timeBranch, '巳');
+    assert.ok(corrected.warning);
+    const newYear = { ...base, year: 2025, month: 1, day: 29, hour: 0, minute: 10 };
+    assert.equal(buildZiweiReading({ ...newYear, useTrueSolar: false }, locale).chart.data.input.yearBranch, '巳');
+    const previousDay = buildZiweiReading({ ...newYear, useTrueSolar: true }, locale).chart.data.input;
+    assert.equal(previousDay.yearBranch, '辰');
+    assert.equal(previousDay.timeBranch, '戌');
+  }
+});
+
+test('unconfirmed birthplace never applies a fabricated true solar correction', () => {
+  const birth = { year: 1990, month: 6, day: 15, hour: 11, minute: 5, timeUnknown: false, gender: 'male', relation: 'unset', ziPolicy: 'midnight', useTrueSolar: true, city: { name: 'Fallback', country: '', display: 'Fallback', latitude: 0, longitude: 120, timezone: 'Australia/Sydney', standardTimeFallback: true } };
+  for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+    const result = buildZiweiReading(birth, locale);
+    assert.equal(result.chart.data.input.timeBranch, '午');
+    assert.ok(result.warning);
+  }
+});
+
+test('correction outside the supported calendar withholds the chart rather than throwing', () => {
+  const birth = { year: 1900, month: 1, day: 1, hour: 0, minute: 10, timeUnknown: false, gender: 'male', relation: 'unset', ziPolicy: 'midnight', useTrueSolar: true, city: { name: 'Synthetic', country: 'AU', display: 'Synthetic', latitude: -34, longitude: 120, timezone: 'Australia/Sydney' } };
+  for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+    const result = buildZiweiReading(birth, locale);
+    assert.equal(result.chart, undefined);
+    assert.deepEqual(result.sections, []);
+    assert.ok(result.lead);
+  }
+});
+
 test('nominal age increments at lunar new year, not Gregorian new year', () => {
   assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 28 }), 35);
   assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 29 }), 36);
