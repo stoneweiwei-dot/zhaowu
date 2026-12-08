@@ -1,5 +1,5 @@
 import type { Locale } from '@/lib/i18n';
-import type { ZiweiCoreChart } from './core';
+import { mod12, palaceIndexOf, type ZiweiCoreChart } from './core';
 import type { ZiweiTruthExtension } from './horoscope';
 
 export type ZiweiPlainEvidence = {
@@ -38,6 +38,21 @@ const STAR_EN: Record<string, string> = {
 };
 const STAR_HANS: Record<string, string> = { 天機:'天机', 太陽:'太阳', 廉貞:'廉贞', 太陰:'太阴', 貪狼:'贪狼', 巨門:'巨门', 天梁:'天梁', 七殺:'七杀', 破軍:'破军' };
 const BRANCH_EN: Record<string, string> = { 子:'Zi', 丑:'Chou', 寅:'Yin', 卯:'Mao', 辰:'Chen', 巳:'Si', 午:'Wu', 未:'Wei', 申:'Shen', 酉:'You', 戌:'Xu', 亥:'Hai' };
+const DOMAINS: Record<string, Record<Locale, string>> = {
+  命: { 'zh-Hant':'自我定位與行事方式', 'zh-Hans':'自我定位与行事方式', en:'self-direction and ways of acting' },
+  官祿: { 'zh-Hant':'工作角色與專業責任', 'zh-Hans':'工作角色与专业责任', en:'work roles and professional responsibilities' },
+  財帛: { 'zh-Hant':'資源配置與價值交換', 'zh-Hans':'资源配置与价值交换', en:'resources and exchange of value' },
+  夫妻: { 'zh-Hant':'親密關係與合作中的權責', 'zh-Hans':'亲密关系与合作中的权责', en:'responsibilities within close relationships and partnerships' },
+  福德: { 'zh-Hant':'內在節奏與恢復方式', 'zh-Hans':'内在节奏与恢复方式', en:'inner priorities and recovery' },
+};
+const OPERATIONS: Record<string, Record<Locale, string>> = {
+  祿: { 'zh-Hant':'資源或需求如何進入', 'zh-Hans':'资源或需求如何进入', en:'how resources or needs enter the situation' },
+  權: { 'zh-Hant':'哪些責任或行動被推動', 'zh-Hans':'哪些责任或行动被推动', en:'which responsibilities or actions are being driven' },
+  科: { 'zh-Hant':'哪些事需要表達、規範或被看見', 'zh-Hans':'哪些事需要表达、规范或被看见', en:'what calls for expression, standards or recognition' },
+  忌: { 'zh-Hant':'哪些環節需要反覆處理或付出成本', 'zh-Hans':'哪些环节需要反复处理或付出成本', en:'where repetition, adjustment or costs may need attention' },
+};
+const MUTAGEN_EN: Record<string, string> = { 祿:'Lu', 權:'Quan', 科:'Ke', 忌:'Ji' };
+const MUTAGEN_HANS: Record<string, string> = { 祿:'禄', 權:'权', 科:'科', 忌:'忌' };
 
 /** Report chart facts separately from interpretations which require a full evidence chain. */
 export function buildZiweiPlainSummary({ chart, extension, locale, activeDecadalIndex, targetYear }: SummaryInput): ZiweiPlainSummary {
@@ -47,13 +62,28 @@ export function buildZiweiPlainSummary({ chart, extension, locale, activeDecadal
     const stars = palace ? Object.entries(chart.majorStars).filter(([, branch]) => branch === palace.branch).map(([star]) => star) : [];
     evidence.push({ source, signal: `${name}:${stars.join('+') || 'no-major-star'}` });
     if (!palace) return locale === 'en' ? `${en}: palace position unavailable.` : locale === 'zh-Hans' ? `${hans}：宫位资料不足。` : `${hant}：宮位資料不足。`;
+    const transforms = extension.natalMutagens.filter((event) => event.branch === palace.branch);
+    const relatedIndexes = [4, 6, 8].map((offset) => mod12(palaceIndexOf(palace.branch) + offset));
+    const related = chart.palaces.filter((entry) => relatedIndexes.includes(palaceIndexOf(entry.branch)));
+    const relatedStars = related.flatMap((entry) => Object.entries(chart.majorStars).filter(([, branch]) => branch === entry.branch).map(([star]) => star));
+    evidence.push({ source, signal: `${name}:related-major-stars:${relatedStars.join('+') || 'none'};natal-transformations:${transforms.map((event) => `${event.targetStar}化${event.transformation}`).join('+') || 'none'}` });
     if (locale === 'en') {
       const names = stars.map((star) => STAR_EN[star] ?? 'unidentified star').join(', ');
-      return `${en}: ${BRANCH_EN[palace.branch] ?? 'unknown branch'}; ${stars.length ? `major stars ${names}` : 'no major star in this palace'}.`;
+      const relatedNames = relatedStars.map((star) => STAR_EN[star] ?? 'unidentified star').join(', ');
+      const links = transforms.map((event) => `${STAR_EN[event.targetStar] ?? 'unidentified star'} ${MUTAGEN_EN[event.transformation] ?? ''}: ${OPERATIONS[event.transformation]?.en ?? 'operation unavailable'}`).join('; ');
+      return `${en}: ${BRANCH_EN[palace.branch] ?? 'unknown branch'}; ${stars.length ? `major stars ${names}` : 'no major star in this palace'}. The related palaces contain ${relatedNames || 'no listed major stars'}. In this interpretation profile, this area concerns ${DOMAINS[name].en}.${links ? ` Natal transformation observation: ${links}.` : ' No natal transformation is placed directly here.'} These are questions for reflection, not verified personal traits or guaranteed events.`;
     }
     const label = locale === 'zh-Hans' ? hans : hant;
     const names = stars.map((star) => locale === 'zh-Hans' ? STAR_HANS[star] ?? star : star).join('、');
-    return locale === 'zh-Hans' ? `${label}在${palace.branch}，${stars.length ? `主星为${names}` : '本宫没有主星'}。` : `${label}在${palace.branch}，${stars.length ? `主星為${names}` : '本宮沒有主星'}。`;
+    const relatedNames = relatedStars.map((star) => locale === 'zh-Hans' ? STAR_HANS[star] ?? star : star).join('、');
+    const links = transforms.map((event) => {
+      const star = locale === 'zh-Hans' ? STAR_HANS[event.targetStar] ?? event.targetStar : event.targetStar;
+      const transformation = locale === 'zh-Hans' ? MUTAGEN_HANS[event.transformation] ?? event.transformation : event.transformation;
+      return `${star}化${transformation}：${OPERATIONS[event.transformation]?.[locale] ?? ''}`;
+    }).join('；');
+    return locale === 'zh-Hans'
+      ? `${label}在${palace.branch}，${stars.length ? `主星为${names}` : '本宫没有主星'}；三方四正有关主星为${relatedNames || '未列出'}。依本解释口径，此宫观察${DOMAINS[name][locale]}。${links ? `本命四化观察：${links}。` : '本宫没有直接落入本命四化。'}这些是可供核对的问题，不是对个人性格或事件的断言。`
+      : `${label}在${palace.branch}，${stars.length ? `主星為${names}` : '本宮沒有主星'}；三方四正有關主星為${relatedNames || '未列出'}。依本解釋口徑，此宮觀察${DOMAINS[name][locale]}。${links ? `本命四化觀察：${links}。` : '本宮沒有直接落入本命四化。'}這些是可供核對的問題，不是對個人性格或事件的斷言。`;
   });
 
   const decadal = activeDecadalIndex == null ? null : extension.decadals[activeDecadalIndex] ?? null;
@@ -71,9 +101,9 @@ export function buildZiweiPlainSummary({ chart, extension, locale, activeDecadal
     title: locale === 'en' ? 'Zi Wei chart observations' : locale === 'zh-Hans' ? '紫微盘面观察' : '紫微盤面觀察',
     paragraphs: [...observations, `${decadeText} ${yearText}`],
     closing: locale === 'en'
-      ? 'These are chart observations, not verified personality traits or predictions. A personal interpretation needs the full palace, transformations, supporting stars and timing evidence; it is not yet provided here.'
-      : locale === 'zh-Hans' ? '以上是盘面观察，不是已证实的性格或事件预测。个人解读需要结合宫位、四化、辅星与岁运等完整证据，目前暂未给出。'
-        : '以上是盤面觀察，不是已證實的性格或事件預測。個人解讀需要結合宮位、四化、輔星與歲運等完整證據，目前暫未給出。',
+      ? 'These are chart observations, not verified personality traits or predictions. A complete personal interpretation also needs supporting stars, timing and real-world evidence; it is not yet provided here.'
+      : locale === 'zh-Hans' ? '以上是盘面观察，不是已证实的性格或事件预测。完整个人解读还需结合辅星、岁运和现实证据，目前暂未给出。'
+        : '以上是盤面觀察，不是已證實的性格或事件預測。完整個人解讀還需結合輔星、歲運和現實證據，目前暫未給出。',
     internalEvidence: evidence,
   };
 }

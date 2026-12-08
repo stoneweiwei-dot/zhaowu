@@ -23,6 +23,21 @@ test('three-language summary reports actual palace evidence and does not assert 
   }
 });
 
+test('natal transformation and related-palace claims trace back to calculated placements', () => {
+  const mapping = [['命','natal'], ['官祿','work'], ['財帛','money'], ['夫妻','relationship'], ['福德','inner']];
+  for (const [name, source] of mapping) {
+    const palace = chart.palaces.find((item) => item.name === name);
+    const transforms = extension.natalMutagens.filter((event) => event.branch === palace.branch);
+    for (const locale of ['zh-Hant','zh-Hans','en']) {
+      const report = buildZiweiPlainSummary({ chart, extension, locale, activeDecadalIndex:2, targetYear:2026 });
+      const trace = report.internalEvidence.find((entry) => entry.source === source && entry.signal.includes('natal-transformations:'));
+      assert.ok(trace);
+      for (const event of transforms) assert.ok(trace.signal.includes(`${event.targetStar}化${event.transformation}`));
+      if (transforms.length === 0) assert.ok(trace.signal.endsWith('natal-transformations:none'));
+    }
+  }
+});
+
 test('specialist page receives the limitation instead of discarding it', () => {
   const birth = { year:1990, month:6, day:15, hour:10, minute:0, timeUnknown:false, gender:'male', relation:'unset', ziPolicy:'midnight', useTrueSolar:false, city:{name:'Sydney', country:'AU', display:'Sydney', latitude:-33.87, longitude:151.21, timezone:'Australia/Sydney'} };
   for (const locale of ['zh-Hant','zh-Hans','en']) {
