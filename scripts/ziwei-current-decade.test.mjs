@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { selectZiweiDecadalIndex, buildZiweiReading } from '../src/lib/specialist-reading.ts';
+import { selectZiweiDecadalIndex, ziweiNominalAge, buildZiweiReading } from '../src/lib/specialist-reading.ts';
 
 const periods = [{ ageStart: 4, ageEnd: 13 }, { ageStart: 14, ageEnd: 23 }, { ageStart: 24, ageEnd: 33 }];
+
+test('nominal age increments at lunar new year, not Gregorian new year', () => {
+  assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 28 }), 35);
+  assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 29 }), 36);
+  assert.equal(ziweiNominalAge(1990, { year: 2101, month: 1, day: 1 }), null);
+});
 
 test('selects age-boundary decade, withholding ages outside the chart', () => {
   for (const [age, expected] of [[null, null], [3, null], [4, 0], [13, 0], [14, 1], [23, 1], [24, 2], [34, null]]) {
@@ -16,6 +22,15 @@ test('unknown direction does not manufacture a current decade in three languages
     const result = buildZiweiReading(birth, locale);
     assert.match(result.sections.map((section) => section.body).join(' '), pattern);
   }
+});
+
+test('unknown direction does not generate either decadal sequence or activation', async () => {
+  const { buildZiweiCoreChart } = await import('../src/lib/ziwei/core.ts');
+  const { buildZiweiTruthExtension } = await import('../src/lib/ziwei/horoscope.ts');
+  const chart = buildZiweiCoreChart({ yearStem: '甲', yearBranch: '子', lunarMonth: 1, lunarDay: 1, timeBranch: '子' }, { mutagenProfile: 'south_iztro_v1' });
+  const extension = buildZiweiTruthExtension({ chart, directionBasis: null, activeDecadalIndex: 0 });
+  assert.deepEqual(extension.decadals, []);
+  assert.equal(extension.activationEvents.some(event => event.scope === 'decadal'), false);
 });
 
 test('known-direction report uses the age-selected decade instead of the first', async () => {

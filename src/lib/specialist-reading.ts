@@ -23,6 +23,11 @@ import {
 
 export type SpecialistId = "indian" | "western" | "ziwei" | "qizheng" | "past" | "dharma";
 
+export function ziweiNominalAge(birthLunarYear: number, civil: { year: number; month: number; day: number }): number | null {
+  const currentLunar = toLunar(civil.year, civil.month, civil.day);
+  return currentLunar ? currentLunar.year - birthLunarYear + 1 : null;
+}
+
 export function selectZiweiDecadalIndex(periods: ReadonlyArray<{ ageStart: number; ageEnd: number }>, nominalAge: number | null): number | null {
   if (nominalAge == null || !Number.isInteger(nominalAge) || nominalAge < 1) return null;
   const index = periods.findIndex((period) => nominalAge >= period.ageStart && nominalAge <= period.ageEnd);
@@ -522,14 +527,13 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     timeZone: birth.city.timezone, year: "numeric", month: "2-digit", day: "2-digit",
   }).formatToParts(new Date());
   const today = Object.fromEntries(todayParts.map((part) => [part.type, Number(part.value)]));
-  const currentLunar = toLunar(today.year, today.month, today.day);
-  const nominalAge = currentLunar ? currentLunar.year - normalized.effectiveLunarDate.year + 1 : null;
+  const nominalAge = ziweiNominalAge(normalized.effectiveLunarDate.year, { year: today.year, month: today.month, day: today.day });
   const direction = birth.gender === "unspecified" ? null : birth.gender;
   const decades = direction ? buildDecadals(chart, direction) : [];
   const selectedDecadalIndex = selectZiweiDecadalIndex(decades, nominalAge);
   const extension = buildZiweiTruthExtension({
     chart,
-    directionBasis: direction ?? "male", // no decadal output is selected when direction is unknown
+    directionBasis: direction,
     targetYear: { year: new Date().getUTCFullYear(), stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
     activeDecadalIndex: selectedDecadalIndex,
   });
