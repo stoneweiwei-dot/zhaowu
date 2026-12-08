@@ -52,7 +52,7 @@ function SystemMapPage() {
   ]);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12" data-system-capability-map="r142">
+    <main data-reading-prose className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12" data-system-capability-map="r142">
       <header className="seal-border rounded-3xl bg-paper p-6 sm:p-10">
         <a href="/knowledge" className="inline-flex min-h-6 items-center py-0.5 text-sm text-cinnabar hover:underline">← {text(locale, ["返回觀世錄／知識庫", "返回观世录／知识库", "Back to Knowledge"])}</a>
         <p className="mt-6 text-xs tracking-[0.24em] text-cinnabar">{text(locale, ["系統現況", "系统现况", "WHERE THINGS STAND"])}</p>

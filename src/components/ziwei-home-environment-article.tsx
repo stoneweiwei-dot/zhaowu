@@ -87,7 +87,7 @@ export function ZiweiHomeEnvironmentArticle() {
   const { locale } = useI18n();
 
   return (
-    <section id="ziwei-home-environment" className="seal-border rounded-2xl bg-paper p-5 sm:p-8" aria-labelledby="ziwei-home-environment-title">
+    <section data-reading-prose id="ziwei-home-environment" className="seal-border rounded-2xl bg-paper p-5 sm:p-8" aria-labelledby="ziwei-home-environment-title">
       <p className="text-xs tracking-[0.22em] text-cinnabar">
         {tr(locale, "紫微斗數 · 田宅宮專題", "紫微斗数 · 田宅宫专题", "ZI WEI · HOME & SURROUNDINGS")}
       </p>

@@ -12,7 +12,7 @@ const COPY = {
 export function TeaPortraitCard({ tea, label, locale, featured = false }: { tea: TeaProfile; label: string; locale: Locale; featured?: boolean }) {
   const item = localizeTea(tea, locale);
   return (
-    <article className={`tea-result-card ${featured ? "is-featured" : ""}`}>
+    <article data-reading-prose className={`tea-result-card ${featured ? "is-featured" : ""}`}>
       <div className="tea-result-image-wrap">
         <TeaGalleryImage teaId={tea.id} fallback={item.image} alt={`${COPY[locale].imageAlt}・${item.name}`} className="tea-result-image" />
       </div>

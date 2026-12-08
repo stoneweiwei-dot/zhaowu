@@ -287,7 +287,7 @@ export function UnifiedBirthReport({ birth, locale, foundation, dayMaster, terms
   }, [birth, copy.basisDetail, copy.bodyCare, copy.bodyFallback, copy.bodyStage, copy.notesStage, copy.summaryStage, copy.visualStage, locale, sections]);
 
   return (
-    <section className="zhaowu-unified-birth-report" data-unified-birth-report aria-label={copy.title}>
+    <section data-reading-prose className="zhaowu-unified-birth-report" data-unified-birth-report aria-label={copy.title}>
       <header>
         <div className="zhaowu-report-mode-switch" role="group" aria-label={copy.title}>
           <button type="button" aria-pressed={mode === "formal"} onClick={() => setMode("formal")}>{copy.formalMode}</button>

@@ -178,13 +178,13 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
               conclusion: `${headline}。${reading.lead}`,
               action: reading.sections.at(-1)?.body || "",
             } : undefined}
-            quick={<div className="zhaowu-specialist-sections">
+            quick={<div data-reading-prose className="zhaowu-specialist-sections">
               {reading.lead ? <article className="zhaowu-specialist-overview"><h2>{copy.overview}</h2><p>{reading.lead}</p></article> : null}
               {reading.sections.slice(0, 2).map((section) => <ReadingSection key={`${section.title}-quick`} section={section} />)}
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate depth="quick" reportBirth={d60Birth} /></div> : null}
             </div>}
             personal={birth ? <PersonalPaidProfile birth={birth} locale={locale} /> : undefined}
-            full={<div className="zhaowu-specialist-sections">
+            full={<div data-reading-prose className="zhaowu-specialist-sections">
               {reading.lead ? <article className="zhaowu-specialist-overview"><h2>{copy.overview}</h2><p>{reading.lead}</p></article> : null}
               {reading.sections.map((section) => <ReadingSection key={`${section.title}-${section.body.slice(0, 24)}`} section={section} />)}
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate reportBirth={birth && !birth.timeUnknown && birth.city ? { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute, city: birth.city } : null} /></div> : null}

@@ -68,7 +68,7 @@ const SCENES: { id: string; image: string; original: string; title: Three; style
 
 function BajinggongPage() {
   const { locale } = useI18n();
-  return <main className="bajinggong" data-bajinggong>
+  return <main data-reading-prose className="bajinggong" data-bajinggong>
     <header className="bajinggong-hero">
       <p className="bajinggong-eyebrow">{t(["昭梧 · 原創仙境圖志", "昭梧 · 原创仙境图志", "ZHAOWU · ORIGINAL ART ATLAS"], locale)}</p>
       <h1>{t(["八景宮 · 九景圖志", "八景宫 · 九景图志", "Nine Visions of the Eight-Scenery Palace"], locale)}</h1>

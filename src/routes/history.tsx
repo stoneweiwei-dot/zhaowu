@@ -113,7 +113,7 @@ function HistoryPage() {
           {publicEntries.map((entry) => (
             <details key={entry.id} className="history-entry" onToggle={(event) => markOpened(entry.id, event.currentTarget.open)}>
               <summary><span className={`history-kind is-${entry.kind}`}>{kindLabel(entry.kind, locale)}</span><h2>{entry.title}</h2><p>{entry.inputSummary}</p><small>{copy.generated} · {new Date(entry.createdAt).toLocaleString(locale === "en" ? "en-AU" : locale === "zh-Hans" ? "zh-CN" : "zh-TW")}</small><b className="history-toggle"><span className="is-open">{copy.open}</span><span className="is-close">{copy.close}</span><i aria-hidden>＋</i></b></summary>
-              <div className="history-entry-report">
+              <div data-reading-prose className="history-entry-report">
                 {entry.sections.map((section, index) => <article key={`${entry.id}-${index}`}><i aria-hidden>{String(index + 1).padStart(2, "0")}</i><div><h3>{section.title}</h3><p>{section.body}</p></div></article>)}
                 {entry.closing ? <blockquote>{entry.closing}</blockquote> : null}
                 <div className="history-entry-actions"><a href={entry.sourcePath}>{copy.again}</a><button type="button" onClick={() => removeEntry(entry.id)}>{copy.remove}</button></div>

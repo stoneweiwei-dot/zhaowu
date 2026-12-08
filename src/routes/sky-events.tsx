@@ -205,7 +205,7 @@ function SkyEventsPage() {
         <SkyObservationBrief {...skyObservation} />
       </section>
 
-      <article className="sky-event-article">
+      <article data-reading-prose className="sky-event-article">
         <section className="sky-event-impact" id="sky-featured" aria-labelledby="sky-impact-heading">
           <span className="sky-layer-tag">INTERPRETIVE · {ui.symbolic}</span>
           <h2 id="sky-impact-heading">{guide.impactTitle}</h2>

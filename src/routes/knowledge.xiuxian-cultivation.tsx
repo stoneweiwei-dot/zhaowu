@@ -216,7 +216,7 @@ function XiuxianCultivationArticle() {
   const t = CONTENT[key];
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 pb-16" data-xiuxian-cultivation-page>
+    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16" data-xiuxian-cultivation-page>
       <article className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
         <p className="text-xs tracking-[0.26em] text-cinnabar">{t.eyebrow}</p>
         <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">{t.h1}</h1>

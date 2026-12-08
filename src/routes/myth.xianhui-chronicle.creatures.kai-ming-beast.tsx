@@ -10,7 +10,7 @@ export const Route = createFileRoute("/myth/xianhui-chronicle/creatures/kai-ming
 function KaimingPage() {
   const { locale } = useI18n();
   const text = content.locales[locale];
-  return <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 text-ink">
+  return <main data-reading-prose className="mx-auto max-w-3xl px-5 pb-20 pt-10 text-ink">
     <article className="rounded-2xl bg-paper p-6 sm:p-10">
       <header><p className="text-sm tracking-widest text-ink-soft">ZHAOWU · BESTIARY</p><h1 className="mt-4 font-display text-3xl leading-tight">{text.title}</h1><p className="mt-6 text-lg leading-8">{text.lead}</p></header>
       <figure className="kaiming-figure">

@@ -25,7 +25,7 @@ function KnowledgePage() {
   if (!isKnowledgeIndex) return <Outlet />;
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 pb-16">
+    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16">
       <section className="seal-border rounded-2xl bg-cream p-5 sm:p-8">
         <p className="text-xs tracking-[0.26em] text-cinnabar">{tr(locale,"昭梧 · 知識庫","昭梧 · 知识库","ZHAOWU · KNOWLEDGE")}</p>
         <h1 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">{tr(locale,"文章與命理小知識，分開看。","文章与命理小知识，分开看。","Articles and teaching notes, clearly separated.")}</h1>
