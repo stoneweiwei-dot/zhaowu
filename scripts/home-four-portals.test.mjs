@@ -10,7 +10,7 @@ test("homepage renders the inline birth form and the serial portal", async () =>
 
   const painted = await source("src/components/painted-home.tsx");
   assert.match(painted, /id="wl-portals"/);
-  assert.ok(painted.includes("['/serial/vol1', t('連載小說・卷一'"));
+  assert.ok(painted.includes("['/serial/vol1', t('九天破妄記'"));
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm \/>/);
   const form = await source("src/components/analysis-form.tsx");

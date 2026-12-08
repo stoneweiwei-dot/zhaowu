@@ -25,7 +25,11 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     await expect(portals.nth(4)).toHaveAttribute('href', '/serial/vol1');
     await expect(page.locator('.zw-study, .zw-daily-entries')).toHaveCount(0);
     const boxes = await portals.evaluateAll(links => links.map(link => link.getBoundingClientRect().toJSON()));
-    for (const box of boxes) expect(box.width).toBeCloseTo(box.height, 0);
+    for (const box of boxes) {
+      expect(box.width).toBeCloseTo(box.height, 0);
+      expect(box.width).toBeCloseTo(boxes[0].width, 0);
+      expect(box.height).toBeCloseTo(boxes[0].height, 0);
+    }
     if (width >= 760) {
       expect(new Set(boxes.map(box => box.y)).size).toBe(1);
     } else {
@@ -44,9 +48,9 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
   for (const [language, skyTitle, studyTitle, serialTitle] of [
-    ['繁體中文', '今日星象', '梧下文房', '連載小說・卷一'],
-    ['简体中文', '今日星象', '梧下文房', '连载小说・卷一'],
-    ['English', 'Today’s sky', 'The Wutong Study', 'Serial fiction · Vol. 1'],
+    ['繁體中文', '今日星象', '梧下文房', '九天破妄記'],
+    ['简体中文', '今日星象', '梧下文房', '九天破妄記'],
+    ['English', 'Today’s sky', 'The Wutong Study', 'Jiu Tian Po Wang Ji'],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
@@ -56,6 +60,16 @@ test('homepage supports all three languages', async ({ page }) => {
       ? ['In-depth reading', 'Destiny book']
       : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles, skyTitle, studyTitle, serialTitle]);
+    const serial = page.locator('#wl-portals a[href="/serial/vol1"]');
+    const titleFits = await serial.evaluate(tile => {
+      const title = tile.querySelector('strong')!;
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect();
+      const arrow = tile.querySelector('i')!.getBoundingClientRect();
+      return range.getClientRects().length === 1 && text.right <= arrow.left;
+    });
+    expect(titleFits).toBe(true);
   }
 });
 
