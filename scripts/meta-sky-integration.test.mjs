@@ -99,6 +99,22 @@ test('all original chart labels and accessible controls have independent English
   assert.equal(translate('時間軸 前後 30 天', 'zh-Hans'), '时间轴 前后 30 天');
 });
 
+test('chart planet names match across controls, labels and cultural notes', () => {
+  for (const [locale, mars, venus, symbolism] of [
+    ['zh-Hant', '熒惑', '太白', '熒惑 · 五行火'],
+    ['zh-Hans', '荧惑', '太白', '荧惑 · 五行火'],
+    ['en', 'Mars', 'Venus', 'Mars · Ying Huo · Fire symbolism'],
+  ]) {
+    const context = createChartContext(locale);
+    const props = context.elementProps({ children: '金星', 'aria-label': '火星' });
+    assert.equal(props.children, venus);
+    assert.equal(props['aria-label'], mars);
+    assert.equal(context.text('火星 · 熒惑 · 五行火'), symbolism);
+    const canvas = context.decorateContext({ fillText: (label) => label });
+    assert.equal(canvas.fillText('火星'), mars);
+  }
+});
+
 test('all chart textures are real self-hosted WebP files', async () => {
   const artwork = await readFile(new URL('../public/sky-universe/chart-artwork.js', import.meta.url), 'utf8');
   const textures = new Set([...artwork.matchAll(/"(\/sky-universe\/meta-texture-\d+\.webp)"/g)].map((match) => match[1]));

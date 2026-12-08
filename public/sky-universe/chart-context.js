@@ -57,7 +57,7 @@ const WORDS = [
   ['太陽攜行星系 · 穿行銀河', '太阳携行星系 · 穿行银河', 'The solar system travels through the galaxy'],
   ['太陽帶著八大行星在宇宙中穿行的動態觀象圖：拖曳旋轉視角，滾輪縮放', '太阳带着八大行星在宇宙中穿行的动态观象图：拖曳旋转视角，滚轮缩放', 'Animated Sun and eight planets. Drag to rotate, scroll or pinch to zoom.'],
   ['太陽表面 · G2V · 米粒組織 · 黑子 · 日冕', '太阳表面 · G2V · 米粒组织 · 黑子 · 日冕', 'Solar surface · G2V · granulation · sunspots · corona'],
-  ['水星或金星經過太陽後方時，太陽自動變淡', '水星或金星经过太阳后方时，太阳自动变淡', 'The Sun fades when Mercury or Venus passes behind it in this view'],
+  ['水星或金星經過太陽後方時，太陽自動變淡', '辰星或太白经过太阳后方时，太阳自动变淡', 'The Sun fades when Mercury or Venus passes behind it in this view'],
   ['近白顆粒為米粒組織，深色點為黑子，外圍絲狀為日冕。', '近白颗粒为米粒组织，深色点为黑子，外围丝状为日冕。', 'Pale grains show granulation, dark spots show sunspots, and outer filaments show the corona.'],
   ['縮放超過 2', '缩放超过 2', 'Zoom above 2'],
   ['時可見更多米粒組織細節。', '时可见更多米粒组织细节。', ' to see more granulation detail.'],
@@ -83,13 +83,13 @@ const WORDS = [
   ['橙 · 巨星', '橙 · 巨星', 'Orange giant'],
   ['藍白 · 主序星', '蓝白 · 主序星', 'Blue-white main-sequence star'],
   ['恆星搖籃', '恒星摇篮', 'Stellar nursery'],
-  ['火星與木星之間', '火星与木星之间', 'Between Mars and Jupiter'],
-  ['水星 · 辰星 · 五行水', '水星 · 辰星 · 五行水', 'Mercury · Chen Xing · Water symbolism'],
-  ['金星 · 太白 · 五行金', '金星 · 太白 · 五行金', 'Venus · Tai Bai · Metal symbolism'],
+  ['火星與木星之間', '荧惑与岁星之间', 'Between Mars and Jupiter'],
+  ['水星 · 辰星 · 五行水', '辰星 · 五行水', 'Mercury · Chen Xing · Water symbolism', '辰星 · 五行水'],
+  ['金星 · 太白 · 五行金', '太白 · 五行金', 'Venus · Tai Bai · Metal symbolism', '太白 · 五行金'],
   ['地球 · 后土', '地球 · 后土', 'Earth · Hou Tu symbolism'],
-  ['火星 · 熒惑 · 五行火', '火星 · 荧惑 · 五行火', 'Mars · Ying Huo · Fire symbolism'],
-  ['木星 · 歲星 · 五行木', '木星 · 岁星 · 五行木', 'Jupiter · Sui Xing · Wood symbolism'],
-  ['土星 · 鎮星 · 五行土', '土星 · 镇星 · 五行土', 'Saturn · Zhen Xing · Earth symbolism'],
+  ['火星 · 熒惑 · 五行火', '荧惑 · 五行火', 'Mars · Ying Huo · Fire symbolism', '熒惑 · 五行火'],
+  ['木星 · 歲星 · 五行木', '岁星 · 五行木', 'Jupiter · Sui Xing · Wood symbolism', '歲星 · 五行木'],
+  ['土星 · 鎮星 · 五行土', '镇星 · 五行土', 'Saturn · Zhen Xing · Earth symbolism', '鎮星 · 五行土'],
   ['天王星 · 天王', '天王星 · 天王', 'Uranus · sky symbolism'],
   ['海王星 · 海王', '海王星 · 海王', 'Neptune · sea symbolism'],
   ['火衛一 · Phobos', '火卫一 · Phobos', 'Phobos'],
@@ -134,14 +134,14 @@ const WORDS = [
   ['大角星', '大角星', 'Arcturus'],
   ['天王星', '天王星', 'Uranus'],
   ['海王星', '海王星', 'Neptune'],
-  ['水星', '水星', 'Mercury'],
-  ['金星', '金星', 'Venus'],
+  ['水星', '辰星', 'Mercury', '辰星'],
+  ['金星', '太白', 'Venus', '太白'],
   ['地球', '地球', 'Earth'],
-  ['火星', '火星', 'Mars'],
-  ['木星', '木星', 'Jupiter'],
-  ['土星', '土星', 'Saturn'],
+  ['火星', '荧惑', 'Mars', '熒惑'],
+  ['木星', '岁星', 'Jupiter', '歲星'],
+  ['土星', '镇星', 'Saturn', '鎮星'],
   ['太陽', '太阳', 'Sun'],
-  ['月球', '月球', 'Moon'],
+  ['月球', '太阴', 'Moon', '太陰'],
   ['黑洞', '黑洞', 'Black hole'],
   ['彗星', '彗星', 'Comet'],
   ['星雲', '星云', 'Nebula'],
@@ -198,11 +198,15 @@ const WORDS = [
   ['天', '天', ' days'],
 ].sort((first, second) => second[0].length - first[0].length);
 
+const TRADITIONAL_WORDS = WORDS.filter((entry) => entry.length === 4);
+
 export function translate(value, language) {
-  if (typeof value !== 'string' || language === 'zh-Hant') return value;
+  if (typeof value !== 'string') return value;
   let result = value;
-  for (const [traditional, simplified, english] of WORDS) {
-    result = result.split(traditional).join(language === 'en' ? english : simplified);
+  const words = language === 'zh-Hant' ? TRADITIONAL_WORDS : WORDS;
+  for (const [source, simplified, english, traditional] of words) {
+    const translation = language === 'en' ? english : language === 'zh-Hant' ? traditional : simplified;
+    result = result.split(source).join(translation);
   }
   return result;
 }

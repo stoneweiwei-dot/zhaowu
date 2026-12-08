@@ -53,7 +53,7 @@ export function SkyUniverse({ lang }: { lang: Lang }) {
       key={lang}
       ref={frame}
       className="sky-universe-frame"
-      src={`/sky-universe/chart.html?lang=${lang}&v=20261112`}
+      src={`/sky-universe/chart.html?lang=${lang}&v=20261208`}
       title={copy.title}
       loading="lazy"
       hidden={failed}

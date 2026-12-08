@@ -116,8 +116,8 @@ export function buildDailySkySnapshot(dateStr) {
       en: `${phase.en}; ${illumPct}% illuminated at its ${transitClock} meridian transit (transit instant, not fixed all day). Moonrise ${moonRise}; moonset ${moonSet}.`,
     },
     planets: {
-      "zh-Hant": `悉尼當日星曆計算：土星約 ${saturnSet} 落下；凌晨火星 ${marsRise}、木星 ${jupiterRise}、金星 ${venusRise} 升起。水星鄰近太陽方向時不建議直接觀測。`,
-      "zh-Hans": `悉尼当日星历计算：土星约 ${saturnSet} 落下；凌晨火星 ${marsRise}、木星 ${jupiterRise}、金星 ${venusRise} 升起。水星邻近太阳方向时不建议直接观测。`,
+      "zh-Hant": `悉尼當日星曆計算：鎮星約 ${saturnSet} 落下；凌晨熒惑 ${marsRise}、歲星 ${jupiterRise}、太白 ${venusRise} 升起。辰星鄰近太陽方向時不建議直接觀測。`,
+      "zh-Hans": `悉尼当日星历计算：镇星约 ${saturnSet} 落下；凌晨荧惑 ${marsRise}、岁星 ${jupiterRise}、太白 ${venusRise} 升起。辰星邻近太阳方向时不建议直接观测。`,
       en: `Sydney ephemeris times: Saturn sets around ${saturnSet}; Mars rises at ${marsRise}, Jupiter at ${jupiterRise} and Venus at ${venusRise}. Avoid viewing Mercury when close to the Sun.`,
     },
     events: {
