@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { selectZiweiDecadalIndex, ziweiNominalAge, buildZiweiReading } from '../src/lib/specialist-reading.ts';
+import { selectZiweiDecadalIndex, ziweiNominalAge, ziweiCurrentLunarYear, buildZiweiReading } from '../src/lib/specialist-reading.ts';
 
 const periods = [{ ageStart: 4, ageEnd: 13 }, { ageStart: 14, ageEnd: 23 }, { ageStart: 24, ageEnd: 33 }];
 
@@ -8,6 +8,28 @@ test('nominal age increments at lunar new year, not Gregorian new year', () => {
   assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 28 }), 35);
   assert.equal(ziweiNominalAge(1990, { year: 2025, month: 1, day: 29 }), 36);
   assert.equal(ziweiNominalAge(1990, { year: 2101, month: 1, day: 1 }), null);
+});
+
+test('annual report follows lunar new year in the birth location', () => {
+  assert.equal(ziweiCurrentLunarYear({ year: 2025, month: 1, day: 28 }), 2024);
+  assert.equal(ziweiCurrentLunarYear({ year: 2025, month: 1, day: 29 }), 2025);
+  assert.equal(ziweiCurrentLunarYear({ year: 2101, month: 1, day: 1 }), null);
+  const birth = { year: 1990, month: 6, day: 15, hour: 10, minute: 0, timeUnknown: false, gender: 'male', relation: 'unspecified', ziPolicy: 'current', useTrueSolar: false, city: { name: 'Sydney', country: 'Australia', display: 'Sydney', latitude: -33.87, longitude: 151.21, timezone: 'Australia/Sydney' } };
+  for (const [date, year] of [['2025-01-28T12:59:59Z', 2024], ['2025-01-28T13:00:00Z', 2025]]) {
+    for (const [locale, label] of [['zh-Hant', `農曆 ${year} 年`], ['zh-Hans', `农历 ${year} 年`], ['en', `lunar year ${year}`]]) {
+      const result = buildZiweiReading(birth, locale, new Date(date));
+      assert.ok(result.sections.at(-1).body.includes(label));
+    }
+  }
+});
+
+test('annual layer is withheld when today cannot be converted', () => {
+  const birth = { year: 1990, month: 6, day: 15, hour: 10, minute: 0, timeUnknown: false, gender: 'male', relation: 'unspecified', ziPolicy: 'current', useTrueSolar: false, city: { name: 'Sydney', country: 'Australia', display: 'Sydney', latitude: -33.87, longitude: 151.21, timezone: 'Australia/Sydney' } };
+  for (const [locale, message] of [['zh-Hant', /無法確定當前流年/], ['zh-Hans', /无法确定当前流年/], ['en', /annual layer cannot be determined/]]) {
+    const text = buildZiweiReading(birth, locale, new Date('2101-06-01T00:00:00Z')).sections.at(-1).body;
+    assert.match(text, message);
+    assert.doesNotMatch(text, /2101|null/);
+  }
 });
 
 test('selects age-boundary decade, withholding ages outside the chart', () => {
@@ -47,7 +69,7 @@ test('known-direction report uses the age-selected decade instead of the first',
   const age = toLunar(parts.year, parts.month, parts.day).year - normalized.effectiveLunarDate.year + 1;
   const index = selectZiweiDecadalIndex(buildDecadals(chart, 'male'), age);
   assert.ok(index > 0);
-  const year = new Date().getUTCFullYear();
+  const year = toLunar(parts.year, parts.month, parts.day).year;
   const pillar = yearMonthPillars(new Date(Date.UTC(year, 5, 1))).year;
   const extension = buildZiweiTruthExtension({ chart, directionBasis: 'male', targetYear: { year, stem: pillar[0], branch: pillar[1] }, activeDecadalIndex: index });
   const expected = buildZiweiPlainSummary({ chart, extension, locale: 'zh-Hant', activeDecadalIndex: index, targetYear: year });

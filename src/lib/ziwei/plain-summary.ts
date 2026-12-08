@@ -21,7 +21,7 @@ type SummaryInput = {
   extension: ZiweiTruthExtension;
   locale: Locale;
   activeDecadalIndex: number | null;
-  targetYear: number;
+  targetYear: number | null;
 };
 
 type ToneKey =
@@ -258,7 +258,7 @@ export function buildZiweiPlainSummary(input: SummaryInput): ZiweiPlainSummary {
       EN[moneyTone].money,
       EN[relationTone].relation,
       `The part most likely to wear you down is this: ${EN[innerTone].pressure}`,
-      [phase, decadal ? `For ${targetYear}, that longer theme becomes more immediate.` : `For ${targetYear}, the annual layer can be considered separately.`, goodArea ? `There is easier movement around ${goodArea}, so concentrate effort where momentum is already visible.` : '', pressureArea ? `The pressure point is more likely to show up around ${pressureArea}; clearer limits, timing and responsibilities will stop it becoming a long drain.` : ''].filter(Boolean).join(' '),
+      [phase, extension.yearly && targetYear != null ? (decadal ? `For lunar year ${targetYear}, that longer theme becomes more immediate.` : `For lunar year ${targetYear}, the annual layer can be considered separately.`) : 'The current annual layer cannot be determined from the available calendar data.', goodArea ? `There is easier movement around ${goodArea}, so concentrate effort where momentum is already visible.` : '', pressureArea ? `The pressure point is more likely to show up around ${pressureArea}; clearer limits, timing and responsibilities will stop it becoming a long drain.` : ''].filter(Boolean).join(' '),
     ];
     return { version:'zhaowu_ziwei_plain_summary_v1', locale, title:'Your Zi Wei Summary', paragraphs, closing:'Your best results come from choosing fewer things deliberately, then making those choices difficult to replace.', internalEvidence };
   }
@@ -273,8 +273,8 @@ export function buildZiweiPlainSummary(input: SummaryInput): ZiweiPlainSummary {
     ? '现有资料不足，暂时无法确定当前十年大限。'
     : '現有資料不足，暫時無法確定當前十年大限。';
   const yearly = isHans
-    ? [phase, decadal ? `${targetYear} 年会把这个十年的主题拉近到眼前。` : `${targetYear} 年的流年层可单独参考。`, goodArea ? `今年在${goodArea}上相对更容易形成推进感，适合把已经有效的方法做得更集中。` : '', pressureArea ? `同时，${pressureArea}更需要主动处理；越早把责任、期限或边界说清楚，越不容易拖成长时间的消耗。` : ''].filter(Boolean).join('')
-    : [phase, decadal ? `${targetYear} 年會把這個十年的主題拉近到眼前。` : `${targetYear} 年的流年層可單獨參考。`, goodArea ? `今年在${goodArea}上相對更容易形成推進感，適合把已經有效的方法做得更集中。` : '', pressureArea ? `同時，${pressureArea}更需要主動處理；越早把責任、期限或邊界說清楚，越不容易拖成長時間的消耗。` : ''].filter(Boolean).join('');
+    ? [phase, extension.yearly && targetYear != null ? (decadal ? `农历 ${targetYear} 年会把这个十年的主题拉近到眼前。` : `农历 ${targetYear} 年的流年层可单独参考。`) : '历法资料不足，暂时无法确定当前流年。', goodArea ? `今年在${goodArea}上相对更容易形成推进感，适合把已经有效的方法做得更集中。` : '', pressureArea ? `同时，${pressureArea}更需要主动处理；越早把责任、期限或边界说清楚，越不容易拖成长时间的消耗。` : ''].filter(Boolean).join('')
+    : [phase, extension.yearly && targetYear != null ? (decadal ? `農曆 ${targetYear} 年會把這個十年的主題拉近到眼前。` : `農曆 ${targetYear} 年的流年層可單獨參考。`) : '曆法資料不足，暫時無法確定當前流年。', goodArea ? `今年在${goodArea}上相對更容易形成推進感，適合把已經有效的方法做得更集中。` : '', pressureArea ? `同時，${pressureArea}更需要主動處理；越早把責任、期限或邊界說清楚，越不容易拖成長時間的消耗。` : ''].filter(Boolean).join('');
 
   return {
     version:'zhaowu_ziwei_plain_summary_v1', locale,

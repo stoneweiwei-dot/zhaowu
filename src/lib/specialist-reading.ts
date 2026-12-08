@@ -28,6 +28,12 @@ export function ziweiNominalAge(birthLunarYear: number, civil: { year: number; m
   return currentLunar ? currentLunar.year - birthLunarYear + 1 : null;
 }
 
+// The public Ziwei reading uses lunar new year as its current annual boundary.
+// A missing calendar conversion must never silently fall back to Gregorian January 1.
+export function ziweiCurrentLunarYear(civil: { year: number; month: number; day: number }): number | null {
+  return toLunar(civil.year, civil.month, civil.day)?.year ?? null;
+}
+
 export function selectZiweiDecadalIndex(periods: ReadonlyArray<{ ageStart: number; ageEnd: number }>, nominalAge: number | null): number | null {
   if (nominalAge == null || !Number.isInteger(nominalAge) || nominalAge < 1) return null;
   const index = periods.findIndex((period) => nominalAge >= period.ageStart && nominalAge <= period.ageEnd);
@@ -485,7 +491,7 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
   };
 }
 
-export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): SpecialistReading {
+export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now: Date = new Date()): SpecialistReading {
   if (birth.timeUnknown) {
     return {
       title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
@@ -520,13 +526,15 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     mutagenProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.mutagen,
     kuiYueProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.kuiYue,
   });
-  const yearPillar = yearMonthPillars(new Date(Date.UTC(new Date().getUTCFullYear(), 5, 1)));
   // Ziwei decades use nominal lunar age; resolve today's civil date in the
   // birth location and withhold the decade when conversion or direction is unknown.
   const todayParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: birth.city.timezone, year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const today = Object.fromEntries(todayParts.map((part) => [part.type, Number(part.value)]));
+  const currentLunarYear = ziweiCurrentLunarYear({ year: today.year, month: today.month, day: today.day });
+  // June lies after Lichun, so the year pillar corresponds to this lunar year.
+  const yearPillar = currentLunarYear == null ? null : yearMonthPillars(new Date(Date.UTC(currentLunarYear, 5, 1))).year;
   const nominalAge = ziweiNominalAge(normalized.effectiveLunarDate.year, { year: today.year, month: today.month, day: today.day });
   const direction = birth.gender === "unspecified" ? null : birth.gender;
   const decades = direction ? buildDecadals(chart, direction) : [];
@@ -534,7 +542,7 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
   const extension = buildZiweiTruthExtension({
     chart,
     directionBasis: direction,
-    targetYear: { year: new Date().getUTCFullYear(), stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
+    targetYear: currentLunarYear == null || yearPillar == null ? null : { year: currentLunarYear, stem: yearPillar[0] as "甲", branch: yearPillar[1] as "子" },
     activeDecadalIndex: selectedDecadalIndex,
   });
   const summary = buildZiweiPlainSummary({
@@ -542,7 +550,7 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     extension,
     locale,
     activeDecadalIndex: selectedDecadalIndex,
-    targetYear: new Date().getUTCFullYear(),
+    targetYear: currentLunarYear,
   });
   return {
     title: summary.title,
