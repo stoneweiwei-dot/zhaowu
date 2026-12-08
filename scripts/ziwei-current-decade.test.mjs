@@ -4,6 +4,21 @@ import { selectZiweiDecadalIndex, ziweiNominalAge, ziweiCurrentLunarYear, buildZ
 
 const periods = [{ ageStart: 4, ageEnd: 13 }, { ageStart: 14, ageEnd: 23 }, { ageStart: 24, ageEnd: 33 }];
 
+test('true-solar Ziwei refuses repeated or nonexistent local time at DST changes', () => {
+  const base = { timeUnknown: false, gender: 'male', relation: 'unset', ziPolicy: 'midnight', useTrueSolar: true, city: { name: 'Sydney', country: 'Australia', display: 'Sydney', latitude: -33.87, longitude: 151.21, timezone: 'Australia/Sydney' } };
+  for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+    for (const date of [{year: 2024, month: 10, day: 6, hour: 2, minute: 30}, {year: 2025, month: 4, day: 6, hour: 2, minute: 30}]) {
+      const result = buildZiweiReading({ ...base, ...date }, locale);
+      assert.equal(result.chart, undefined);
+      assert.deepEqual(result.sections, []);
+      assert.ok(result.lead);
+    }
+    for (const date of [{year: 2024, month: 10, day: 6, hour: 1, minute: 30}, {year: 2024, month: 10, day: 6, hour: 3, minute: 30}]) {
+      assert.ok(buildZiweiReading({ ...base, ...date }, locale).chart);
+    }
+  }
+});
+
 test('Ziwei applies enabled birthplace true solar time across hour and lunar-year boundaries', () => {
   const city = { name: 'Synthetic', country: 'AU', display: 'Synthetic', latitude: -34, longitude: 120, timezone: 'Australia/Sydney' };
   const base = { city, timeUnknown: false, gender: 'male', relation: 'unset', ziPolicy: 'midnight' };

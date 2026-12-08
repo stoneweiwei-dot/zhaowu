@@ -42,6 +42,16 @@ export function selectZiweiDecadalIndex(periods: ReadonlyArray<{ ageStart: numbe
   return index < 0 ? null : index;
 }
 
+// A wall time can map to zero instants (clock jump) or two (clock repeat).
+// Do not select one silently when true-solar correction requires an instant.
+function ziweiWallTimeOffsets(civilUtc: number, timeZone: string): number[] {
+  const offsets = new Set([-36, 0, 36].map((hours) => timezoneOffsetHours(timeZone, new Date(civilUtc + hours * 3_600_000))));
+  return [...offsets].filter((offset) => {
+    const candidate = new Date(civilUtc - offset * 3_600_000);
+    return Math.abs(timezoneOffsetHours(timeZone, candidate) - offset) < 1e-8;
+  });
+}
+
 export type SpecialistSection = { title: string; body: string; layout?: "description"; table?: { headers: string[]; rows: string[][] } };
 
 export type SpecialistReading = {
@@ -511,10 +521,22 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now:
   // The Ziwei normalizer expects an already corrected wall time. Use the same
   // birth-place offset and true-solar calculation as the shared Bazi chart.
   const civilUtc = Date.UTC(birth.year, birth.month - 1, birth.day, birth.hour, birth.minute);
-  let offset = timezoneOffsetHours(birth.city.timezone, new Date(civilUtc));
-  offset = timezoneOffsetHours(birth.city.timezone, new Date(civilUtc - offset * 3_600_000));
+  const useSolar = birth.useTrueSolar && !birth.city.standardTimeFallback;
+  const offsets = useSolar ? ziweiWallTimeOffsets(civilUtc, birth.city.timezone) : [];
+  if (useSolar && offsets.length !== 1) {
+    const repeated = offsets.length > 1;
+    return {
+      title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
+      lead: locale === "en"
+        ? (repeated ? "This local time occurred twice when clocks changed. Confirm which occurrence applies before calculating." : "This local time did not occur when clocks changed. Confirm the birth time before calculating.")
+        : locale === "zh-Hans"
+          ? (repeated ? "出生地切换时间时，这个钟点出现了两次。请确认具体时区偏移后再排盘。" : "出生地切换时间时，这个钟点不存在。请核对出生时间后再排盘。")
+          : (repeated ? "出生地切換時間時，這個鐘點出現了兩次。請確認具體時區偏移後再排盤。" : "出生地切換時間時，這個鐘點不存在。請核對出生時間後再排盤。"),
+      sections: [],
+    };
+  }
   const ziweiTime = birth.useTrueSolar && !birth.city.standardTimeFallback
-    ? toTrueSolar({ ...civilDate, longitude: birth.city.longitude, tzOffsetHours: offset })
+    ? toTrueSolar({ ...civilDate, longitude: birth.city.longitude, tzOffsetHours: offsets[0] })
     : civilDate;
   if (ziweiTime.year < 1900 || ziweiTime.year > 2100) {
     return {
