@@ -47,6 +47,37 @@ test('auxiliary stars in natal transformations receive English and Simplified la
   assert.match(hans.paragraphs[0], /左辅化科/);
 });
 
+test('supporting and difficult-star symbols come only from the actual palace', () => {
+  const life = chart.palaces.find((item) => item.name === '命');
+  const other = chart.palaces.find((item) => item.name === '夫妻');
+  const modified = { ...extension, natalStars:[
+    { star:'左輔', branch:life.branch, scope:'natal' },
+    { star:'擎羊', branch:other.branch, scope:'natal' },
+  ] };
+  for (const [locale, present, absent] of [['zh-Hant','左輔','擎羊'], ['zh-Hans','左辅','擎羊'], ['en','Zuo Fu','Qing Yang']]) {
+    const report = buildZiweiPlainSummary({ chart, extension:modified, locale, activeDecadalIndex:2, targetYear:2026 });
+    assert.ok(report.paragraphs[0].includes(present));
+    assert.ok(!report.paragraphs[0].includes(absent));
+    assert.ok(report.internalEvidence.some((entry) => entry.source === 'natal' && entry.signal === '命:natal-process-stars:左輔'));
+  }
+});
+
+test('decadal and annual transformations retain separate computed evidence', () => {
+  for (const locale of ['zh-Hant','zh-Hans','en']) {
+    const report = buildZiweiPlainSummary({ chart, extension, locale, activeDecadalIndex:2, targetYear:2026 });
+    const last = report.paragraphs.at(-1);
+    assert.match(last, locale === 'en' ? /Decadal transformations/ : /大限四化/);
+    assert.match(last, locale === 'en' ? /Annual transformations/ : /流年四化/);
+    for (const [source, events] of [['decadal', extension.decadals[2].mutagens], ['yearly', extension.yearly.mutagens]]) {
+      const trace = report.internalEvidence.find((entry) => entry.source === source && entry.signal.startsWith('transformations:'));
+      for (const event of events) assert.ok(trace.signal.includes(`${event.targetStar}化${event.transformation}@${event.branch ?? '?'}`));
+    }
+    const mismatch = buildZiweiPlainSummary({ chart, extension, locale, activeDecadalIndex:2, targetYear:2027 });
+    assert.doesNotMatch(mismatch.paragraphs.at(-1), /2027|Annual transformations|流年四化/);
+    assert.equal(mismatch.internalEvidence.some((entry) => entry.source === 'yearly'), false);
+  }
+});
+
 test('specialist page receives the limitation instead of discarding it', () => {
   const birth = { year:1990, month:6, day:15, hour:10, minute:0, timeUnknown:false, gender:'male', relation:'unset', ziPolicy:'midnight', useTrueSolar:false, city:{name:'Sydney', country:'AU', display:'Sydney', latitude:-33.87, longitude:151.21, timezone:'Australia/Sydney'} };
   for (const locale of ['zh-Hant','zh-Hans','en']) {
