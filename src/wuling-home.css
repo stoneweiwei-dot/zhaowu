@@ -80,12 +80,12 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
 html body #root #wl-portals strong { color:#1c302a !important; -webkit-text-fill-color:#1c302a !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
 html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-color:#243f38 !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
 #wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; text-wrap:balance; }
-#wl-portals a[href="/serial/vol1"] strong {
-  font-size: clamp(12px, 3.6vw, 16px);
+#wl-portals strong.wl-tile-title--serial {
+  font-size: clamp(11px, 3.2vw, 14px);
   white-space: nowrap;
 }
 @media (min-width: 760px) and (max-width: 900px) {
-  #wl-portals a[href="/serial/vol1"] strong { font-size: 12px; }
+  #wl-portals strong.wl-tile-title--serial { font-size: 12px; }
 }
 #wl-portals span { font-size:14px; line-height:1.5; }
 #wl-portals i { position:absolute; top:12px; right:10px; width:20px; text-align:center; line-height:18px; border:1px solid var(--wl-line); border-radius:50%; font-style:normal; }

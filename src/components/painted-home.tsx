@@ -149,7 +149,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
           ['/serial/vol1', t('九天破妄記','九天破妄記','Jiu Tian Po Wang Ji'), t('前三章免費閱讀','前三章免费阅读','First three chapters free'), '', '/home-tiles/guaili.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
           <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
-          <strong>{title}</strong><span>{first}{second && <><br/>{second}</>}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+          <strong className={href === '/serial/vol1' ? 'wl-tile-title--serial' : undefined}>{title}</strong><span>{first}{second && <><br/>{second}</>}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>

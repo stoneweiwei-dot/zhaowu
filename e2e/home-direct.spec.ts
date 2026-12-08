@@ -60,7 +60,7 @@ test('homepage supports all three languages', async ({ page }) => {
       ? ['In-depth reading', 'Destiny book']
       : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles, skyTitle, studyTitle, serialTitle]);
-    const serial = page.locator('#wl-portals a[href="/serial/vol1"]');
+    const serial = page.locator('#wl-portals a[href$="/serial/vol1"]');
     const titleFits = await serial.evaluate(tile => {
       const title = tile.querySelector('strong')!;
       const range = document.createRange();
