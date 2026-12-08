@@ -11,7 +11,7 @@ test("home tiles link directly to the sky and the full study guide", async () =>
   for (const child of ["開始免費排盤", "看範例報告", "我的報告", "人生十章對照", "五行", "尋仙緣", "找原型", "看近況", "看畫集", "命理小知識", "幽明萬象錄", "三界異聞錄", "最新更新", "關於昭梧"]) assert.ok(tree.includes(child), child);
   const home = await source("src/components/painted-home.tsx");
   assert.ok(home.includes("['/sky-events', t('今日星象','今日星象','Today’s sky')"));
-  assert.ok(home.includes("['/wutong-study', t('梧下文房','梧下文房','The Wutong Study')"));
+  assert.ok(home.includes("['/wutong-study', t('命理知識','命理知识','Chinese Astrology')"));
   assert.doesNotMatch(tree, /ph-tree-next|openId/);
   assert.doesNotMatch(tree, /從哪裡開始/);
   const hub = await source("src/routes/wutong-study.tsx");

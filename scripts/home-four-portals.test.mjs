@@ -5,11 +5,16 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("homepage renders the inline birth form and four direct portals", async () => {
+test("homepage renders four illustrated cards and keeps both reading links in the first", async () => {
   const home = await source("src/routes/index.tsx");
 
   const painted = await source("src/components/painted-home.tsx");
   assert.match(painted, /id="wl-portals"/);
+  const cards = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  assert.equal([...cards.matchAll(/artwork: \[/g)].length, 4);
+  assert.match(cards, /links: \[\s*\['\/sample-report'[^\n]*\n\s*\['#birth-form'/);
+  assert.match(cards, /\['\/sky-events'[\s\S]*\['\/wutong-study'[\s\S]*\['\/serial\/vol1', t\('九天破妄記'/);
+  assert.match(cards, /'\/home-tiles\/guaili\.webp'/);
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm \/>/);
   const form = await source("src/components/analysis-form.tsx");
@@ -45,7 +50,7 @@ test("homepage provides dedicated subview topbar with return-to-home action", as
   assert.match(home, /window\.history\.pushState\(null, "", window\.location\.pathname\)/);
 });
 
-test("homepage supports direct hash routing and hashchange events for all four portals", async () => {
+test("homepage supports direct hash routing and hashchange events for the four home subviews", async () => {
   const home = await source("src/routes/index.tsx");
 
   // Hash mappings

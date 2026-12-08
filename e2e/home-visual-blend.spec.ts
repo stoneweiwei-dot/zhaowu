@@ -15,12 +15,15 @@ for (const width of [390, 320]) {
     await expect(shell.locator(".zhaowu-site-utility-dock")).toHaveCSS("position", "fixed");
     await expect(home.locator(".zw-stage")).toHaveCSS("position", "absolute");
     await expect(home.locator(".zw-stage")).toHaveCSS("mask-image", /gradient/);
-    const paintings = home.locator('#wl-portals img.wl-tile-art');
-    await expect(paintings).toHaveCount(4);
+    const cards = home.locator('#wl-portals > .wl-tile');
+    await expect(cards).toHaveCount(4);
+    const paintings = cards.locator('img.wl-tile-art');
+    await expect(paintings).toHaveCount(5);
     for (const painting of await paintings.all()) {
       await painting.scrollIntoViewIfNeeded();
       await expect.poll(() => painting.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       await expect(painting).toHaveCSS("object-fit", "cover");
+      await expect(painting).toHaveCSS("mask-image", /gradient/);
     }
 
     let previousTop = 0;

@@ -36,9 +36,12 @@ test("brand link and language toggle accessible names contain their visible labe
   }
 });
 
-test("homepage images including the four portals carry intrinsic width and height attributes", async ({ page }) => {
+test("homepage images across the four cards carry intrinsic width and height attributes", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
-  await page.goto("/?zw_entry=home");
+  await page.goto("/?zw_entry=home", { waitUntil: "domcontentloaded" });
+  const cards = page.locator("#wl-portals > .wl-tile");
+  await expect(cards).toHaveCount(4);
+  await expect(cards.locator("img.wl-tile-art")).toHaveCount(5);
 
   const missing = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>(".zw-painted-home img"));
@@ -52,9 +55,6 @@ test("homepage images including the four portals carry intrinsic width and heigh
   });
 
   expect(missing).toEqual([]);
-
-  const portalCount = await page.locator("#wl-portals img.wl-tile-art").count();
-  expect(portalCount).toBe(4);
 
   const loadedMismatches = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("#wl-portals img"));

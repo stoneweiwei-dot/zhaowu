@@ -46,8 +46,17 @@ html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:none; }
 html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; position:absolute; right:-18px; top:3px; width:15px; height:29px; font:12px/1 serif; letter-spacing:0; margin:0; }
 .wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
-#wl-portals { margin:auto; max-width:910px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; scroll-margin-top:64px; }
-#wl-portals a { aspect-ratio:1; position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:132px; padding:15px; border:1px solid var(--wl-line); border-radius:24px; background:#faf6e9; color:var(--wl-ink); }
+#wl-portals { margin: auto; max-width: 910px; display: grid; gap: 10px; scroll-margin-top: 64px; }
+.wl-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-auto-rows: 1fr;
+  min-height: clamp(148px, 18vw, 180px);
+  padding: 4px;
+  color: var(--wl-ink);
+}
 .wl-tile-art {
   position: absolute;
   z-index: -1;
@@ -55,39 +64,44 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; pos
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: .94;
+  opacity: .78;
+  mask-image: linear-gradient(to right, transparent, #000 78%);
 }
-#wl-portals a[href="/sample-report"] img { opacity: .82; }
-#wl-portals img[src="/wuling-art/mengdie-lianxin-560.svg"] { object-position: center 27%; }
-#wl-portals :is(strong, span) {
-  position: relative;
-  isolation: isolate;
-  width: fit-content;
+.wl-tile-art + .wl-tile-art {
+  inset-inline-start: auto;
+  width: 36%;
+  object-position: center 27%;
+  mask-image: linear-gradient(to right, transparent, #000 70%);
 }
-#wl-portals :is(strong, span)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -6px -16px -6px -18px;
-  background: linear-gradient(to right, #f7f3e8 10%, #f7f3e8 78%, #f7f3e8d8);
-  border-radius: 14px;
-  filter: blur(2.5px);
-  pointer-events: none;
+.wl-tile a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px clamp(12px, 3vw, 26px);
 }
-#wl-portals i { background: #f7f3e8; }
+html body #root #wl-portals .wl-tile a {
+  background: linear-gradient(to right, #faf6ebc9, #faf6eb80 48%, transparent 76%) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 759px) {
+  .wl-tile a { padding-inline-end: 36px; }
+}
+.wl-tile a:focus-visible { outline-offset: -3px !important; }
+html body #root #wl-portals .wl-tile a + a { border-top: 1px solid var(--wl-line) !important; }
 html body #root #wl-portals strong { color:#1c302a !important; -webkit-text-fill-color:#1c302a !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
 html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-color:#243f38 !important; text-shadow:none !important; mix-blend-mode:normal !important; opacity:1 !important; }
-#wl-portals strong { max-width:calc(100% - 20px); font:600 clamp(18px,3vw,25px)/1.2 "Noto Serif TC",Georgia,serif; }
-#wl-portals span { font-size:14px; line-height:1.5; }
-#wl-portals i { position:absolute; top:12px; right:10px; width:20px; text-align:center; line-height:18px; border:1px solid var(--wl-line); border-radius:50%; font-style:normal; }
+#wl-portals strong { display: block; font: 600 clamp(18px, 3vw, 25px)/1.2 "Noto Serif TC", Georgia, serif; white-space: nowrap; }
+#wl-portals span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; }
+#wl-portals i { width: 24px; background: #faf6ebd9; border: 1px solid var(--wl-line); border-radius: 50%; }
 .wl-colophon { margin:18px auto 30px; text-align:center; font-size:13px; letter-spacing:.14em; }
 .wl-scroll .zw-home-birth-desk-container, .wl-scroll .zw-v2-actions { max-width:48rem; margin:1rem auto; }
 html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,249,237,.83); border:1px solid var(--wl-line); padding:clamp(12px,2vw,28px); border-radius:24px; box-shadow:none; }
 
 html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:#913e30!important; color:#fffaf0!important; border-radius:999px!important; box-shadow:none!important; min-height:44px; }
 .wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
-@media(min-width:760px) { #wl-portals a { min-height:156px; } }
-
 /* A selected theme occupies the entire painted field. */
 .wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {
   opacity: 1;
@@ -335,7 +349,7 @@ html body #root .zhaowu-route-home :is(button, a, input, select, textarea, summa
   box-shadow: 0 0 0 5px rgba(213, 187, 131, .38) !important;
 }
 html body #root .zhaowu-route-home :is(
-  #wl-portals a, .zw-home-birth-desk-container, .zw-study, .zw-daily-entries .ph-tree-tile,
+  .wl-tile, .zw-home-birth-desk-container, .zw-study, .zw-daily-entries .ph-tree-tile,
   .wl-menu nav, .zw-langpick__track, [role="listbox"], [aria-labelledby="home-install-title"],
   .zhaowu-site-utility-panel, .zw-v2-sample, .zw-subview-panel,
   .zhaowu-today-section, .zhaowu-today-card, .zw-result-paper, .zw-report-wayfinding, .zw-report-edit
@@ -369,7 +383,7 @@ html body #root .zhaowu-route-home #home-guide .zw-study img {
 .wl-scroll .zw-study:not([open]) .wl-study-toggle svg:last-child,
 .wl-scroll .zw-study[open] .wl-study-toggle svg:first-child { display: none; }
 .wl-scroll .zw-study i svg, #wl-portals i svg { width: 14px; height: 14px; }
-#wl-portals i { display: grid; place-items: center; height: 20px; color: #456356; }
+#wl-portals i { display: grid; place-items: center; height: 24px; color: #456356; }
 html body #root .zhaowu-route-home #birth-form :is(.zhaowu-gender-capsule, .zhaowu-analysis-submit-wrap button),
 html body #root .zhaowu-route-home :is(.wl-explore, .wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
   border-radius: 999px !important;
