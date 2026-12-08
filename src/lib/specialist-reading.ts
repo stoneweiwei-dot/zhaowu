@@ -595,7 +595,7 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now:
   return {
     title: summary.title,
     chart: { kind: "ziwei", data: chart },
-    lead: summary.paragraphs[0] ?? "",
+    lead: [summary.paragraphs[0], summary.closing].filter(Boolean).join(" "),
     warning: birth.useTrueSolar && !birth.city.standardTimeFallback
       ? (locale === "en" ? "Zi Wei uses approximate true solar time adjusted for birthplace longitude and time zone." : locale === "zh-Hans" ? "紫微排盘使用按出生地经度和时区校正的近似真太阳时。" : "紫微排盤使用按出生地經度和時區校正的近似真太陽時。")
       : (locale === "en" ? "Zi Wei uses the entered clock time; true solar time was not applied." : locale === "zh-Hans" ? "紫微排盘使用输入的钟表时间，未校正真太阳时。" : "紫微排盤使用輸入的鐘錶時間，未校正真太陽時。"),
