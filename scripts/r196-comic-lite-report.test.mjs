@@ -5,14 +5,13 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("r196 turns the unified report into a real six-frame Comic Lite mode", async () => {
+test("the Destiny Book embeds the comic in its chapters and opens by default", async () => {
   const report = await source("src/components/unified-birth-report.tsx");
-  assert.match(report, /useState<"formal" \| "comic" \| "systems" \| "terms">\("formal"\)/);
-  assert.match(report, /data-report-mode="comic-lite"/);
+  assert.match(report, /const modes = \["formal", "professional"\]/);
+  assert.match(report, /useState<.*>\("formal"\)/);
   assert.match(report, /sections\.map\(\(section, index\)/);
-  assert.match(report, /section\.body\.slice\(1\)/);
-  assert.match(report, /漫畫命書/);
-  assert.match(report, /Comic Destiny Book/);
+  assert.match(report, /data-comic-scene=\{index \+ 1\}/);
+  assert.doesNotMatch(report, /data-report-mode="comic-lite"/);
 });
 
 test("r196 keeps Comic Lite as presentation only and leaves payment untouched", async () => {
@@ -24,13 +23,11 @@ test("r196 keeps Comic Lite as presentation only and leaves payment untouched", 
   assert.match(report, /buildPalmReading/);
 });
 
-test("r196 Comic Lite is single-column and touch-readable on mobile", async () => {
-  const css = await source("src/zhaowu-design-system.css");
-  assert.match(css, /r196 — Full comic Lite reading mode/);
-  assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.zhaowu-comic-lite__grid \{ display: block/);
-  assert.match(css, /\.zhaowu-report-mode-switch button[\s\S]*min-height: 40px/);
-  assert.match(css, /\.zhaowu-comic-lite summary \{[^}]*min-height: 44px/);
-  assert.doesNotMatch(css, /\.zhaowu-comic-lite[^\n]*position:\s*fixed/);
+test("the illustrated chapters and two-option control fit narrow screens", async () => {
+  const css = await source("src/report-hub.css");
+  assert.match(css, /\.zhaowu-report-mode-switch \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.zhaowu-report-mode-switch button \{[^}]*min-height: 44px/);
+  assert.match(css, /\.zhaowu-chapter-illustration img \{[^}]*width: 100%/);
 });
 
 function scrollBlock(css) {
@@ -42,12 +39,10 @@ function scrollBlock(css) {
 
 test("six report frames use finished local art and keep each customer's words readable", async () => {
   const report = await source("src/components/unified-birth-report.tsx");
-  const css = await source("src/zhaowu-design-system.css");
   const { stat } = await import("node:fs/promises");
   assert.doesNotMatch(report, /ComicSceneArt|zhaowu-comic-lite__bubble/);
   assert.match(report, /story-v2\/scene-\$\{index \+ 1\}\.webp/);
-  assert.match(report, /zhaowu-comic-lite__caption/);
-  assert.match(css, /\.zhaowu-comic-lite__art img/);
+  assert.match(report, /section\.body\.map/);
   for (let scene = 1; scene <= 6; scene++) {
     assert.ok((await stat(new URL(`../public/comic/story-v2/scene-${scene}.webp`, import.meta.url))).size > 1000);
   }

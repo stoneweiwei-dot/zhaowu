@@ -45,3 +45,80 @@
   font-weight: 600 !important;
   line-height: 1.5 !important;
 }
+
+.zhaowu-unified-birth-report .zhaowu-report-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .25rem;
+  width: 100%;
+  padding: .25rem;
+  border: 1px solid #736751;
+  border-radius: .65rem;
+  background: #efe6d3;
+}
+
+.zhaowu-unified-birth-report .zhaowu-report-mode-switch button {
+  display: grid;
+  align-content: center;
+  gap: .25rem;
+  min-height: 44px;
+  padding: .65rem .4rem;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent !important;
+  color: #322f29 !important;
+  -webkit-text-fill-color: currentColor !important;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.zhaowu-unified-birth-report .zhaowu-report-mode-switch button[aria-pressed="true"] {
+  background: #354e42 !important;
+  color: #fffaf0 !important;
+}
+
+.zhaowu-unified-birth-report .zhaowu-report-mode-switch button:focus-visible {
+  outline: 2px solid #88533c;
+  outline-offset: 2px;
+}
+
+#birth-form #bazi.zw-result-v2 .zhaowu-report-mode-switch button > :is(strong, span) {
+  color: #322f29 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#birth-form #bazi.zw-result-v2 .zhaowu-report-mode-switch button[aria-pressed="true"] > :is(strong, span) {
+  color: #fffaf0 !important;
+}
+
+.zhaowu-report-mode-switch strong { font-size: 1rem; }
+.zhaowu-report-mode-switch span { font-size: .8125rem; }
+.zhaowu-report-panel { padding-inline: .65rem; }
+
+.zhaowu-chapter-illustration { margin: .6rem 0 .9rem; }
+
+.zhaowu-chapter-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .4rem;
+}
+
+.zhaowu-unified-report-flow [data-plain-item] { margin-top: .9rem; }
+
+.zhaowu-report-professional { margin-block: 1.25rem; }
+
+#bazi.zw-result-v2 .zhaowu-report-professional [data-bazi-terms] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.zhaowu-report-professional [data-bazi-terms] > div {
+  min-width: 0;
+  border-bottom: 1px solid var(--zw-line, #d7cbb5);
+  padding-bottom: .35rem;
+}
+
+.zhaowu-report-professional [data-bazi-terms] > div:nth-child(3) { grid-column: 1 / -1; }
+.zhaowu-report-method { margin-top: 1rem; }

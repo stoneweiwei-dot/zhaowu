@@ -40,7 +40,9 @@ test("390px guest chart shows four columns, both free items and the existing unl
   await expect(board.locator('[data-pillar="time"] [data-element]')).toHaveCount(0);
   await expect(page.locator("#bazi [data-plain-item]")).toHaveCount(2);
   await expect(page.locator("#bazi [data-unified-birth-report]")).toHaveCount(0);
-  await expect(page.locator("#bazi [data-bazi-reading-locked]")).toBeVisible();
+  const paywall = page.locator("#bazi [data-bazi-reading-locked]");
+  await expect(paywall).toBeVisible();
+  await expect(paywall.locator("[data-paywall-teaser] li strong")).toHaveText(["完整命書", "專業詳解"]);
   await expect(page.locator("#bazi [data-free-atlas-symbol] summary img").first()).toBeVisible();
   await page.locator('[data-result-section="06"] a[href="#bazi-reading"]').click();
   await expect(page.locator("[data-bazi-reading-locked]")).toBeInViewport();
@@ -75,7 +77,7 @@ test("public navigation uses local reports while account remains owner-only", as
   await expect(page.getByRole("heading", { name: "站主登入", exact: true })).toBeVisible();
 });
 
-test("the paid Destiny Book still exposes the six-frame comic report on mobile", async ({ page }) => {
+test("the paid Destiny Book groups illustrated chapters and professional details on mobile", async ({ page }) => {
   await isolate(page);
   await page.addInitScript(() => {
     localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify(["cs_test_mobilecomic123456789"]));
@@ -88,14 +90,28 @@ test("the paid Destiny Book still exposes the six-frame comic report on mobile",
   await page.locator('#birth-city-results [role="option"]').first().click();
   await page.getByRole("button", { name: "生成我的命書", exact: true }).click();
 
-  await expect(page.locator('[data-result-section="03"] [data-plain-item="inner"]')).toBeVisible();
-  await expect(page.locator('[data-report-mode="formal"]')).toBeVisible();
   const report = page.locator("[data-unified-birth-report]");
-  await expect(report).toBeVisible();
-  await report.getByRole("button", { name: "漫畫命書", exact: true }).click();
-  await expect(report.locator('[data-report-mode="comic-lite"]')).toBeVisible();
-  await expect(report.locator("[data-comic-scene]")).toHaveCount(6);
-  await expect(report.locator("[data-comic-scene] img").first()).toBeVisible();
+  const book = report.locator('[data-report-mode="formal"]');
+  await expect(book.locator('[data-plain-item="inner"]')).toBeVisible();
+  await expect(report.getByRole("group").first().getByRole("button")).toHaveCount(2);
+  const full = report.getByRole("button", { name: /^完整命書/ });
+  const professional = report.getByRole("button", { name: /^專業詳解/ });
+  await expect(full).toHaveAttribute("aria-pressed", "true");
+  await expect(full.locator("strong")).toHaveCSS("color", "rgb(255, 250, 240)");
+  await expect(book.locator("[data-comic-scene]")).toHaveCount(6);
+  await expect(book.locator("[data-comic-scene] img").first()).toBeVisible();
+  const reading = await book.locator("article > p").allTextContents();
+
+  await professional.focus();
+  await page.keyboard.press("Enter");
+  await expect(professional).toHaveAttribute("aria-pressed", "true");
+  await expect(book).toHaveCount(0);
+  await expect(report.locator("[data-bazi-terms] dt")).toHaveCount(5);
+  await expect(report.locator("[data-specialist-node] a")).toHaveCount(6);
+  const summaries = await report.locator("[data-specialist-node] p").allTextContents();
+  expect(summaries.some(summary => reading.some(paragraph => paragraph.includes(summary)))).toBe(false);
+  await full.click();
+  await expect(book.locator("[data-comic-scene]")).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 

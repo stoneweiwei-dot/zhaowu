@@ -92,10 +92,8 @@
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item[open] .zw-free-atlas__art { max-width: 10rem; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item summary::after { content: "＋"; justify-self: end; }
 .zw-result-v2 .zw-result-paper .zw-free-atlas__item[open] summary::after { content: "−"; }
-.zw-result-v2 .zw-result-actions,
-#bazi.zw-result-v2 .zhaowu-report-mode-switch { display: flex; flex-wrap: wrap; gap: .5rem; }
-#bazi.zw-result-v2 .zw-result-actions > :is(button,a),
-#bazi.zw-result-v2 .zhaowu-report-mode-switch button {
+.zw-result-v2 .zw-result-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#bazi.zw-result-v2 .zw-result-actions > :is(button,a) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,8 +112,7 @@
   text-align: center;
   white-space: normal;
 }
-#bazi.zw-result-v2 .zw-result-actions .zw-flow-next,
-#bazi.zw-result-v2 .zhaowu-report-mode-switch button[aria-pressed="true"] {
+#bazi.zw-result-v2 .zw-result-actions .zw-flow-next {
   background: #354e42 !important; color: #fffaf0 !important;
 }
 .zw-result-v2 .zw-result-paper summary { min-height: 44px; padding-block: .5rem; cursor: pointer; }
