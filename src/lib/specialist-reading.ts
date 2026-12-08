@@ -1,4 +1,4 @@
-import { yearMonthPillars } from "@/lib/bazi/calendar";
+import { toLunar, yearMonthPillars } from "@/lib/bazi/calendar";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
 import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
@@ -8,7 +8,7 @@ import { buildPalmSynthesis, presentPalmPalace, splitPalmMeaning } from "@/lib/p
 import { buildZiweiCoreChart } from "@/lib/ziwei/core";
 import { normalizeZiweiCalendarBirth } from "@/lib/ziwei/calendar-normalization";
 import { buildZiweiPlainSummary } from "@/lib/ziwei/plain-summary";
-import { buildZiweiTruthExtension } from "@/lib/ziwei/horoscope";
+import { buildDecadals, buildZiweiTruthExtension } from "@/lib/ziwei/horoscope";
 import { ZHAOWU_ZIWEI_CALCULATION_PROFILE } from "@/lib/ziwei/profiles";
 import {
   calculateMajorAspects,
@@ -22,6 +22,12 @@ import {
 } from "@/lib/astrology/engine";
 
 export type SpecialistId = "indian" | "western" | "ziwei" | "qizheng" | "past" | "dharma";
+
+export function selectZiweiDecadalIndex(periods: ReadonlyArray<{ ageStart: number; ageEnd: number }>, nominalAge: number | null): number | null {
+  if (nominalAge == null || !Number.isInteger(nominalAge) || nominalAge < 1) return null;
+  const index = periods.findIndex((period) => nominalAge >= period.ageStart && nominalAge <= period.ageEnd);
+  return index < 0 ? null : index;
+}
 
 export type SpecialistSection = { title: string; body: string; layout?: "description"; table?: { headers: string[]; rows: string[][] } };
 
@@ -510,17 +516,28 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     kuiYueProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.kuiYue,
   });
   const yearPillar = yearMonthPillars(new Date(Date.UTC(new Date().getUTCFullYear(), 5, 1)));
+  // Ziwei decades use nominal lunar age; resolve today's civil date in the
+  // birth location and withhold the decade when conversion or direction is unknown.
+  const todayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: birth.city.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const today = Object.fromEntries(todayParts.map((part) => [part.type, Number(part.value)]));
+  const currentLunar = toLunar(today.year, today.month, today.day);
+  const nominalAge = currentLunar ? currentLunar.year - normalized.effectiveLunarDate.year + 1 : null;
+  const direction = birth.gender === "unspecified" ? null : birth.gender;
+  const decades = direction ? buildDecadals(chart, direction) : [];
+  const selectedDecadalIndex = selectZiweiDecadalIndex(decades, nominalAge);
   const extension = buildZiweiTruthExtension({
     chart,
-    directionBasis: birth.gender === "female" ? "female" : "male",
+    directionBasis: direction ?? "male", // no decadal output is selected when direction is unknown
     targetYear: { year: new Date().getUTCFullYear(), stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
-    activeDecadalIndex: 0,
+    activeDecadalIndex: selectedDecadalIndex,
   });
   const summary = buildZiweiPlainSummary({
     chart,
     extension,
     locale,
-    activeDecadalIndex: 0,
+    activeDecadalIndex: selectedDecadalIndex,
     targetYear: new Date().getUTCFullYear(),
   });
   return {
