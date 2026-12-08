@@ -1,19 +1,8 @@
 import { useI18n } from "@/lib/i18n";
-import { sydneyDate } from "@/lib/daily-sky-date";
-import { useEffect, useState } from "react";
+import type { DatedObservation } from "@/lib/daily-sky-ephemeris";
 import "@/daily-sky-observation.css";
 
 type Lang = "zh-Hant" | "zh-Hans" | "en";
-type LocalText = Record<Lang, string>;
-type DatedObservation = {
-  date: string;
-  moon: LocalText;
-  planets: LocalText;
-  events: LocalText;
-  weather: LocalText;
-  sources: Array<{ title: string; url: string }>;
-};
-
 // Dated, sourced observation snapshots. An unverified planetary event is never
 // represented as absent. Future daily records belong to the verified generator.
 export const OBSERVATIONS: DatedObservation[] = [
@@ -473,6 +462,35 @@ export const OBSERVATIONS: DatedObservation[] = [
       { title: "Timeanddate · Sydney Night Sky Planets", url: "https://www.timeanddate.com/astronomy/night/australia/sydney" },
       { title: "Australian Bureau of Meteorology · Sydney Forecast", url: "https://www.bom.gov.au/places/nsw/north-sydney/forecast" }
     ]
+  },
+  {
+    date: "2026-12-08",
+    moon: {
+      "zh-Hant": "朔月（新月附近）；11:56 過中天時照明 1.1%（月中天瞬時值，非全天固定照明）。04:27 月出，19:29 月落。",
+      "zh-Hans": "朔月（新月附近）；11:56 过中天时照明 1.1%（月中天瞬时值，非全天固定照明）。04:27 月出，19:29 月落。",
+      en: "New Moon phase; 1.1% illuminated at its 11:56 meridian transit (transit instant, not fixed all day). Moonrise 04:27; moonset 19:29."
+    },
+    planets: {
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 02:23 落下；凌晨熒惑 00:48、歲星 00:21、太白 03:22 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 02:23 落下；凌晨荧惑 00:48、岁星 00:21、太白 03:22 升起。辰星邻近太阳方向时不建议直接观测。",
+      en: "Sydney ephemeris times: Saturn sets around 02:23; Mars rises at 00:48, Jupiter at 00:21 and Venus at 03:22. Avoid viewing Mercury when close to the Sun."
+    },
+    events: {
+      "zh-Hant": "資料暫缺：本日 S／A 重大行星事件、JPL 交叉比對與90天日曆尚待獨立星曆核驗，不代表沒有重大事件。",
+      "zh-Hans": "资料暂缺：本日 S／A 重大行星事件、JPL 交叉比对与90天日历尚待独立星历核验，不代表没有重大事件。",
+      en: "Data unavailable: today's S/A major planetary events, JPL cross-checks and the 90-day calendar await independent ephemeris verification; this does not mean there are no major events."
+    },
+    weather: {
+      "zh-Hant": "資料暫缺：當日逐時能見度與實測光害資料暫缺；外出觀測前請先核對澳洲氣象局（BoM）悉尼最新預報並遠離強光。",
+      "zh-Hans": "资料暂缺：当日逐时能见度与实测光害资料暂缺；外出观测前请先核对澳大利亚气象局（BoM）悉尼最新预报并远离强光。",
+      en: "Data unavailable: hour-by-hour visibility and measured light-pollution readings are unavailable; check the latest Australian Bureau of Meteorology (BoM) Sydney forecast before observing."
+    },
+    sources: [
+      { title: "Timeanddate · Sydney Astronomy (2026-12-08 AEDT/AEST)", url: "https://www.timeanddate.com/astronomy/australia/sydney" },
+      { title: "Timeanddate · Sydney Moon, 2026-12", url: "https://www.timeanddate.com/moon/australia/sydney?month=12&year=2026" },
+      { title: "Timeanddate · Sydney Night Sky Planets", url: "https://www.timeanddate.com/astronomy/night/australia/sydney" },
+      { title: "Australian Bureau of Meteorology · Sydney Forecast", url: "https://www.bom.gov.au/places/nsw/north-sydney/forecast" }
+    ]
   }
 ];
 
@@ -482,7 +500,7 @@ const UI: Record<Lang, {
   daily: string; why: string; actions: string; signature: string; note: string; tips: string[];
 }> = {
   "zh-Hant": {
-    title: "日期觀測紀錄", subtitle: "已核對日期的靜態快照 · 非自動每日更新", archived: "歷史觀測紀錄，尚未更新到今日",
+    title: "日期觀測紀錄", subtitle: "依悉尼日期整理的星曆資料", archived: "歷史觀測紀錄，尚未更新到今日",
     moon: "月相與升落", planets: "行星動態", events: "行星事件核驗", weather: "觀測提醒",
     sources: "完整紀錄及資料來源", daily: "觀測摘要", why: "如何理解",
     actions: "該日觀測建議", signature: "觀天有時，行事有度",
@@ -490,7 +508,7 @@ const UI: Record<Lang, {
     tips: ["今晚看鎮星前先查看雲量與雨勢。", "避開街燈並選擇安全、視野開闊的位置。", "若想看歲星與熒惑，安排11月2日黎明前觀測。"]
   },
   "zh-Hans": {
-    title: "日期观测记录", subtitle: "已核对日期的静态快照 · 非自动每日更新", archived: "历史观测记录，尚未更新到今日",
+    title: "日期观测记录", subtitle: "按悉尼日期整理的星历资料", archived: "历史观测记录，尚未更新到今日",
     moon: "月相与升落", planets: "行星动态", events: "行星事件核验", weather: "观测提醒",
     sources: "完整记录及数据来源", daily: "观测摘要", why: "如何理解",
     actions: "该日观测建议", signature: "观天有时，行事有度",
@@ -498,7 +516,7 @@ const UI: Record<Lang, {
     tips: ["今晚看镇星前先查看云量与雨势。", "避开街灯并选择安全、视野开阔的位置。", "如想看岁星与荧惑，安排11月2日黎明前观测。"]
   },
   en: {
-    title: "Dated sky observation", subtitle: "Verified-date snapshot · not updated automatically", archived: "Archived observation; today's update is not available",
+    title: "Dated sky observation", subtitle: "Ephemeris data by Sydney date", archived: "Archived observation; today's update is not available",
     moon: "Moon phase and rise/set", planets: "Planet visibility", events: "Planetary event verification", weather: "Viewing advice",
     sources: "Full record and sources", daily: "Observation summary", why: "How to interpret it",
     actions: "Guidance for this recorded date", signature: "Watch the sky; act with care",
@@ -507,17 +525,9 @@ const UI: Record<Lang, {
   }
 };
 
-export function DailySkyObservation() {
+export function DailySkyObservation({ today, observation }: { today: string; observation?: DatedObservation }) {
   const { locale } = useI18n();
   const lang: Lang = locale === "en" ? "en" : locale === "zh-Hans" ? "zh-Hans" : "zh-Hant";
-  const [today, setToday] = useState(() => sydneyDate(new Date()));
-  useEffect(() => {
-    const update = () => setToday(sydneyDate(new Date()));
-    const timer = window.setInterval(update, 30_000);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
-  }, []);
-  const observation = OBSERVATIONS.filter((entry) => entry.date <= today).at(-1);
   const ui = UI[lang];
   if (!observation) return null;
   const stale = observation.date !== today;
@@ -530,10 +540,10 @@ export function DailySkyObservation() {
         <h2>{ui.title}</h2><p>{ui.subtitle}</p>
         <time dateTime={observation.date}>{observation.date} · Australia/Sydney ({zoneName})</time>
         <p className="daily-sky-record-notice">{lang === "en"
-          ? "This is a dated research record, not a live sky feed or a promise of daily updates."
+          ? "This is a dated research record, not a live sky feed."
           : lang === "zh-Hans"
-            ? "此为指定日期的资料记录，并非实时天象或每日自动更新。"
-            : "此為指定日期的資料紀錄，並非即時天象或每日自動更新。"}</p>
+            ? "星历按悉尼日期计算，实地观测条件请查当地预报。"
+            : "星曆按悉尼日期計算，實地觀測條件請查當地預報。"}</p>
       </header>
       {stale && <p className="daily-sky-stale" role="status">{ui.archived}</p>}
       <div className="daily-sky-columns">

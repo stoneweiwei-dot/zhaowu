@@ -132,3 +132,19 @@ test('failed chart loading leaves the dated observation readable', async ({ page
   await record.locator('summary').first().click();
   await expect(record.locator('.daily-sky')).toBeVisible();
 });
+
+test('Sydney midnight computes the next observation in both views without a deployment', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('zhaowu.locale', 'zh-Hant'));
+  await page.clock.install({ time: new Date('2026-12-08T12:58:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-08T12:59:59.900Z'));
+  await page.goto('/sky-events');
+  const brief = page.locator('#sky-week .sky-observation-brief');
+  await expect(brief.locator('time')).toHaveText('2026-12-08');
+  await page.clock.runFor(100);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(brief.locator('time')).toHaveText('2026-12-09');
+  await expect(brief.getByRole('status')).toHaveText('當日觀測紀錄');
+  await brief.getByRole('link').click();
+  await expect(page.locator('.daily-sky header time')).toHaveAttribute('datetime', '2026-12-09');
+  await expect(page.locator('.daily-sky-stale')).toHaveCount(0);
+});

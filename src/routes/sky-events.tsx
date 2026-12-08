@@ -2,7 +2,8 @@ import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { SKY_EVENT_CATEGORIES, getArchivedSkyEvents, getFeaturedSkyEvent } from "@/lib/sky-events";
-import { DailySkyObservation } from "@/components/daily-sky-observation";
+import { useSydneySkyObservation } from "@/lib/use-sydney-sky-observation";
+import { DailySkyObservation, OBSERVATIONS } from "@/components/daily-sky-observation";
 import { SkyUniverse } from "@/components/sky-universe";
 import { SkyObservationBrief } from "@/components/sky-observation-brief";
 import "@/sky-events.css";
@@ -118,6 +119,7 @@ function SaturnEssay({ lang }: { lang: Lang }) {
 }
 
 function SkyEventsPage() {
+  const skyObservation = useSydneySkyObservation(OBSERVATIONS);
   const { locale } = useI18n();
   const lang: Lang = locale === "en" ? "en" : locale === "zh-Hans" ? "zh-Hans" : "zh-Hant";
   const event = getFeaturedSkyEvent();
@@ -200,7 +202,7 @@ function SkyEventsPage() {
       </nav>
 
       <section className="sky-week-public" id="sky-week" aria-label={labels.week}>
-        <SkyObservationBrief />
+        <SkyObservationBrief {...skyObservation} />
       </section>
 
       <article className="sky-event-article">
@@ -275,7 +277,7 @@ function SkyEventsPage() {
       <details className="sky-section-disclosure sky-observation-disclosure" id="sky-observation-record">
         <summary><strong>{guide.observation}</strong><span>{labels.expand}</span></summary>
         <div className="sky-observation-disclosure-body">
-          <DailySkyObservation />
+          <DailySkyObservation {...skyObservation} />
         </div>
       </details>
 
