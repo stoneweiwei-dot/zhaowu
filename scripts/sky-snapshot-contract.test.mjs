@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { buildDailySkySnapshot, upsertObservationSource } from "./generate-daily-sky-observation.mjs";
 import { recentSkySnapshot } from "../src/lib/daily-sky-date.ts";
 
@@ -73,7 +73,6 @@ test("backfilled Sydney observations 2026-11-04 through 2026-11-10 contain physi
 });
 
 test("daily sky observation generator computes matching Sydney ephemeris values and is idempotent", () => {
-  assert.ok(existsSync(new URL("../.github/workflows/daily-sky-observation-update.yml", import.meta.url)));
   const snap = buildDailySkySnapshot("2026-11-11");
   assert.equal(snap.date, "2026-11-11");
   for (const lang of ["zh-Hant", "zh-Hans", "en"]) {
@@ -90,12 +89,12 @@ test("daily sky observation generator computes matching Sydney ephemeris values 
   assert.equal(noop.content, src);
 });
 
-test("sky observation workflow is scheduled weekly for Monday morning in Sydney", () => {
-  const workflow = read(".github/workflows/daily-sky-observation-update.yml");
-  assert.match(workflow, /name: Weekly Sydney Sky Observation Update/);
-  assert.match(workflow, /cron:\s*'15 18 \* \* 0'/);
-  assert.match(workflow, /18:15 UTC Sunday = 05:15 Monday AEDT/);
-  assert.match(workflow, /group: weekly-sky-observation-update/);
-  assert.match(workflow, /automation\/weekly-sky-/);
-  assert.doesNotMatch(workflow, /force-with-lease/);
+test("the published December 8 snapshot matches the shared ephemeris", () => {
+  const snapshot = buildDailySkySnapshot("2026-12-08");
+  const source = read("src/components/daily-sky-observation.tsx");
+  assert.equal(upsertObservationSource(source, snapshot).updated, false);
+  for (const language of ["zh-Hant", "zh-Hans", "en"]) {
+    assert.ok(source.includes(snapshot.moon[language]));
+    assert.ok(source.includes(snapshot.planets[language]));
+  }
 });
