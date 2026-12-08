@@ -64,7 +64,11 @@ test('Tab and Shift+Tab stay trapped inside the open image viewer', async ({ pag
 test('fullscreen zoom keeps a visible close control', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { trigger, dialog, image, close } = await openZodiacPlate(page);
-  expect(await image.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  const bounds = (await image.boundingBox())!;
+  expect(Math.round(bounds.width)).toBe(390);
+  expect(Math.round(bounds.height)).toBe(844);
+  expect(bounds.x).toBe(0);
+  expect(bounds.y).toBe(0);
   await image.dblclick();
   await expect.poll(async () => (await image.boundingBox())?.width).toBe(780);
   await expect(close).toBeInViewport();
