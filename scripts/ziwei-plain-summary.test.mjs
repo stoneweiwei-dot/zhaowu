@@ -38,6 +38,15 @@ test('natal transformation and related-palace claims trace back to calculated pl
   }
 });
 
+test('auxiliary stars in natal transformations receive English and Simplified labels', () => {
+  const life = chart.palaces.find((item) => item.name === '命');
+  const modified = { ...extension, natalMutagens:[{ ...extension.natalMutagens[0], branch:life.branch, targetStar:'左輔', transformation:'科' }] };
+  const en = buildZiweiPlainSummary({ chart, extension:modified, locale:'en', activeDecadalIndex:2, targetYear:2026 });
+  const hans = buildZiweiPlainSummary({ chart, extension:modified, locale:'zh-Hans', activeDecadalIndex:2, targetYear:2026 });
+  assert.match(en.paragraphs[0], /Zuo Fu Ke/);
+  assert.match(hans.paragraphs[0], /左辅化科/);
+});
+
 test('specialist page receives the limitation instead of discarding it', () => {
   const birth = { year:1990, month:6, day:15, hour:10, minute:0, timeUnknown:false, gender:'male', relation:'unset', ziPolicy:'midnight', useTrueSolar:false, city:{name:'Sydney', country:'AU', display:'Sydney', latitude:-33.87, longitude:151.21, timezone:'Australia/Sydney'} };
   for (const locale of ['zh-Hant','zh-Hans','en']) {

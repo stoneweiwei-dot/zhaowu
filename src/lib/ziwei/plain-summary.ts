@@ -35,8 +35,9 @@ const PALACES = [
 const STAR_EN: Record<string, string> = {
   紫微: 'Zi Wei', 天機: 'Tian Ji', 太陽: 'Tai Yang', 武曲: 'Wu Qu', 天同: 'Tian Tong', 廉貞: 'Lian Zhen',
   天府: 'Tian Fu', 太陰: 'Tai Yin', 貪狼: 'Tan Lang', 巨門: 'Ju Men', 天相: 'Tian Xiang', 天梁: 'Tian Liang', 七殺: 'Qi Sha', 破軍: 'Po Jun',
+  文昌: 'Wen Chang', 文曲: 'Wen Qu', 左輔: 'Zuo Fu', 右弼: 'You Bi',
 };
-const STAR_HANS: Record<string, string> = { 天機:'天机', 太陽:'太阳', 廉貞:'廉贞', 太陰:'太阴', 貪狼:'贪狼', 巨門:'巨门', 天梁:'天梁', 七殺:'七杀', 破軍:'破军' };
+const STAR_HANS: Record<string, string> = { 天機:'天机', 太陽:'太阳', 廉貞:'廉贞', 太陰:'太阴', 貪狼:'贪狼', 巨門:'巨门', 天梁:'天梁', 七殺:'七杀', 破軍:'破军', 左輔:'左辅' };
 const BRANCH_EN: Record<string, string> = { 子:'Zi', 丑:'Chou', 寅:'Yin', 卯:'Mao', 辰:'Chen', 巳:'Si', 午:'Wu', 未:'Wei', 申:'Shen', 酉:'You', 戌:'Xu', 亥:'Hai' };
 const DOMAINS: Record<string, Record<Locale, string>> = {
   命: { 'zh-Hant':'自我定位與行事方式', 'zh-Hans':'自我定位与行事方式', en:'self-direction and ways of acting' },
