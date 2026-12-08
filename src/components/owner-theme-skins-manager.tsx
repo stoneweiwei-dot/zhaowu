@@ -1,5 +1,6 @@
+import { ReadingImageLightbox } from "@/components/reading-image-lightbox";
 import { SEASONAL_AUTO_ID, seasonalState } from "@/lib/seasonal-skins";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import {
   MANUAL_THEME_FAMILIES,
@@ -79,29 +80,6 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
   const current = skinById(id);
   const currentSolar = seasonalState();
   const clock = sydneyClock();
-
-  useEffect(() => {
-    if (!preview) return;
-    const body = document.body.style;
-    const previous = { overflow: body.overflow, position: body.position, top: body.top, width: body.width };
-    const scrollY = window.scrollY;
-    body.overflow = "hidden";
-    body.position = "fixed";
-    body.top = `-${scrollY}px`;
-    body.width = "100%";
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreview(null);
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      window.removeEventListener("keydown", closeOnEscape);
-      body.overflow = previous.overflow;
-      body.position = previous.position;
-      body.top = previous.top;
-      body.width = previous.width;
-      window.scrollTo(0, scrollY);
-    };
-  }, [preview]);
 
   const choose = async (next: string, allowed?: string[]) => {
     if (saving || !policyReady) return;
@@ -196,19 +174,7 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
       </details>
 
       {preview ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80" style={{ padding: "max(.75rem, env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-right, 0px)) max(.75rem, env(safe-area-inset-bottom, 0px)) max(.75rem, env(safe-area-inset-left, 0px))" }} onClick={() => setPreview(null)}>
-          <section role="dialog" aria-modal="true" aria-label={preview.alt} onClick={(event) => event.stopPropagation()} className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-cream shadow-2xl">
-            <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-2">
-              <p className="min-w-0 truncate text-sm font-medium text-ink">{preview.alt}</p>
-              <button type="button" autoFocus onClick={() => setPreview(null)} className="min-h-11 shrink-0 rounded-full border border-line bg-paper px-4 text-sm text-ink" aria-label={tr(locale, "返回主題列表", "返回主题列表", "Back to themes")}>
-                {tr(locale, "返回主題列表", "返回主题列表", "Back to themes")}
-              </button>
-            </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-2 sm:p-4">
-              <img src={preview.src} alt={preview.alt} className="max-h-[calc(100dvh-7rem)] max-w-full object-contain" />
-            </div>
-          </section>
-        </div>
+        <ReadingImageLightbox gallery={{ src: preview.src, alt: preview.alt, onClose: () => setPreview(null) }} />
       ) : null}
     </section>
   );

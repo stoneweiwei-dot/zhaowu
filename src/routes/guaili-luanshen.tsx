@@ -6,7 +6,6 @@ import { useI18n } from "@/lib/i18n";
 import { GUAILI_PART_TWO, GUAILI_VOLUMES } from "./-mythic-atlas-guaili-data";
 import { l, tr, type Localized } from "./-mythic-atlas-data";
 import { mythicWebPlate } from "@/lib/mythic-web-assets";
-import { MythicImageViewer } from "./-mythic-image-viewer";
 import "./mythic-atlas.css";
 import "./-mythic-atlas-guaili.css";
 import "./guaili-luanshen.css";
@@ -105,7 +104,6 @@ const AFTERWORD = CONTINUATION_CHAPTERS.find((chapter) => chapter.no === "終")!
 function GuailiReadingPage() {
   const { locale } = useI18n();
   const currentIndex = (anchor: string) => ALL_CHAPTERS.findIndex((chapter) => chapter.anchor === anchor);
-  const artLabel = tr(l("開啟原畫", "打开原画", "Open original artwork"), locale);
   return <main data-reading-prose className="huangquan hqc-index hqr-reader" data-guaili-collection>
     <nav className="hqc-breadcrumb" aria-label={tr(l("所在位置", "所在位置", "Breadcrumb"), locale)}>
       <Link to="/">{tr(l("昭梧", "昭梧", "ZHAOWU"), locale)}</Link>
@@ -175,9 +173,7 @@ function GuailiReadingPage() {
               <p>{tr(chapter.lead, locale)}</p>
             </div>
             {artwork && <figure className="hqr-artwork">
-              <MythicImageViewer src={`/mythic-atlas/originals/${artwork.file}`} locale={locale} label={artLabel}>
-                <img src={mythicWebPlate("originals", artwork.file)} width={941} height={1672} loading="lazy" decoding="async" alt={tr(artwork.alt, locale)} />
-              </MythicImageViewer>
+              <img src={mythicWebPlate("originals", artwork.file)} data-full-src={`/mythic-atlas/originals/${artwork.file}`} width={941} height={1672} loading="lazy" decoding="async" alt={tr(artwork.alt, locale)} />
               <figcaption>{tr(artwork.caption, locale)}</figcaption>
             </figure>}
             <p className="hqr-chapter-text">{tr(chapter.text, locale)}</p>

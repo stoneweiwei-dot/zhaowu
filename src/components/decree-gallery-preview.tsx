@@ -129,6 +129,7 @@ export function DecreeGalleryPreview({
             <figure className="zhaowu-decree-preview is-main zhaowu-wm zhaowu-wm--top">
               <img
                 src={heroSrc}
+                data-full-src={heroSrc}
                 alt={heroAlt}
                 loading="eager"
                 decoding="async"
@@ -138,7 +139,7 @@ export function DecreeGalleryPreview({
             </figure>
             {secondary.map((match) => (
               <figure key={match.asset.id} className={`zhaowu-decree-preview ${isBakedWatermark(match.asset) ? "" : "zhaowu-wm zhaowu-wm--top"}`}>
-                <img src={match.imageUrl} alt={copy.alt} loading="lazy" decoding="async" />
+                <img src={match.imageUrl} data-full-src={match.imageUrl} alt={copy.alt} loading="lazy" decoding="async" />
               </figure>
             ))}
           </>

@@ -1,7 +1,6 @@
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
-import { MythicImageViewer } from "./-mythic-image-viewer";
 import "./bajinggong.css";
 
 export const Route = createFileRoute("/bajinggong")({ head: pageHead, component: BajinggongPage });
@@ -83,14 +82,12 @@ function BajinggongPage() {
       {SCENES.map((scene, index) => <article className={"bajinggong-scene" + (index % 2 ? " is-reversed" : "")} id={scene.id} key={scene.id}>
         <figure className="bajinggong-figure">
           <div className="bajinggong-image-wrap">
-            <MythicImageViewer
-              src={"/bajinggong/originals/" + scene.original}
-              label={t([`開啟${scene.title[0]}高清原圖`, `打开${scene.title[1]}高清原图`, `Open the full-resolution ${scene.title[2]} artwork`], locale)}
-              locale={locale}
-              className="bajinggong-image-link"
-            >
-              <img src={"/bajinggong/" + scene.image} alt={t(scene.title, locale) + " · " + t(scene.style, locale)} width={941} height={1672} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-            </MythicImageViewer>
+            <img
+              src={"/bajinggong/" + scene.image}
+              data-full-src={"/bajinggong/originals/" + scene.original}
+              alt={t(scene.title, locale) + " · " + t(scene.style, locale)}
+              width={941} height={1672} loading={index === 0 ? "eager" : "lazy"} decoding="async"
+            />
             <span className="bajinggong-credit">{t(["昭梧.S 原創", "昭梧.S 原创", "ZHAOWU · STONE ORIGINAL"], locale)}</span>
           </div>
         </figure>
