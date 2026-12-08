@@ -146,9 +146,10 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
           ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰','录入生辰','Enter your birth details'), t('免費讀核心解讀','免费读核心解读','Read your free insights'), '/wuling-art/mengdie-lianxin-560.svg'],
           ['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象','本周天象','This week’s sky'), t('占星解讀','占星解读','Astrology notes'), '/sky-universe/cosmic-nebula.webp'],
           ['/wutong-study', t('梧下文房','梧下文房','The Wutong Study'), t('命盤、五行','命盘、五行','Charts and elements'), t('測驗與文章','测验与文章','Quizzes and readings'), '/theme-skins/verdant-mist-art.webp'],
+          ['/serial/vol1', t('連載小說・卷一','连载小说・卷一','Serial fiction · Vol. 1'), t('前三章免費閱讀','前三章免费阅读','First three chapters free'), '', '/home-tiles/guaili.webp'],
         ].map(([href,title,first,second,image]) => <a href={href} key={href}>
           <img className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" aria-hidden="true" />
-          <strong>{title}</strong><span>{first}<br/>{second}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+          <strong>{title}</strong><span>{first}{second && <><br/>{second}</>}</span><i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
         </a>)}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>

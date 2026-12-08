@@ -5,11 +5,12 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("homepage renders the inline birth form and four direct portals", async () => {
+test("homepage renders the inline birth form and the serial portal", async () => {
   const home = await source("src/routes/index.tsx");
 
   const painted = await source("src/components/painted-home.tsx");
   assert.match(painted, /id="wl-portals"/);
+  assert.ok(painted.includes("['/serial/vol1', t('連載小說・卷一'"));
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm \/>/);
   const form = await source("src/components/analysis-form.tsx");
@@ -45,7 +46,7 @@ test("homepage provides dedicated subview topbar with return-to-home action", as
   assert.match(home, /window\.history\.pushState\(null, "", window\.location\.pathname\)/);
 });
 
-test("homepage supports direct hash routing and hashchange events for all four portals", async () => {
+test("homepage supports direct hash routing and hashchange events for the four home subviews", async () => {
   const home = await source("src/routes/index.tsx");
 
   // Hash mappings
