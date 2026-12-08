@@ -32,6 +32,40 @@ test('annual layer is withheld when today cannot be converted', () => {
   }
 });
 
+test('missing birth time withholds chart and report in all three languages', () => {
+  const birth = { year: 1990, month: 6, day: 15, hour: 12, minute: 0, timeUnknown: true, gender: 'male', relation: 'unspecified', ziPolicy: 'current', useTrueSolar: false, city: { name: 'Sydney', country: 'Australia', display: 'Sydney', latitude: -33.87, longitude: 151.21, timezone: 'Australia/Sydney' } };
+  for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+    const result = buildZiweiReading(birth, locale, new Date('2025-01-29T00:00:00Z'));
+    assert.equal(result.chart, undefined);
+    assert.deepEqual(result.sections, []);
+    assert.ok(result.warning);
+  }
+});
+
+test('annual report uses the correct sexagenary year across lunar new year', async () => {
+  const { normalizeZiweiCalendarBirth } = await import('../src/lib/ziwei/calendar-normalization.ts');
+  const { buildZiweiCoreChart } = await import('../src/lib/ziwei/core.ts');
+  const { buildDecadals, buildZiweiTruthExtension } = await import('../src/lib/ziwei/horoscope.ts');
+  const { buildZiweiPlainSummary } = await import('../src/lib/ziwei/plain-summary.ts');
+  const { ZHAOWU_ZIWEI_CALCULATION_PROFILE: profile } = await import('../src/lib/ziwei/profiles.ts');
+  const birth = { year: 1990, month: 6, day: 15, hour: 10, minute: 0, timeUnknown: false, gender: 'male', relation: 'unspecified', ziPolicy: 'current', useTrueSolar: false, city: { name: 'Sydney', country: 'Australia', display: 'Sydney', latitude: -33.87, longitude: 151.21, timezone: 'Australia/Sydney' } };
+  const normalized = normalizeZiweiCalendarBirth({ civilDate: birth, timeConfidence: 'certain', profile: { id: profile.id, ...profile.calendar } });
+  const chart = buildZiweiCoreChart(normalized.coreInput, { mutagenProfile: profile.mutagen, kuiYueProfile: profile.kuiYue });
+  const periods = buildDecadals(chart, 'male');
+  for (const [instant, lunarYear, stem, branch, age] of [
+    ['2025-01-28T12:59:59Z', 2024, '甲', '辰', 35],
+    ['2025-01-28T13:00:00Z', 2025, '乙', '巳', 36],
+  ]) {
+    const index = selectZiweiDecadalIndex(periods, age);
+    const extension = buildZiweiTruthExtension({ chart, directionBasis: 'male', targetYear: { year: lunarYear, stem, branch }, activeDecadalIndex: index });
+    for (const locale of ['zh-Hant', 'zh-Hans', 'en']) {
+      const expected = buildZiweiPlainSummary({ chart, extension, locale, activeDecadalIndex: index, targetYear: lunarYear });
+      const actual = buildZiweiReading(birth, locale, new Date(instant));
+      assert.equal(actual.sections.at(-1).body, expected.paragraphs.at(-1));
+    }
+  }
+});
+
 test('selects age-boundary decade, withholding ages outside the chart', () => {
   for (const [age, expected] of [[null, null], [3, null], [4, 0], [13, 0], [14, 1], [23, 1], [24, 2], [34, null]]) {
     assert.equal(selectZiweiDecadalIndex(periods, age), expected);
