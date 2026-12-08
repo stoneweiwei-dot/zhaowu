@@ -25,8 +25,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning gibbous; ~73.3% illuminated at its 05:02 transit. Moonrise 00:11; moonset 09:55."
     },
     planets: {
-      "zh-Hant": "晚間土星約 22:54 過中天；黎明前的木星、火星須觀察東北方低空。",
-      "zh-Hans": "晚间土星约 22:54 过中天；黎明前的木星、火星须观察东北方低空。",
+      "zh-Hant": "晚間鎮星約 22:54 過中天；黎明前的歲星、熒惑須觀察東北方低空。",
+      "zh-Hans": "晚间镇星约 22:54 过中天；黎明前的岁星、荧惑须观察东北方低空。",
       en: "Saturn transits around 22:54. Jupiter and Mars are in the pre-dawn northeastern sky."
     },
     events: {
@@ -52,8 +52,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning gibbous; 62.0% illuminated at the 06:02 transit. Rises ENE at 01:03; sets WNW at 11:07."
     },
     planets: {
-      "zh-Hant": "土星晚間容易觀察，約 22:50 過中天。11月2日黎明前，火星 02:22、木星 02:34 升起；金星約 04:57 升起但貼近地平線。水星過近太陽，不建議尋找。",
-      "zh-Hans": "土星晚间容易观察，约 22:50 过中天。11月2日黎明前，火星 02:22、木星 02:34 升起；金星约 04:57 升起但贴近地平线。水星过近太阳，不建议寻找。",
+      "zh-Hant": "鎮星晚間容易觀察，約 22:50 過中天。11月2日黎明前，熒惑 02:22、歲星 02:34 升起；太白約 04:57 升起但貼近地平線。辰星過近太陽，不建議尋找。",
+      "zh-Hans": "镇星晚间容易观察，约 22:50 过中天。11月2日黎明前，荧惑 02:22、岁星 02:34 升起；太白约 04:57 升起但贴近地平线。辰星过近太阳，不建议寻找。",
       en: "Saturn is readily visible in the evening, transiting around 22:50. Before dawn on 2 Nov, Mars rises 02:22, Jupiter 02:34 and low-horizon Venus 04:57. Mercury is too close to the Sun for practical viewing."
     },
     events: {
@@ -80,8 +80,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Last quarter occurs at 07:28 Sydney time. At the 06:58 transit the Moon is 50.4% illuminated; it rises at 01:46 (65°) and sets at 12:17 (292°)."
     },
     planets: {
-      "zh-Hant": "11月2日黎明前：火星02:22、木星02:34升起，朝東北方觀察；金星04:57升起、貼近地平線。實際可見性受雲量和地形影響。",
-      "zh-Hans": "11月2日黎明前：火星02:22、木星02:34升起，朝东北方观察；金星04:57升起、贴近地平线。实际可见性受云量和地形影响。",
+      "zh-Hant": "11月2日黎明前：熒惑02:22、歲星02:34升起，朝東北方觀察；太白04:57升起、貼近地平線。實際可見性受雲量和地形影響。",
+      "zh-Hans": "11月2日黎明前：荧惑02:22、岁星02:34升起，朝东北方观察；太白04:57升起、贴近地平线。实际可见性受云量和地形影响。",
       en: "Before dawn on 2 November, Mars rises at 02:22 and Jupiter at 02:34; look northeast. Venus rises at 04:57, low on the horizon. Clouds and terrain affect visibility."
     },
     events: {
@@ -107,8 +107,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent after last quarter. Moonrise 02:22 (ENE), moonset 13:25 (WNW); 38.9% illuminated at its 07:50 transit."
     },
     planets: {
-      "zh-Hant": "木星、火星宜在黎明前查看；土星宜日落後觀看。確切升落時間與當晚能見度尚未逐項核驗。",
-      "zh-Hans": "木星、火星宜在黎明前查看；土星宜日落后观看。确切升落时间与当晚能见度尚未逐项核验。",
+      "zh-Hant": "歲星、熒惑宜在黎明前查看；鎮星宜日落後觀看。確切升落時間與當晚能見度尚未逐項核驗。",
+      "zh-Hans": "岁星、荧惑宜在黎明前查看；镇星宜日落后观看。确切升落时间与当晚能见度尚未逐项核验。",
       en: "Look for Jupiter and Mars before sunrise and Saturn after sunset. Exact rise/set times and viewing conditions for this date are not yet independently checked."
     },
     events: {
@@ -134,8 +134,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent; 28.3% illuminated at its 08:37 meridian transit (transit instant, not fixed all day). Moonrise 02:52; moonset 14:30."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:40 落下；凌晨火星 02:17、木星 02:27、金星 04:49 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:40 落下；凌晨火星 02:17、木星 02:27、金星 04:49 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:40 落下；凌晨熒惑 02:17、歲星 02:27、太白 04:49 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:40 落下；凌晨荧惑 02:17、岁星 02:27、太白 04:49 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:40; Mars rises at 02:17, Jupiter at 02:27 and Venus at 04:49. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -163,8 +163,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent; 18.9% illuminated at its 09:22 meridian transit (transit instant, not fixed all day). Moonrise 03:20; moonset 15:32."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:36 落下；凌晨火星 02:15、木星 02:24、金星 04:45 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:36 落下；凌晨火星 02:15、木星 02:24、金星 04:45 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:36 落下；凌晨熒惑 02:15、歲星 02:24、太白 04:45 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:36 落下；凌晨荧惑 02:15、岁星 02:24、太白 04:45 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:36; Mars rises at 02:15, Jupiter at 02:24 and Venus at 04:45. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -192,8 +192,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent; 11.2% illuminated at its 10:06 meridian transit (transit instant, not fixed all day). Moonrise 03:47; moonset 16:34."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:32 落下；凌晨火星 02:13、木星 02:20、金星 04:41 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:32 落下；凌晨火星 02:13、木星 02:20、金星 04:41 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:32 落下；凌晨熒惑 02:13、歲星 02:20、太白 04:41 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:32 落下；凌晨荧惑 02:13、岁星 02:20、太白 04:41 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:32; Mars rises at 02:13, Jupiter at 02:20 and Venus at 04:41. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -221,8 +221,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent; 5.5% illuminated at its 10:50 meridian transit (transit instant, not fixed all day). Moonrise 04:14; moonset 17:35."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:28 落下；凌晨火星 02:10、木星 02:17、金星 04:37 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:28 落下；凌晨火星 02:10、木星 02:17、金星 04:37 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:28 落下；凌晨熒惑 02:10、歲星 02:17、太白 04:37 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:28 落下；凌晨荧惑 02:10、岁星 02:17、太白 04:37 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:28; Mars rises at 02:10, Jupiter at 02:17 and Venus at 04:37. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -250,8 +250,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning crescent; 1.8% illuminated at its 11:35 meridian transit (transit instant, not fixed all day). Moonrise 04:42; moonset 18:36."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:24 落下；凌晨火星 02:08、木星 02:13、金星 04:34 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:24 落下；凌晨火星 02:08、木星 02:13、金星 04:34 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:24 落下；凌晨熒惑 02:08、歲星 02:13、太白 04:34 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:24 落下；凌晨荧惑 02:08、岁星 02:13、太白 04:34 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:24; Mars rises at 02:08, Jupiter at 02:13 and Venus at 04:34. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -279,8 +279,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "New Moon phase; 0.2% illuminated at its 12:21 meridian transit (transit instant, not fixed all day). Moonrise 05:14; moonset 19:37."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:20 落下；凌晨火星 02:05、木星 02:09、金星 04:30 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:20 落下；凌晨火星 02:05、木星 02:09、金星 04:30 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:20 落下；凌晨熒惑 02:05、歲星 02:09、太白 04:30 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:20 落下；凌晨荧惑 02:05、岁星 02:09、太白 04:30 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:20; Mars rises at 02:05, Jupiter at 02:09 and Venus at 04:30. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -308,8 +308,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "New Moon phase; 0.8% illuminated at its 13:10 meridian transit (transit instant, not fixed all day). Moonrise 05:49; moonset 20:38."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:15 落下；凌晨火星 02:03、木星 02:06、金星 04:27 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:15 落下；凌晨火星 02:03、木星 02:06、金星 04:27 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:15 落下；凌晨熒惑 02:03、歲星 02:06、太白 04:27 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:15 落下；凌晨荧惑 02:03、岁星 02:06、太白 04:27 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:15; Mars rises at 02:03, Jupiter at 02:06 and Venus at 04:27. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -337,8 +337,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waxing crescent; 3.4% illuminated at its 14:01 meridian transit (transit instant, not fixed all day). Moonrise 06:29; moonset 21:36."
     },
     planets: {
-      "zh-Hant": "11月10日晚至11月11日晨可見時窗：土星於11月10日晚間至11月11日凌晨易觀，約 04:11 落下；11月11日凌晨火星 02:00、木星 02:02、金星 04:23 升起。水星緊貼太陽，不建議觀察。",
-      "zh-Hans": "11月10日晚至11月11日晨可见时窗：土星于11月10日晚间至11月11日凌晨易观，约 04:11 落下；11月11日凌晨火星 02:00、木星 02:02、金星 04:23 升起。水星紧贴太阳，不建议观察。",
+      "zh-Hant": "11月10日晚至11月11日晨可見時窗：鎮星於11月10日晚間至11月11日凌晨易觀，約 04:11 落下；11月11日凌晨熒惑 02:00、歲星 02:02、太白 04:23 升起。辰星緊貼太陽，不建議觀察。",
+      "zh-Hans": "11月10日晚至11月11日晨可见时窗：镇星于11月10日晚间至11月11日凌晨易观，约 04:11 落下；11月11日凌晨荧惑 02:00、岁星 02:02、太白 04:23 升起。辰星紧贴太阳，不建议观察。",
       en: "10 Nov evening to 11 Nov morning viewing window: Saturn is readily visible on the evening of 10 Nov and early 11 Nov, setting around 04:11; before dawn on 11 Nov, Mars rises at 02:00, Jupiter at 02:02 and Venus at 04:23. Mercury stays too close to the Sun and is not recommended for viewing."
     },
     events: {
@@ -366,8 +366,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waxing crescent; 7.8% illuminated at 14:52 meridian transit (an instant, not constant all day). Moonrise 07:15 (124°); moonset 22:30 (236°)."
     },
     planets: {
-      "zh-Hant": "11月12日晨火星與木星均於 01:58 升起；約 05:09 木星在東北方。金星 04:20 升起，土星約 04:07 落下。水星靠近太陽，避免尋找。",
-      "zh-Hans": "11月12日晨火星与木星均于 01:58 升起；约 05:09 木星在东北方。金星 04:20 升起，土星约 04:07 落下。水星靠近太阳，避免寻找。",
+      "zh-Hant": "11月12日晨熒惑與歲星均於 01:58 升起；約 05:09 歲星在東北方。太白 04:20 升起，鎮星約 04:07 落下。辰星靠近太陽，避免尋找。",
+      "zh-Hans": "11月12日晨荧惑与岁星均于 01:58 升起；约 05:09 岁星在东北方。太白 04:20 升起，镇星约 04:07 落下。辰星靠近太阳，避免寻找。",
       en: "On 12 November Mars and Jupiter rise at 01:58; Jupiter is in the northeast around 05:09. Venus rises at 04:20; Saturn sets around 04:07. Avoid looking for Mercury near the Sun."
     },
     events: {
@@ -395,8 +395,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waxing crescent; 13.7% illuminated at its 15:44 meridian transit (transit instant, not fixed all day). Moonrise 08:07; moonset 23:18."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 04:03 落下；凌晨火星 01:56、木星 01:55、金星 04:17 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 04:03 落下；凌晨火星 01:56、木星 01:55、金星 04:17 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 04:03 落下；凌晨熒惑 01:56、歲星 01:55、太白 04:17 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 04:03 落下；凌晨荧惑 01:56、岁星 01:55、太白 04:17 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 04:03; Mars rises at 01:56, Jupiter at 01:55 and Venus at 04:17. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -424,8 +424,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waxing crescent; 21.1% illuminated at its 16:34 meridian transit (transit instant, not fixed all day). Moonrise 09:02; moonset —."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 03:59 落下；凌晨火星 01:53、木星 01:51、金星 04:14 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 03:59 落下；凌晨火星 01:53、木星 01:51、金星 04:14 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 03:59 落下；凌晨熒惑 01:53、歲星 01:51、太白 04:14 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 03:59 落下；凌晨荧惑 01:53、岁星 01:51、太白 04:14 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 03:59; Mars rises at 01:53, Jupiter at 01:51 and Venus at 04:14. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -453,8 +453,8 @@ export const OBSERVATIONS: DatedObservation[] = [
       en: "Waning gibbous; 93.8% illuminated at its 02:46 meridian transit (transit instant, not fixed all day). Moonrise 22:55; moonset 07:38."
     },
     planets: {
-      "zh-Hant": "悉尼當日星曆計算：土星約 03:07 落下；凌晨火星 01:19、木星 01:03、金星 03:41 升起。水星鄰近太陽方向時不建議直接觀測。",
-      "zh-Hans": "悉尼当日星历计算：土星约 03:07 落下；凌晨火星 01:19、木星 01:03、金星 03:41 升起。水星邻近太阳方向时不建议直接观测。",
+      "zh-Hant": "悉尼當日星曆計算：鎮星約 03:07 落下；凌晨熒惑 01:19、歲星 01:03、太白 03:41 升起。辰星鄰近太陽方向時不建議直接觀測。",
+      "zh-Hans": "悉尼当日星历计算：镇星约 03:07 落下；凌晨荧惑 01:19、岁星 01:03、太白 03:41 升起。辰星邻近太阳方向时不建议直接观测。",
       en: "Sydney ephemeris times: Saturn sets around 03:07; Mars rises at 01:19, Jupiter at 01:03 and Venus at 03:41. Avoid viewing Mercury when close to the Sun."
     },
     events: {
@@ -487,7 +487,7 @@ const UI: Record<Lang, {
     sources: "完整紀錄及資料來源", daily: "觀測摘要", why: "如何理解",
     actions: "該日觀測建議", signature: "觀天有時，行事有度",
     note: "以上為天文觀測。占星象徵與八字判斷不屬同一證據層，另行標示。",
-    tips: ["今晚看土星前先查看雲量與雨勢。", "避開街燈並選擇安全、視野開闊的位置。", "若想看木星與火星，安排11月2日黎明前觀測。"]
+    tips: ["今晚看鎮星前先查看雲量與雨勢。", "避開街燈並選擇安全、視野開闊的位置。", "若想看歲星與熒惑，安排11月2日黎明前觀測。"]
   },
   "zh-Hans": {
     title: "日期观测记录", subtitle: "已核对日期的静态快照 · 非自动每日更新", archived: "历史观测记录，尚未更新到今日",
@@ -495,7 +495,7 @@ const UI: Record<Lang, {
     sources: "完整记录及数据来源", daily: "观测摘要", why: "如何理解",
     actions: "该日观测建议", signature: "观天有时，行事有度",
     note: "以上为天文观测。占星象征与八字判断不属同一证据层，另行标示。",
-    tips: ["今晚看土星前先查看云量与雨势。", "避开街灯并选择安全、视野开阔的位置。", "如想看木星与火星，安排11月2日黎明前观测。"]
+    tips: ["今晚看镇星前先查看云量与雨势。", "避开街灯并选择安全、视野开阔的位置。", "如想看岁星与荧惑，安排11月2日黎明前观测。"]
   },
   en: {
     title: "Dated sky observation", subtitle: "Verified-date snapshot · not updated automatically", archived: "Archived observation; today's update is not available",
@@ -550,10 +550,10 @@ export function DailySkyObservation() {
       <section><h3>{ui.events}</h3><p>{observation.events[lang]}</p></section>
       <section><h3>{ui.weather}</h3><p>{observation.weather[lang]}</p></section>
       {observation.date === "2026-11-01" && <section><h3>{ui.actions}</h3><ul>{ui.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
-      {observation.date === "2026-11-02" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["Check the latest clouds and weather before observing.", "Choose a safe site with an open northeastern horizon.", "Before sunrise, look for Jupiter and Mars; do not point optical equipment near the Sun."] : lang === "zh-Hans" ? ["观测前查看最新云量及天气。", "选择安全、东北方视野开阔的地点。", "日出前寻找木星与火星；光学器材不要指向太阳附近。"] : ["觀測前查看最新雲量及天氣。", "選擇安全、東北方視野開闊的地點。", "日出前尋找木星與火星；光學器材不要指向太陽附近。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
+      {observation.date === "2026-11-02" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["Check the latest clouds and weather before observing.", "Choose a safe site with an open northeastern horizon.", "Before sunrise, look for Jupiter and Mars; do not point optical equipment near the Sun."] : lang === "zh-Hans" ? ["观测前查看最新云量及天气。", "选择安全、东北方视野开阔的地点。", "日出前寻找岁星与荧惑；光学器材不要指向太阳附近。"] : ["觀測前查看最新雲量及天氣。", "選擇安全、東北方視野開闊的地點。", "日出前尋找歲星與熒惑；光學器材不要指向太陽附近。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
       {observation.date === "2026-11-03" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["Check local cloud cover before dawn.", "Choose a safe eastern view of the sky, away from traffic and bright lights."] : lang === "zh-Hans" ? ["黎明前检查当地云量。", "选择安全、东侧视野开阔且远离强光的位置。"] : ["黎明前檢查當地雲量。", "選擇安全、東側視野開闊且遠離強光的位置。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
-      {observation.date === "2026-11-12" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["Before dawn, look northeast for Jupiter around 05:09; Mars is also above the horizon.", "Check the latest cloud and rain forecast, then choose a safe place away from bright lights.", "Never point optical equipment toward the Sun."] : lang === "zh-Hans" ? ["黎明前约 05:09 向东北方寻找木星；火星也已升起。", "先查看最新云雨预报，再选择安全、远离强光的地点。", "不要将光学器材指向太阳。"] : ["黎明前約 05:09 向東北方尋找木星；火星也已升起。", "先查看最新雲雨預報，再選擇安全、遠離強光的地點。", "不要將光學器材指向太陽。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
-      {observation.date === "2026-11-11" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["11 Nov 02:00–04:30 AEDT: look east-northeast before dawn for Mars (rises 02:00), Jupiter (02:02) and low-horizon Venus (04:23); Saturn sets around 04:11.", "Afternoon to evening carries a 50% shower chance and possible thunderstorm; verify live BoM radar and cloud cover before heading out.", "Do not attempt to view Mercury near the Sun; choose a safe, open vantage point away from street glare."] : lang === "zh-Hans" ? ["11月11日凌晨 02:00–04:30 AEDT 可朝东北偏东观察火星（02:00升）、木星（02:02升）与低空金星（04:23升）；土星约 04:11 落下。", "下午至傍晚有局部阵雨与可能雷暴（降雨概率 50%），外出前请先核对气象局实时云雨。", "水星紧贴太阳切勿使用光学器材寻找；请选择安全、避开街灯眩光的开阔位置。"] : ["11月11日凌晨 02:00–04:30 AEDT 可朝東北偏東觀察火星（02:00升）、木星（02:02升）與低空金星（04:23升）；土星約 04:11 落下。", "下午至傍晚有局部陣雨與可能雷暴（降雨機率 50%），外出前請先核對氣象局即時雲雨。", "水星緊貼太陽切勿使用光學器材尋找；請選擇安全、避開街燈眩光的開闊位置。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
+      {observation.date === "2026-11-12" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["Before dawn, look northeast for Jupiter around 05:09; Mars is also above the horizon.", "Check the latest cloud and rain forecast, then choose a safe place away from bright lights.", "Never point optical equipment toward the Sun."] : lang === "zh-Hans" ? ["黎明前约 05:09 向东北方寻找岁星；荧惑也已升起。", "先查看最新云雨预报，再选择安全、远离强光的地点。", "不要将光学器材指向太阳。"] : ["黎明前約 05:09 向東北方尋找歲星；熒惑也已升起。", "先查看最新雲雨預報，再選擇安全、遠離強光的地點。", "不要將光學器材指向太陽。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
+      {observation.date === "2026-11-11" && <section><h3>{ui.actions}</h3><ul>{(lang === "en" ? ["11 Nov 02:00–04:30 AEDT: look east-northeast before dawn for Mars (rises 02:00), Jupiter (02:02) and low-horizon Venus (04:23); Saturn sets around 04:11.", "Afternoon to evening carries a 50% shower chance and possible thunderstorm; verify live BoM radar and cloud cover before heading out.", "Do not attempt to view Mercury near the Sun; choose a safe, open vantage point away from street glare."] : lang === "zh-Hans" ? ["11月11日凌晨 02:00–04:30 AEDT 可朝东北偏东观察荧惑（02:00升）、岁星（02:02升）与低空太白（04:23升）；镇星约 04:11 落下。", "下午至傍晚有局部阵雨与可能雷暴（降雨概率 50%），外出前请先核对气象局实时云雨。", "辰星紧贴太阳切勿使用光学器材寻找；请选择安全、避开街灯眩光的开阔位置。"] : ["11月11日凌晨 02:00–04:30 AEDT 可朝東北偏東觀察熒惑（02:00升）、歲星（02:02升）與低空太白（04:23升）；鎮星約 04:11 落下。", "下午至傍晚有局部陣雨與可能雷暴（降雨機率 50%），外出前請先核對氣象局即時雲雨。", "辰星緊貼太陽切勿使用光學器材尋找；請選擇安全、避開街燈眩光的開闊位置。"]).map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
       <details>
         <summary>{ui.sources}</summary>
         <p><time dateTime={observation.date}>{observation.date}</time> · Australia/Sydney</p>

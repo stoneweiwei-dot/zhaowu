@@ -1,4 +1,4 @@
-import { createChartContext } from './chart-context.js?v=20261112';
+import { createChartContext } from './chart-context.js?v=20261208';
 
 const language = new URLSearchParams(window.location.search).get('lang');
 const context = createChartContext(language);

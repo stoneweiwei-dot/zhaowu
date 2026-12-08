@@ -25,8 +25,8 @@ export function getSkyCardTone(card: Pick<SkyImpactCard, "id" | "grade">): SkyTo
 
 const WEEK_THEME_BY_RANGE: Record<string, SkyTri> = {
   "2026-09-28/2026-10-04": {
-    "zh-Hant": "9/28 太陽三分天王星起步，10/1 水星進入天蠍，10/2–10/3 火星連續與水星、海王星、冥王星成相，10/4 土星衝日收束。天文事實可由星曆驗證；占星象徵是檢視結構的語言，不是命運因果。",
-    "zh-Hans": "9/28 太阳三分天王星起步，10/1 水星进入天蝎，10/2–10/3 火星连续与水星、海王星、冥王星成相，10/4 土星冲日收束。天文事实可由星历验证；占星象征是检视结构的语言，不是命运因果。",
+    "zh-Hant": "9/28 太陽三分天王星起步，10/1 辰星進入天蠍，10/2–10/3 熒惑連續與辰星、海王星、冥王星成相，10/4 鎮星衝日收束。天文事實可由星曆驗證；占星象徵是檢視結構的語言，不是命運因果。",
+    "zh-Hans": "9/28 太阳三分天王星起步，10/1 辰星进入天蝎，10/2–10/3 荧惑连续与辰星、海王星、冥王星成相，10/4 镇星冲日收束。天文事实可由星历验证；占星象征是检视结构的语言，不是命运因果。",
     en: "The week opens on 9/28 with Sun trine Uranus, Mercury enters Scorpio on 10/1, Mars then aspects Mercury, Neptune and Pluto across 10/2–10/3, and Saturn's opposition to the Sun closes it on 10/4. The astronomy is verifiable against an ephemeris; the astrology is a symbolic language for examining structure, not a claim of fate."
   }
 };
