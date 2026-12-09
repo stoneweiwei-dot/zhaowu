@@ -82,6 +82,43 @@ test.describe("iPhone Safari core customer flow", () => {
     await expectMobileViewportHealthy(page);
   });
 
+  for (const [locale, prefix, question] of [
+    ["zh-Hant", "/", "這份工作我應該繼續還是離開？"],
+    ["zh-Hans", "/zh-hans/", "这份工作我应该继续还是离开？"],
+    ["en", "/en/", "Should I stay in this job or leave?"],
+  ] as const) test(`Bundle leaves the painted homepage; offer is readable (${locale})`, async ({ page }) => {
+    await page.route("**/*", route =>
+      new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort(),
+    );
+    await page.addInitScript(language => {
+      localStorage.setItem("zhaowu.display-language", language);
+      localStorage.setItem("zhaowu.birth-record.v1", JSON.stringify({
+        year: 1992, month: 5, day: 14, hour: 10, minute: 30, timeUnknown: false,
+        gender: "unspecified", relation: "unset", ziPolicy: "midnight", useTrueSolar: true,
+        city: { name: "Sydney", display: "Sydney", country: "AU", timezone: "Australia/Sydney", latitude: -33.87, longitude: 151.21 },
+      }));
+    }, locale);
+    await page.goto(prefix, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".wl-hero")).toBeVisible();
+    await expect(page.getByRole("button").filter({ hasText: "A$39.90" })).toHaveCount(0);
+    await page.goto(prefix + "#birth-form", { waitUntil: "domcontentloaded" });
+    await dismissInstallPrompt(page);
+    await page.locator("#bazi .zw-flow-next").click();
+    await page.locator("#analysis-question").fill(question);
+    await page.locator('[data-analysis-stage="question"] button[type="submit"]').click();
+
+    const answer = page.locator("[data-primary-answer]");
+    await expect(answer).toBeFocused();
+    await expect(answer.locator("p").first()).toBeInViewport({ ratio: 0.5 });
+    const offer = page.locator("[data-destiny-unlock-gate]");
+    await expect(offer.locator("[data-deep-reading-badge]")).toHaveCSS("position", "static");
+    await expect(offer.locator("li > [aria-hidden=true]")).toHaveCount(4);
+    const bundle = page.locator("[data-result-bundle-offer]");
+    await expect(bundle.getByRole("button").filter({ hasText: "A$39.90" })).toBeVisible();
+    expect(await offer.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector("[data-result-bundle-offer]")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await expectMobileViewportHealthy(page);
+  });
+
   test("Home language switching keeps birth-first controls usable", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -213,7 +250,10 @@ test.describe("iPhone Safari core customer flow", () => {
     await page.getByRole("button", { name: "開始分析這個問題", exact: true }).click();
 
     await expect(page.locator("#result")).toBeVisible();
-    await expect(page.locator("[data-primary-answer]")).toBeVisible();
+    await expect(page.locator("[data-primary-answer]")).toBeFocused();
+    const firstAnswer = page.locator("[data-primary-answer]").locator("p, strong").first();
+    await expect(firstAnswer).toBeInViewport({ ratio: 0.5 });
+    await expect(page.locator("[data-result-bundle-offer]")).toBeVisible();
     await expect(page.locator("[data-next-action]")).toBeVisible();
     await expect(page.locator("[data-dragon-bubble]")).toContainText("剛看完你的分析");
     await expect(page.locator("[data-technical-evidence]")).not.toHaveAttribute("open", "");

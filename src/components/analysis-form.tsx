@@ -58,7 +58,7 @@ const EN_PATTERN: Record<string, string> = {
   "殺印相生的可見主線": "Challenge supported by resource",
 };
 
-export function AnalysisForm() {
+export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) => void } = {}) {
   const { t, locale } = useI18n();
   const { unlocked: readingUnlocked, pending: readingPaymentPending } = useBaziReadingAccess();
   const { user, profile, session } = useCurrentUserState();
@@ -374,7 +374,7 @@ export function AnalysisForm() {
           .then(() => window.dispatchEvent(new Event("zhaowu-auth-change")))
           .catch(() => undefined);
       }
-      window.setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      onAnswerReady?.(result.id);
     } catch (err) {
       setError(locale === "en" ? t("errAnalyze") : err instanceof Error ? err.message : t("errAnalyze"));
     } finally {
