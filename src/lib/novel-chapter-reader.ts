@@ -1,0 +1,67 @@
+import { reportAccessKey } from "@/lib/report-access";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
+
+export type ChapterResult =
+  | { state: "ready"; paragraphs: string[] }
+  | { state: "locked" | "pending" | "unavailable" };
+
+const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
+const storageKey = "zhaowu.report-access-sessions.v1";
+
+function sessionIds() {
+  const current = new URLSearchParams(window.location.search).get("session_id");
+  let saved: unknown = [];
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); } catch { /* unavailable */ }
+  return [...new Set([current, ...(Array.isArray(saved) ? saved.slice(-12).reverse() : [])])]
+    .filter((s): s is string => typeof s === "string" && sessionPattern.test(s));
+}
+
+export async function loadNovelChapter(signal?: AbortSignal): Promise<ChapterResult> {
+  if (typeof window === "undefined") return { state: "locked" };
+  const sessions = sessionIds();
+  const accessKey = reportAccessKey();
+  // Prefer the checkout just completed, then the browser key, then older receipts.
+  const current = new URLSearchParams(window.location.search).get("session_id");
+  const primary = current && sessions.includes(current) ? [{ sessionId: current }] : [];
+  const candidates = [
+    ...primary,
+    ...(accessKey ? [{ accessKey }] : []),
+    ...sessions.filter((id) => id !== current).map((sessionId) => ({ sessionId })),
+  ];
+  let fallback: ChapterResult = { state: "locked" };
+  for (const credential of candidates) {
+    if (signal?.aborted) return { state: "unavailable" };
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/novel-chapter`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(credential),
+        cache: "no-store",
+        credentials: "omit",
+        signal,
+      });
+      const data = await response.json();
+      if (response.status === 200 && data?.state === "ready" && typeof data.chapter === "string"
+          && data.chapter.length <= 65536 && data.chapter.trim()) {
+        if ("sessionId" in credential && credential.sessionId === current) {
+          try {
+            const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            const saved = Array.isArray(existing) ? existing.filter((s) => typeof s === "string") : [];
+            localStorage.setItem(storageKey, JSON.stringify([...new Set([...saved, current])].slice(-12)));
+          } catch { /* The original checkout URL still works. */ }
+        }
+        return { state: "ready", paragraphs: data.chapter.trim().split(/\r?\n/).filter((line: string) => line.trim()) };
+      }
+      const denied = response.status === 403 && data?.state === "locked";
+      const returnedCheckout = "sessionId" in credential && credential.sessionId === current;
+      if ((response.status === 202 && data?.state === "pending") || (denied && returnedCheckout)) {
+        fallback = { state: "pending" };
+      } else if (!denied && fallback.state === "locked") {
+        fallback = { state: "unavailable" };
+      }
+    } catch {
+      if (fallback.state === "locked") fallback = { state: "unavailable" };
+    }
+  }
+  return fallback;
+}

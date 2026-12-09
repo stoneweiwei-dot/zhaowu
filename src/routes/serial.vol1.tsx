@@ -7,7 +7,9 @@ import chapterOne from "@/content/serial-vol1/ch01.md?raw";
 import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
 import chapterThree from "@/content/serial-vol1/ch03.md?raw";
 import { SERIES_PRICE_LABEL, SERIES_TITLE } from "@/lib/novel-vol1";
-import { resolveNovelVol1Access, startNovelVol1Checkout } from "@/lib/report-access";
+import { startNovelVol1Checkout } from "@/lib/report-access";
+import { loadNovelChapter, type ChapterResult } from "@/lib/novel-chapter-reader";
+import { NovelChapterBody } from "@/components/novel-chapter-body";
 
 export const Route = createFileRoute("/serial/vol1")({ head: pageHead, component: NovelVol1Page });
 
@@ -32,7 +34,9 @@ const CHAPTERS = {
     locked: "買斷後開通",
     buyLink: "前往買斷卷一",
     lockedBody: "第四章起的正文將在買斷後開通。在此之前，這一章保持關閉。",
-    paidBody: "第四章已開通。後續正文會依連載進度更新。",
+    unavailable: "第四章暫時無法讀取。請重試，不要重複付款。",
+    retry: "重試讀取第四章",
+    checking: "正在確認第四章是否可讀。",
   },
   "zh-Hans": {
     eyebrow: "昭梧连载",
@@ -49,7 +53,9 @@ const CHAPTERS = {
     locked: "买断后开通",
     buyLink: "前往买断卷一",
     lockedBody: "第四章起的正文将在买断后开通。在此之前，这一章保持关闭。",
-    paidBody: "第四章已开通。后续正文会依连载进度更新。",
+    unavailable: "第四章暂时无法读取。请重试，不要重复付款。",
+    retry: "重试读取第四章",
+    checking: "正在确认第四章是否可读。",
   },
   en: {
     eyebrow: "ZHAOWU serial",
@@ -66,7 +72,9 @@ const CHAPTERS = {
     locked: "Unlocks after purchase",
     buyLink: "Go to the volume 1 buyout",
     lockedBody: "Chapter 4 and later open after the volume-1 buyout. Until then this chapter stays closed.",
-    paidBody: "Chapter 4 is unlocked. Later text will be added as the serial continues.",
+    unavailable: "Chapter 4 could not load. Try again without making another payment.",
+    retry: "Retry opening chapter 4",
+    checking: "Checking whether chapter 4 is available.",
   },
 } as const;
 
@@ -76,21 +84,26 @@ function NovelVol1Page() {
   const consent = usePurchaseConsent();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [paid, setPaid] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [chapter, setChapter] = useState<ChapterResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const paid = chapter?.state === "ready";
+  const canBuy = chapter?.state === "locked";
 
   useEffect(() => {
-    let alive = true;
-    void resolveNovelVol1Access().then((access) => {
-      if (!alive) return;
-      setPaid(access.paid);
-      setPending(access.pending && !access.paid);
+    const controller = new AbortController();
+    void loadNovelChapter(controller.signal).then((result) => {
+      if (!controller.signal.aborted) setChapter(result);
     });
-    return () => { alive = false; };
-  }, []);
+    return () => controller.abort();
+  }, [attempt]);
+
+  function retryChapter() {
+    setChapter(null);
+    setAttempt((value) => value + 1);
+  }
 
   async function buy() {
-    if (busy || !consent.require()) return;
+    if (!canBuy || busy || !consent.require()) return;
     setBusy(true);
     setError("");
     try {
@@ -118,16 +131,15 @@ function NovelVol1Page() {
       <section id="buy" className="mt-8" data-novel-vol1-buy>
         {paid ? (
           <p role="status" className="text-sm leading-6">{copy.unlocked}</p>
-        ) : (
+        ) : canBuy ? (
           <>
             <PurchaseConsent locale={locale === "zh-Hans" || locale === "en" ? locale : "zh-Hant"} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} />
             <button type="button" disabled={busy} onClick={() => void buy()} className="mt-3 min-h-11 rounded-lg bg-cinnabar px-5 text-sm text-cream disabled:opacity-50" data-novel-vol1-buy-button>
               {busy ? "…" : `${copy.buy} ${SERIES_PRICE_LABEL}`}
             </button>
-            {pending ? <p role="status" className="mt-2 text-sm">{copy.pending}</p> : null}
             {error ? <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p> : null}
           </>
-        )}
+        ) : null}
       </section>
 
       {FREE_CHAPTERS.map(({ title, lines }, index) => (
@@ -137,14 +149,17 @@ function NovelVol1Page() {
           <div lang="zh-Hant" className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
             {lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
           </div>
-          {index === 2 && !paid ? <p className="mt-6 text-[15px] leading-8"><a href="#buy" className="text-cinnabar underline underline-offset-4" data-novel-vol1-ch3-buy-link>{copy.buyLink}</a> · {SERIES_PRICE_LABEL}</p> : null}
+          {index === 2 && canBuy ? <p className="mt-6 text-[15px] leading-8"><a href="#buy" className="text-cinnabar underline underline-offset-4" data-novel-vol1-ch3-buy-link>{copy.buyLink}</a> · {SERIES_PRICE_LABEL}</p> : null}
         </section>
       ))}
 
       <section id="ch-4" className="mt-10" data-novel-vol1-chapter="4" data-locked={paid ? "false" : "true"}>
         <h2 className="font-display text-2xl text-ink"><span lang="zh-Hant">第四章　以骨為爐</span></h2>
         <p className="mt-2 text-xs tracking-[0.18em] text-cinnabar">{paid ? copy.included : copy.locked}</p>
-        <p className="mt-4 text-[15px] leading-8 text-ink-soft">{paid ? copy.paidBody : copy.lockedBody}</p>
+        {chapter ? (
+          <NovelChapterBody result={chapter} retry={retryChapter} locked={copy.lockedBody}
+            pending={copy.pending} unavailable={copy.unavailable} retryLabel={copy.retry} />
+        ) : <p role="status" className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.checking}</p>}
       </section>
     </main>
   );
