@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 import { LANGUAGES, seoPath, languagePath, languageAlternates } from "../src/lib/language-routing.js";
 
@@ -155,8 +156,41 @@ export function renderKaimingStatic(origin) {
   return { main, jsonLd: { "@context": "https://schema.org", "@type": "Article", headline: t.title, description: t.lead, inLanguage: "zh-Hant", mainEntityOfPage: url, author: { "@type": "Organization", name: "昭梧", url: `${origin}/` } } };
 }
 
-/** Route path -> renderer returning { main, jsonLd }. Routes not listed keep the homepage static shell. */
+const REPORT_PRICES = JSON.parse(readFileSync(join(ROOT, "src/lib/public-report-prices.json"), "utf8"));
+// Consume the same standalone editorial module as the interactive updates page.
+const changelogSource = readFileSync(join(ROOT, "src/lib/public-changelog.ts"), "utf8");
+const { outputText: changelogJavaScript } = ts.transpileModule(changelogSource, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+});
+const { SORTED_PUBLIC_CHANGELOG } = await import(`data:text/javascript;base64,${Buffer.from(changelogJavaScript).toString("base64")}`);
+const RECENT_PUBLIC_CHANGES = SORTED_PUBLIC_CHANGELOG.slice(0, 3);
+
+function renderPricingStatic(_origin, language) {
+  const entry = readRouteMeta().routes["/pricing"][language];
+  const labels = {
+    "zh-Hant": ["排盤系統", "完整版（澳幣）", "六系統套裝", "公開命書示例"],
+    "zh-Hans": ["排盘系统", "完整版（澳元）", "六系统套装", "公开命书示例"],
+    en: ["Chart system", "Full report (AUD)", "Six-system bundle", "Sample report"],
+  }[language];
+  const rows = REPORT_PRICES.systems.map(({ path, name, amount }) =>
+    `<tr><th scope="row"><a href="${esc(path)}">${esc(name[language])}</a></th><td>${esc(amount)}</td></tr>`).join("");
+  const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p><table><thead><tr><th scope="col">${esc(labels[0])}</th><th scope="col">${esc(labels[1])}</th></tr></thead><tbody>${rows}</tbody></table><p>${esc(labels[2])}: ${esc(REPORT_PRICES.bundle)}</p><p><a href="/sample-report">${esc(labels[3])}</a></p></main>`;
+  return { main: localizeStaticLinks(main, language), jsonLd: null };
+}
+
+function renderUpdatesStatic(_origin, language) {
+  const entry = readRouteMeta().routes["/updates"][language];
+  const key = { "zh-Hant": "zhHant", "zh-Hans": "zhHans", en: "en" }[language];
+  const changes = RECENT_PUBLIC_CHANGES.map(({ date, [key]: item }) =>
+    `<li><time datetime="${esc(date)}">${esc(date)}</time><h2>${esc(item.title)}</h2><p>${esc(item.summary)}</p></li>`).join("");
+  const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p><ol>${changes}</ol></main>`;
+  return { main, jsonLd: null };
+}
+
+/** Route path -> renderer returning { main, jsonLd }. Other routes get their localized summary. */
 export const STATIC_PAGES = {
+  "/pricing": renderPricingStatic,
+  "/updates": renderUpdatesStatic,
   "/yunyi-shenxiang": (_origin, language) => {
     const story = JSON.parse(readFileSync(join(ROOT, "src/lib/yunyi-story.json"), "utf8"));
     const entry = clientRouteMeta["/yunyi-shenxiang"][language];

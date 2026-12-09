@@ -327,7 +327,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         </div>
         <div className="zw-ink-title">
           <h3>{T(locale, "今日黃曆", "Today's Almanac")}<img className="zw-ink-seal" src="/brand-ui/seal-red.svg" alt="" width={22} height={22} decoding="async" /></h3>
-          <p>{natal ? T(locale, "個人八字定制・每日指引", "Tuned to your chart · daily guide") : T(locale, "通用黃曆・錄入生辰後依命盤定制", "General almanac · save your birth record to personalise")}</p>
+          <p>{natal ? T(locale, "依個人八字提供每日指引", "Tuned to your chart · daily guide") : T(locale, "通用黃曆・輸入生辰後可查看個人化指引", "General almanac · save your birth record to personalise")}</p>
           <small>{props.time} · {props.jie}</small>
         </div>
         <div className="zw-ink-city">

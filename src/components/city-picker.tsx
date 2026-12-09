@@ -42,7 +42,7 @@ export function CityPicker({
   const [query, setQuery] = useState(value?.display ?? "");
   const [hits, setHits] = useState<CityHit[]>([]);
   const [selected, setSelected] = useState<CityHit | null>(value);
-  const [searching, setSearching] = useState(false);
+  const [completedSearch, setCompletedSearch] = useState<{ query: string; locale: Locale } | null>(null);
   const [resolving, setResolving] = useState(false);
   const [tzError, setTzError] = useState(false);
   const [open, setOpen] = useState(false);
@@ -75,7 +75,7 @@ export function CityPicker({
     focused.current = false;
     setOpen(false);
     ++requestSeq.current;
-    setSearching(false);
+    setCompletedSearch(null);
     setHits([]);
   }
 
@@ -122,10 +122,10 @@ export function CityPicker({
     const seq = ++requestSeq.current;
     if (q.length < 2) {
       setHits([]);
-      setSearching(false);
+      setCompletedSearch(null);
       return;
     }
-    setSearching(true);
+    setCompletedSearch(null);
     // Local-first: the offline gazetteer answers instantly. The remote merge below can take up to its
     // 6s timeout when Open-Meteo / Photon are slow or unreachable (e.g. from mainland China), and must
     // never hold the offline results back.
@@ -150,7 +150,7 @@ export function CityPicker({
         if (seq === requestSeq.current) setHits(instant.map((city) => localizeCityHit(city, locale)));
       })
       .finally(() => {
-        if (seq === requestSeq.current) setSearching(false);
+        if (seq === requestSeq.current) setCompletedSearch({ query: q, locale });
       });
   }
 
@@ -162,7 +162,13 @@ export function CityPicker({
     return () => window.clearTimeout(timer);
   }, [locale, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const showEmpty = !searching && !selected && query.trim().length >= 2 && hits.length === 0;
+  // An untouched pending query also has zero hits during debounce. Announce no
+  // matches only after this exact query in this locale has actually finished.
+  const currentQuery = query.trim();
+  const mayShowFeedback = open && !composing.current && !selected && currentQuery.length >= 2 && hits.length === 0;
+  const isCurrentSearchComplete = completedSearch?.query === currentQuery && completedSearch.locale === locale;
+  const showSearching = mayShowFeedback && !isCurrentSearchComplete;
+  const showEmpty = mayShowFeedback && isCurrentSearchComplete;
 
   return (
     <div className="relative" data-city-picker onBlur={(event) => {
@@ -201,7 +207,11 @@ export function CityPicker({
             .then((rows) => { if (seq === requestSeq.current) setHits(rows.map((city) => localizeCityHit(city, locale))); })
             .catch(() => { if (seq === requestSeq.current) setHits([]); });
         }}
-        onCompositionStart={() => { composing.current = true; }}
+        onCompositionStart={() => {
+          composing.current = true;
+          ++requestSeq.current;
+          setCompletedSearch(null);
+        }}
         onCompositionEnd={(e) => {
           composing.current = false;
           setQuery(e.currentTarget.value);
@@ -222,6 +232,7 @@ export function CityPicker({
           setOpen(true);
           setResolving(false);
           setHits([]);
+          setCompletedSearch(null);
           setQuery(e.target.value);
           setTzError(false);
           if (selected) {
@@ -233,7 +244,7 @@ export function CityPicker({
       {selected && !hits.length ? (
         <p className="mt-2 text-xs text-ink-mute" data-city-confirmed>{copy.confirmed}：{selected.display} · {selected.timezone}</p>
       ) : null}
-      {searching || resolving ? <p className="mt-2 text-xs text-ink-mute" role="status">{resolving ? copy.resolving : copy.searching}</p> : null}
+      {showSearching || resolving ? <p className="mt-2 text-xs text-ink-mute" role="status">{resolving ? copy.resolving : copy.searching}</p> : null}
       {showEmpty ? <p className="mt-2 text-xs text-ink-mute" role="status">{copy.none}</p> : null}
       {tzError ? <p role="alert" className="mt-2 text-sm text-cinnabar">{copy.tzFailed}</p> : null}
       {invalid && errorMessage ? <p id={errorId} role="alert" className="mt-2 text-sm text-cinnabar">{errorMessage}</p> : null}

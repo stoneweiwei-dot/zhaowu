@@ -15,7 +15,7 @@ test('mobile homepage keeps the winter quote, fixed corner dock and footer align
     route.fulfill({ json: { configured: true, skin: 'solar-minor-snow' } }));
   await page.goto('/?zw_entry=home', { waitUntil: 'networkidle' });
   const explore = page.locator('.wl-explore');
-  await expect(explore).toContainText('開始探索');
+  await expect(explore).toContainText('開始免費排盤');
   const quote = await box(page.locator('.zw-winter-quote'));
   expect(quote.y).toBeGreaterThanOrEqual((await box(explore)).y);
 
