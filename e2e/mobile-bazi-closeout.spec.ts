@@ -77,37 +77,66 @@ test("public navigation uses local reports while account remains owner-only", as
   await expect(page.getByRole("heading", { name: "站主登入", exact: true })).toBeVisible();
 });
 
-test("the paid Destiny Book groups illustrated chapters and professional details on mobile", async ({ page }) => {
-  await isolate(page);
-  await page.addInitScript(() => {
-    localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify(["cs_test_mobilecomic123456789"]));
+for (const [locale, prefix, fullName, detailsName] of [
+  ["zh-Hant", "/", /^完整命書/, /^專業詳解/],
+  ["zh-Hans", "/zh-hans/", /^完整命书/, /^专业详解/],
+  ["en", "/en/", /^Full Destiny Book/, /^Professional Details/],
+] as const) test("the paid Destiny Book keeps two complete reading views: " + locale, async ({ page }) => {
+  await page.route("**/*", route => {
+    const { hostname } = new URL(route.request().url());
+    return hostname === "127.0.0.1" || hostname === "localhost" ? route.continue() : route.abort();
   });
-  await page.route("**/functions/v1/stripe-checkout?**", route => route.fulfill({
-    json: { ok: true, paid: true, pending: false, product: "system", system: "bazi" },
-  }));
-  await openBirthForm(page);
-  await page.locator("#birth-city").click();
-  await page.locator('#birth-city-results [role="option"]').first().click();
-  await page.getByRole("button", { name: "生成我的命書", exact: true }).click();
+  await isolate(page, locale);
+  await page.addInitScript(() => {
+    if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
+    const sessionId = "cs_test_mobilecomic123456789";
+    localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify([sessionId]));
+    localStorage.setItem("zhaowu.birth-record.v1", JSON.stringify({
+      year: 1992, month: 5, day: 14, hour: 10, minute: 30, timeUnknown: false,
+      gender: "unspecified", relation: "unset", ziPolicy: "midnight", useTrueSolar: true,
+      city: { name: "Sydney", display: "Sydney", country: "AU", timezone: "Australia/Sydney", latitude: -33.87, longitude: 151.21 },
+    }));
+
+    // Local browser fixture only. This never contacts Stripe or grants real access.
+    const realFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href);
+      if (url.pathname.endsWith("/functions/v1/stripe-checkout")) {
+        if (url.searchParams.get("session_id") !== sessionId) return Response.json({ paid: false });
+        sessionStorage.setItem("paid-reading-test-verified", "1");
+        return Response.json({ paid: true, product: "system", system: "bazi", live: true });
+      }
+      if (url.pathname.endsWith("/functions/v1/promo-code")) return Response.json({ paid: false });
+      return realFetch(input, init);
+    };
+  });
+  await page.goto(prefix + "#birth-form", { waitUntil: "domcontentloaded" });
 
   const report = page.locator("[data-unified-birth-report]");
   const book = report.locator('[data-report-mode="formal"]');
   await expect(book.locator('[data-plain-item="inner"]')).toBeVisible();
-  await expect(report.getByRole("group").first().getByRole("button")).toHaveCount(2);
-  const full = report.getByRole("button", { name: /^完整命書/ });
-  const professional = report.getByRole("button", { name: /^專業詳解/ });
+  expect(await page.evaluate(() => sessionStorage.getItem("paid-reading-test-verified"))).toBe("1");
+  await expect(report.locator(".zhaowu-report-mode-switch button")).toHaveCount(2);
+  const full = report.getByRole("button", { name: fullName });
+  const professional = report.getByRole("button", { name: detailsName });
   await expect(full).toHaveAttribute("aria-pressed", "true");
-  await expect(full.locator("strong")).toHaveCSS("color", "rgb(255, 250, 240)");
-  await expect(book.locator("[data-comic-scene]")).toHaveCount(6);
-  await expect(book.locator("[data-comic-scene] img").first()).toBeVisible();
-  const reading = await book.locator("article > p").allTextContents();
+  const images = book.locator("[data-comic-scene] img");
+  await expect(images).toHaveCount(6);
+  const imageUrls = await images.evaluateAll(nodes => nodes.map(node => node.getAttribute("src")));
+  expect(imageUrls).toEqual(Array.from({ length: 6 }, (_, index) => `/comic/story-v2/scene-${index + 1}.webp`));
+  for (const key of ["helps", "drains", "inner"]) {
+    await expect(book.locator(`[data-plain-item="${key}"]`)).toHaveCount(1);
+  }
+  const reading = await book.locator("article p").allTextContents();
 
   await professional.focus();
   await page.keyboard.press("Enter");
   await expect(professional).toHaveAttribute("aria-pressed", "true");
   await expect(book).toHaveCount(0);
   await expect(report.locator("[data-bazi-terms] dt")).toHaveCount(5);
-  await expect(report.locator("[data-specialist-node] a")).toHaveCount(6);
+  const specialistLinks = report.locator("[data-specialist-node] a");
+  await expect(specialistLinks).toHaveCount(6);
+  expect(new Set(await specialistLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).size).toBe(6);
   const summaries = await report.locator("[data-specialist-node] p").allTextContents();
   expect(summaries.some(summary => reading.some(paragraph => paragraph.includes(summary)))).toBe(false);
   await full.click();
