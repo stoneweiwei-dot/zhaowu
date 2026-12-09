@@ -116,7 +116,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
         ask: "Ask a question",
 
 
-        foundation: "Technical terms",
+        foundation: "BaZi terms",
         dayMaster: "Day master",
         monthOrder: "Month command",
         strength: "Strength baseline",
@@ -171,7 +171,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           ask: "继续问问题",
 
 
-          foundation: "术语版",
+          foundation: "八字术语",
           dayMaster: "日主",
           monthOrder: "月令",
           strength: "旺衰底盘",
@@ -225,7 +225,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           ask: "繼續問問題",
 
 
-          foundation: "術語版",
+          foundation: "八字術語",
           dayMaster: "日主",
           monthOrder: "月令",
           strength: "旺衰底盤",
@@ -400,6 +400,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     if (!previewChart) return [];
     try { return buildPlainChartSummary(previewChart, locale); } catch { return []; }
   }, [previewChart, locale]);
+  const paidReadingNotes = useMemo(() => plainItems.slice(2), [plainItems]);
   const chartText = (value: string) => locale === "zh-Hans" ? toSimplifiedCustomerText(value) : value;
   const foundationValues = previewChart && structure
     ? locale === "en"
@@ -628,7 +629,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
               {plainItems.slice(1, 2).map(item => (
                 <div key={item.key} data-plain-item={item.key}><strong>{item.title}</strong><p>{item.body}</p></div>
               ))}
-              {readingUnlocked ? plainItems.slice(2).map(item => (
+              {readingUnlocked && !foundationValues ? paidReadingNotes.map(item => (
                 <div key={item.key} data-plain-item={item.key}><strong>{item.title}</strong><p>{item.body}</p></div>
               )) : null}
             </section>
@@ -640,8 +641,8 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             <section data-result-section="05" id="bazi-reading" tabIndex={-1} aria-labelledby="bazi-title-05">
               <h2 id="bazi-title-05"><span className="zw-result-number">05</span>{copy.deep}</h2>
               {readingUnlocked ? <>
-                {foundationValues ? <UnifiedBirthReport birth={rememberedRecord} locale={locale} foundation={foundationValues} dayMaster={previewChart.dayMaster} termsLabel={copy.foundation} terms={
-                  <dl data-report-mode="terms" className="zw-result-facts">
+                {foundationValues ? <UnifiedBirthReport birth={rememberedRecord} locale={locale} dayMaster={previewChart.dayMaster} notes={paidReadingNotes} termsLabel={copy.foundation} terms={
+                  <dl data-bazi-terms className="zw-result-facts">
                     <div><dt>{copy.dayMaster}</dt><dd>{foundationValues.dayMaster}</dd></div>
                     <div><dt>{copy.monthOrder}</dt><dd>{foundationValues.monthOrder}</dd></div>
                     <div><dt>{copy.strength}</dt><dd>{foundationValues.strength}</dd></div>

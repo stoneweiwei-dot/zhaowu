@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { baziReportViews } from "@/lib/bazi-report-copy";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/route-meta";
 
@@ -19,7 +20,7 @@ function PricingPage() {
   const label = locale === "zh-Hans" ? 2 : locale === "en" ? 3 : 1;
   const t = (tw: string, cn: string, en: string) => [tw, cn, en][label - 1];
   const contents = {
-    "/": t("性格與內在節奏、關係與互動方式、人生階段與時間重點。", "性格与内在节奏、关系与互动方式、人生阶段与时间重点。", "Character and inner rhythms, relationship patterns, and themes at different life stages."),
+    "/": Object.values(baziReportViews(locale)).map(({ label, description }) => `${label} · ${description}`).join(locale === "en" ? ". " : "。"),
     "/ziwei": t("從宮位與時限看性格、關係、事業與財務，以及各階段的重心。", "从宫位与时限看性格、关系、事业与财务，以及各阶段的重心。", "Palaces and timing periods frame the reading of character, relationships, career and finances."),
     "/qizheng": t("從七曜運行看性情、生活節奏，以及面對壓力時的反應。", "从七曜运行看性情、生活节奏，以及面对压力时的反应。", "The movements of the seven luminaries inform the reading of temperament, daily rhythms and responses to pressure."),
     "/astrology": t("本命行星、事業與資源、關係與家庭。行運解讀依已算出的相位與日期。", "本命行星、事业与资源、关系与家庭。行运解读依已算出的相位与日期。", "Natal planets, work and resources, relationships and family. Transit readings use the aspects and dates available for your chart."),
