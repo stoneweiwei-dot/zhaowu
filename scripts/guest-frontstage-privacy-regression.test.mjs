@@ -58,13 +58,15 @@ test("my reports (/history) removes owner cloud card, free read promises, and ow
   assert.doesNotMatch(historyRoute, /站主登入後可免費閱讀完整內容/);
   assert.doesNotMatch(historyRoute, /站主登录后可免费阅读完整内容/);
 
-  // Status badge uses neutral secure backup, not owner archive
+  // Distinguish stored report records from the portable encrypted backup.
   assert.doesNotMatch(historyRoute, /已同步站主後台/);
   assert.doesNotMatch(historyRoute, /已同步站主后台/);
   assert.doesNotMatch(historyRoute, /Synced to owner archive/i);
-  assert.match(historyRoute, /已安全備份/);
-  assert.match(historyRoute, /已安全备份/);
-  assert.match(historyRoute, /Securely backed up/);
+  assert.match(historyRoute, /已儲存到報告檔案/);
+  assert.match(historyRoute, /已保存到报告档案/);
+  assert.match(historyRoute, /Saved to report records/);
+  assert.doesNotMatch(historyRoute, /已安全[備备][份]|Securely backed up/i);
+  assert.match(historyRoute, /<PortableReportBackup reports={reports}/);
 });
 
 test("report save status never references owner backend or all reports archive in any language", () => {
