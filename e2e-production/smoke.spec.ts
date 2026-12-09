@@ -39,22 +39,28 @@ test.describe("production smoke (iPhone Safari)", () => {
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // The live public home renders 霧嶺聽泉 PaintedHome (data-home-v2) with four portals in nav#wl-portals.
+    // Check the deployed hero, almanac, and lower portals separately.
     const home = page.locator("[data-home-v2]");
     await expect(home).toBeVisible({ timeout: 20_000 });
     await expect(home.locator("#zw-v2-title")).toBeVisible();
     const portals = home.locator("nav#wl-portals");
     await expect(portals).toBeVisible();
-    for (const href of ["#today", "#birth-form", "#spirit-slip"]) {
-      await expect(portals.locator(`a[href="${href}"]`)).toHaveCount(1);
+    await expect(home.locator('#wl-almanac-spot a[href="#today"]')).toBeVisible();
+    await expect(portals.locator('a[href="#birth-form"]')).toHaveCount(1);
+    for (const href of ["/sample-report", "/sky-events", "/wutong-study", "/serial/vol1"]) {
+      await expect(portals.locator(`a[href$="${href}"]`)).toHaveCount(1);
     }
-    await expect(portals.locator('a[href$="/sample-report"]')).toHaveCount(1);
+    const hero = home.locator("[data-home-entry-actions]");
+    await expect(hero.locator('a[href$="/sample-report"]')).toBeVisible();
+    await expect(hero.locator('a[href$="/pricing"]')).toBeVisible();
     await page.locator("[data-language-switcher] > button").click();
     await expect(page.getByRole("radio", { name: "English", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toBeVisible();
 
-    await portals.locator('a[href="#birth-form"]').click();
+    await page.locator("[data-language-switcher] > button").click();
+    await hero.getByRole("button").click();
+    await expect(page.locator("#birth-year")).toBeFocused({ timeout: 10_000 });
     await expect(page.locator("#birth-form")).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("#zhaowu-customer-title")).toBeVisible({ timeout: 20_000 });
     for (const id of ["#birth-year", "#birth-month", "#birth-day", "#birth-hour", "#birth-minute", "#birth-city"]) {

@@ -398,7 +398,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
     { value: "en" as const, label: "English", aria: "English" },
   ];
 
-  const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Release number", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
+  const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Numbered release", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
+  const buildLabel = displayShellText(language, "目前部署", "当前部署", "Current deployment", "現在のデプロイ", "현재 배포", "वर्तमान परिनियोजन");
+  const buildId = SITE_RELEASE_FALLBACK.version;
+  const buildDisplay = /^[0-9a-f]{40}$/i.test(buildId) ? buildId.slice(0, 8) : buildId;
   // Owner 2026-10-01 / 2026-11-11: cumulative visit counts must always be visible in the footer as legacy base + new DB count.
   const displayedTotal = getDisplayedTotalVisits(stats.totalVisits);
   const cumulativeVisitsNumber = formatCumulativeVisitsNumber(displayedTotal, language);
@@ -486,7 +489,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="zhaowu-header-shell mx-auto max-w-5xl px-3 py-2 sm:px-4">
             {!isOwnerWorkspace && !isHome ? (
               <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line/50 pb-1 text-[11px] leading-4 text-ink-mute" data-site-status-strip>
-                <span data-site-release className="min-w-0 break-all">{stats.version}{stats.updateNumber > 0 ? ` · ${updateLabel} ${stats.updateNumber}` : ""}</span>
+                <span data-site-release={buildId} className="min-w-0 break-all">{buildLabel} · {buildDisplay}</span>
+                {stats.updateNumber > 0 && stats.version !== buildId ? (
+                  <span data-site-numbered-release>{updateLabel} · {stats.version}</span>
+                ) : null}
                 {!isWutongStudy && <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
                   <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
                 </Link>}
