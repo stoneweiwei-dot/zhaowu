@@ -13,8 +13,8 @@ test("pricing has a route and no redirect to the sample", () => {
 test("seven system links show their AUD price alongside free entry and sample links", () => {
   const source = read("src/routes/pricing.tsx");
   for (const [route, price] of Object.entries({ "/": "24.90", "/ziwei": "24.90", "/qizheng": "14.90", "/astrology": "14.90", "/indian-astrology": "14.90", "/yizhangjing": "14.90", "/numerology": "14.90" })) {
-    const row = source.split("\n").find(line => line.includes('["' + route + '",'));
-    assert.ok(row?.includes('"A$' + price + '"'), route);
+    const row = JSON.parse(read("src/lib/public-report-prices.json")).systems.find(row => row.path === route);
+    assert.equal(row?.amount, 'A$' + price, route);
   }
-  for (const cue of ['hash="birth-form"', 'to="/sample-report"', 'to={row[0]}', "單次付費解鎖", "不自动续费", "single payment"]) assert.ok(source.includes(cue), cue);
+  for (const cue of ['hash="birth-form"', 'to="/sample-report"', 'to={path}', 'priceList.systems.map', '{row.amount}', "單次付費解鎖", "不自动续费", "single payment"]) assert.ok(source.includes(cue), cue);
 });

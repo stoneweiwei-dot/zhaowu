@@ -1,0 +1,68 @@
+{
+  "systems": [
+    {
+      "path": "/",
+      "name": {
+        "zh-Hant": "八字",
+        "zh-Hans": "八字",
+        "en": "BaZi"
+      },
+      "amount": "A$24.90"
+    },
+    {
+      "path": "/ziwei",
+      "name": {
+        "zh-Hant": "紫微斗數",
+        "zh-Hans": "紫微斗数",
+        "en": "Zi Wei Dou Shu"
+      },
+      "amount": "A$24.90"
+    },
+    {
+      "path": "/qizheng",
+      "name": {
+        "zh-Hant": "七政",
+        "zh-Hans": "七政",
+        "en": "Seven Luminaries"
+      },
+      "amount": "A$14.90"
+    },
+    {
+      "path": "/astrology",
+      "name": {
+        "zh-Hant": "西洋占星",
+        "zh-Hans": "西洋占星",
+        "en": "Western astrology"
+      },
+      "amount": "A$14.90"
+    },
+    {
+      "path": "/indian-astrology",
+      "name": {
+        "zh-Hant": "印度占星",
+        "zh-Hans": "印度占星",
+        "en": "Vedic astrology"
+      },
+      "amount": "A$14.90"
+    },
+    {
+      "path": "/yizhangjing",
+      "name": {
+        "zh-Hant": "一掌經",
+        "zh-Hans": "一掌经",
+        "en": "One-Palm reading"
+      },
+      "amount": "A$14.90"
+    },
+    {
+      "path": "/numerology",
+      "name": {
+        "zh-Hant": "生命靈數",
+        "zh-Hans": "生命灵数",
+        "en": "Numerology"
+      },
+      "amount": "A$14.90"
+    }
+  ],
+  "bundle": "A$39.90"
+}
