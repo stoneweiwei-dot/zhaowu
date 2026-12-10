@@ -9,16 +9,15 @@
 .yunyi-story h2,.yunyi-tome h2,.yunyi-season h2{font-family:serif;font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.25;margin:.3rem 0 .7rem}
 .yunyi-story>p:not(.yunyi-kicker),.yunyi-tome>header>p:not(.yunyi-kicker),.yunyi-season>p:not(.yunyi-kicker){max-width:55rem;color:var(--yy-muted);line-height:1.9}
 .yunyi-volumes{margin:1.25rem 0}
-.yunyi-wall h2{font-family:serif;font-size:clamp(1.5rem,5vw,2.2rem);margin:0}.yunyi-wall>p{color:var(--yy-muted);font-size:.9rem;line-height:1.7;margin:.4rem 0 1rem}.yunyi-wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.yunyi-wall-thumb{position:relative;display:block;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid #a3815960;border-radius:.55rem;background:#e7dece;cursor:zoom-in}.yunyi-wall-thumb img{display:block;width:100%;height:100%;object-fit:cover}.yunyi-wall-thumb span{position:absolute;right:.25rem;bottom:.25rem;padding:.08rem .3rem;border-radius:.25rem;background:#241e18b8;color:white;font-size:.62rem;line-height:1.4}
+.yunyi-wall h2{font-family:serif;font-size:clamp(1.5rem,5vw,2.2rem);margin:0}.yunyi-wall>p{color:var(--yy-muted);font-size:.9rem;line-height:1.7;margin:.4rem 0 1rem}.yunyi-wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.yunyi-wall-thumb{display:block;width:100%;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid #a3815960;border-radius:.55rem;background:#e7dece;object-fit:cover;cursor:zoom-in}
 .yunyi-tome{scroll-margin-top:1rem;margin:2rem 0}
 .yunyi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
 .yunyi-card{scroll-margin-top:1rem;min-width:0;overflow:hidden;border:1px solid #a3815938;border-radius:1rem;background:var(--yy-card)}
 .yunyi-art-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;background:#ddcfb9}
 .yunyi-art-grid figure{min-width:0;margin:0;position:relative;background:#e7dece}
-.yunyi-image-link{display:block;line-height:0;overflow:hidden}
-.yunyi-image-link{width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
-.yunyi-image-link img{display:block;width:100%;height:auto;aspect-ratio:941/1672;object-fit:cover;transition:transform .35s ease}
-.yunyi-image-link:hover img{transform:scale(1.025)}
+.yunyi-image-link{display:block;width:100%;line-height:0;padding:0;border:0;background:transparent;cursor:zoom-in}
+.yunyi-image-link{height:auto;aspect-ratio:941/1672;object-fit:cover;transition:transform .35s ease}
+.yunyi-image-link:hover{transform:scale(1.025)}
 .yunyi-art-grid figcaption{padding:.35rem .5rem;font-size:.72rem;color:var(--yy-muted);background:var(--yy-card)}
 .yunyi-caption{padding:.9rem 1rem 1rem}
 .yunyi-caption>span:first-child{color:var(--yy-red);font-size:.72rem;letter-spacing:.08em}
@@ -27,7 +26,6 @@
 .yunyi-caption .yunyi-credit{display:block;margin-top:.6rem;color:var(--yy-red);font-size:.75rem;letter-spacing:.12em}
 .yunyi-footer{text-align:center;color:var(--yy-muted);font-size:.85rem;line-height:1.8}
 .yunyi-footer a{color:var(--yy-red);text-underline-offset:4px}
-.yunyi-viewer{z-index:50}
 @media(max-width:600px){.yunyi-page{padding:.6rem .75rem 2.5rem}.yunyi-grid{grid-template-columns:1fr;gap:.8rem}.yunyi-art-grid{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.yunyi-nav a,.yunyi-volumes a,.yunyi-story-links a{font-size:.87rem}.yunyi-caption{padding:.75rem}.yunyi-caption h3{font-size:1.08rem}}
 @media(max-width:360px){.yunyi-page{padding-inline:.55rem}.yunyi-hero,.yunyi-story,.yunyi-tome>header,.yunyi-season,.yunyi-footer{padding:1rem}.yunyi-art-grid{grid-template-columns:1fr}.yunyi-art-grid figure+figure{border-top:2px solid #ddcfb9}}
-@media(prefers-reduced-motion:reduce){.yunyi-image-link img{transition:none}}
+@media(prefers-reduced-motion:reduce){.yunyi-image-link{transition:none}}

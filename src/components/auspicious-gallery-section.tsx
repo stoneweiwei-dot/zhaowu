@@ -102,26 +102,25 @@ export function AuspiciousGallerySection({ mode = "preview" }: { mode?: Auspicio
         <div className={mode === "preview" ? "zhaowu-single-art mt-5" : "mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"}>
           {visible.map((asset) => (
             <article key={asset.id} className="overflow-hidden rounded-2xl border border-line/80 bg-paper/55">
-              <a href={asset.url} target="_blank" rel="noreferrer" className="block" aria-label={copy.card}>
-                <div className="zhaowu-wm aspect-[9/16] bg-cream/60 p-1.5">
-                  <img
-                    src={asset.thumbnailUrl ?? asset.url}
-                    alt={copy.card}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setFailedIds((current) => {
-                      const next = new Set(current);
-                      next.add(asset.id);
-                      return next;
-                    })}
-                    className="h-full w-full rounded-xl object-contain"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[11px] tracking-[0.12em] text-ink-soft">{copy.card}</span>
-                  <span className="text-[10px] text-ink-mute">{copy.mark}</span>
-                </div>
-              </a>
+              <div className="zhaowu-wm aspect-[9/16] bg-cream/60 p-1.5">
+                <img
+                  src={asset.thumbnailUrl ?? asset.url}
+                  data-full-src={asset.url}
+                  alt={copy.card}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setFailedIds((current) => {
+                    const next = new Set(current);
+                    next.add(asset.id);
+                    return next;
+                  })}
+                  className="h-full w-full rounded-xl object-contain"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <span className="text-[11px] tracking-[0.12em] text-ink-soft">{copy.card}</span>
+                <span className="text-[10px] text-ink-mute">{copy.mark}</span>
+              </div>
             </article>
           ))}
         </div>

@@ -36,7 +36,7 @@ html[data-zw-theme="night"]:not([data-zws]) body .zhaowu-home-sheet-shell:has([d
   .hqr-kicker, .yunyi-kicker, .bajinggong-eyebrow, .bajinggong-style
 ),
 #zhaowu-main-content [data-novel-vol1-page] > p.max-w-2xl,
-#zhaowu-main-content [data-novel-vol1-chapter] > :is(div.whitespace-pre-wrap, p.text-ink-soft),
+#zhaowu-main-content [data-novel-vol1-chapter] > :is(div.whitespace-pre-wrap, p.text-ink-soft, p:has([data-novel-vol1-ch3-buy-link])),
 #zhaowu-main-content [data-novel-vol1-chapter] > div.whitespace-pre-wrap > p {
   font-size: max(var(--reading-text-size), 1.125rem) !important;
   line-height: 1.8 !important;
@@ -65,37 +65,44 @@ img[data-reading-zoom]:focus-visible {
 .reading-image-lightbox {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
   border: 0;
   color: white;
   background: #141210;
-  touch-action: pinch-zoom;
+  touch-action: none;
+  overflow: hidden;
+  padding: 0;
   cursor: zoom-out;
 }
 
 .reading-image-lightbox[open] {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 
 .reading-image-lightbox::backdrop {
   background: #141210;
 }
 
-.reading-image-lightbox img {
+.reading-image-full {
   width: 100%;
   height: 100%;
   min-height: 0;
   object-fit: contain;
+  transform-origin: center center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.reading-image-lightbox button {
+.reading-image-close {
+  z-index: 4;
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
@@ -112,4 +119,20 @@ img[data-reading-zoom]:focus-visible {
 .reading-image-lightbox button:focus-visible {
   outline: 2px solid white;
   outline-offset: 2px;
+}
+
+html:has(.reading-image-lightbox[open]) {
+  overflow: hidden;
+}
+
+.reading-image-error {
+  display: none;
+  position: absolute;
+  inset: auto 1rem max(1rem, env(safe-area-inset-bottom));
+  text-align: center;
+  pointer-events: none;
+}
+
+.reading-image-lightbox[data-image-failed] .reading-image-error {
+  display: block;
 }
