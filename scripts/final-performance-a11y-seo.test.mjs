@@ -99,7 +99,8 @@ test("reader and full-text translation views retain first-screen escape guidance
   const mainEnd = html.indexOf("</main>", mainStart);
   assert.ok(mainStart >= 0 && mainEnd > mainStart, "Static fallback must exist");
   const body = html.slice(mainStart, mainEnd);
-  // The WeChat guidance and browser-open instruction live in the <noscript> first-screen block.
+  // Keep the guidance visible if the browser can execute scripts but the app fails to load.
+  assert.ok(body.indexOf("在瀏覽器開啟") < body.indexOf("<noscript>"));
   assert.ok(body.includes("微信用戶請點右上角"), "WeChat visitors must see the external-browser action");
   assert.ok(body.includes("在瀏覽器開啟"), "Recognizable browser-open instruction is required");
   assert.ok(body.includes('href="/?zw_entry=chart#birth-form"'), "Visible link to birth form is required");
@@ -119,7 +120,8 @@ test("each homepage notice has one localized chart CTA and distinct language lin
   ]) {
     const page = prefix ? injectStaticPage(html, "/", origin, language) : html;
     const notice = page.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
-    assert.ok(notice?.includes(title), language);
+    assert.ok(page.includes(`class="zw-static-noscript-title">${title}`), language);
+    assert.ok(notice, language);
     assert.ok(notice.includes(`href="${prefix}/?zw_entry=chart#birth-form">${chart}</a>`), language);
     const hrefs = [...notice.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
     assert.equal(hrefs.length, 3, language);

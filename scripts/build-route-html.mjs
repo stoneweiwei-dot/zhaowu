@@ -227,9 +227,9 @@ export function injectStaticPage(html, routePath, origin, language = "zh-Hant") 
   const ld = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
   const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
   const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
+    <p class="zw-static-noscript-title">${esc(notice.title)}</p>
+    <p class="zw-static-noscript-help">${esc(notice.help)}</p>
     <noscript>
-      <p class="zw-static-noscript-title">${esc(notice.title)}</p>
-      <p class="zw-static-noscript-help">${esc(notice.help)}</p>
       <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
       <p class="zw-static-noscript-langs">${notice.languages}</p>
     </noscript>`) : main;
