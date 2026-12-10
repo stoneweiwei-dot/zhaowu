@@ -1,3 +1,4 @@
+import { ReadingImageLightbox } from "@/components/reading-image-lightbox";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { SupabaseSession } from "@/lib/bridge/supabase-rest";
@@ -37,26 +38,6 @@ export function OwnerGalleryManager({ session, locale }: { session: SupabaseSess
   const [shown, setShown] = useState(PAGE_SIZE);
   const [preview, setPreview] = useState<GalleryAsset | null>(null);
 
-  useEffect(() => {
-    if (!preview) return;
-    const body = document.body.style;
-    const previous = { overflow: body.overflow, position: body.position, top: body.top, width: body.width };
-    const scrollY = window.scrollY;
-    body.overflow = "hidden";
-    body.position = "fixed";
-    body.top = `-${scrollY}px`;
-    body.width = "100%";
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPreview(null); };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      window.removeEventListener("keydown", closeOnEscape);
-      body.overflow = previous.overflow;
-      body.position = previous.position;
-      body.top = previous.top;
-      body.width = previous.width;
-      window.scrollTo(0, scrollY);
-    };
-  }, [preview]);
   const [backgroundBusyId, setBackgroundBusyId] = useState<string | null>(null);
 
   const copy = useMemo(() => ({
@@ -83,7 +64,6 @@ export function OwnerGalleryManager({ session, locale }: { session: SupabaseSess
     homeBackgroundHint: tr(locale, "點圖片可預覽；要換首頁背景，直接點該圖片下方的「設為首頁背景」。", "点图片可预览；要换首页背景，直接点该图片下方的“设为首页背景”。", "Tap an image to preview it, or use “Set as homepage background” on that image."),
     more: tr(locale, "載入更多", "加载更多", "Load more"),
     preview: tr(locale, "預覽", "预览", "Preview"),
-    closePreview: tr(locale, "關閉", "关闭", "Close"),
     failed: tr(locale, "圖庫操作失敗。", "图库操作失败。", "Gallery operation failed."),
   }), [locale]);
 
@@ -271,17 +251,7 @@ export function OwnerGalleryManager({ session, locale }: { session: SupabaseSess
       ) : null}
 
       {preview ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55" style={{ padding: "max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px))" }} role="dialog" aria-modal="true" aria-label={copy.preview} onClick={() => setPreview(null)}>
-          <div className="max-h-[86vh] w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-cream p-4" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between gap-3">
-              <p className="truncate font-display text-lg">{preview.title}</p>
-              <button type="button" className="min-h-11 min-w-11 rounded-full border border-line px-3 py-2 text-xs" onClick={() => setPreview(null)}>{copy.closePreview}</button>
-            </div>
-            <div className="mt-3 overflow-hidden rounded-xl bg-paper">
-              <img className="max-h-[70vh] w-full object-contain" src={assetSrc(preview)} alt={preview.title} />
-            </div>
-          </div>
-        </div>
+        <ReadingImageLightbox gallery={{ src: assetSrc(preview), alt: preview.title, onClose: () => setPreview(null) }} />
       ) : null}
     </section>
   );

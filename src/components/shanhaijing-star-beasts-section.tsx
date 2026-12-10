@@ -67,6 +67,7 @@ export function ShanhaijingStarBeastsSection() {
           <figure key={creature.slug} className="min-w-0">
             <a
               href={creature.src}
+              data-image-view
               target="_blank"
               rel="noopener noreferrer"
               aria-label={copy.open + "：" + creature.name[locale]}
