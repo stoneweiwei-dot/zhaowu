@@ -48,6 +48,8 @@ for (const { path, title, button, noMatch } of locales) {
     await expect(form.locator("#time-unknown")).toHaveAttribute("aria-describedby", "time-importance");
     await expect(summary.locator("li")).toHaveCount(1);
     await city.fill("Sydney");
+    await city.press("Tab");
+    await expect(form.locator("[data-city-confirmed]")).toContainText("Australia/Sydney");
     await expect(city).not.toHaveAttribute("aria-invalid", "true");
     await expect(summary).toHaveCount(0);
     await submit.click();
