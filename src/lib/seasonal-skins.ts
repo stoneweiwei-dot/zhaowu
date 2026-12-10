@@ -66,6 +66,29 @@ export function seasonalPackForSkin(id: string) {
   return null;
 }
 
+/** Global default backdrop when no term-specific painting is available. */
+export const SEASONAL_FALLBACK_ART = '/theme-skins/reference-koi.webp';
+
+/**
+ * Three-layer painting fallback for a solar-term backdrop:
+ * 1. dedicated 候 (pentad) painting if the pack defines one for this index;
+ * 2. the term's generic hero painting (skinHero);
+ * 3. the global default background.
+ * Never returns an empty string — callers can always rely on a valid path.
+ */
+export function resolvePentadArt(skinId: string, houIndex: number, skinHero: string): string {
+  // Frost's Descent uses a dedicated date-bound phase array, not seasonalPackForSkin.
+  if (skinId === FROST_SKIN_ID) {
+    const phase = FROST_PHASES[houIndex];
+    if (phase?.art) return phase.art;
+  }
+  const pack = seasonalPackForSkin(skinId);
+  const pentadArt = pack?.[houIndex]?.art;
+  if (pentadArt) return pentadArt;
+  if (skinHero) return skinHero;
+  return SEASONAL_FALLBACK_ART;
+}
+
 /**
  * Traditional North-hemisphere 24 solar terms and 72 pentads.
  * Names follow the traditional Chinese 月令七十二候系; they are cultural

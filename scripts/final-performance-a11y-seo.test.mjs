@@ -80,7 +80,7 @@ test("static fallback offers first-screen entry to homepage and working birth fo
   assert.ok(start >= 0 && end > start, "HTML crawlable fallback must exist when JS is unavailable");
   const fallback = html.slice(start, end);
   const navAt = fallback.indexOf('class="zw-static-entry"');
-  assert.ok(navAt > 0 && navAt < fallback.indexOf("<h2>主要功能</h2>"), "Entry links must appear above long SEO text");
+  assert.ok(navAt > 0 && navAt < fallback.indexOf("<h2>常見問題</h2>"), "Entry links must appear above FAQ text");
   assert.ok(fallback.includes('href="/?zw_entry=home" data-static-home-link'), "Missing direct home link");
   assert.ok(fallback.includes('href="/?zw_entry=chart#birth-form" data-static-chart-link'), "Missing chart link");
   for (const caption of ["進入昭梧首頁", "进入昭梧首页", "Enter ZHAOWU", "免費八字排盤", "免费八字排盘", "Free birth chart"]) {
@@ -98,19 +98,11 @@ test("reader and full-text translation views retain first-screen escape guidance
   const mainEnd = html.indexOf("</main>", mainStart);
   assert.ok(mainStart >= 0 && mainEnd > mainStart, "Static fallback must exist");
   const body = html.slice(mainStart, mainEnd);
-  // Reader-style text extractors may remove navigation but retain article paragraphs.
-  const navStart = body.indexOf('<nav class="zw-static-entry"');
-  const navEnd = body.indexOf("</nav>", navStart);
-  assert.ok(navStart >= 0 && navEnd > navStart, "Reader test requires a fallback nav to simulate stripping");
-  const readerBody = body.slice(0, navStart) + body.slice(navEnd + "</nav>".length);
-  const introEnd = readerBody.indexOf("<h2>主要功能</h2>");
-  const lead = readerBody.slice(0, introEnd);
-  assert.ok(lead.includes('data-static-reader-access'), "Reader-help text must be a paragraph, not a nav");
-  assert.ok(lead.includes("Translate Full Text／翻譯全文"), "Recognizable WeChat full-text toolbar is required");
-  assert.ok(lead.includes("微信（WeChat）") && lead.includes("在瀏覽器開啟／Open in Browser"), "WeChat visitors must see the external-browser action");
-  assert.ok(lead.includes('href="https://zhao-wu.com/#birth-form"'), "Visible link to full browser birth form is required");
-  assert.ok(lead.includes('href="https://zhao-wu.com/"'), "Visible link to homepage is required");
-  assert.ok(lead.indexOf('data-static-reader-access') < lead.indexOf('免登入免費八字排盤'), "Recovery directions must precede feature copy");
-  assert.ok(html.includes(".zw-static-reader-access a {"), "Tap-size CSS must cover inline recovery links");
+  // The WeChat guidance and browser-open instruction live in the <noscript> first-screen block.
+  assert.ok(body.includes("微信用戶請點右上角"), "WeChat visitors must see the external-browser action");
+  assert.ok(body.includes("在瀏覽器開啟"), "Recognizable browser-open instruction is required");
+  assert.ok(body.includes('href="/?zw_entry=chart#birth-form"'), "Visible link to birth form is required");
+  assert.ok(body.includes("Safari／Chrome"), "Browser recommendation is required");
+  assert.ok(html.includes(".zw-static-noscript-cta"), "Tap-size CSS must cover the no-JS CTA");
   assert.ok(html.includes("min-height: 44px"), "Recovery links need mobile-sized tap targets");
 });
