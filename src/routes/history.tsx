@@ -5,6 +5,7 @@ import { buildDecisionReportModel } from "@/lib/report/decision-report-model";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BrandIcon } from "@/components/brand-icon";
+import { PortableReportBackup } from "@/components/portable-report-backup";
 import { readLocalReports, removeLocalReport, REPORT_HISTORY_EVENT, type LocalReport } from "@/lib/local-report-history";
 import { readSharedBirthRecord } from "@/lib/shared-birth";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -51,9 +52,9 @@ function HistoryPage() {
     kicker: tr(locale, "昭梧 · 個人紀錄", "昭梧 · 个人记录", "ZHAOWU · MY HISTORY"),
     title: tr(locale, "我的報告", "我的报告", "My reports"),
     lead: tr(locale,
-      "命書與提問報告加密保存在目前瀏覽器。請使用原裝置與原瀏覽器重看；清除網站資料或結束無痕瀏覽可能遺失紀錄。",
-      "命书与提问报告加密保存在当前浏览器。请使用原设备与原浏览器重看；清除网站数据或结束无痕浏览可能丢失记录。",
-      "Charts and question reports are encrypted in this browser. Return using the same device and browser; clearing site data or ending private browsing may erase them."),
+      "命書與提問報告保存在目前瀏覽器。換裝置或清除網站資料前，請先下載加密備份。",
+      "命书与提问报告保存在当前浏览器。换设备或清除网站数据前，请先下载加密备份。",
+      "Charts and question reports are stored in this browser. Export an encrypted backup before changing devices or clearing site data."),
     local: tr(locale, "僅保存在這台裝置", "仅保存在这台设备", "Saved on this device only"),
     empty: tr(locale, "還沒有報告", "还没有报告", "No reports yet"),
     generated: tr(locale, "生成時間", "生成时间", "Created"),
@@ -89,9 +90,10 @@ function HistoryPage() {
     <main className="history-page">
       <div className="history-topline"><Link to="/">← {copy.back}</Link><span>{copy.local}</span></div>
       <section className="history-hero"><p>{copy.kicker}</p><h1>{copy.title}</h1><p>{copy.lead}</p></section>
+      <PortableReportBackup reports={reports} />
       {hasBirth ? <section className="zw-saved-report-card"><h2>{tr(locale, "已保存的出生資料", "已保存的出生资料", "Saved birth details")}</h2><p>{tr(locale, "可繼續查看命盤，或用這份生辰提出新問題。", "可继续查看命盘，或用这份生辰提出新问题。", "Continue to your chart or ask a new question using these details.")}</p><Link to="/" hash="birth-form">{tr(locale, "查看命盤／繼續提問", "查看命盘／继续提问", "Open chart / ask a question")}</Link></section> : null}
       {reports.map(({ result, savedAt, cloudSaved }) => <article key={result.id} className="zw-saved-report-card">
-        <small>{new Date(savedAt).toLocaleString()} · {cloudSaved ? tr(locale, "已安全備份", "已安全备份", "Securely backed up") : copy.local}</small>
+        <small>{new Date(savedAt).toLocaleString()} · {cloudSaved ? tr(locale, "已儲存到報告檔案", "已保存到报告档案", "Saved to report records") : copy.local}</small>
         <h2>{result.question}</h2>
         <p>{buildDecisionReportModel(result).directAnswer}</p>
         <button type="button" onClick={() => { window.location.assign(`/?report=${encodeURIComponent(result.id)}#report`); }}>{tr(locale, "閱讀報告", "阅读报告", "Read report")}</button>

@@ -145,7 +145,6 @@ export function RealmEmblemArt({ realm, title, locale }: { realm: RealmKey; titl
         </div>
         <div className="min-w-0">
           <p className="text-xs tracking-[0.24em] text-cinnabar">{text.kicker}</p>
-          <h3 className="mt-2 font-display text-2xl text-ink">{title}</h3>
           <p className="mt-4 text-sm leading-7 text-ink-soft">{text.note}</p>
           <div className="mt-5 h-px bg-line" />
           <p className="mt-3 text-[11px] tracking-[0.2em] text-ink-mute">{locale === "en" ? "STONE · ZHAOWU" : "STONE · 昭梧"}</p>

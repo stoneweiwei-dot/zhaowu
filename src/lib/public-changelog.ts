@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-09-home-chart-pricing",
+    date: "2026-12-09",
+    zhHant: { title: "首頁直達免費排盤與命書價目", summary: "首屏可直接開啟免費排盤、命書示例與價目；未啟用 JavaScript 時也能查閱價目與近期更新。修正城市搜尋過早顯示無結果，以及繁中黃曆用詞。付款條件與價格不變。" },
+    zhHans: { title: "首页直达免费排盘与命书价目", summary: "首屏可直接打开免费排盘、命书示例与价目；未启用 JavaScript 时也能查阅价目与近期更新。修正城市搜索过早显示无结果，以及繁中黄历用词。付款条件与价格不变。" },
+    en: { title: "Direct access to free charts and report prices", summary: "The home screen links directly to the free chart, sample report and prices. Prices and recent updates are readable without JavaScript. City search no longer reports no matches before it finishes. Traditional Chinese almanac wording was also corrected. Payment terms and amounts are unchanged." },
+  },
+  {
     id: "2026-12-06-novel-vol1-buyout",
     date: "2026-12-06",
     zhHant: { title: "連載卷一買斷", summary: "新增連載卷一買斷頁，A$9.90 一次買斷，前三章免費。" },

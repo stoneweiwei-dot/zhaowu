@@ -4,11 +4,11 @@ import { useDisplayLanguage } from "@/lib/display-language";
 import { customerChrome, translateChromeObject } from "@/lib/customer-chrome";
 import { Link } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo, useCallback } from "react";
 import { useAuthState } from "@/lib/auth/provider";
 import { ReportSaveStatus } from "@/components/report-save-status";
 import { AnalysisForm } from "@/components/analysis-form";
-import { PaintedHome } from "@/components/painted-home";
+import { HomeResultBundleOffer, PaintedHome } from "@/components/painted-home";
 import { DeepReadingHeroCard } from "@/components/deep-reading-hero-card";
 import { HomeScreenInstallPrompt } from "@/components/home-screen-install-prompt";
 import { HomeSectionBoundary } from "@/components/home-section-boundary";
@@ -209,6 +209,8 @@ function Home() {
   const [activeSection, setActiveSection] = useState<Section | null>(null);
   const [scentOpen, setScentOpen] = useState(false);
   const [formExpanded, setFormExpanded] = useState(!current);
+  const [freshAnswerId, setFreshAnswerId] = useState<string | null>(null);
+  const clearFreshAnswer = useCallback(() => setFreshAnswerId(null), []);
   useEffect(() => { setFormExpanded(!current); }, [current?.id]);
 
   useEffect(() => {
@@ -336,7 +338,7 @@ function Home() {
   return (
     <main className="zw-hero-home">
 
-      {activeSection === null && <PaintedHome onOpen={section => section === "form" ? openBirthBook() : toggleSection(section)} />}
+      {activeSection === null && <PaintedHome onAnswerReady={setFreshAnswerId} onOpen={section => section === "form" ? openBirthBook() : toggleSection(section)} />}
 
       {/* ── SUBVIEW TOPBAR: RETURN TO 4 BIG PORTALS ──────────── */}
       {activeSection !== null && (
@@ -391,7 +393,7 @@ function Home() {
             onRecover={() => { clearSharedBirthRecord(); window.location.reload(); }}
           >
             <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
-              <AnalysisForm />
+              <AnalysisForm onAnswerReady={setFreshAnswerId} />
             </div>
           </HomeSectionBoundary>
 
@@ -408,13 +410,18 @@ function Home() {
                 <div id="report" className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--result">
                   <ReportSaveStatus />
                   <Suspense fallback={<div role="status">{locale === "en" ? "Loading your report…" : locale === "zh-Hans" ? "正在载入报告…" : "正在載入報告…"}</div>}>
-                    <LazyResultView result={current} />
+                    <LazyResultView
+                      result={current}
+                      focusAnswer={freshAnswerId === current.id}
+                      onAnswerFocused={clearFreshAnswer}
+                    />
                   </Suspense>
                 </div>
               </HomeSectionBoundary>
               <HomeSectionBoundary id="hero" locale={locale}>
                 <DeepReadingHeroCard />
               </HomeSectionBoundary>
+              {!user?.isOwner && <HomeResultBundleOffer />}
             </>
           )}
         </>

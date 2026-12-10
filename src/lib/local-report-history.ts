@@ -31,3 +31,11 @@ export function markReportCloudSaved(id: string, target?: Storage) {
 export function removeLocalReport(id: string, target?: Storage) {
   return write(readLocalReports(target).filter(r => r.result.id !== id), target);
 }
+
+/** Only restores report content. Purchase authority is never imported from a file. */
+export function restoreLocalReport(report: LocalReport, target?: Storage): "restored" | "exists" | "unavailable" {
+  const rows = readLocalReports(target);
+  if (rows.some(row => row.result.id === report.result.id)) return "exists";
+  const { result, savedAt, birth } = report;
+  return write([{ result, savedAt, birth }, ...rows], target) ? "restored" : "unavailable";
+}

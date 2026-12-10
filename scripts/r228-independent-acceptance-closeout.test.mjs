@@ -33,26 +33,19 @@ test("acceptance: fixed offer questions lead with a plain stay-or-go verdict", a
   assert.match(view, /data-decision-verdict/);
 });
 
-test("acceptance: Full Destiny Book exposes the requested four-stage reading order", async () => {
+test("acceptance: Full Destiny Book keeps six chapter topics and the body note", async () => {
   const report = await source("src/components/unified-birth-report.tsx");
-  const order = ["總體概括", "命書圖解", "身體需要注意的地方", "附註"].map((label) => report.indexOf(label));
-  order.forEach((index, i) => assert.ok(index >= 0, `missing stage ${i + 1}`));
+  const order = ["basis", "nature", "relation", "work", "timing", "lesson"].map(key => report.indexOf(`title: copy.${key}`));
+  order.forEach((index, i) => assert.ok(index >= 0, `missing chapter ${i + 1}`));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(report, /formalStages\.map/);
-  assert.match(report, /data-formal-stage=\{index \+ 1\}/);
-  assert.match(report, /bodyLines\.length \? bodyLines : \[copy\.bodyFallback\]/);
+  assert.match(report, /sections\.map[\s\S]*<h4>\{copy\.bodyStage\}<\/h4>/);
+  assert.match(report, /bodyLines\.length[^\n]*copy\.bodyFallback/);
 });
 
-test("acceptance: Comic Destiny Book uses six scene compositions rather than one repeated mascot", async () => {
+test("acceptance: each chapter has its own existing comic illustration", async () => {
   const report = await source("src/components/unified-birth-report.tsx");
-  const css = await source("src/zhaowu-design-system.css");
-  assert.doesNotMatch(report, /ComicMascot/);
-  assert.match(report, /function ComicSceneArt/);
-  for (const scene of [1, 2, 3, 4, 5]) assert.match(report, new RegExp(`scene === ${scene}`));
-  assert.match(report, /className: `zhaowu-comic-scene zhaowu-comic-scene--\$\{scene\}`/);
-  assert.match(report, /<ComicSceneArt scene=\{index \+ 1\}/);
-  assert.match(css, /\.zhaowu-comic-scene/);
-  assert.match(css, /data-comic-scene="6"/);
+  assert.doesNotMatch(report, /ComicMascot|ComicSceneArt/);
+  assert.match(report, /sections\.map\(\(section, index\)[\s\S]*data-comic-scene=\{index \+ 1\}[\s\S]*story-v2\/scene-\$\{index \+ 1\}\.webp/);
 });
 
 test("acceptance: Notes views call the real RPC once per article per tab session while hiding the public view count badge", async () => {

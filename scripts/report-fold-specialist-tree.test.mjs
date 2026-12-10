@@ -7,16 +7,16 @@ const pages = await readFile(new URL("../src/components/paid-report-pages.tsx", 
 const home = await readFile(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
 const css = await readFile(new URL("../src/zhaowu-design-system.css", import.meta.url), "utf8");
 
-test("the full Destiny Book renders every formal stage without disclosures", () => {
-  const formal = unified.slice(unified.indexOf('data-report-mode="formal"'), unified.indexOf(') : mode === "terms"'));
-  assert.match(formal, /formalStages\.map/);
+test("the full Destiny Book renders each chapter without disclosures", () => {
+  const formal = unified.slice(unified.indexOf('data-report-mode="formal"'), unified.indexOf('data-report-mode="professional"'));
+  assert.match(formal, /sections\.map/);
   assert.match(formal, /section\.body\.map/);
   assert.doesNotMatch(formal, /<details\b/);
 });
 
-test("specialist hub mounts only in the selected systems mode", () => {
+test("specialist hub mounts only in the selected professional view", () => {
   assert.match(unified, /data-specialist-hub/);
-  assert.match(unified, /mode === "formal"[\s\S]*mode === "comic"[\s\S]*<SpecialistHub/);
+  assert.match(unified, /mode === "formal"[\s\S]*data-report-mode="professional"[\s\S]*\{terms\}[\s\S]*<SpecialistHub/);
   for (const id of ["ziwei", "qizheng", "western", "indian", "palm", "numerology"]) {
     assert.match(unified, new RegExp(`"${id}"`));
   }

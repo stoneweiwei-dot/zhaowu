@@ -30,28 +30,12 @@ export function homeComposition(skin: SkinDef | null): 'scroll' | 'comic' | 'koi
 }
 
 /** Real links and controls over separate art layers; never a screenshot with hotspots. */
-export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) {
+export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Section) => void; onAnswerReady?: (id: string) => void }) {
   const languageMount = useContext(HomeLanguageMount);
   const { id, skin } = useSkin();
   const { locale } = useI18n();
   useDisplayLanguage((state) => state.language);
   const t = customerChrome;
-  const consent = usePurchaseConsent();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  async function buyBundle() {
-    if (busy || !consent.require()) return;
-    setBusy(true);
-    setError('');
-    try {
-      await startBundleCheckout();
-    } catch (cause) {
-      setBusy(false);
-      setError(cause instanceof Error && cause.message === 'CONSENT_REQUIRED'
-        ? consentNeededText(locale)
-        : t('無法開啟付款頁。請確認瀏覽器允許網站儲存資料後再試。', '无法打开付款页。请确认浏览器允许网站存储数据后再试。', 'Checkout could not open. Allow site storage and try again.'));
-    }
-  }
   const layout = homeComposition(skin);
   const seasonalAuto = id === SEASONAL_AUTO_ID ? seasonalState() : null;
   const frostOnly = !seasonalAuto && skin?.id === FROST_SKIN_ID ? frostEdition() : null;
@@ -129,15 +113,12 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
         <h1 id="zw-v2-title">{t('昭梧','昭梧','Zhaowu')}<small className="zw-season-mark" aria-hidden="true">聽泉</small></h1>
         <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
-        <a href="#wl-portals" className="wl-explore">{t('開始探索','开始探索','Explore')} <HomeLineIcon name="next" /></a>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1" data-home-entry-actions>
+          <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
+          <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
+          <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
+        </div>
       </section>
-      <div className="mx-auto w-full max-w-md px-5 py-4">
-        <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} />
-        <button type="button" className="wl-explore mt-2 min-h-11 bg-transparent" disabled={busy} onClick={buyBundle}>
-          {t('購買藏書套裝', '购买藏书套装', 'Buy the six-system bundle')} · A$39.90
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </div>
       <HomeAlmanacSpotlight />
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
@@ -173,7 +154,7 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
       </div>
       <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
           <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
-            <AnalysisForm />
+            <AnalysisForm onAnswerReady={onAnswerReady} />
           </div>
         </section>
 
@@ -187,4 +168,36 @@ export function PaintedHome({ onOpen }: { onOpen: (section: Section) => void }) 
     <CuratedVideoShelf placement="home" />
     <nav className="ph-bottom-nav" aria-label={t('頁面導覽','页面导航','Page navigation')}><Link to="/" aria-current="page"><BrandIcon name="home"/><span>{t('首頁','首页','Home')}</span></Link><button onClick={() => onOpen('form')}><BrandIcon name="reports"/><span>{t('命盤','命盘','Chart')}</span></button><button onClick={() => onOpen('today')}><BrandIcon name="calendar"/><span>{t('指引','指引','Today')}</span></button><Link to="/history"><BrandIcon name="account"/><span>{t('我的','我的','Account')}</span></Link></nav>
   </section>;
+}
+
+/** Keep the existing checkout and consent intact, after the free reading. */
+export function HomeResultBundleOffer() {
+  const { locale } = useI18n();
+  const t = customerChrome;
+  const consent = usePurchaseConsent();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function buyBundle() {
+    if (busy || !consent.require()) return;
+    setBusy(true);
+    setError('');
+    try {
+      await startBundleCheckout();
+    } catch (cause) {
+      setBusy(false);
+      setError(cause instanceof Error && cause.message === 'CONSENT_REQUIRED'
+        ? consentNeededText(locale)
+        : t('無法開啟付款頁。請確認瀏覽器允許網站儲存資料後再試。', '无法打开付款页。请确认浏览器允许网站存储数据后再试。', 'Checkout could not open. Allow site storage and try again.'));
+    }
+  }
+  return (
+    <section data-result-bundle-offer className="mx-auto w-full max-w-md rounded-xl border border-line/60 bg-cream/95 p-5" aria-labelledby="home-result-bundle-title">
+      <h2 id="home-result-bundle-title" className="mb-3 font-display text-lg text-ink">{t('六系統藏書套裝', '六系统藏书套装', 'Six-system bundle')}</h2>
+      <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} />
+      <button type="button" className="mt-3 min-h-11 w-full rounded-full bg-cinnabar px-4 py-2 font-medium text-cream disabled:opacity-60" disabled={busy} onClick={buyBundle}>
+        {t('購買藏書套裝', '购买藏书套装', 'Buy the six-system bundle')} · A$39.90
+      </button>
+      {error && <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p>}
+    </section>
+  );
 }

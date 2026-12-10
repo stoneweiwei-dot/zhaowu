@@ -1,6 +1,6 @@
 import "./result-page.css";
 import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { writeFullReport } from "@/lib/actions";
 import type { AnalysisResult } from "@/lib/bazi/types";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -40,7 +40,24 @@ const RESULT_COPY = {
   en: { syncFailed: "The content is ready, but cloud sync failed temporarily. This page is still available.", fullFailed: "More detail could not be generated right now.", saved: "Report saved.", saveFailed: "Saving failed.", saving: "Saving…", updateSaved: "Update saved report", fullGenerate: "More", fullGenerating: "Preparing…", imageReady: "Your personal image has been generated and saved.", imageMatched: "Your matched gallery artwork has been saved.", imageLoadFailed: "The image could not be loaded. The written reading is unaffected.", next: "Next step", evidence: "Chart and artwork", evidenceLead: "", decree: "Reading", chartDetail: "Expand chart & character detail" },
 } as const;
 
-export function ResultView({ result }: { result: AnalysisResult }) {
+export function ResultView({ result, focusAnswer, onAnswerFocused }: {
+  result: AnalysisResult;
+  focusAnswer?: boolean;
+  onAnswerFocused?: () => void;
+}) {
+  const answerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusAnswer) return;
+    const frame = window.requestAnimationFrame(() => {
+      const answer = answerRef.current;
+      if (!answer) return;
+      answer.focus({ preventScroll: true });
+      answer.scrollIntoView({ block: "start", behavior: "instant" });
+      onAnswerFocused?.();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusAnswer, onAnswerFocused, result.id]);
+
   const { t, locale } = useI18n();
   const copy = RESULT_COPY[locale];
   const { user, profile, session } = useCurrentUserState();
@@ -223,7 +240,7 @@ export function ResultView({ result }: { result: AnalysisResult }) {
         <p className="text-xs tracking-[0.28em] text-cinnabar">{t("resultQ")}</p>
         <h2 className="mt-2 font-display text-2xl">{question}</h2>
         {unlocked && complexRule ? (
-          <div className="zhaowu-answer-steps" data-primary-answer data-answer-source="rule" data-complex-answer="true">
+          <div ref={answerRef} tabIndex={-1} className="zhaowu-answer-steps scroll-mt-24" data-primary-answer data-answer-source="rule" data-complex-answer="true">
             <section className="zhaowu-answer-step">
               <span>{locale === "en" ? "01 · ANSWER" : locale === "zh-Hans" ? "01 · 直接结论" : "01 · 直接結論"}</span>
               <strong data-decision-verdict>{complexRule.verdict}</strong>
@@ -250,7 +267,7 @@ export function ResultView({ result }: { result: AnalysisResult }) {
             ) : null}
           </div>
         ) : (
-          <div className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft transition-opacity duration-300" data-primary-answer data-answer-source="rule">
+          <div ref={answerRef} tabIndex={-1} className="mt-4 scroll-mt-24 space-y-3 text-[15px] leading-8 text-ink-soft transition-opacity duration-300" data-primary-answer data-answer-source="rule">
             {(unlocked ? answerParagraphs : answerParagraphs.slice(0, 2)).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </div>
         )}
@@ -310,21 +327,21 @@ export function ResultView({ result }: { result: AnalysisResult }) {
         </p>
 
         {/* 內容邊界清單 */}
-        <ul className="my-4 space-y-2 rounded-lg bg-paper-clean/70 p-4 text-xs leading-5 text-ink-soft border border-line/40">
+        <ul role="list" className="my-4 space-y-2 rounded-lg bg-paper-clean/70 p-4 text-xs leading-5 text-ink-soft border border-line/40">
           <li className="flex items-start gap-2">
-            <span className="text-cinnabar">✦</span>
+            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cinnabar" />
             <span>{locale === "en" ? "10-Year Luck Cycle & Monthly Timing (Conditions and timing)" : locale === "zh-Hans" ? toSimplifiedCustomerText("十年大運起伏與流年逐月節奏（整理轉折條件與時機）") : "十年大運起伏與流年逐月節奏（整理轉折條件與時機）"}</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-cinnabar">✦</span>
+            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cinnabar" />
             <span>{locale === "en" ? "Complete ShenSha Stars & Pattern Analysis (Personality & blind spots)" : locale === "zh-Hans" ? toSimplifiedCustomerText("完整四柱神煞星曜與深層格局全解（性格盲區與潛在契機）") : "完整四柱神煞星曜與深層格局全解（性格盲區與潛在契機）"}</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-cinnabar">✦</span>
+            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cinnabar" />
             <span>{locale === "en" ? "BaZi luck-cycle and chart-pattern evidence" : locale === "zh-Hans" ? toSimplifiedCustomerText("八字大運、流年與格局依據的交叉解讀") : "八字大運、流年與格局依據的交叉解讀"}</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-cinnabar">✦</span>
+            <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cinnabar" />
             <span>{locale === "en" ? "Full, paid interpretation of the stems and branches in your chart" : locale === "zh-Hans" ? toSimplifiedCustomerText("八字天干地支的完整付費解讀") : "八字天干地支的完整付費解讀"}</span>
           </li>
         </ul>
@@ -337,8 +354,8 @@ export function ResultView({ result }: { result: AnalysisResult }) {
           </p>
         ) : !unlocked ? (
         <div className="mx-auto my-4 grid max-w-sm grid-cols-1 gap-3">
-          <div className="flex flex-col justify-between rounded-lg border-2 border-cinnabar/80 bg-cinnabar/5 p-4 text-center relative shadow-sm">
-            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-cinnabar px-2 py-0.5 text-[10px] text-cream font-medium">
+          <div className="flex flex-col justify-between rounded-lg border-2 border-cinnabar/80 bg-cinnabar/5 p-4 text-center shadow-sm">
+            <span data-deep-reading-badge className="mb-2 self-center rounded-full bg-cinnabar px-2 py-0.5 text-[10px] text-cream font-medium">
               {locale === "en" ? "Recommended" : locale === "zh-Hans" ? toSimplifiedCustomerText("推薦深批") : "推薦深批"}
             </span>
             <div>

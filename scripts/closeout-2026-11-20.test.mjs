@@ -26,7 +26,7 @@ test("free page carries free and paid scope with one price note, bazi only", () 
   const unlock = read("src/components/bazi-reading-unlock.tsx");
   assert.ok(unlock.includes("data-free-summary-lines"), "summary must be marked");
   assert.ok(unlock.includes("免費看到什麼：基本命盤、四柱、兩段核心試讀、大運起止年份。"), "line 1 zh-Hant");
-  assert.ok(unlock.includes("多看什麼：完整解讀、詳細時運（大運流年）、連續追問。"), "line 2 zh-Hant");
+  assert.ok(unlock.includes("解鎖下方兩個閱讀視圖，以及詳細時運（大運流年）與連續追問。"), "line 2 zh-Hant");
   assert.ok(unlock.split("<PaymentNote locale={locale} price={deepPrice} />").length === 2, "show the price note once");
   assert.ok(unlock.includes("deepPrice"), "line 2 price must come from the same price as the button");
   assert.ok(!unlock.includes("六系合集"), "free page must not push the six-system bundle");

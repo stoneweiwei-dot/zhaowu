@@ -41,9 +41,9 @@ export function BaziReadingUnlock({ locale, freeResults = [], reportId, grade, p
     <h3 className="font-display text-lg">{text("完整命書", "完整命书", "Full BaZi reading")}</h3>
     <ul className="mt-2 space-y-1 text-sm leading-6" data-free-summary-lines>
       <li>{text("免費看到什麼：基本命盤、四柱、兩段核心試讀、大運起止年份。", "免费看到什么：基本命盘、四柱、两段核心试读、大运起止年份。", "Free includes: your basic chart, the four pillars, two core preview paragraphs, and your major-luck start and end years.")}</li>
-      <li>{text(`${deepPrice} 多看什麼：完整解讀、詳細時運（大運流年）、連續追問。`, `${deepPrice} 多看什么：完整解读、详细时运（大运流年）、连续追问。`, `${deepPrice} unlocks more: the full reading, detailed timing (major luck and annual luck), and follow-up questions.`)}</li>
+      <li>{text(`${deepPrice} 解鎖下方兩個閱讀視圖，以及詳細時運（大運流年）與連續追問。`, `${deepPrice} 解锁下方两个阅读视图，以及详细时运（大运流年）与连续追问。`, `${deepPrice} unlocks both views below, plus detailed timing (major and annual cycles) and follow-up questions.`)}</li>
     </ul>
-    <PaywallTeaser locale={locale} freeResults={freeResults} />
+    <PaywallTeaser locale={locale} freeResults={freeResults} product="bazi" />
     <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} grade={grade} gradeAck={consent.gradeAck} gradeNeeded={consent.gradeNeeded} onGradeChange={consent.toggleGrade} />
     <button type="button" disabled={busy} onClick={() => void unlock()} className="mt-3 min-h-11 rounded-lg bg-cinnabar px-5 text-sm text-cream disabled:opacity-50">{busy ? "…" : text("解鎖", "解锁", "Unlock") + " " + deepPrice}</button>
     <PaymentNote locale={locale} price={deepPrice} />

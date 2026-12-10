@@ -1,5 +1,7 @@
+import { MusicIcon } from "./music-icons";
+import "./music-panel.css";
 import { HomeLineIcon } from "./home-line-icon";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { BackgroundMusic } from "@/components/background-music";
 import { askSiteGuide, defaultSiteGuide, type SiteGuideAnswer, type SiteGuideRoute } from "@/lib/site-guide";
@@ -34,6 +36,8 @@ export function SiteUtilityDock() {
     ["/knowledge", advanced.knowledge], ["/auspicious-atlas", advanced.atlas],
   ];
   const [panel, setPanel] = useState<UtilityPanel>(null);
+  const musicClose = useRef<HTMLButtonElement>(null);
+  const musicTrigger = useRef<HTMLButtonElement>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -45,7 +49,13 @@ export function SiteUtilityDock() {
 
   useEffect(() => {
     const openGuide = () => setPanel("guide");
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPanel(null); };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (document.activeElement?.closest('[data-utility-panel="music"]:not([hidden])')) {
+        musicTrigger.current?.focus();
+      }
+      setPanel(null);
+    };
     window.addEventListener("zhaowu:open-guide", openGuide);
     window.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -54,6 +64,9 @@ export function SiteUtilityDock() {
     };
   }, []);
   useEffect(() => { setPanel(null); setAsked(false); }, [pathname]);
+  useEffect(() => {
+    if (panel === "music") musicClose.current?.focus({ preventScroll: true });
+  }, [panel]);
   // `/guide` has no page of its own: vercel.json redirects it to `/?guide=1`, which opens the
   // guide panel once and then cleans the URL. Declared after the pathname effect so it wins on mount.
   useEffect(() => {
@@ -85,11 +98,13 @@ export function SiteUtilityDock() {
 
   return (
     <aside className="zhaowu-site-utility-dock" data-site-utility-dock aria-label={copy.siteAria}>
-      <section className="zhaowu-site-utility-panel" data-utility-panel="music" hidden={panel !== "music"} aria-label={copy.music}>
-        <div className="zhaowu-site-utility-panel-head">
-          <strong>{copy.music}</strong>
-          <button type="button" onClick={() => setPanel(null)} aria-label={copy.close}>×</button>
-        </div>
+      <section id="site-music-panel" className="zw-music-panel" data-utility-panel="music" hidden={panel !== "music"} aria-label={copy.music}>
+        <header className="zw-music-panel-heading">
+          <h2>{copy.music}</h2>
+          <button ref={musicClose} type="button" onClick={() => { setPanel(null); musicTrigger.current?.focus(); }} aria-label={copy.close}>
+            <MusicIcon name="close" />
+          </button>
+        </header>
         <BackgroundMusic visible={panel === "music"} />
       </section>
 
@@ -127,7 +142,9 @@ export function SiteUtilityDock() {
       <div className="zhaowu-site-utility-buttons">
         <button
           type="button"
+          ref={musicTrigger}
           data-background-music-control
+          aria-controls="site-music-panel"
           className={panel === "music" ? "is-active" : ""}
           aria-expanded={panel === "music"}
           onClick={() => setPanel((current) => current === "music" ? null : "music")}

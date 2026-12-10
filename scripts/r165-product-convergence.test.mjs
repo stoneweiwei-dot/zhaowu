@@ -15,7 +15,7 @@ test("r165 locks the public product around one ZHAOWU Destiny Book", () => {
   assert.match(form, /我的八字命盤/);
   assert.match(form, /<BaziChart/);
   assert.match(form, /<UnifiedBirthReport/);
-  assert.match(report, /昭梧命書 · 本命卷/);
+  assert.match(report, /baziReportViews\(locale\)/);
   assert.match(report, /你的昭梧命書/);
 });
 

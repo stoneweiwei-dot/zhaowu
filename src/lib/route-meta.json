@@ -1684,43 +1684,43 @@
     "/serial/vol1": {
       "zh-Hant": {
         "title": "《九天破妄記》・卷一｜昭梧",
-        "description": "前三章免費試讀，卷一全本一次買斷 A$9.90，第四章起一併開通。書名尚未選定。"
+        "description": "前三章免費試讀，卷一全本一次買斷 A$9.90，第四章起一併開通。"
       },
       "zh-Hans": {
         "title": "《九天破妄记》・卷一｜昭梧",
-        "description": "前三章免费试读，卷一全本一次买断 A$9.90，第四章起一并开通。书名尚未选定。"
+        "description": "前三章免费试读，卷一全本一次买断 A$9.90，第四章起一并开通。"
       },
       "en": {
-        "title": "ZHAOWU Serial Volume 1 (title to be decided) | ZHAOWU",
-        "description": "Chapters 1–3 are free. Volume 1 is a one-time A$9.90 buyout that unlocks chapter 4 onward. The title is not yet decided."
+        "title": "ZHAOWU Serial · Volume 1 | ZHAOWU",
+        "description": "Chapters 1–3 are free. Volume 1 is a one-time A$9.90 buyout that unlocks chapter 4 onward."
       },
       "ja": {
-        "title": "昭梧連載・第一巻（書名未定）｜昭梧",
-        "description": "第1〜3章は無料。第一巻は A$9.90 の一回買い切りで、第4章以降も開きます。書名は未定です。"
+        "title": "昭梧連載・第一巻｜昭梧",
+        "description": "第1〜3章は無料。第一巻は A$9.90 の一回買い切りで、第4章以降も開きます。"
       },
       "ko": {
-        "title": "소오 연재 1권(서명 미정)｜昭梧",
-        "description": "1–3장은 무료입니다. 1권은 A$9.90 일회성 구매로 4장부터 열려 있습니다. 서명은 아직 정하지 않았습니다."
+        "title": "소오 연재 1권｜昭梧",
+        "description": "1–3장은 무료입니다. 1권은 A$9.90 일회성 구매로 4장부터 열려 있습니다."
       },
       "hi": {
-        "title": "ZHAOWU धारावाहिक खंड 1 (शीर्षक तय नहीं) | ZHAOWU",
-        "description": "अध्याय 1–3 निःशुल्क हैं। खंड 1 एक बार का A$9.90 खरीद है, जिससे अध्याय 4 से आगे खुलते हैं। शीर्षक अभी तय नहीं है।"
+        "title": "ZHAOWU धारावाहिक खंड 1 | ZHAOWU",
+        "description": "अध्याय 1–3 निःशुल्क हैं। खंड 1 एक बार का A$9.90 खरीद है, जिससे अध्याय 4 से आगे खुलते हैं।"
       },
       "th": {
-        "title": "ซีรีส์昭梧 เล่ม 1 (ยังไม่ตั้งชื่อ) | 昭梧",
-        "description": "บทที่ 1–3 อ่านฟรี เล่ม 1 ซื้อขาดครั้งเดียว A$9.90 เปิดบทที่ 4 เป็นต้นไป ชื่อเรื่องยังไม่กำหนด"
+        "title": "ซีรีส์昭梧 เล่ม 1 | 昭梧",
+        "description": "บทที่ 1–3 อ่านฟรี เล่ม 1 ซื้อขาดครั้งเดียว A$9.90 เปิดบทที่ 4 เป็นต้นไป"
       },
       "id": {
-        "title": "Serial ZHAOWU Jilid 1 (judul belum ditetapkan) | ZHAOWU",
-        "description": "Bab 1–3 gratis. Jilid 1 dibeli sekali seharga A$9.90 dan membuka bab 4 dst. Judul belum ditetapkan."
+        "title": "Serial ZHAOWU Jilid 1 | ZHAOWU",
+        "description": "Bab 1–3 gratis. Jilid 1 dibeli sekali seharga A$9.90 dan membuka bab 4 dst."
       },
       "vi": {
-        "title": "ZHAOWU kỳ 1 (chưa đặt tên) | 昭梧",
-        "description": "Chương 1–3 miễn phí. Tập 1 mua một lần A$9.90, mở từ chương 4. Tên sách chưa quyết định."
+        "title": "ZHAOWU · Tập 1 | 昭梧",
+        "description": "Chương 1–3 miễn phí. Tập 1 mua một lần A$9.90, mở từ chương 4."
       },
       "fil": {
-        "title": "ZHAOWU Serial Tomo 1 (walang pangalan pa) | ZHAOWU",
-        "description": "Libre ang kabanata 1–3. Isang beses na A$9.90 ang Tomo 1, bubuksan mula kabanata 4. Hindi pa tapos ang pamagat."
+        "title": "ZHAOWU Serial · Tomo 1 | ZHAOWU",
+        "description": "Libre ang kabanata 1–3. Isang beses na A$9.90 ang Tomo 1, bubuksan mula kabanata 4."
       }
     }
   }
