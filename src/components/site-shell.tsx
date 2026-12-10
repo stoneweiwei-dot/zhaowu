@@ -561,9 +561,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           )}
         </details>
         <div className="zhaowu-footer-top-links" data-footer-status-strip>
-          <a href="/feed.xml" className="zhaowu-latest-update-link">
-            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
-          </a>
           {isHome ? (
             <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
               <span>{latestLabel}</span><span aria-hidden="true">›</span>
@@ -633,7 +630,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {!user?.isOwner ? <p className="zhaowu-member-link text-sm leading-7"><Link to="/member" className="inline-flex min-h-11 items-center rounded-full border border-line bg-cream/80 px-5 font-medium text-ink underline-offset-4" data-member-entry>{displayShellText(language, "會員登入／註冊", "会员登录／注册", "Sign in / Sign up", "ログイン／登録", "로그인／가입", "साइन इन／साइन अप")}</Link></p> : null}
         <p className="text-xs leading-6 text-ink-mute">{!isWutongStudy && <><Link to="/history" className="underline underline-offset-4">{displayShellText(language, "我的報告", "我的报告", "My reports", "履歴", "내 보고서", "मेरी रिपोर्ट")}</Link> · </>}{displayShellText(language, "無需註冊，報告會加密保存在這台裝置的瀏覽器", "无需注册，报告会加密保存在这台设备的浏览器", "No registration required. Reports are stored in this browser on this device.", "登録不要。レポートはこの端末のブラウザに保存されます。", "가입 없이 이 기기의 브라우저에 저장됩니다.", "पंजीकरण की आवश्यकता नहीं; रिपोर्ट इस ब्राउज़र में सहेजी जाती हैं।")}</p>
         <p className="font-display text-xs tracking-[0.22em] text-ink-mute">{t("brand")}<span className="ml-2">ZHAOWU</span></p>
-        <p className="text-xs text-ink-mute">© 2026 {t("brand")} ZHAOWU</p>
+        <p className="text-xs text-ink-mute">
+          © 2026 {t("brand")} ZHAOWU <span aria-hidden="true">·</span>{" "}
+          <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
+          </a>
+        </p>
       </footer> : null}
     </div>
   );
