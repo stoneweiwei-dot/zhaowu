@@ -8,7 +8,7 @@ import { currentJourneyStep, type JourneyStep } from "@/lib/site-journey";
 import { CharacterPanel } from "@/components/character-panel";
 import { FreeStemBranchAtlas } from "@/components/free-stem-branch-atlas";
 import { BirthDataNotice } from "@/components/birth-data-notice";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { analyzeLife } from "@/lib/actions";
 import type { AnalyzeInput, BirthTimeSource, CityHit } from "@/lib/bazi/types";
 import { assessBirthRecord } from "@/lib/bazi/data-grade";
@@ -77,7 +77,8 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   const [relation, setRelation] = useState<AnalyzeInput["relation"]>("unset");
   const [birthCity, setBirthCity] = useState<CityHit | null>(null);
   const [liveCity, setLiveCity] = useState<CityHit | null>(null);
-  const [dateError, setDateError] = useState(false);
+  const [validateOnEdit, setValidateOnEdit] = useState(false);
+  const errorSummary = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rememberedRecord, setRememberedRecord] = useState<SharedBirthRecord | null>(null);
@@ -281,6 +282,49 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     if (oncePerSession("form:bazi")) trackConversion("zhaowu_form_opened", { system: "bazi" });
   }, []);
 
+  const dateFields = [
+    { id: "birth-year", label: t("year"), value: year, set: setYear, min: 1900, max: 2100 },
+    { id: "birth-month", label: t("month"), value: month, set: setMonth, min: 1, max: 12 },
+    { id: "birth-day", label: t("day"), value: day, set: setDay, min: 1, max: 31 },
+  ];
+  const inRange = (value: string, min: number, max: number) =>
+    value !== "" && Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max;
+  const validationText = (hant: string, hans: string, en: string) => locale === "en" ? en : locale === "zh-Hans" ? hans : hant;
+  const errors = new Map<string, string>();
+  for (const { id, label, value, min, max } of dateFields) {
+    if (!inRange(value, min, max)) {
+      errors.set(id, validationText(`請輸入${min}至${max}之間的${label}。`, `请输入${min}至${max}之间的${label}。`, `Enter ${label.toLowerCase()} as a whole number from ${min} to ${max}.`));
+    }
+  }
+  if (errors.size === 0 && !validDate(Number(year), Number(month), Number(day))) errors.set("birth-day", t("errDate"));
+  if (!gender) errors.set("birth-gender-first", validationText("請選擇性別排運選項，也可以選擇不提供。", "请选择性别排运选项，也可以选择不提供。", "Choose a traditional chart option or select “Prefer not to say”."));
+  if (!timeUnknown && !inRange(hour, 0, 23)) {
+    errors.set("birth-hour", validationText("請輸入 0 至 23 的整數時數，或勾選「時辰未知」。", "请输入 0 至 23 的整数小时，或勾选「时辰未知」。", "Enter an hour from 0 to 23 or tick “Time uncertain.”"));
+  }
+  if (!timeUnknown && minute !== "" && !inRange(minute, 0, 59)) {
+    errors.set("birth-minute", validationText("請輸入 0 至 59 的整數分鐘。", "请输入 0 至 59 的整数分钟。", "Enter minutes as a whole number from 0 to 59."));
+  }
+  if (!birthCity || birthCity.standardTimeFallback || !birthCity.timezone) {
+    errors.set("birth-city", validationText("請從搜尋結果選擇出生城市。若找不到，請試試英文地名或附近城鎮。", "请从搜索结果选择出生城市。若找不到，请试试英文地名或附近城镇。", "Choose a birth city from the search results. If there’s no match, try its English name or a nearby town."));
+  }
+
+  function fieldError(id: string) {
+    return validateOnEdit ? errors.get(id) : undefined;
+  }
+
+  function fieldErrorProps(id: string, hint?: string) {
+    const invalid = Boolean(fieldError(id));
+    return {
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": [hint, invalid ? `${id}-error` : null].filter(Boolean).join(" ") || undefined,
+    };
+  }
+
+  function inlineError(id: string) {
+    const message = fieldError(id);
+    return message && <p id={`${id}-error`} className="mt-2 text-sm text-cinnabar">{message}</p>;
+  }
+
   const draftBirth = useMemo(() => gender && birthCity && !birthCity.standardTimeFallback ? sharedBirthFromUnknown({
     year,
     month,
@@ -315,34 +359,16 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     setError(null);
 
     if (detailsOpen || !rememberedRecord) {
-      if (!gender) {
-        setError(locale === "en" ? "Choose a traditional chart option, or select Not specified." : locale === "zh-Hans" ? "请先选择性别排运选项，也可以选择不提供。" : "請先選擇性別排運選項，也可以選擇不提供。");
-        document.getElementById("birth-gender")?.focus();
-        return;
-      }
-      if (!birthCity || birthCity.standardTimeFallback || !birthCity.timezone) {
-        setError(locale === "en" ? "Please select your birth city and confirm its time zone before continuing." : locale === "zh-Hans" ? "请先从列表选择出生城市并确认时区，再继续排盘。" : "請先從列表選擇出生城市並確認時區，再繼續排盤。");
-        document.getElementById("birth-city")?.focus();
+      if (errors.size) {
+        setValidateOnEdit(true);
+        requestAnimationFrame(() => errorSummary.current?.focus());
         return;
       }
       if (!draftBirth) {
-        setError(null);
-        const dateInvalid = Boolean(year) && Boolean(month) && Boolean(day)
-          && !validDate(Number(year), Number(month), Number(day));
-        if (dateInvalid) {
-          setDateError(true);
-          setDetailsOpen(true);
-          window.setTimeout(() => {
-            const dayInput = document.getElementById("birth-day");
-            dayInput?.scrollIntoView({ behavior: "smooth", block: "center" });
-            dayInput?.focus();
-          }, 0);
-          return;
-        }
-        setDetailsOpen(true);
+        setError(copy.saveError);
         return;
       }
-      setDateError(false);
+      setValidateOnEdit(false);
       setBusy(true);
       try {
         await saveBirthAndContinue(draftBirth);
@@ -459,7 +485,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   }
 
   return (
-    <form id="birth-form" data-legacy-id="analysisForm" className="zhaowu-analysis-flow" onSubmit={(event) => void submit(event)} data-device-first-flow="true">
+    <form id="birth-form" data-legacy-id="analysisForm" noValidate className="zhaowu-analysis-flow" onSubmit={(event) => void submit(event)} data-device-first-flow="true">
       <JourneySteps locale={locale} current={currentJourneyStep(Boolean(rememberedRecord), detailsOpen, questionOpen)} hasBirth={Boolean(rememberedRecord) && !detailsOpen} onSelect={selectStep} />
       <section id="customer-record" className="zhaowu-customer-record" aria-labelledby="zhaowu-customer-title">
         <header className="zhaowu-customer-head">
@@ -479,80 +505,91 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           </div>
         ) : (
           <div className="zhaowu-birth-fields">
+            {validateOnEdit && errors.size > 0 && (
+              <div ref={errorSummary} tabIndex={-1} role="alert" className="mb-4 rounded-lg border border-cinnabar p-4 text-sm leading-6 text-ink">
+                <p className="font-semibold">{validationText("請檢查以下出生資料", "请检查以下出生资料", "Check your birth record")}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {[...errors].map(([id, message]) => (
+                    <li key={id}><button type="button" className="text-left underline underline-offset-4" onClick={() => document.getElementById(id)?.focus()}>{message}</button></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <BirthDataNotice locale={locale} variant="birth" />
             <div className="zhaowu-time-calibration-note" data-auto-time-calibration="true">
               <strong>{copy.calibrationTitle}</strong>
               <details><summary>{locale === "en" ? "How time is corrected" : locale === "zh-Hans" ? "校时说明" : "校時說明"}</summary><span>{copy.calibrationBody}</span></details>
             </div>
-            <div className="zhaowu-birth-date-grid" data-invalid={dateError ? "true" : undefined}>
-              {[
-                { id: "birth-year", label: t("year"), value: year, set: setYear, min: 1900, max: 2100 },
-                { id: "birth-month", label: t("month"), value: month, set: setMonth, min: 1, max: 12 },
-                { id: "birth-day", label: t("day"), value: day, set: setDay, min: 1, max: 31 },
-              ].map((field) => (
-                <label htmlFor={field.id} key={field.id}>
-                  <span>{field.label}</span>
-                  <input
-                    id={field.id}
-                    type="number"
-                    inputMode="numeric"
-                    min={field.min}
-                    max={field.max}
-                    required
-                    aria-invalid={dateError || undefined}
-                    value={field.value}
-                    onChange={(event) => {
-                      field.set(event.target.value);
-                      if (dateError) setDateError(false);
-                    }}
-                  />
-                </label>
+            <div className="zhaowu-birth-date-grid">
+              {dateFields.map((field) => (
+                <div key={field.id} className="min-w-0">
+                  <label htmlFor={field.id}>
+                    <span>{field.label}</span>
+                    <input
+                      id={field.id}
+                      type="number"
+                      inputMode="numeric"
+                      min={field.min}
+                      max={field.max}
+                      required
+                      {...fieldErrorProps(field.id)}
+                      value={field.value}
+                      onChange={(event) => field.set(event.target.value)}
+                    />
+                  </label>
+                  {inlineError(field.id)}
+                </div>
               ))}
             </div>
-            {dateError ? <p role="alert" className="mt-2 text-sm text-cinnabar">{t("errDate")}</p> : null}
 
             <div className="zhaowu-birth-select-grid">
-              <label htmlFor="birth-gender">
-                <span>{t("gender")}</span>
-                <div className="zhaowu-gender-capsules" role="radiogroup" aria-label={t("gender")}>
-                  <button
-                    type="button"
-                    className={`zhaowu-gender-capsule ${gender === "male" ? "is-active" : ""}`}
-                    onClick={() => setGender("male")}
-                  >
-                    {locale === "en" ? "Male (Qian)" : locale === "zh-Hans" ? "乾造 (男)" : "乾造 (男)"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`zhaowu-gender-capsule ${gender === "female" ? "is-active" : ""}`}
-                    onClick={() => setGender("female")}
-                  >
-                    {locale === "en" ? "Female (Kun)" : locale === "zh-Hans" ? "坤造 (女)" : "坤造 (女)"}
-                  </button>
+              <fieldset className="min-w-0">
+                <legend>{t("gender")}</legend>
+                <div className="zhaowu-gender-capsules">
+                  {([
+                    ["male", locale === "en" ? "Male (Qian)" : "乾造 (男)"],
+                    ["female", locale === "en" ? "Female (Kun)" : "坤造 (女)"],
+                    ["unspecified", t("unset")],
+                  ] as const).map(([value, label], index) => (
+                    <button
+                      key={value}
+                      id={index === 0 ? "birth-gender-first" : undefined}
+                      type="button"
+                      aria-pressed={gender === value}
+                      {...fieldErrorProps("birth-gender-first")}
+                      className={`zhaowu-gender-capsule ${gender === value ? "is-active" : ""}`}
+                      onClick={() => setGender(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
-                <select id="birth-gender" required value={gender} onChange={(event) => setGender(event.target.value as AnalyzeInput["gender"])} className="sr-only">
-                  <option value="" disabled>{locale === "en" ? "Choose an option" : locale === "zh-Hans" ? "请选择" : "請選擇"}</option>
+                <select id="birth-gender" aria-hidden="true" tabIndex={-1} value={gender} onChange={(event) => setGender(event.target.value as AnalyzeInput["gender"])} className="sr-only">
+                  <option value="" disabled>{validationText("請選擇", "请选择", "Choose an option")}</option>
                   <option value="male">{t("male")}</option>
                   <option value="female">{t("female")}</option>
                   <option value="unspecified">{t("unset")}</option>
                 </select>
-                <small>{locale === "en" ? "Used for traditional luck-cycle direction and certain family readings. Basic Four Pillars remain available." : locale === "zh-Hans" ? "用于传统大运顺逆及部分六亲判断。基本四柱仍可排出。" : "用於傳統大運順逆及部分六親判斷。基本四柱仍可排出。"}</small>
-              </label>
+                {inlineError("birth-gender-first")}
+                <small>{validationText("用於傳統大運順逆及部分六親判斷。基本四柱仍可排出。", "用于传统大运顺逆及部分六亲判断。基本四柱仍可排出。", "Used for traditional luck-cycle direction and certain family readings. Basic Four Pillars remain available.")}</small>
+              </fieldset>
             </div>
 
             <div className="zhaowu-birth-time-block">
               <div className="zhaowu-birth-time-line">
                 <span>{t("time")}</span>
                 <label htmlFor="time-unknown">
-                  <input id="time-unknown" aria-describedby="time-importance" type="checkbox" checked={timeUnknown} onChange={(event) => setTimeUnknown(event.target.checked)} />
+                  <input id="time-unknown" {...fieldErrorProps("birth-hour", "time-importance")} type="checkbox" checked={timeUnknown} onChange={(event) => setTimeUnknown(event.target.checked)} />
                   {t("timeUnknown")}
                 </label>
               </div>
               <p id="time-importance" className="zhaowu-time-warning">{timeUnknown ? UNKNOWN_TIME_COPY[locale] : locale === "en" ? "If you do not know the time, or only roughly, tick the box above." : locale === "zh-Hans" ? "不知道或只记得大概时间，请勾选后继续。" : "不知道或只記得大概時間，請勾選後繼續。"}</p>
               <div className="zhaowu-birth-time-grid">
-                <input id="birth-hour" aria-label={t("hourPh")} type="number" inputMode="numeric" min={0} max={23} required={!timeUnknown} disabled={timeUnknown} value={hour} placeholder={t("hourPh")} onChange={(event) => setHour(event.target.value)} />
-                <input id="birth-minute" aria-label={t("minutePh")} type="number" inputMode="numeric" min={0} max={59} disabled={timeUnknown} value={minute} placeholder={t("minutePh")} onChange={(event) => setMinute(event.target.value)} />
+                <input id="birth-hour" {...fieldErrorProps("birth-hour", "time-importance")} aria-label={t("hourPh")} type="number" inputMode="numeric" min={0} max={23} required={!timeUnknown} disabled={timeUnknown} value={hour} placeholder={t("hourPh")} onChange={(event) => setHour(event.target.value)} />
+                <input id="birth-minute" {...fieldErrorProps("birth-minute")} aria-label={t("minutePh")} type="number" inputMode="numeric" min={0} max={59} disabled={timeUnknown} value={minute} placeholder={t("minutePh")} onChange={(event) => setMinute(event.target.value)} />
               </div>
+              {inlineError("birth-hour")}
+              {inlineError("birth-minute")}
               {timeUnknown ? null : (
                 <label className="zhaowu-birth-time-source" htmlFor="birth-time-source">
                   <span>{locale === "en" ? "Where does this birth time come from?" : locale === "zh-Hans" ? "这个出生时间从哪里来？" : "這個出生時間從哪裡來？"}</span>
@@ -565,7 +602,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             </div>
 
             <div className="zhaowu-birth-cities">
-              <CityPicker id="birth-city" label={t("city")} placeholder={t("cityPh")} optionalLabel={t("optional")} popularLabel={t("popularCities")} locale={locale} value={birthCity} onSelect={(city) => { setBirthCity(city); if (city) setError(null); }} />
+              <CityPicker id="birth-city" label={t("city")} placeholder={t("cityPh")} optionalLabel={t("optional")} popularLabel={t("popularCities")} locale={locale} value={birthCity} invalid={Boolean(fieldError("birth-city"))} errorMessage={fieldError("birth-city")} onSelect={(city) => { setBirthCity(city); if (city) setError(null); }} />
 
             </div>
             <details className="zw-flow-optional">
@@ -587,7 +624,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             </details>
             <div className="zhaowu-analysis-submit-wrap" data-analysis-stage="birth">
               <button type="submit" disabled={busy}>{busy ? copy.saving : copy.next}</button>
-              {rememberedRecord ? <button type="button" className="zhaowu-birth-edit" onClick={() => { applyBirth(rememberedRecord); setDetailsOpen(false); setQuestionOpen(false); setError(null); }}>{locale === "en" ? "Cancel edits" : locale === "zh-Hans" ? "取消修改" : "取消修改"}</button> : null}
+              {rememberedRecord ? <button type="button" className="zhaowu-birth-edit" onClick={() => { applyBirth(rememberedRecord); setValidateOnEdit(false); setDetailsOpen(false); setQuestionOpen(false); setError(null); }}>{locale === "en" ? "Cancel edits" : locale === "zh-Hans" ? "取消修改" : "取消修改"}</button> : null}
             </div>
           </div>
         )}

@@ -1,6 +1,7 @@
 export type UrlLanguage = 'zh-Hant' | 'zh-Hans' | 'en' | 'ja' | 'ko' | 'hi' | 'th' | 'id' | 'vi' | 'fil';
 export const LANGUAGES: UrlLanguage[];
 export const LANGUAGE_PREFIXES: Record<UrlLanguage, string>;
+export function openGraphLocale(language: string): string;
 export function parseLanguagePath(pathname: string): { language: UrlLanguage; rest: string };
 export function languagePath(path: string, language: string): string;
 export function seoPath(path: string): string;

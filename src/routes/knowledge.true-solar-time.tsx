@@ -1,3 +1,4 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
@@ -137,6 +138,7 @@ function TrueSolarTimeArticle() {
           <span className="text-cinnabar">→</span>
         </Link>
       </div>
+      <KnowledgeReadingNav path="/knowledge/true-solar-time" />
     </main>
   );
 }
