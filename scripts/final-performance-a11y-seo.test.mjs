@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { injectStaticPage, readRouteMeta } from "./build-route-html.mjs";
 
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
@@ -105,4 +106,23 @@ test("reader and full-text translation views retain first-screen escape guidance
   assert.ok(body.includes("Safari／Chrome"), "Browser recommendation is required");
   assert.ok(html.includes(".zw-static-noscript-cta"), "Tap-size CSS must cover the no-JS CTA");
   assert.ok(html.includes("min-height: 44px"), "Recovery links need mobile-sized tap targets");
+});
+
+
+test("each homepage notice has one localized chart CTA and distinct language links", async () => {
+  const html = await source("index.html");
+  const { origin } = readRouteMeta();
+  for (const [language, prefix, title, chart] of [
+    ["zh-Hant", "", "請用 Safari／Chrome 開啟", "免費八字排盤"],
+    ["zh-Hans", "/zh-hans", "请用 Safari／Chrome 打开", "免费八字排盘"],
+    ["en", "/en", "Open in Safari or Chrome", "Free birth chart"],
+  ]) {
+    const page = prefix ? injectStaticPage(html, "/", origin, language) : html;
+    const notice = page.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
+    assert.ok(notice?.includes(title), language);
+    assert.ok(notice.includes(`href="${prefix}/?zw_entry=chart#birth-form">${chart}</a>`), language);
+    const hrefs = [...notice.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+    assert.equal(hrefs.length, 3, language);
+    assert.equal(new Set(hrefs).size, hrefs.length, language);
+  }
 });

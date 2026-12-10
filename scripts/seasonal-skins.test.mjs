@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { FROST_PHASES, FROST_END, FROST_SECTIONS, START_WINTER_PHASES, SOLAR_TERMS_24, seasonalPackForSkin, seasonalState, solarTermsForYear, solarTermInstant, frostEdition, seasonalSkinId, resolvePentadArt, SEASONAL_FALLBACK_ART } from '../src/lib/seasonal-skins.ts';
 import { SITE_SKIN_IDS } from '../lib/owner-site-skin-public.js';
-import { southernAutoArt } from '../src/lib/theme-skins.ts';
+import { skinById, southernAutoArt } from '../src/lib/theme-skins.ts';
 
 test('auto spans all seasons, and Sydney civil 00:01 switch is timezone independent', () => {
   assert.equal(seasonalSkinId(new Date('2026-10-22T13:00:59.999Z')), 'solar-cold-dew');
@@ -184,6 +184,26 @@ test('solar-auto uses the accepted southern Start of Winter original during the 
 
   const themeSource = readFileSync('src/lib/theme-skins.ts', 'utf8');
   assert.match(themeSource, /southernAutoArt\(auto\.term, visitorHemisphere, new Date\(\)\)/);
+});
+
+test('automatic and manually selected Frost use the generic hero when a pentad has no art', (t) => {
+  const phase = FROST_PHASES[1];
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-10-30T12:00:00Z') });
+  const frostHero = FROST_PHASES[0].art;
+  for (const id of ['solar-auto', 'solar-frost-descent']) {
+    assert.equal(skinById(id).hero, phase.art);
+  }
+
+  const dedicatedArt = phase.art;
+  try {
+    phase.art = '';
+    for (const id of ['solar-auto', 'solar-frost-descent']) {
+      assert.equal(skinById(id).hero, frostHero);
+    }
+    assert.equal(frostEdition(new Date(), '').art, SEASONAL_FALLBACK_ART);
+  } finally {
+    phase.art = dedicatedArt;
+  }
 });
 
 test('resolvePentadArt implements a 3-layer fallback: pentad → term hero → global default', () => {

@@ -77,16 +77,8 @@ export const SEASONAL_FALLBACK_ART = '/theme-skins/reference-koi.webp';
  * Never returns an empty string — callers can always rely on a valid path.
  */
 export function resolvePentadArt(skinId: string, houIndex: number, skinHero: string): string {
-  // Frost's Descent uses a dedicated date-bound phase array, not seasonalPackForSkin.
-  if (skinId === FROST_SKIN_ID) {
-    const phase = FROST_PHASES[houIndex];
-    if (phase?.art) return phase.art;
-  }
-  const pack = seasonalPackForSkin(skinId);
-  const pentadArt = pack?.[houIndex]?.art;
-  if (pentadArt) return pentadArt;
-  if (skinHero) return skinHero;
-  return SEASONAL_FALLBACK_ART;
+  const pack = skinId === FROST_SKIN_ID ? FROST_PHASES : seasonalPackForSkin(skinId);
+  return pack?.[houIndex]?.art || skinHero || SEASONAL_FALLBACK_ART;
 }
 
 /**
@@ -204,7 +196,12 @@ export function seasonalState(now=new Date()) {
 export function seasonalSkinId(now = new Date()): string {
   return seasonalState(now).term.skinId;
 }
-export function frostEdition(now = new Date()) {
-  const phase = [...FROST_PHASES].reverse().find(p => now.getTime() >= Date.parse(p.start)) ?? FROST_PHASES[0];
-  return { ...phase, current: now.getTime() >= Date.parse(FROST_PHASES[0].start) && now.getTime() < Date.parse(FROST_END) };
+export function frostEdition(now = new Date(), skinHero: string = FROST_PHASES[0].art) {
+  const time = now.getTime();
+  const index = FROST_PHASES.reduce((selected, phase, index) => time >= Date.parse(phase.start) ? index : selected, 0);
+  return {
+    ...FROST_PHASES[index],
+    art: resolvePentadArt(FROST_SKIN_ID, index, skinHero),
+    current: time >= Date.parse(FROST_PHASES[0].start) && time < Date.parse(FROST_END),
+  };
 }

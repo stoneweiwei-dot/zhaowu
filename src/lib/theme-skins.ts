@@ -1,4 +1,4 @@
-import { FROST_SKIN_ID, FROST_PHASES, WINTER_SKIN_ID, MINOR_SNOW_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, seasonalState, seasonalVisualSkinId, frostEdition, resolvePentadArt, type Hemisphere } from './seasonal-skins';
+import { FROST_SKIN_ID, WINTER_SKIN_ID, MINOR_SNOW_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, seasonalState, seasonalVisualSkinId, frostEdition, resolvePentadArt, type Hemisphere } from './seasonal-skins';
 import { useEffect, useState } from "react";
 
 /**
@@ -187,12 +187,11 @@ export function skinById(id: string | null | undefined) {
       // Keep the existing southern selection and resolve the northern pentad art.
       hero: skin.id === 'sydney-jacaranda'
         ? southernAutoArt(auto.term, visitorHemisphere, new Date()) ?? skin.hero
-        : skin.id === FROST_SKIN_ID ? FROST_PHASES[auto.houIndex].art
         : resolvePentadArt(skin.id, auto.houIndex, skin.hero),
       focus: skin.id === 'sydney-jacaranda' ? '50% 50%' : skin.focus,
     };
   }
-  if (skin.id === FROST_SKIN_ID) return { ...skin, hero: frostEdition().art };
+  if (skin.id === FROST_SKIN_ID) return { ...skin, hero: frostEdition(undefined, skin.hero).art };
   const pack = seasonalPackForSkin(skin.id);
   if (pack) {
     const current = seasonalState();

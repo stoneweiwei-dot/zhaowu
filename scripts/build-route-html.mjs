@@ -203,6 +203,21 @@ export const STATIC_PAGES = {
   "/myth/xianhui-chronicle/creatures/kai-ming-beast": renderKaimingStatic,
 };
 
+const HOME_NOSCRIPT_COPY = {
+  "zh-Hans": {
+    title: "请用 Safari／Chrome 打开，并允许 JavaScript",
+    help: "此页需要 JavaScript 才能排盘。微信用户请点右上角「⋯」，选「在浏览器打开」。",
+    chart: "免费八字排盘",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/en/" lang="en">English</a>',
+  },
+  en: {
+    title: "Open in Safari or Chrome and enable JavaScript",
+    help: "JavaScript is needed to calculate your birth chart. In WeChat, tap ⋯ in the top right and choose Open in Browser.",
+    chart: "Free birth chart",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/zh-hans/" lang="zh-Hans">简体中文</a>',
+  },
+};
+
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
   const render = ["zh-Hant", "zh-Hans", "en"].includes(language) && STATIC_PAGES[routePath];
@@ -210,7 +225,15 @@ export function injectStaticPage(html, routePath, origin, language = "zh-Hant") 
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
   const ld = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
-  return html.replace(shellPattern, () => main).replace("</head>", () => `${ld}</head>`);
+  const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
+  const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
+    <noscript>
+      <p class="zw-static-noscript-title">${esc(notice.title)}</p>
+      <p class="zw-static-noscript-help">${esc(notice.help)}</p>
+      <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
+      <p class="zw-static-noscript-langs">${notice.languages}</p>
+    </noscript>`) : main;
+  return html.replace(shellPattern, () => body).replace("</head>", () => `${ld}</head>`);
 }
 
 const SUMMARIES = JSON.parse(readFileSync(join(ROOT, "src/lib/route-static-summaries.json"), "utf8"));
