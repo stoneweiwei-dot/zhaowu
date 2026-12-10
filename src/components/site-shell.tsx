@@ -489,10 +489,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="zhaowu-header-shell mx-auto max-w-5xl px-3 py-2 sm:px-4">
             {!isOwnerWorkspace && !isHome ? (
               <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line/50 pb-1 text-[11px] leading-4 text-ink-mute" data-site-status-strip>
-                <span data-site-release={buildId} className="min-w-0 break-all">{buildLabel} · {buildDisplay}</span>
-                {stats.updateNumber > 0 && stats.version !== buildId ? (
-                  <span data-site-numbered-release>{updateLabel} · {stats.version}</span>
-                ) : null}
                 {!isWutongStudy && <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
                   <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
                 </Link>}
@@ -582,6 +578,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </Link>
             )}
         </div>
+        {!isOwnerWorkspace ? (
+          <div data-footer-release-status className="mx-auto mb-2 flex max-w-full flex-wrap justify-center gap-x-3 gap-y-1 px-2 text-center text-xs leading-relaxed text-ink-mute">
+            <span data-site-release={buildId} className="min-w-0 max-w-full break-words">{buildLabel} · {buildDisplay}</span>
+            {stats.updateNumber > 0 && stats.version !== buildId ? (
+              <span data-site-numbered-release className="min-w-0 max-w-full break-words">{updateLabel} · {stats.version}</span>
+            ) : null}
+          </div>
+        ) : null}
         <p
           className="zhaowu-site-views"
           data-site-views
