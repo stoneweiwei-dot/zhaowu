@@ -1,4 +1,6 @@
-import { yearMonthPillars } from "@/lib/bazi/calendar";
+import { toLunar, yearMonthPillars } from "@/lib/bazi/calendar";
+import { timezoneOffsetHours } from "@/lib/bazi/cities";
+import { toTrueSolar } from "@/lib/bazi/solar-time";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
 import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
@@ -8,7 +10,7 @@ import { buildPalmSynthesis, presentPalmPalace, splitPalmMeaning } from "@/lib/p
 import { buildZiweiCoreChart } from "@/lib/ziwei/core";
 import { normalizeZiweiCalendarBirth } from "@/lib/ziwei/calendar-normalization";
 import { buildZiweiPlainSummary } from "@/lib/ziwei/plain-summary";
-import { buildZiweiTruthExtension } from "@/lib/ziwei/horoscope";
+import { buildDecadals, buildZiweiTruthExtension } from "@/lib/ziwei/horoscope";
 import { ZHAOWU_ZIWEI_CALCULATION_PROFILE } from "@/lib/ziwei/profiles";
 import {
   calculateMajorAspects,
@@ -22,6 +24,33 @@ import {
 } from "@/lib/astrology/engine";
 
 export type SpecialistId = "indian" | "western" | "ziwei" | "qizheng" | "past" | "dharma";
+
+export function ziweiNominalAge(birthLunarYear: number, civil: { year: number; month: number; day: number }): number | null {
+  const currentLunar = toLunar(civil.year, civil.month, civil.day);
+  return currentLunar ? currentLunar.year - birthLunarYear + 1 : null;
+}
+
+// The public Ziwei reading uses lunar new year as its current annual boundary.
+// A missing calendar conversion must never silently fall back to Gregorian January 1.
+export function ziweiCurrentLunarYear(civil: { year: number; month: number; day: number }): number | null {
+  return toLunar(civil.year, civil.month, civil.day)?.year ?? null;
+}
+
+export function selectZiweiDecadalIndex(periods: ReadonlyArray<{ ageStart: number; ageEnd: number }>, nominalAge: number | null): number | null {
+  if (nominalAge == null || !Number.isInteger(nominalAge) || nominalAge < 1) return null;
+  const index = periods.findIndex((period) => nominalAge >= period.ageStart && nominalAge <= period.ageEnd);
+  return index < 0 ? null : index;
+}
+
+// A wall time can map to zero instants (clock jump) or two (clock repeat).
+// Do not select one silently when true-solar correction requires an instant.
+function ziweiWallTimeOffsets(civilUtc: number, timeZone: string): number[] {
+  const offsets = new Set([-36, 0, 36].map((hours) => timezoneOffsetHours(timeZone, new Date(civilUtc + hours * 3_600_000))));
+  return [...offsets].filter((offset) => {
+    const candidate = new Date(civilUtc - offset * 3_600_000);
+    return Math.abs(timezoneOffsetHours(timeZone, candidate) - offset) < 1e-8;
+  });
+}
 
 export type SpecialistSection = { title: string; body: string; layout?: "description"; table?: { headers: string[]; rows: string[][] } };
 
@@ -474,7 +503,7 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
   };
 }
 
-export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): SpecialistReading {
+export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale, now: Date = new Date()): SpecialistReading {
   if (birth.timeUnknown) {
     return {
       title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
@@ -488,8 +517,36 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     };
   }
 
+  const civilDate = { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute };
+  // The Ziwei normalizer expects an already corrected wall time. Use the same
+  // birth-place offset and true-solar calculation as the shared Bazi chart.
+  const civilUtc = Date.UTC(birth.year, birth.month - 1, birth.day, birth.hour, birth.minute);
+  const useSolar = birth.useTrueSolar && !birth.city.standardTimeFallback;
+  const offsets = useSolar ? ziweiWallTimeOffsets(civilUtc, birth.city.timezone) : [];
+  if (useSolar && offsets.length !== 1) {
+    const repeated = offsets.length > 1;
+    return {
+      title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
+      lead: locale === "en"
+        ? (repeated ? "This local time occurred twice when clocks changed. Confirm which occurrence applies before calculating." : "This local time did not occur when clocks changed. Confirm the birth time before calculating.")
+        : locale === "zh-Hans"
+          ? (repeated ? "出生地切换时间时，这个钟点出现了两次。请确认具体时区偏移后再排盘。" : "出生地切换时间时，这个钟点不存在。请核对出生时间后再排盘。")
+          : (repeated ? "出生地切換時間時，這個鐘點出現了兩次。請確認具體時區偏移後再排盤。" : "出生地切換時間時，這個鐘點不存在。請核對出生時間後再排盤。"),
+      sections: [],
+    };
+  }
+  const ziweiTime = birth.useTrueSolar && !birth.city.standardTimeFallback
+    ? toTrueSolar({ ...civilDate, longitude: birth.city.longitude, tzOffsetHours: offsets[0] })
+    : civilDate;
+  if (ziweiTime.year < 1900 || ziweiTime.year > 2100) {
+    return {
+      title: locale === "en" ? "Zi Wei Dou Shu" : locale === "zh-Hans" ? "紫微斗数" : "紫微斗數",
+      lead: locale === "en" ? "The corrected birth date is outside the supported Zi Wei calendar range." : locale === "zh-Hans" ? "校正后的出生日期超出紫微历法支持范围。" : "校正後的出生日期超出紫微曆法支援範圍。",
+      sections: [],
+    };
+  }
   const normalized = normalizeZiweiCalendarBirth({
-    civilDate: { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute },
+    civilDate: ziweiTime,
     timeConfidence: "certain",
     profile: {
       id: ZHAOWU_ZIWEI_CALCULATION_PROFILE.id,
@@ -509,24 +566,39 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     mutagenProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.mutagen,
     kuiYueProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.kuiYue,
   });
-  const yearPillar = yearMonthPillars(new Date(Date.UTC(new Date().getUTCFullYear(), 5, 1)));
+  // Ziwei decades use nominal lunar age; resolve today's civil date in the
+  // birth location and withhold the decade when conversion or direction is unknown.
+  const todayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: birth.city.timezone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(now);
+  const today = Object.fromEntries(todayParts.map((part) => [part.type, Number(part.value)]));
+  const currentLunarYear = ziweiCurrentLunarYear({ year: today.year, month: today.month, day: today.day });
+  // June lies after Lichun, so the year pillar corresponds to this lunar year.
+  const yearPillar = currentLunarYear == null ? null : yearMonthPillars(new Date(Date.UTC(currentLunarYear, 5, 1))).year;
+  const nominalAge = ziweiNominalAge(normalized.effectiveLunarDate.year, { year: today.year, month: today.month, day: today.day });
+  const direction = birth.gender === "unspecified" ? null : birth.gender;
+  const decades = direction ? buildDecadals(chart, direction) : [];
+  const selectedDecadalIndex = selectZiweiDecadalIndex(decades, nominalAge);
   const extension = buildZiweiTruthExtension({
     chart,
-    directionBasis: birth.gender === "female" ? "female" : "male",
-    targetYear: { year: new Date().getUTCFullYear(), stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
-    activeDecadalIndex: 0,
+    directionBasis: direction,
+    targetYear: currentLunarYear == null || yearPillar == null ? null : { year: currentLunarYear, stem: yearPillar[0] as "甲", branch: yearPillar[1] as "子" },
+    activeDecadalIndex: selectedDecadalIndex,
   });
   const summary = buildZiweiPlainSummary({
     chart,
     extension,
     locale,
-    activeDecadalIndex: 0,
-    targetYear: new Date().getUTCFullYear(),
+    activeDecadalIndex: selectedDecadalIndex,
+    targetYear: currentLunarYear,
   });
   return {
     title: summary.title,
     chart: { kind: "ziwei", data: chart },
-    lead: summary.paragraphs[0] ?? "",
+    lead: [summary.paragraphs[0], summary.closing].filter(Boolean).join(" "),
+    warning: birth.useTrueSolar && !birth.city.standardTimeFallback
+      ? (locale === "en" ? "Zi Wei uses approximate true solar time adjusted for birthplace longitude and time zone." : locale === "zh-Hans" ? "紫微排盘使用按出生地经度和时区校正的近似真太阳时。" : "紫微排盤使用按出生地經度和時區校正的近似真太陽時。")
+      : (locale === "en" ? "Zi Wei uses the entered clock time; true solar time was not applied." : locale === "zh-Hans" ? "紫微排盘使用输入的钟表时间，未校正真太阳时。" : "紫微排盤使用輸入的鐘錶時間，未校正真太陽時。"),
     sections: summary.paragraphs.slice(1).map((body, index) => ({ title: `${index + 1}`, body })),
   };
 }

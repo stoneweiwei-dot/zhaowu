@@ -352,13 +352,13 @@ export function buildActivationEvents(
 
 export function buildZiweiTruthExtension(input: {
   chart: ZiweiCoreChart;
-  directionBasis: ZiweiDirectionBasis;
+  directionBasis: ZiweiDirectionBasis | null;
   targetYear?: { year: number; stem: HeavenlyStem; branch: EarthlyBranch } | null;
   activeDecadalIndex?: number | null;
 }): ZiweiTruthExtension {
   const natalStars = getNatalStarPlacements(input.chart);
   const natalMutagens = getMutagenEvents(input.chart, input.chart.input.yearStem, 'natal');
-  const decadals = buildDecadals(input.chart, input.directionBasis);
+  const decadals = input.directionBasis == null ? [] : buildDecadals(input.chart, input.directionBasis);
   const yearly = input.targetYear
     ? buildYearlyScope(input.chart, input.targetYear.year, input.targetYear.stem, input.targetYear.branch)
     : null;
