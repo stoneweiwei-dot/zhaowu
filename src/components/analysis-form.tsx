@@ -79,6 +79,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   const [cityQuery, setCityQuery] = useState("");
   const [liveCity, setLiveCity] = useState<CityHit | null>(null);
   const [dateError, setDateError] = useState(false);
+  const [validateOnEdit, setValidateOnEdit] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<"year" | "month" | "day" | "gender" | "hour" | "minute" | "city" | "question", string>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -327,7 +328,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
         hourRange: "Birth hour must be between 0 and 23.",
         minuteRange: "Birth minute must be between 0 and 59.",
         cityRequired: "Please search and select your birth city to confirm its time zone.",
-        cityNoMatch: "No confirmed birth city matched your search. Choose a city from the list or try a nearby city.",
+        cityNoMatch: "No confirmed birth city matched your search. Choose a city from the list or try its English name or a nearby town.",
         hourLabel: "Birth hour",
         minuteLabel: "Birth minute",
       }
@@ -345,7 +346,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           hourRange: "出生小时需在 0 至 23 之间。",
           minuteRange: "出生分钟需在 0 至 59 之间。",
           cityRequired: "请搜索并选择出生城市以确认时区。",
-          cityNoMatch: "找不到相符或未确认时区的出生城市，请从列表选择或改搜英文／邻近城市。",
+          cityNoMatch: "找不到相符或未确认时区的出生城市，请从列表选择。若找不到，请试试英文地名或附近城镇。",
           hourLabel: "出生小时",
           minuteLabel: "出生分钟",
         }
@@ -362,7 +363,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           hourRange: "出生小時需在 0 至 23 之間。",
           minuteRange: "出生分鐘需在 0 至 59 之間。",
           cityRequired: "請搜尋並選擇出生城市以確認時區。",
-          cityNoMatch: "找不到相符或未確認時區的出生城市，請從清單選擇或改搜英文／鄰近城市。",
+          cityNoMatch: "找不到相符或未確認時區的出生城市，請從清單選擇。若找不到，請試試英文地名或附近城鎮。",
           hourLabel: "出生小時",
           minuteLabel: "出生分鐘",
         };
@@ -387,7 +388,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     year: "birth-year",
     month: "birth-month",
     day: "birth-day",
-    gender: "birth-gender-male",
+    gender: "birth-gender-first",
     hour: "birth-hour",
     minute: "birth-minute",
     city: "birth-city",
@@ -454,6 +455,13 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     return { next, badCalendarDate };
   }
 
+  useEffect(() => {
+    if (!validateOnEdit) return;
+    const { next, badCalendarDate } = validateBirthFields();
+    setFieldErrors(next);
+    setDateError(badCalendarDate);
+  }, [validateOnEdit, year, month, day, gender, hour, minute, timeUnknown, birthCity, cityQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -463,6 +471,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
       setDateError(badCalendarDate);
       if (Object.keys(next).length > 0 || !draftBirth) {
         setFieldErrors(next);
+        setValidateOnEdit(true);
         setDetailsOpen(true);
         window.requestAnimationFrame(() => {
           errorSummaryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -472,6 +481,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
       }
       setFieldErrors({});
       setDateError(false);
+      setValidateOnEdit(false);
       setBusy(true);
       try {
         await saveBirthAndContinue(draftBirth);
@@ -628,15 +638,13 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 <ul className="zhaowu-error-summary__list">
                   {birthErrorEntries.map((item) => (
                     <li key={item.key}>
-                      <a
-                        href={`#${item.targetId}`}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          document.getElementById(item.targetId)?.focus();
-                        }}
+                      <button
+                        type="button"
+                        className="text-left underline underline-offset-4"
+                        onClick={() => document.getElementById(item.targetId)?.focus()}
                       >
                         <strong>{item.label}：</strong>{item.message}
-                      </a>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -656,49 +664,53 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 const errId = `${field.id}-error`;
                 const isInvalid = Boolean(msg || dateError);
                 return (
-                  <label htmlFor={field.id} key={field.id}>
-                    <span>{field.label}</span>
-                    <input
-                      id={field.id}
-                      type="number"
-                      inputMode="numeric"
-                      min={field.min}
-                      max={field.max}
-                      required
-                      aria-invalid={isInvalid || undefined}
-                      aria-describedby={msg ? errId : undefined}
-                      value={field.value}
-                      onChange={(event) => {
-                        field.set(event.target.value);
-                        clearFieldError(field.key);
-                        if (dateError) {
-                          setDateError(false);
-                          clearFieldError("day");
-                        }
-                      }}
-                    />
-                    {msg ? <p id={errId} className="zhaowu-field-error">{msg}</p> : null}
-                  </label>
+                  <div key={field.id} className="min-w-0">
+                    <label htmlFor={field.id}>
+                      <span>{field.label}</span>
+                      <input
+                        id={field.id}
+                        type="number"
+                        inputMode="numeric"
+                        min={field.min}
+                        max={field.max}
+                        required
+                        aria-invalid={isInvalid || undefined}
+                        aria-describedby={msg ? errId : undefined}
+                        value={field.value}
+                        onChange={(event) => {
+                          field.set(event.target.value);
+                          clearFieldError(field.key);
+                          if (dateError) {
+                            setDateError(false);
+                            clearFieldError("day");
+                          }
+                        }}
+                      />
+                      {msg ? <p id={errId} className="zhaowu-field-error">{msg}</p> : null}
+                    </label>
+                  </div>
                 );
               })}
             </div>
             {dateError && !fieldErrors.day ? <p role="alert" className="mt-2 text-sm text-cinnabar">{t("errDate")}</p> : null}
 
             <div className="zhaowu-birth-select-grid">
-              <label htmlFor="birth-gender">
-                <span>{t("gender")}</span>
+              <fieldset className="min-w-0">
+                <legend>{t("gender")}</legend>
                 <div
                   className="zhaowu-gender-capsules"
                   role="radiogroup"
                   aria-label={t("gender")}
                   aria-invalid={Boolean(fieldErrors.gender) || undefined}
-                  aria-describedby={fieldErrors.gender ? "birth-gender-error" : undefined}
+                  aria-describedby={fieldErrors.gender ? "birth-gender-error birth-gender-first-error" : undefined}
                 >
                   <button
-                    id="birth-gender-male"
+                    id="birth-gender-first"
                     type="button"
                     role="radio"
                     aria-checked={gender === "male"}
+                    aria-invalid={Boolean(fieldErrors.gender) || undefined}
+                    aria-describedby={fieldErrors.gender ? "birth-gender-error birth-gender-first-error" : undefined}
                     className={`zhaowu-gender-capsule ${gender === "male" ? "is-active" : ""}`}
                     onClick={() => { setGender("male"); clearFieldError("gender"); }}
                   >
@@ -742,9 +754,9 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                   <option value="female">{t("female")}</option>
                   <option value="unspecified">{t("unset")}</option>
                 </select>
-                {fieldErrors.gender ? <p id="birth-gender-error" className="zhaowu-field-error">{fieldErrors.gender}</p> : null}
+                {fieldErrors.gender ? <p id="birth-gender-error" className="zhaowu-field-error"><span id="birth-gender-first-error">{fieldErrors.gender}</span></p> : null}
                 <small>{locale === "en" ? "Used for traditional luck-cycle direction and certain family readings. Basic Four Pillars remain available." : locale === "zh-Hans" ? "用于传统大运顺逆及部分六亲判断。基本四柱仍可排出。" : "用於傳統大運順逆及部分六親判斷。基本四柱仍可排出。"}</small>
-              </label>
+              </fieldset>
             </div>
 
             <div className="zhaowu-birth-time-block">
@@ -753,7 +765,8 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 <label htmlFor="time-unknown">
                   <input
                     id="time-unknown"
-                    aria-describedby="time-importance"
+                    aria-invalid={!timeUnknown && Boolean(fieldErrors.hour) ? true : undefined}
+                    aria-describedby={!timeUnknown && fieldErrors.hour ? "birth-hour-error time-importance" : "time-importance"}
                     type="checkbox"
                     checked={timeUnknown}
                     onChange={(event) => {
@@ -864,7 +877,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             </details>
             <div className="zhaowu-analysis-submit-wrap" data-analysis-stage="birth">
               <button type="submit" disabled={busy}>{busy ? copy.saving : copy.next}</button>
-              {rememberedRecord ? <button type="button" className="zhaowu-birth-edit" onClick={() => { applyBirth(rememberedRecord); setDetailsOpen(false); setQuestionOpen(false); setError(null); setFieldErrors({}); setDateError(false); }}>{locale === "en" ? "Cancel edits" : locale === "zh-Hans" ? "取消修改" : "取消修改"}</button> : null}
+              {rememberedRecord ? <button type="button" className="zhaowu-birth-edit" onClick={() => { applyBirth(rememberedRecord); setDetailsOpen(false); setQuestionOpen(false); setError(null); setFieldErrors({}); setDateError(false); setValidateOnEdit(false); }}>{locale === "en" ? "Cancel edits" : locale === "zh-Hans" ? "取消修改" : "取消修改"}</button> : null}
             </div>
           </div>
         )}

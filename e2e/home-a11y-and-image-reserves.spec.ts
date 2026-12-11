@@ -18,14 +18,15 @@ test("brand link and language toggle accessible names contain their visible labe
 
   const toggle = page.locator(".zw-langpick__toggle");
   for (const [radioName, expectedVisible, expectedPrefix] of [
-    ["繁體中文", "中 / EN", "語言"],
+    ["繁體中文", "繁體", "語言"],
     ["简体中文", "简体", "语言"],
-    ["English", "中 / EN", "Language"],
+    ["English", "EN", "Language"],
   ] as const) {
     await toggle.click();
     await page.getByRole("radio", { name: radioName, exact: true }).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
+    await expect(toggle.locator("span")).toHaveText(expectedVisible);
     const visibleSpan = (await toggle.locator("span").innerText()).trim();
     expect(visibleSpan).toBe(expectedVisible);
 

@@ -1,3 +1,5 @@
+import { ContentReadingNav } from "@/components/content-reading-nav";
+import { readingLinks, skyEventAnchor } from "@/lib/content-reading";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -132,6 +134,11 @@ function SkyEventsPage() {
   const event = allEvents[selectedIndex] ?? featured;
   const prevEvent = selectedIndex > 0 ? allEvents[selectedIndex - 1] : null;
   const nextEvent = selectedIndex < allEvents.length - 1 ? allEvents[selectedIndex + 1] : null;
+  function eventLinks(index: number) {
+    const { previous, next } = readingLinks(allEvents, index);
+    const link = (row: typeof event | undefined) => row && ({ href: `#${skyEventAnchor(row.id)}`, title: row.title[lang] });
+    return { previous: link(previous), next: link(next) };
+  }
   const isSaturn = event.id === "saturn-opposition-2026";
   const ui = locale === "en"
     ? { title: "The Sky Now", lead: "Astronomical reality × symbolic astrology", back: "Home", science: "Astronomy layer · verifiable", symbolic: "Astrology layer · symbolic", houses: "Where this sign falls in your natal chart", sources: "Sources & verification", watch: "What this desk will publish first", archive: "Earlier sky events", note: "Astronomy and astrology are not presented as the same kind of knowledge. Measurable celestial motion is factual; personal meaning is a symbolic interpretive tradition." }
@@ -213,7 +220,7 @@ function SkyEventsPage() {
         <SkyObservationBrief {...skyObservation} />
       </section>
 
-      <article data-reading-prose className="sky-event-article">
+      <article data-reading-prose className="sky-event-article" id={skyEventAnchor(event.id)}>
         <section className="sky-event-impact" id="sky-featured" aria-labelledby="sky-impact-heading">
           <span className="sky-layer-tag">INTERPRETIVE · {ui.symbolic}</span>
           <h2 id="sky-impact-heading">{guide.impactTitle}</h2>
@@ -280,7 +287,7 @@ function SkyEventsPage() {
           </footer>
         </details>
       </article>
-
+      <ContentReadingNav {...eventLinks(0)} related={["/knowledge/southern-hemisphere-bazi", "/knowledge/true-solar-time", "/updates"]} />
 
       <details className="sky-section-disclosure sky-observation-disclosure" id="sky-observation-record">
         <summary><strong>{guide.observation}</strong><span>{labels.expand}</span></summary>
@@ -297,11 +304,11 @@ function SkyEventsPage() {
       </details>
 
       {archive.length > 0 ? (
-        <details className="sky-section-disclosure sky-events-archive" id="sky-archive" aria-label={ui.archive}>
-          <summary><strong>{ui.archive}</strong><span>{archive.length}</span></summary>
+        <section className="sky-section-disclosure sky-events-archive" id="sky-archive" aria-label={ui.archive}>
+          <h2 className="px-5 pt-4 font-semibold">{ui.archive}</h2>
           <div className="sky-events-archive-grid">
-            {archive.map((row) => (
-              <article key={row.id} className="sky-events-archive-card">
+            {archive.map((row, index) => (
+              <article key={row.id} id={skyEventAnchor(row.id)} className="sky-events-archive-card scroll-mt-24">
                 <span className="sky-events-kicker">{row.published}</span>
                 <strong>{row.title[lang]}</strong>
                 <small>{row.subtitle[lang]}</small>
@@ -315,10 +322,15 @@ function SkyEventsPage() {
                 >
                   {lang === "en" ? "Read this sky event" : lang === "zh-Hans" ? "查看本期天象" : "查看本期天象"}
                 </button>
+                <details>
+                  <summary>{ui.science}</summary>
+                  {row.science[lang].map((paragraph) => <p key={paragraph} className="mt-2">{paragraph}</p>)}
+                </details>
+                <ContentReadingNav {...eventLinks(index + 1)} />
               </article>
             ))}
           </div>
-        </details>
+        </section>
       ) : null}
 
       {allEvents.length > 1 ? (

@@ -3,6 +3,7 @@ export const LANGUAGES: UrlLanguage[];
 export const LANGUAGE_PREFIXES: Record<UrlLanguage, string>;
 export const OG_LOCALES: Record<UrlLanguage, string>;
 export function ogLocaleFor(language: string): string;
+export function openGraphLocale(language: string): string;
 export function parseLanguagePath(pathname: string): { language: UrlLanguage; rest: string };
 export function languagePath(path: string, language: string): string;
 export function seoPath(path: string): string;

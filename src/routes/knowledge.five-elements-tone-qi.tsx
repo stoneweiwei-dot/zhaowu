@@ -1,3 +1,4 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -412,6 +413,7 @@ function FiveElementsToneQiArticle() {
           {tr(locale, "開始分析", "开始分析", "Start an analysis")}
         </a>
       </footer>
+      <KnowledgeReadingNav path="/knowledge/five-elements-tone-qi" />
       <ContentContinuation currentPath="/knowledge/five-elements-tone-qi" {...knowledgeContinuation("/knowledge/five-elements-tone-qi", locale)} />
     </main>
   );

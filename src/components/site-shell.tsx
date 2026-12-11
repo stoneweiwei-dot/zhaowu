@@ -765,6 +765,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
             serialCopyrightData.siteFooter.en,
             serialCopyrightData.siteFooter.en,
           )}
+          <span aria-hidden="true"> · </span>
+          <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
+          </a>
         </p>
       </footer> : null}
     </div>

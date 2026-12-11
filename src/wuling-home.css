@@ -205,6 +205,10 @@ html body #root .wl-scroll #birth-form #customer-record {
   border: 0 !important;
   box-shadow: none !important;
 }
+html body #root .wl-scroll #birth-form #zhaowu-customer-title {
+  color: var(--wl-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
 html body #root .wl-scroll #birth-form .zw-flow-progress :is(ol, li, button, span) {
   border: 0 !important;
   background: transparent !important;

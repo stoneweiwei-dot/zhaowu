@@ -16,6 +16,12 @@ export const OG_LOCALES = {
 export function ogLocaleFor(language) {
   return OG_LOCALES[language] ?? 'en_US';
 }
+export function openGraphLocale(language) {
+  return {
+    'zh-Hant': 'zh_TW', 'zh-Hans': 'zh_CN', en: 'en_AU', ja: 'ja_JP', ko: 'ko_KR',
+    hi: 'hi_IN', th: 'th_TH', id: 'id_ID', vi: 'vi_VN', fil: 'fil_PH',
+  }[language] ?? 'zh_TW';
+}
 export function parseLanguagePath(pathname) {
   const first = pathname.split('/')[1];
   const language = LANGUAGES.find(lang => LANGUAGE_PREFIXES[lang] === `/${first}` && lang !== 'zh-Hant');
