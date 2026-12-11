@@ -2,7 +2,7 @@ import type { DisplayLanguage } from "@/lib/display-language";
 
 /** Static, no-API shared navigation and site-guide language copies. */
 export type SiteLocalizedCopy = {
-  navigation: { home: string; book: string; reports: string; aria: string; help: string };
+  navigation: { home: string; book: string; serial: string; reports: string; aria: string; help: string };
   utility: { siteAria: string; music: string; guide: string; close: string; title: string; placeholder: string; ask: string; report: string; today: string; tests: string; history: string; more: string; help: string; notes: string; advanced: string };
   advanced: { ziwei: string; qizheng: string; astrology: string; indian: string; palm: string; numerology: string; hepan: string; knowledge: string; atlas: string };
   journey: { title: string; steps: readonly [string, string, string]; hints: readonly [string, string, string] };
@@ -14,6 +14,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "首頁",
       "book": "建立命書",
+      "serial": "連載",
       "reports": "我的報告",
       "aria": "報告與頁面入口",
       "help": "怎麼用"
@@ -86,6 +87,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "首页",
       "book": "建立命书",
+      "serial": "连载",
       "reports": "我的报告",
       "aria": "报告与页面入口",
       "help": "怎么用"
@@ -158,6 +160,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "Home",
       "book": "Build my book",
+      "serial": "Serial",
       "reports": "My reports",
       "aria": "Reports and navigation",
       "help": "How to use"
@@ -230,6 +233,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "ホーム",
       "book": "命書を作成",
+      "serial": "連載",
       "reports": "私のレポート",
       "aria": "レポートとナビゲーション",
       "help": "使い方"
@@ -302,6 +306,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "홈",
       "book": "운명서 만들기",
+      "serial": "연재",
       "reports": "내 보고서",
       "aria": "보고서 및 페이지 이동",
       "help": "사용 방법"
@@ -374,6 +379,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "होम",
       "book": "अपनी रिपोर्ट बनाएँ",
+      "serial": "धारावाहिक",
       "reports": "मेरी रिपोर्टें",
       "aria": "रिपोर्ट और नेविगेशन",
       "help": "उपयोग कैसे करें"
@@ -446,6 +452,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "หน้าแรก",
       "book": "สร้างรายงานดวงชะตา",
+      "serial": "นิยายต่อเนื่อง",
       "reports": "รายงานของฉัน",
       "aria": "รายงานและการนำทาง",
       "help": "วิธีใช้งาน"
@@ -518,6 +525,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "Beranda",
       "book": "Buat laporan saya",
+      "serial": "Serial",
       "reports": "Laporan saya",
       "aria": "Laporan dan navigasi",
       "help": "Cara menggunakan"
@@ -590,6 +598,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "Trang chủ",
       "book": "Tạo bản luận mệnh",
+      "serial": "Truyện dài kỳ",
       "reports": "Báo cáo của tôi",
       "aria": "Báo cáo và điều hướng",
       "help": "Cách sử dụng"
@@ -662,6 +671,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
     "navigation": {
       "home": "Simula",
       "book": "Gumawa ng ulat",
+      "serial": "Serye",
       "reports": "Aking mga ulat",
       "aria": "Mga ulat at nabigasyon",
       "help": "Paano gamitin"

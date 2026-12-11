@@ -93,7 +93,12 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
     } catch (cause) {
       setFailed({ id: next, allowed });
       const timedOut = cause instanceof Error && cause.name === "TimeoutError";
-      setError(timedOut ? tr(locale, "套用逾時，未能確認儲存。", "套用超时，未能确认保存。", "The request timed out before confirmation.") : tr(locale, "無法確認儲存，請重試。", "无法确认保存，请重试。", "Could not confirm publication. Please retry."));
+      const authExpired = cause instanceof Error && cause.name === "OwnerAuthError";
+      setError(timedOut
+        ? tr(locale, "套用逾時，未能確認儲存。", "套用超时，未能确认保存。", "The request timed out before confirmation.")
+        : authExpired
+        ? tr(locale, "站主登入已失效，請重新登入後再試。", "站主登录已失效，请重新登录后再试。", "Owner session expired. Please sign in again and retry.")
+        : tr(locale, "無法確認儲存，請重試。", "无法确认保存，请重试。", "Could not confirm publication. Please retry."));
     } finally {
       setPending(null);
     }

@@ -32,6 +32,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QizhengRouteImport } from './routes/qizheng'
 import { Route as SampleReportRouteImport } from './routes/sample-report'
+import { Route as SerialRouteImport } from './routes/serial'
 import { Route as SkyEventsRouteImport } from './routes/sky-events'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as SoulChaptersRouteImport } from './routes/soul-chapters'
@@ -58,6 +59,7 @@ import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-aff
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
 import { Route as QuizSixRealmsRouteImport } from './routes/quiz.six-realms'
 import { Route as SerialVol1RouteImport } from './routes/serial.vol1'
+import { Route as SerialVol1ChapterRouteImport } from './routes/serial.vol1_.$chapter'
 import { Route as MythXianhuiChronicleCreaturesKaiMingBeastRouteImport } from './routes/myth.xianhui-chronicle.creatures.kai-ming-beast'
 
 const IndexRoute = IndexRouteImport.update({
@@ -173,6 +175,11 @@ const QizhengRoute = QizhengRouteImport.update({
 const SampleReportRoute = SampleReportRouteImport.update({
   id: '/sample-report',
   path: '/sample-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SerialRoute = SerialRouteImport.update({
+  id: '/serial',
+  path: '/serial',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SkyEventsRoute = SkyEventsRouteImport.update({
@@ -306,9 +313,14 @@ const QuizSixRealmsRoute = QuizSixRealmsRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const SerialVol1Route = SerialVol1RouteImport.update({
-  id: '/serial/vol1',
-  path: '/serial/vol1',
-  getParentRoute: () => rootRouteImport,
+  id: '/vol1',
+  path: '/vol1',
+  getParentRoute: () => SerialRoute,
+} as any)
+const SerialVol1ChapterRoute = SerialVol1ChapterRouteImport.update({
+  id: '/vol1_/$chapter',
+  path: '/vol1/$chapter',
+  getParentRoute: () => SerialRoute,
 } as any)
 const MythXianhuiChronicleCreaturesKaiMingBeastRoute =
   MythXianhuiChronicleCreaturesKaiMingBeastRouteImport.update({
@@ -341,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
   '/sample-report': typeof SampleReportRoute
+  '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
   '/soul-chapters': typeof SoulChaptersRoute
@@ -367,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesByTo {
@@ -393,6 +407,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
   '/sample-report': typeof SampleReportRoute
+  '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
   '/soul-chapters': typeof SoulChaptersRoute
@@ -419,6 +434,7 @@ export interface FileRoutesByTo {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesById {
@@ -446,6 +462,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
   '/sample-report': typeof SampleReportRoute
+  '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
   '/social': typeof SocialRoute
   '/soul-chapters': typeof SoulChaptersRoute
@@ -472,6 +489,7 @@ export interface FileRoutesById {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1_/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRouteTypes {
@@ -500,6 +518,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/qizheng'
     | '/sample-report'
+    | '/serial'
     | '/sky-events'
     | '/social'
     | '/soul-chapters'
@@ -526,6 +545,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -552,6 +572,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/qizheng'
     | '/sample-report'
+    | '/serial'
     | '/sky-events'
     | '/social'
     | '/soul-chapters'
@@ -578,6 +599,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   id:
     | '__root__'
@@ -604,6 +626,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/qizheng'
     | '/sample-report'
+    | '/serial'
     | '/sky-events'
     | '/social'
     | '/soul-chapters'
@@ -630,6 +653,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1_/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesById: FileRoutesById
 }
@@ -657,6 +681,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   QizhengRoute: typeof QizhengRoute
   SampleReportRoute: typeof SampleReportRoute
+  SerialRoute: typeof SerialRouteWithChildren
   SkyEventsRoute: typeof SkyEventsRoute
   SocialRoute: typeof SocialRoute
   SoulChaptersRoute: typeof SoulChaptersRoute
@@ -674,7 +699,6 @@ export interface RootRouteChildren {
   QuizDivineAffinityRoute: typeof QuizDivineAffinityRoute
   QuizFiveElementOverdriveRoute: typeof QuizFiveElementOverdriveRoute
   QuizSixRealmsRoute: typeof QuizSixRealmsRoute
-  SerialVol1Route: typeof SerialVol1Route
   MythXianhuiChronicleCreaturesKaiMingBeastRoute: typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 
@@ -839,6 +863,13 @@ declare module '@tanstack/react-router' {
       path: '/sample-report'
       fullPath: '/sample-report'
       preLoaderRoute: typeof SampleReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/serial': {
+      id: '/serial'
+      path: '/serial'
+      fullPath: '/serial'
+      preLoaderRoute: typeof SerialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sky-events': {
@@ -1018,10 +1049,17 @@ declare module '@tanstack/react-router' {
     }
     '/serial/vol1': {
       id: '/serial/vol1'
-      path: '/serial/vol1'
+      path: '/vol1'
       fullPath: '/serial/vol1'
       preLoaderRoute: typeof SerialVol1RouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof SerialRoute
+    }
+    '/serial/vol1_/$chapter': {
+      id: '/serial/vol1_/$chapter'
+      path: '/vol1/$chapter'
+      fullPath: '/serial/vol1/$chapter'
+      preLoaderRoute: typeof SerialVol1ChapterRouteImport
+      parentRoute: typeof SerialRoute
     }
     '/myth/xianhui-chronicle/creatures/kai-ming-beast': {
       id: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -1069,6 +1107,19 @@ const KnowledgeRouteWithChildren = KnowledgeRoute._addFileChildren(
   KnowledgeRouteChildren,
 )
 
+interface SerialRouteChildren {
+  SerialVol1Route: typeof SerialVol1Route
+  SerialVol1ChapterRoute: typeof SerialVol1ChapterRoute
+}
+
+const SerialRouteChildren: SerialRouteChildren = {
+  SerialVol1Route: SerialVol1Route,
+  SerialVol1ChapterRoute: SerialVol1ChapterRoute,
+}
+
+const SerialRouteWithChildren =
+  SerialRoute._addFileChildren(SerialRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -1093,6 +1144,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   QizhengRoute: QizhengRoute,
   SampleReportRoute: SampleReportRoute,
+  SerialRoute: SerialRouteWithChildren,
   SkyEventsRoute: SkyEventsRoute,
   SocialRoute: SocialRoute,
   SoulChaptersRoute: SoulChaptersRoute,
@@ -1110,7 +1162,6 @@ const rootRouteChildren: RootRouteChildren = {
   QuizDivineAffinityRoute: QuizDivineAffinityRoute,
   QuizFiveElementOverdriveRoute: QuizFiveElementOverdriveRoute,
   QuizSixRealmsRoute: QuizSixRealmsRoute,
-  SerialVol1Route: SerialVol1Route,
   MythXianhuiChronicleCreaturesKaiMingBeastRoute:
     MythXianhuiChronicleCreaturesKaiMingBeastRoute,
 }

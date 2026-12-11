@@ -12,6 +12,7 @@ import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { startBundleCheckout } from '@/lib/report-access';
+import { readSerialProgress, SERIES_AUTHOR_BADGE, type SerialReadingProgress } from '@/lib/novel-vol1';
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
@@ -53,6 +54,10 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
+  const [serialProgress, setSerialProgress] = useState<SerialReadingProgress | null>(null);
+  useEffect(() => {
+    setSerialProgress(readSerialProgress());
+  }, []);
   useEffect(() => {
     if (!koiScene) return;
     let active = true;
@@ -98,6 +103,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             <a href="#today">{t('今日指引','今日指引','Daily guide')}</a>
             <a href="#quiz">{t('趣味測驗','趣味测验','Quizzes')}</a>
             <a href="#notes">{t('文章與知識','文章与知识','Articles and knowledge')}</a>
+            <Link to="/serial">{t('連載','连载','Serial')}</Link>
             <Link to="/history">{t('我的報告','我的报告','My reports')}</Link>
             <button type="button" onClick={event => {
               event.currentTarget.closest('details')?.removeAttribute('open');
@@ -117,6 +123,28 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
           <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
           <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
+        </div>
+      </section>
+      <section className="wl-serial-hero-card" data-home-serial-card aria-labelledby="wl-serial-hero-title">
+        <div className="wl-serial-hero-card__meta">
+          <span className="wl-serial-hero-card__seal" lang="zh-Hant">{SERIES_AUTHOR_BADGE}</span>
+          <span className="wl-serial-hero-card__badge">{t('前三章免費試讀','前三章免费试读','Chapters 1–3 free')}</span>
+        </div>
+        <h2 id="wl-serial-hero-title" lang="zh-Hant">{t('九天破妄記','九天破妄記','九天破妄記 · Jiu Tian Po Wang Ji')}</h2>
+        <p className="wl-serial-hero-card__desc">{t('天條改制，人間為薪。米白宣紙閱讀頁，卷一一次買斷 A$9.90。','天条改制，人间为薪。米白宣纸阅读页，卷一一次买断 A$9.90。','Original mythic serial fiction. Read Chapters 1–3 free; one-time A$9.90 Volume 1 buyout.')}</p>
+        <div className="wl-serial-hero-card__actions">
+          <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="wl-serial-hero-card__cta" data-home-serial-start>
+            {t('開始閱讀第一章','开始阅读第一章','Read Chapter 1')}
+          </Link>
+          {serialProgress && serialProgress.chapter > 1 ? (
+            <Link to="/serial/vol1/$chapter" params={{ chapter: serialProgress.slug }} className="wl-serial-hero-card__link" data-home-serial-continue>
+              {locale === "zh-Hans" ? `继续阅读第 ${serialProgress.chapter} 章` : locale === "en" ? `Continue Chapter ${serialProgress.chapter}` : `繼續閱讀第 ${serialProgress.chapter} 章`}
+            </Link>
+          ) : (
+            <Link to="/serial/vol1" className="wl-serial-hero-card__link">
+              {t('章節目錄','章节目录','Table of contents')}
+            </Link>
+          )}
         </div>
       </section>
       <HomeAlmanacSpotlight />

@@ -213,12 +213,22 @@ function bridgeSecret() {
   return Deno.env.get("ZHAOWU_OWNER_BRIDGE_SECRET") ?? "";
 }
 
+function serviceKeyFromEnv() {
+  const direct = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (direct.trim()) return direct.trim();
+  try {
+    const parsed = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}") as Record<string, unknown>;
+    if (typeof parsed?.default === "string" && parsed.default.trim()) return parsed.default.trim();
+  } catch { /* ignore malformed secret JSON */ }
+  return "";
+}
+
 function uploadTicketSecret() {
   // A dedicated secret can be rotated independently. Supabase's server-only service-role
   // credential is a safe fallback and avoids making uploads depend on an extra dashboard
   // setting that may be missing after a function redeploy.
   const secret = Deno.env.get("ZHAOWU_OWNER_UPLOAD_TICKET_SECRET")
-    || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+    || serviceKeyFromEnv()
     || "";
   if (secret.length < 32) throw new OwnerDataError("UPLOAD_TICKET_NOT_CONFIGURED", 503);
   return secret;
@@ -226,7 +236,7 @@ function uploadTicketSecret() {
 
 function requireService() {
   const url = Deno.env.get("SUPABASE_URL") ?? "";
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const key = serviceKeyFromEnv();
   if (!url || !key) throw new OwnerDataError("SUPABASE_ENV_MISSING", 503);
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -895,16 +905,41 @@ async function metaAccountDelete(service: ReturnType<typeof createClient>, paylo
   return { ok: true };
 }
 
-/** Owner-cookie and same-origin checks happen in Vercel; the Edge bridge validates both secrets. */
+const SKIN_ID_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+
+function parseAllowedSkins(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length > 100) throw new OwnerDataError("INVALID_VISITOR_SKINS", 400);
+  const seen = new Set<string>();
+  const list: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || !SKIN_ID_PATTERN.test(item) || seen.has(item)) {
+      throw new OwnerDataError("INVALID_VISITOR_SKINS", 400);
+    }
+    seen.add(item);
+    list.push(item);
+  }
+  return list;
+}
+
+/** Owner-cookie and same-origin checks happen in Vercel/Pages; the Edge bridge validates both secrets. */
 async function publishSiteSkin(service: ReturnType<typeof createClient>, payload: Payload) {
   const skin = text(payload.skin);
-  if (!/^[a-z][a-z0-9-]{0,63}$/.test(skin)) throw new OwnerDataError("UNKNOWN_SITE_SKIN", 400);
+  if (!SKIN_ID_PATTERN.test(skin)) throw new OwnerDataError("UNKNOWN_SITE_SKIN", 400);
+  const allowedSkins = parseAllowedSkins(payload.allowedSkins);
+  const policy = allowedSkins === undefined ? {} : { allowedSkins };
   const updatedAt = new Date().toISOString();
   const { data, error } = await service.from("site_settings").upsert({
-    key: "published_site_skin_v1", value: { skin, updatedAt }, public_read: true, updated_at: updatedAt,
+    key: "published_site_skin_v1", value: { skin, updatedAt, ...policy }, public_read: true, updated_at: updatedAt,
   }, { onConflict: "key" }).select("value").single();
-  if (error || data?.value?.skin !== skin) throw new OwnerDataError("SHARED_SKIN_WRITE_FAILED", 503, error?.message ?? "Not saved");
-  return { ok: true, skin, updatedAt };
+  if (
+    error ||
+    data?.value?.skin !== skin ||
+    (allowedSkins !== undefined && JSON.stringify(data?.value?.allowedSkins) !== JSON.stringify(allowedSkins))
+  ) {
+    throw new OwnerDataError("SHARED_SKIN_WRITE_FAILED", 503, error?.message ?? "Not saved");
+  }
+  return { ok: true, skin, updatedAt, ...policy };
 }
 
 async function dispatch(service: ReturnType<typeof createClient>, action: string, payload: Payload) {

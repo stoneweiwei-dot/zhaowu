@@ -3178,6 +3178,60 @@ export const CUSTOMER_CHROME = {
     "id": "Bagan, unsur, kuis, dan bacaan",
     "vi": "Lá số, ngũ hành, trắc nghiệm và bài đọc",
     "fil": "Mga tsart, elemento, pagsusulit, at babasahin"
+  },
+  "Serial": {
+    "ja": "連載",
+    "ko": "연재",
+    "hi": "धारावाहिक",
+    "th": "นิยายต่อเนื่อง",
+    "id": "Cerita bersambung",
+    "vi": "Truyện dài kỳ",
+    "fil": "Serye"
+  },
+  "Chapters 1–3 free": {
+    "ja": "第1〜3章無料",
+    "ko": "1–3장 무료",
+    "hi": "अध्याय 1–3 निःशुल्क",
+    "th": "อ่านฟรีบทที่ 1–3",
+    "id": "Bab 1–3 gratis",
+    "vi": "Miễn phí chương 1–3",
+    "fil": "Libre ang kabanata 1–3"
+  },
+  "九天破妄記 · Jiu Tian Po Wang Ji": {
+    "ja": "『九天破妄記』",
+    "ko": "구천파망기",
+    "hi": "जिउ तियान पो वांग जी",
+    "th": "จิ่วเทียนพั่ววั่งจี้",
+    "id": "Kisah Jiu Tian Po Wang",
+    "vi": "Cửu Thiên Phá Vọng Ký",
+    "fil": "Kuwentong Jiu Tian Po Wang"
+  },
+  "Original mythic serial fiction. Read Chapters 1–3 free; one-time A$9.90 Volume 1 buyout.": {
+    "ja": "オリジナル長編連載。第1〜3章は無料、第1巻買い切り A$9.90。",
+    "ko": "오리지널 연재 소설. 1–3장 무료, 1권 일회성 구매 A$9.90.",
+    "hi": "मूल धारावाहिक कथा। अध्याय 1–3 निःशुल्क; खंड 1 एक बार की खरीद A$9.90।",
+    "th": "นิยายต่อเนื่องต้นฉบับ สามบทแรกอ่านฟรี เล่ม 1 ซื้อขาด A$9.90",
+    "id": "Fiksi bersambung orisinal. Bab 1–3 gratis; beli Jilid 1 sekali bayar A$9.90.",
+    "vi": "Truyện dài kỳ nguyên tác. Miễn phí chương 1–3; mua trọn Tập 1 một lần A$9.90.",
+    "fil": "Orihinal na seryeng kuwento. Libre ang kabanata 1–3; isang bayad na A$9.90 para sa Tomo 1."
+  },
+  "Read Chapter 1": {
+    "ja": "第1章を読む",
+    "ko": "1장 읽기",
+    "hi": "अध्याय 1 पढ़ें",
+    "th": "อ่านบทที่ 1",
+    "id": "Baca Bab 1",
+    "vi": "Đọc chương 1",
+    "fil": "Basahin ang Kabanata 1"
+  },
+  "Table of contents": {
+    "ja": "目次",
+    "ko": "목차",
+    "hi": "विषय-सूची",
+    "th": "สารบัญ",
+    "id": "Daftar isi",
+    "vi": "Mục lục",
+    "fil": "Talaan ng nilalaman"
   }
 } as const satisfies Record<string, Record<"ja" | "ko" | "hi" | "th" | "id" | "vi" | "fil", string>>;
 

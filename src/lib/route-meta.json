@@ -1681,6 +1681,48 @@
         "description": "Gabay sa mga tsart ng kapanganakan, limang elemento, pagsusulit at babasahin."
       }
     },
+    "/serial": {
+      "zh-Hant": {
+        "title": "連載作品｜《九天破妄記》｜昭梧",
+        "description": "閱讀昭梧・S 原創長篇連載《九天破妄記》，前三章免費試讀，隨時接續閱讀進度。"
+      },
+      "zh-Hans": {
+        "title": "连载作品｜《九天破妄记》｜昭梧",
+        "description": "阅读昭梧・S 原创长篇连载《九天破妄记》，前三章免费试读，随时接续阅读进度。"
+      },
+      "en": {
+        "title": "Serial Fiction | Jiu Tian Po Wang Ji | ZHAOWU",
+        "description": "Read the original ZHAOWU serial Jiu Tian Po Wang Ji, with the first three chapters free."
+      },
+      "ja": {
+        "title": "連載小説｜『九天破妄記』｜昭梧",
+        "description": "昭梧・S によるオリジナル連載『九天破妄記』の案内ページ。第1〜3章は無料で読めます。"
+      },
+      "ko": {
+        "title": "연재 소설 | 구천파망기 | ZHAOWU",
+        "description": "소오·S 오리지널 연재 소설 『구천파망기』 안내. 1–3장은 무료로 읽을 수 있습니다."
+      },
+      "hi": {
+        "title": "धारावाहिक कथा | जिउ तियान पो वांग जी | ZHAOWU",
+        "description": "ZHAOWU की मूल धारावाहिक कथा पढ़ें; पहले तीन अध्याय निःशुल्क हैं।"
+      },
+      "th": {
+        "title": "นิยายต่อเนื่อง | จิ่วเทียนพั่ววั่งจี้ | 昭梧",
+        "description": "อ่านนิยายต้นฉบับของ 昭梧・S เรื่อง จิ่วเทียนพั่ววั่งจี้ สามบทแรกอ่านฟรี"
+      },
+      "id": {
+        "title": "Cerita Bersambung | Jiu Tian Po Wang Ji | ZHAOWU",
+        "description": "Baca serial orisinal karya ZHAOWU·S dengan tiga bab pertama gratis."
+      },
+      "vi": {
+        "title": "Truyện dài kỳ | Cửu Thiên Phá Vọng Ký | 昭梧",
+        "description": "Đọc truyện dài kỳ nguyên tác của Chiêu Ngô · S, miễn phí ba chương đầu."
+      },
+      "fil": {
+        "title": "Seryeng Kuwento | Jiu Tian Po Wang Ji | ZHAOWU",
+        "description": "Basahin ang orihinal na serye ng ZHAOWU·S na may unang tatlong kabanatang libre."
+      }
+    },
     "/serial/vol1": {
       "zh-Hant": {
         "title": "《九天破妄記》・卷一｜昭梧",

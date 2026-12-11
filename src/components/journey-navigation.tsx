@@ -11,6 +11,7 @@ export function JourneyNavigation({ showHelp = true }: { showHelp?: boolean }) {
   const items = [
     { href: "/", label: labels.home },
     { href: "/#birth-form", label: labels.book },
+    { href: "/serial", label: labels.serial },
     { href: "/history", label: labels.reports },
   ].filter(item => !isWutongStudy || item.href === "/");
   return <nav className="zw-journey-nav" aria-label={labels.aria}>

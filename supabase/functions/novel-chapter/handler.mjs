@@ -1,5 +1,7 @@
 const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
 const keyPattern = /^[A-Za-z0-9-]{20,100}$/;
+const ALLOWED_CHAPTERS = new Set(["vol1/ch04", "vol1/ch05", "vol1/ch06"]);
+const DEFAULT_CHAPTER_ID = "vol1/ch04";
 
 function reply(body, status, origin) {
   const headers = {
@@ -31,9 +33,11 @@ async function readCredentials(request) {
       if (size > 1024) { await reader.cancel(); return null; }
       raw += decoder.decode(value, { stream: true });
     }
-    const { sessionId, accessKey } = JSON.parse(raw + decoder.decode());
-    if (typeof sessionId === "string" && sessionPattern.test(sessionId)) return { sessionId };
-    if (typeof accessKey === "string" && keyPattern.test(accessKey)) return { accessKey };
+    const { sessionId, accessKey, chapterId: rawChapterId } = JSON.parse(raw + decoder.decode());
+    const chapterId = rawChapterId === undefined ? DEFAULT_CHAPTER_ID : String(rawChapterId);
+    if (!ALLOWED_CHAPTERS.has(chapterId)) return null;
+    if (typeof sessionId === "string" && sessionPattern.test(sessionId)) return { sessionId, chapterId };
+    if (typeof accessKey === "string" && keyPattern.test(accessKey)) return { accessKey, chapterId };
     return null;
   } catch { return null; }
 }
@@ -49,9 +53,10 @@ export async function serveChapter(request, deps) {
   const credentials = await readCredentials(request);
   if (!credentials) return send("locked", 400);
   try {
-    const purchase = await deps.lookup(credentials);
+    const { chapterId, ...lookupCredentials } = credentials;
+    const purchase = await deps.lookup(lookupCredentials);
     if (!purchase || purchase.product_id !== "novel-vol1") {
-      return await deps.chapterExists() ? send("locked", 403) : send("unavailable", 503);
+      return await deps.chapterExists(chapterId) ? send("locked", 403) : send("unavailable", 503);
     }
     if (purchase.status === "pending") return send("pending", 202);
     if (purchase.status !== "paid") return send("locked", 403);
@@ -66,7 +71,7 @@ export async function serveChapter(request, deps) {
       if (state === "pending") return send("pending", 202);
       return send("unavailable", 503);
     }
-    const chapter = await deps.readChapter();
+    const chapter = await deps.readChapter(chapterId);
     if (typeof chapter !== "string" || !chapter.trim() || chapter.length > 65536) {
       return send("unavailable", 503);
     }

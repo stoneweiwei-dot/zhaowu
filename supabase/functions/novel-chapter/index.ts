@@ -39,16 +39,16 @@ Deno.serve((request: Request) => serveChapter(request, {
     if (!response.ok) return "unavailable";
     return paymentState(await response.json(), sessionId);
   },
-  async chapterExists() {
+  async chapterExists(chapterId = "vol1/ch04") {
     if (!admin) return false;
     const { data, error } = await admin.from("novel_paid_chapters").select("chapter_id")
-      .eq("chapter_id", "vol1/ch04").maybeSingle();
+      .eq("chapter_id", chapterId).maybeSingle();
     return !error && Boolean(data?.chapter_id);
   },
-  async readChapter() {
+  async readChapter(chapterId = "vol1/ch04") {
     if (!admin) return null;
     const { data, error } = await admin.from("novel_paid_chapters").select("body")
-      .eq("chapter_id", "vol1/ch04").maybeSingle();
+      .eq("chapter_id", chapterId).maybeSingle();
     if (error) return null;
     return data?.body ?? null;
   },

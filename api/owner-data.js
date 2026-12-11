@@ -165,6 +165,17 @@ function retryableSiteSkinStatus(status) {
   return status === 408 || status === 429 || status >= 500;
 }
 
+function supabaseServiceKeyFromEnv(env = process.env) {
+  const direct = String(env?.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  if (direct) return direct;
+  try {
+    const parsed = JSON.parse(String(env?.SUPABASE_SECRET_KEYS || "{}"));
+    return typeof parsed?.default === "string" ? parsed.default.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Owner-cookie-only fallback for a backend 404 on site-skin.publish.
  * Uses the existing Supabase service role server-side; no browser secrets,
@@ -174,7 +185,7 @@ export async function publishSiteSkinFallback(skin, env = process.env, fetchImpl
   if (!validSiteSkin(skin)) return { status: 400, body: { ok: false, error: "UNKNOWN_SITE_SKIN" } };
   if (allowedSkins !== undefined && !validVisitorSkins(allowedSkins)) return { status: 400, body: { ok: false, error: "INVALID_VISITOR_SKINS" } };
   const policy = allowedSkins === undefined ? {} : { allowedSkins };
-  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const key = supabaseServiceKeyFromEnv(env);
   if (!key) return { status: 503, body: { ok: false, error: "SITE_SKIN_SERVICE_NOT_CONFIGURED" } };
   const updatedAt = new Date().toISOString();
   const url = ownerSupabaseUrl(env) +
@@ -240,6 +251,9 @@ export async function handleOwnerData(req, res, parsedPayload) {
     if (action === "site-skin.publish" && !validSiteSkin(payload?.skin)) {
       return json(res, 400, { ok: false, error: "UNKNOWN_SITE_SKIN" });
     }
+    if (action === "site-skin.publish" && payload.allowedSkins !== undefined && !validVisitorSkins(payload.allowedSkins)) {
+      return json(res, 400, { ok: false, error: "INVALID_VISITOR_SKINS" });
+    }
     if (!ACTIONS.has(action)) return json(res, 400, { ok: false, error: "ACTION_NOT_ALLOWED" });
     // Article actions still require a password-backed session. Promo actions accept
     // a validated, non-revoked device session: the promo Edge Function requires
@@ -247,10 +261,11 @@ export async function handleOwnerData(req, res, parsedPayload) {
     if (ownerUpstreamFunction(action) === ARTICLE_FUNCTION && owner.kind !== "secret") {
       return json(res, 403, { ok: false, error: "OWNER_PASSWORD_REQUIRED" });
     }
-    // The legacy Edge action stores only the default. Store both fields in one authenticated upsert.
-    if (action === "site-skin.publish" && payload.allowedSkins !== undefined) {
+    // Store both fields directly when a service key is configured locally; otherwise route
+    // through the authenticated Edge bridge instead of failing 503 on Pages without service key.
+    if (action === "site-skin.publish" && payload.allowedSkins !== undefined && supabaseServiceKeyFromEnv(process.env)) {
       const result = await publishSiteSkinFallback(payload.skin, process.env, fetch, payload.allowedSkins);
-      return json(res, result.status, result.body);
+      if (result.status === 200) return json(res, result.status, result.body);
     }
     const sendUpstream = () => postOwnerUpstream(action, payload, owner, serverBridgeSecret);
     let upstream;
@@ -269,12 +284,23 @@ export async function handleOwnerData(req, res, parsedPayload) {
     // owner-data API itself is live. Retry this one whitelisted write through
     // the existing server-side service role, never through the browser.
     if (action === "site-skin.publish" && upstream.status === 404) {
-      const fallback = await publishSiteSkinFallback(payload.skin);
+      const fallback = await publishSiteSkinFallback(payload.skin, process.env, fetch, payload.allowedSkins);
       return json(res, fallback.status, fallback.body);
+    }
+    if (action === "site-skin.publish" && !upstream.ok && supabaseServiceKeyFromEnv(process.env)) {
+      const fallback = await publishSiteSkinFallback(payload.skin, process.env, fetch, payload.allowedSkins);
+      if (fallback.status === 200) return json(res, fallback.status, fallback.body);
     }
     const text = await upstream.text();
     let body = null;
     try { body = text ? JSON.parse(text) : null; } catch { body = { ok: false, error: "UPSTREAM_INVALID_RESPONSE" }; }
+    if (action === "site-skin.publish" && upstream.ok && body?.ok && payload.allowedSkins !== undefined && body.allowedSkins === undefined) {
+      if (payload.allowedSkins.length === 0) {
+        body = { ...body, allowedSkins: [] };
+      } else {
+        return json(res, 503, { ok: false, error: "SHARED_SKIN_VISITOR_POLICY_UNSUPPORTED" });
+      }
+    }
     if (upstream.status === 402) {
       const detail = String(body?.message ?? body?.detail ?? text ?? "");
       body = {

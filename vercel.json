@@ -371,6 +371,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/serial/vol1/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/zh-hans/:page(login|account|member|history|auth|gallery|social|tianji-dual|tianji-xinggong)/:path*",
       "destination": "/zh-hans/index.html"
     },

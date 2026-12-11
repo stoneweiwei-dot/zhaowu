@@ -1,0 +1,547 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useI18n, type Locale } from "@/lib/i18n";
+import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
+import { NovelChapterBody } from "@/components/novel-chapter-body";
+import { loadNovelChapter, type ChapterResult, type PaidChapterId } from "@/lib/novel-chapter-reader";
+import { startNovelVol1Checkout } from "@/lib/report-access";
+import chapterOne from "@/content/serial-vol1/ch01.md?raw";
+import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
+import chapterThree from "@/content/serial-vol1/ch03.md?raw";
+import {
+  chapterBySlug,
+  readSerialProgress,
+  saveSerialProgress,
+  SERIES_AUTHOR_BADGE,
+  SERIES_COPYRIGHT,
+  SERIES_PRICE_LABEL,
+  SERIES_SHORT_TITLE,
+  SERIES_TITLE,
+  VOL1_CHAPTERS,
+  type SerialReadingProgress,
+  type Vol1ChapterMeta,
+} from "@/lib/novel-vol1";
+import "@/serial-reader.css";
+
+function parseFreeChapter(raw: string) {
+  const [title, ...lines] = raw.trim().split(/\r?\n/);
+  const cleaned = lines
+    .map((line) => line.trim())
+    .filter(
+      (line) =>
+        line.length > 0 &&
+        line !== SERIES_AUTHOR_BADGE &&
+        line !== "---" &&
+        !line.startsWith("卷一全本買斷") &&
+        !line.startsWith("《九天破妄記》為 S"),
+    );
+  return { title: title.replace(/^#\s*/, "").trim(), lines: cleaned };
+}
+
+const FREE_CHAPTER_BODIES: Record<string, { title: string; lines: string[] }> = {
+  ch01: parseFreeChapter(chapterOne),
+  ch02: parseFreeChapter(chapterTwo),
+  ch03: parseFreeChapter(chapterThree),
+};
+
+function uiCopy(locale: Locale) {
+  if (locale === "zh-Hans") {
+    return {
+      eyebrow: "昭梧 · 连载",
+      lead: "前三章免费试读。卷一全本一次买断 A$9.90，第四至六章及后续章节一并开通，不会自动续费。",
+      startFirst: "开始阅读第一章",
+      continueLabel: (n: number) => `继续阅读第 ${n} 章`,
+      tocTitle: "章节目录",
+      tocButton: "目录",
+      prevChapter: "上一章",
+      nextChapter: "下一章",
+      backToVol: "返回卷一目录",
+      freeBadge: "免费试读",
+      paidBadge: "买断后开通",
+      unlockedBadge: "已开通",
+      buyTitle: "卷一全本一次买断",
+      buyDesc: "解锁第四章至第六章及卷一后续全部章节，一次付款，不会自动续费。",
+      buyButton: `买断卷一 ${SERIES_PRICE_LABEL}`,
+      ch3HookTitle: "前三章试读至此",
+      ch3HookBody: "第四章起为卷一买断内容。一次买断即可继续阅读第四章《以骨为炉》、第五章《瘴林问药》与第六章《镜照业火，血破重围》。",
+      ch3BuyLink: "前往买断卷一",
+      unlockedStatus: "卷一已开通，可阅读全部已上线章节。",
+      notReady: "尚未开放购买。请稍后再试。",
+      storage: "无法在此浏览器保存付款凭证。请允许网站存储数据或改用其他浏览器后再付款。",
+      fail: "暂时无法前往付款，请稍后重试。",
+      pending: "正在确认付款状态。如等待较久，请先刷新本页，避免重复付款。",
+      lockedBody: "本章为卷一买断内容。完成一次买断后即可解锁阅读。",
+      unavailable: "本章暂时无法读取，请重试，不要重复付款。",
+      retry: "重试读取本章",
+      checking: "正在确认本章阅读权限…",
+      originalNote: "本作正文以繁体呈现，保留原著语感。",
+      serialLandingLead: "东方仙侠与因果秩序长篇连载。先读前三章，再决定是否买断卷一。",
+      enterVol1: "查看目录与卷一简介",
+    };
+  }
+  if (locale === "en") {
+    return {
+      eyebrow: "ZHAOWU · SERIAL",
+      lead: "Chapters 1–3 are free to read. A one-time A$9.90 buyout unlocks Volume 1 from Chapter 4 onward with no auto-renewal.",
+      startFirst: "Read Chapter 1",
+      continueLabel: (n: number) => `Continue Chapter ${n}`,
+      tocTitle: "Chapter directory",
+      tocButton: "Contents",
+      prevChapter: "Previous chapter",
+      nextChapter: "Next chapter",
+      backToVol: "Volume 1 contents",
+      freeBadge: "Free",
+      paidBadge: "Unlocks with buyout",
+      unlockedBadge: "Unlocked",
+      buyTitle: "Volume 1 one-time buyout",
+      buyDesc: "Unlock Chapters 4–6 and the rest of Volume 1 with a single payment and no subscription.",
+      buyButton: `Buy Volume 1 · ${SERIES_PRICE_LABEL}`,
+      ch3HookTitle: "End of free preview (Chapters 1–3)",
+      ch3HookBody: "Chapter 4 onward is unlocked by the one-time Volume 1 buyout, including Chapters 4, 5 and 6.",
+      ch3BuyLink: "Unlock Volume 1",
+      unlockedStatus: "Volume 1 is unlocked. Chapters 4–6 are ready to read.",
+      notReady: "Purchasing is not open yet. Please try again later.",
+      storage: "This browser cannot save your purchase for recovery. Allow site storage or try another browser before paying.",
+      fail: "Checkout could not open. Please try again.",
+      pending: "Checking payment status. Refresh before trying to pay again.",
+      lockedBody: "This chapter opens after the one-time Volume 1 buyout.",
+      unavailable: "This chapter could not load right now. Try again without paying twice.",
+      retry: "Retry loading chapter",
+      checking: "Checking chapter access…",
+      originalNote: "Original Chinese serial text is presented below.",
+      serialLandingLead: "Original Chinese mythic serial fiction. Read Chapters 1–3 free before deciding on the Volume 1 buyout.",
+      enterVol1: "Volume 1 contents & buyout",
+    };
+  }
+  return {
+    eyebrow: "昭梧 · 連載",
+    lead: "前三章免費試讀。卷一全本一次買斷 A$9.90，第四至六章及後續章節一併開通，不會自動續費。",
+    startFirst: "開始閱讀第一章",
+    continueLabel: (n: number) => `繼續閱讀第 ${n} 章`,
+    tocTitle: "章節目錄",
+    tocButton: "目錄",
+    prevChapter: "上一章",
+    nextChapter: "下一章",
+    backToVol: "返回卷一目錄",
+    freeBadge: "免費",
+    paidBadge: "買斷後開通",
+    unlockedBadge: "已開通",
+    buyTitle: "卷一全本一次買斷",
+    buyDesc: "解鎖第四章至第六章及卷一後續全部章節，一次付款，不會自動續費。",
+    buyButton: `買斷卷一 ${SERIES_PRICE_LABEL}`,
+    ch3HookTitle: "前三章試讀至此",
+    ch3HookBody: "第四章起為卷一買斷內容。一次買斷即可繼續閱讀第四章《以骨為爐》、第五章《瘴林問藥》與第六章《鏡照業火，血破重圍》。",
+    ch3BuyLink: "前往買斷卷一",
+    unlockedStatus: "卷一已開通，可閱讀全部已上線章節。",
+    notReady: "尚未開放購買。請稍後再試。",
+    storage: "無法在此瀏覽器保存付款憑證。請允許網站儲存資料或改用其他瀏覽器後再付款。",
+    fail: "暫時無法前往付款，請稍後重試。",
+    pending: "正在確認付款狀態。如等待較久，請先重新整理本頁，避免重複付款。",
+    lockedBody: "本章為卷一買斷內容。完成一次買斷後即可解鎖閱讀。",
+    unavailable: "本章暫時無法讀取，請重試，不要重複付款。",
+    retry: "重試讀取本章",
+    checking: "正在確認本章閱讀權限…",
+    originalNote: "",
+    serialLandingLead: "東方仙俠與因果秩序長篇連載。先讀前三章，再決定是否買斷卷一。",
+    enterVol1: "查看目錄與卷一簡介",
+  };
+}
+
+function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
+  const [chapter, setChapter] = useState<ChapterResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadNovelChapter(paidChapterId, controller.signal).then((result) => {
+      if (!controller.signal.aborted) setChapter(result);
+    });
+    return () => controller.abort();
+  }, [paidChapterId, attempt]);
+
+  return {
+    chapter,
+    retry: () => {
+      setChapter(null);
+      setAttempt((n) => n + 1);
+    },
+  };
+}
+
+function SerialAttributionAndCopyright({ locale }: { locale: Locale }) {
+  const copy = uiCopy(locale);
+  return (
+    <footer className="serial-copyright-box" data-serial-copyright>
+      <p lang="zh-Hant" className="font-medium text-ink">
+        <span className="serial-seal-dot mr-2" aria-hidden="true" />
+        {SERIES_AUTHOR_BADGE}
+      </p>
+      {copy.originalNote ? <p className="mt-1 text-xs">{copy.originalNote}</p> : null}
+      <p lang="zh-Hant" className="mt-2">{SERIES_COPYRIGHT}</p>
+    </footer>
+  );
+}
+
+function SerialBuyoutCard({
+  locale,
+  paid,
+  canBuy,
+  id,
+  heading,
+  body,
+}: {
+  locale: Locale;
+  paid: boolean;
+  canBuy: boolean;
+  id?: string;
+  heading?: string;
+  body?: string;
+}) {
+  const copy = uiCopy(locale);
+  const consent = usePurchaseConsent();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function buy() {
+    if (!canBuy || busy || !consent.require()) return;
+    setBusy(true);
+    setError("");
+    try {
+      await startNovelVol1Checkout();
+    } catch (cause) {
+      setBusy(false);
+      const code = cause instanceof Error ? cause.message : "";
+      setError(
+        code === "CONSENT_REQUIRED"
+          ? consentNeededText(locale === "zh-Hans" || locale === "en" ? locale : "zh-Hant")
+          : code === "PRICE_NOT_CONFIGURED"
+          ? copy.notReady
+          : code === "CHECKOUT_STORAGE_UNAVAILABLE"
+          ? copy.storage
+          : copy.fail,
+      );
+    }
+  }
+
+  return (
+    <section id={id} className="serial-paper-card mt-8 p-5 sm:p-6" data-novel-vol1-buy>
+      <h2 className="serial-heading-font text-xl font-semibold">{heading ?? copy.buyTitle}</h2>
+      <p className="mt-2 text-sm leading-7 text-ink-soft">{body ?? copy.buyDesc}</p>
+      {paid ? (
+        <p role="status" className="mt-3 text-sm font-medium text-[#2c584b]">{copy.unlockedStatus}</p>
+      ) : canBuy ? (
+        <div className="mt-4">
+          <PurchaseConsent
+            locale={locale === "zh-Hans" || locale === "en" ? locale : "zh-Hant"}
+            checked={consent.checked}
+            needed={consent.needed}
+            onChange={consent.toggle}
+          />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void buy()}
+            className="serial-btn-vermilion mt-3 disabled:opacity-50"
+            data-novel-vol1-buy-button
+          >
+            {busy ? "…" : copy.buyButton}
+          </button>
+          {error ? <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p> : null}
+        </div>
+      ) : (
+        <p role="status" className="mt-3 text-sm text-ink-soft">{copy.checking}</p>
+      )}
+    </section>
+  );
+}
+
+function ResumeBanner({ progress, locale }: { progress: SerialReadingProgress | null; locale: Locale }) {
+  if (!progress) return null;
+  const copy = uiCopy(locale);
+  return (
+    <div className="serial-resume-banner mt-5" data-serial-resume>
+      <div className="min-w-0">
+        <p className="text-xs tracking-[0.14em] text-[#2c584b]">
+          <span className="serial-seal-dot mr-2" aria-hidden="true" />
+          {copy.continueLabel(progress.chapter)}
+        </p>
+        <p lang="zh-Hant" className="serial-heading-font mt-1 text-base font-medium">{progress.title}</p>
+      </div>
+      <Link
+        to="/serial/vol1/$chapter"
+        params={{ chapter: progress.slug }}
+        className="serial-btn-primary"
+        data-serial-resume-link
+      >
+        {copy.continueLabel(progress.chapter)}
+      </Link>
+    </div>
+  );
+}
+
+export function SerialLandingView() {
+  const { locale } = useI18n();
+  const copy = uiCopy(locale);
+  const [progress, setProgress] = useState<SerialReadingProgress | null>(null);
+
+  useEffect(() => {
+    setProgress(readSerialProgress());
+  }, []);
+
+  return (
+    <main className="serial-reader-shell" data-serial-index>
+      <p className="text-xs tracking-[0.24em] text-[#954433]">{copy.eyebrow}</p>
+      <div className="serial-paper-card mt-4 p-6 sm:p-8">
+        <p lang="zh-Hant" className="serial-author-badge">
+          <span className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+        </p>
+        <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+          {SERIES_SHORT_TITLE}
+        </h1>
+        <p lang="zh-Hant" className="mt-1 text-sm text-ink-soft">{SERIES_TITLE}</p>
+        <p className="mt-4 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.serialLandingLead}</p>
+
+        <ResumeBanner progress={progress} locale={locale} />
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="serial-btn-primary" data-serial-start-ch01>
+            {copy.startFirst}
+          </Link>
+          <Link to="/serial/vol1" className="serial-btn-secondary">
+            {copy.enterVol1}
+          </Link>
+        </div>
+      </div>
+
+      <SerialAttributionAndCopyright locale={locale} />
+    </main>
+  );
+}
+
+export function SerialVol1TocView() {
+  const { locale } = useI18n();
+  const copy = uiCopy(locale);
+  const { chapter } = useVol1Entitlement("vol1/ch04");
+  const [progress, setProgress] = useState<SerialReadingProgress | null>(null);
+  const paid = chapter?.state === "ready";
+  const canBuy = chapter?.state === "locked";
+
+  useEffect(() => {
+    setProgress(readSerialProgress());
+  }, []);
+
+  return (
+    <main className="serial-reader-shell" data-novel-vol1-page>
+      <p className="text-xs tracking-[0.24em] text-[#954433]">{copy.eyebrow}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span lang="zh-Hant" className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+      </div>
+      <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+        {SERIES_TITLE}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
+
+      <ResumeBanner progress={progress} locale={locale} />
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="serial-btn-primary" data-serial-start-ch01>
+          {copy.startFirst}
+        </Link>
+        {canBuy ? (
+          <a href="#buy" className="serial-btn-secondary">{copy.ch3BuyLink} · {SERIES_PRICE_LABEL}</a>
+        ) : null}
+      </div>
+
+      <section className="mt-8" aria-labelledby="serial-vol1-toc-heading" data-serial-toc>
+        <h2 id="serial-vol1-toc-heading" className="serial-heading-font text-xl font-semibold">
+          {copy.tocTitle}
+        </h2>
+        <div className="serial-toc-list mt-3">
+          {VOL1_CHAPTERS.map((item) => (
+            <Link
+              key={item.slug}
+              to="/serial/vol1/$chapter"
+              params={{ chapter: item.slug }}
+              className="serial-toc-item"
+              data-current={progress?.slug === item.slug ? "true" : "false"}
+              data-serial-toc-item={item.slug}
+            >
+              <span lang="zh-Hant" className="serial-heading-font text-base font-medium">{item.title}</span>
+              <span className={`shrink-0 text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
+                {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <SerialBuyoutCard locale={locale} paid={paid} canBuy={canBuy} id="buy" />
+      <SerialAttributionAndCopyright locale={locale} />
+    </main>
+  );
+}
+
+function ChapterNavigationBar({
+  current,
+  prev,
+  next,
+  paid,
+  locale,
+}: {
+  current: Vol1ChapterMeta;
+  prev: Vol1ChapterMeta | null;
+  next: Vol1ChapterMeta | null;
+  paid: boolean;
+  locale: Locale;
+}) {
+  const copy = uiCopy(locale);
+  return (
+    <div className="mt-8 space-y-3" data-serial-chapter-nav>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {prev ? (
+          <Link to="/serial/vol1/$chapter" params={{ chapter: prev.slug }} className="serial-btn-secondary">
+            ← {copy.prevChapter}
+          </Link>
+        ) : (
+          <Link to="/serial/vol1" className="serial-btn-secondary">
+            ← {copy.backToVol}
+          </Link>
+        )}
+        <Link to="/serial/vol1" className="serial-btn-secondary">
+          {copy.tocButton}
+        </Link>
+        {next ? (
+          <Link to="/serial/vol1/$chapter" params={{ chapter: next.slug }} className="serial-btn-primary">
+            {copy.nextChapter} →
+          </Link>
+        ) : (
+          <Link to="/serial/vol1" className="serial-btn-secondary">
+            {copy.backToVol}
+          </Link>
+        )}
+      </div>
+      <details className="serial-paper-card p-3" data-serial-chapter-toc>
+        <summary className="min-h-11 cursor-pointer list-none px-2 py-2 text-sm font-medium text-[#2c584b]">
+          {copy.tocTitle}（{current.number} / {VOL1_CHAPTERS.length}）
+        </summary>
+        <div className="serial-toc-list mt-2 border-t border-[rgba(44,88,75,0.16)] pt-3">
+          {VOL1_CHAPTERS.map((item) => (
+            <Link
+              key={item.slug}
+              to="/serial/vol1/$chapter"
+              params={{ chapter: item.slug }}
+              className="serial-toc-item"
+              data-current={item.slug === current.slug ? "true" : "false"}
+            >
+              <span lang="zh-Hant" className="serial-heading-font text-sm font-medium">{item.title}</span>
+              <span className="text-xs text-ink-soft">
+                {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
+  const { locale } = useI18n();
+  const copy = uiCopy(locale);
+  const meta = chapterBySlug(chapterSlug);
+  const targetPaidId: PaidChapterId = meta?.paidChapterId ?? "vol1/ch04";
+  const { chapter, retry } = useVol1Entitlement(targetPaidId);
+
+  useEffect(() => {
+    if (meta) saveSerialProgress(meta.slug);
+  }, [meta?.slug]);
+
+  if (!meta) {
+    return (
+      <main className="serial-reader-shell" data-novel-vol1-page>
+        <h1 lang="zh-Hant" className="serial-heading-font text-2xl">{SERIES_TITLE}</h1>
+        <p className="mt-4 text-base text-ink-soft">{copy.backToVol}</p>
+        <Link to="/serial/vol1" className="serial-btn-primary mt-4">{copy.backToVol}</Link>
+      </main>
+    );
+  }
+
+  const index = VOL1_CHAPTERS.findIndex((item) => item.slug === meta.slug);
+  const prev = index > 0 ? VOL1_CHAPTERS[index - 1] : null;
+  const next = index < VOL1_CHAPTERS.length - 1 ? VOL1_CHAPTERS[index + 1] : null;
+  const paid = chapter?.state === "ready";
+  const canBuy = chapter?.state === "locked";
+  const freeContent = meta.free ? FREE_CHAPTER_BODIES[meta.slug] : null;
+
+  return (
+    <main className="serial-reader-shell" data-novel-vol1-page data-serial-chapter={meta.slug}>
+      <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-2 text-xs tracking-[0.14em] text-[#2c584b]">
+        <Link to="/serial" className="underline underline-offset-4">{copy.eyebrow}</Link>
+        <span aria-hidden="true">›</span>
+        <Link to="/serial/vol1" lang="zh-Hant" className="underline underline-offset-4">{SERIES_TITLE}</Link>
+      </nav>
+
+      <header className="mt-4 border-b border-[rgba(44,88,75,0.2)] pb-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span lang="zh-Hant" className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+          <span className={`text-xs tracking-[0.16em] ${meta.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
+            {meta.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
+          </span>
+        </div>
+        <h1 lang="zh-Hant" className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
+          {meta.title}
+        </h1>
+      </header>
+
+      <article className="mt-7" data-novel-vol1-chapter={meta.number} data-locked={meta.free || paid ? "false" : "true"}>
+        {meta.free && freeContent ? (
+          <div lang="zh-Hant" className="serial-reader-prose whitespace-pre-wrap">
+            {freeContent.lines.map((line, i) => <p key={i}>{line}</p>)}
+          </div>
+        ) : (
+          <div className="serial-reader-prose">
+            {chapter ? (
+              <NovelChapterBody
+                result={chapter}
+                retry={retry}
+                locked={copy.lockedBody}
+                pending={copy.pending}
+                unavailable={copy.unavailable}
+                retryLabel={copy.retry}
+              />
+            ) : (
+              <p role="status" className="text-ink-soft">{copy.checking}</p>
+            )}
+          </div>
+        )}
+      </article>
+
+      {meta.number === 3 ? (
+        <>
+          {canBuy ? (
+            <p className="serial-reader-prose mt-6 text-[16px]">
+              <a href="#buy" className="text-[#954433] underline underline-offset-4" data-novel-vol1-ch3-buy-link>
+                {copy.ch3BuyLink} · {SERIES_PRICE_LABEL}
+              </a>
+            </p>
+          ) : null}
+          <SerialBuyoutCard
+            locale={locale}
+            paid={paid}
+            canBuy={canBuy}
+            id="buy"
+            heading={copy.ch3HookTitle}
+            body={copy.ch3HookBody}
+          />
+        </>
+      ) : null}
+
+      {!meta.free && !paid ? (
+        <SerialBuyoutCard locale={locale} paid={paid} canBuy={canBuy} id="buy" />
+      ) : null}
+
+      <ChapterNavigationBar current={meta} prev={prev} next={next} paid={paid} locale={locale} />
+      <SerialAttributionAndCopyright locale={locale} />
+    </main>
+  );
+}

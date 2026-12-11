@@ -392,12 +392,22 @@ export async function publishSkin(id: string, allowedSkins?: string[]): Promise<
         signal, body,
       });
     }
-    if (!response.ok) throw new Error(response.status === 401 ? "站主登入已失效，請重新登入。" : `全站主題尚未儲存（HTTP ${response.status}），請稍後重試。`);
+    if (!response.ok) {
+      if (response.status === 401) {
+        const authError = new Error("站主登入已失效，請重新登入。");
+        authError.name = "OwnerAuthError";
+        throw authError;
+      }
+      const errBody = await response.json().catch(() => null) as { error?: string } | null;
+      const code = errBody?.error ? ` · ${errBody.error}` : "";
+      throw new Error(`全站主題尚未儲存（HTTP ${response.status}${code}），請稍後重試。`);
+    }
     const data = await response.json() as { ok?: boolean; skin?: string; allowedSkins?: string[] };
-    if (!data.ok || data.skin !== chosen || (list && JSON.stringify(data.allowedSkins) !== JSON.stringify(list))) throw new Error("無法確認全站主題已更新。");
+    const returnedAllowed = Array.isArray(data.allowedSkins) ? data.allowedSkins : undefined;
+    if (!data.ok || data.skin !== chosen || (list !== undefined && JSON.stringify(returnedAllowed) !== JSON.stringify(list))) throw new Error("無法確認全站主題已更新。");
     if (token === syncSerial) {
       publishedDefault = chosen;
-      visitorSkins = list ?? [];
+      visitorSkins = list ?? returnedAllowed ?? [];
       policyReady = true;
       policyLoadFailed = false;
       applySkin(chosen, true);

@@ -46,6 +46,82 @@ html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:none; }
 html body #root .wl-hero #zw-v2-title .zw-season-mark { display:inline-grid; position:absolute; right:-18px; top:3px; width:15px; height:29px; font:12px/1 serif; letter-spacing:0; margin:0; }
 .wl-hero .wl-motto { font-size:clamp(18px,3vw,25px); }
 .wl-explore { display:inline-flex; align-items:center; gap:20px; min-height:44px; margin-top:6px; padding:0 21px; border:1px solid var(--wl-line); border-radius:24px; background:#fffaebed; }
+.wl-serial-hero-card {
+  margin: 12px auto 18px;
+  max-width: 910px;
+  padding: 16px 20px;
+  background: rgba(250, 246, 236, 0.94);
+  border: 1px solid rgba(44, 88, 75, 0.25);
+  border-radius: 8px;
+  color: #1c302a;
+}
+.wl-serial-hero-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.wl-serial-hero-card__seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid rgba(149, 68, 51, 0.45);
+  border-radius: 2px;
+  color: #954433;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.wl-serial-hero-card__badge {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #2c584b;
+}
+.wl-serial-hero-card h2 {
+  margin: 8px 0 0;
+  font: 600 clamp(22px, 4vw, 28px)/1.3 "Songti TC", "Songti SC", "STSong", "Noto Serif TC", serif;
+  letter-spacing: 0.06em;
+  color: #1c302a !important;
+  -webkit-text-fill-color: #1c302a !important;
+}
+.wl-serial-hero-card__desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #364b43 !important;
+  -webkit-text-fill-color: #364b43 !important;
+}
+.wl-serial-hero-card__actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+html body #root .wl-scroll .wl-serial-hero-card a.wl-serial-hero-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #2c584b !important;
+  color: #fffaf0 !important;
+  -webkit-text-fill-color: #fffaf0 !important;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.wl-serial-hero-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: #954433 !important;
+  -webkit-text-fill-color: #954433 !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 #wl-portals { margin: auto; max-width: 910px; display: grid; gap: 10px; scroll-margin-top: 64px; }
 .wl-tile {
   position: relative;
