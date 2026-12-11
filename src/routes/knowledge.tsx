@@ -9,6 +9,7 @@ import { LifeViewHomeSection } from "@/components/life-view-home-section";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { CuratedVideoShelf } from "@/components/curated-video-shelf";
 import { RealityPatchSection } from "@/components/2012-reality-patch-section";
+import { ContentContinuation } from "@/components/content-continuation";
 import { trackConversion } from "@/lib/observability/conversion-telemetry";
 
 export const Route = createFileRoute("/knowledge")({ head: pageHead, component: KnowledgePage });
@@ -115,6 +116,20 @@ function KnowledgePage() {
         <span>{tr(locale,"產生完整命盤","产生完整命盘","Create complete chart")}</span>
         <span className="text-cinnabar">→</span>
       </a>
+
+      <ContentContinuation
+        currentPath="/knowledge"
+        next={{
+          to: "/knowledge/true-solar-time",
+          title: tr(locale, "真太陽時怎麼算：經度差、均時差與夏令時", "真太阳时怎么算：经度差、均时差与夏令时", "How true solar time is calculated"),
+        }}
+        related={[
+          { to: "/knowledge/southern-hemisphere-bazi", title: tr(locale, "南半球八字怎麼排", "南半球八字怎么排", "Southern Hemisphere BaZi") },
+          { to: "/knowledge/five-elements-tone-qi", title: tr(locale, "五行五色、五音與五氣", "五行五色、五音与五气", "Five Elements, colours, tones and qi") },
+          { to: "/sky-events", title: tr(locale, "此時天象", "此时天象", "The Sky Now") },
+          { to: "/serial", title: tr(locale, "原創連載目錄", "原创连载目录", "Serial Fiction Index") },
+        ]}
+      />
     </main>
   );
 }

@@ -43,6 +43,12 @@ export function buildSerialJsonLd(origin: string, url: string, title: string, de
     },
     copyrightYear: SERIAL_COPYRIGHT_YEAR,
     copyrightNotice: serialCopyrightNotice(language),
+    hasPart: [
+      { "@type": "Chapter", position: 1, name: language === "en" ? "Chapter 1" : "第一章", url: `${url}#ch-1`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 2, name: language === "en" ? "Chapter 2" : "第二章", url: `${url}#ch-2`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 3, name: language === "en" ? "Chapter 3" : "第三章", url: `${url}#ch-3`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 4, name: language === "en" ? "Chapter 4" : "第四章", url: `${url}#ch-4`, isAccessibleForFree: false },
+    ],
   };
 }
 

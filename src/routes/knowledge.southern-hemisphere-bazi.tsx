@@ -1,6 +1,8 @@
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/southern-hemisphere-bazi")({
   head: pageHead,
@@ -220,6 +222,7 @@ function SouthernHemisphereBaziArticle() {
           <span className="text-cinnabar">→</span>
         </Link>
       </div>
+      <ContentContinuation currentPath="/knowledge/southern-hemisphere-bazi" {...knowledgeContinuation("/knowledge/southern-hemisphere-bazi", locale)} />
     </main>
   );
 }

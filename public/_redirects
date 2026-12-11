@@ -31,16 +31,10 @@
 /sb/rest/v1/* https://gyisxbkjzvdretbqzeuw.supabase.co/rest/v1/:splat 200
 /sb/functions/v1/* https://gyisxbkjzvdretbqzeuw.supabase.co/functions/v1/:splat 200
 /sb/storage/v1/object/public/* https://gyisxbkjzvdretbqzeuw.supabase.co/storage/v1/object/public/:splat 200
-/login / 200
-/login/* / 200
 /admin / 200
 /admin/* / 200
 /account / 200
 /account/* / 200
-/member / 200
-/member/* / 200
-/history / 200
-/history/* / 200
 /auth/callback / 200
 /auth/callback/* / 200
 /gallery / 200

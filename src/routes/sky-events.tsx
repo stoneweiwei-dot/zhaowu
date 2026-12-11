@@ -1,11 +1,13 @@
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { SKY_EVENT_CATEGORIES, getArchivedSkyEvents, getFeaturedSkyEvent } from "@/lib/sky-events";
 import { useSydneySkyObservation } from "@/lib/use-sydney-sky-observation";
 import { DailySkyObservation, OBSERVATIONS } from "@/components/daily-sky-observation";
 import { SkyUniverse } from "@/components/sky-universe";
 import { SkyObservationBrief } from "@/components/sky-observation-brief";
+import { ContentContinuation } from "@/components/content-continuation";
 import "@/sky-events.css";
 import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
 
@@ -122,8 +124,14 @@ function SkyEventsPage() {
   const skyObservation = useSydneySkyObservation(OBSERVATIONS);
   const { locale } = useI18n();
   const lang: Lang = locale === "en" ? "en" : locale === "zh-Hans" ? "zh-Hans" : "zh-Hant";
-  const event = getFeaturedSkyEvent();
+  const featured = getFeaturedSkyEvent();
   const archive = getArchivedSkyEvents();
+  const allEvents = [featured, ...archive];
+  const [selectedId, setSelectedId] = useState<string>(featured.id);
+  const selectedIndex = Math.max(0, allEvents.findIndex((item) => item.id === selectedId));
+  const event = allEvents[selectedIndex] ?? featured;
+  const prevEvent = selectedIndex > 0 ? allEvents[selectedIndex - 1] : null;
+  const nextEvent = selectedIndex < allEvents.length - 1 ? allEvents[selectedIndex + 1] : null;
   const isSaturn = event.id === "saturn-opposition-2026";
   const ui = locale === "en"
     ? { title: "The Sky Now", lead: "Astronomical reality × symbolic astrology", back: "Home", science: "Astronomy layer · verifiable", symbolic: "Astrology layer · symbolic", houses: "Where this sign falls in your natal chart", sources: "Sources & verification", watch: "What this desk will publish first", archive: "Earlier sky events", note: "Astronomy and astrology are not presented as the same kind of knowledge. Measurable celestial motion is factual; personal meaning is a symbolic interpretive tradition." }
@@ -297,11 +305,69 @@ function SkyEventsPage() {
                 <span className="sky-events-kicker">{row.published}</span>
                 <strong>{row.title[lang]}</strong>
                 <small>{row.subtitle[lang]}</small>
+                <button
+                  type="button"
+                  className="mt-2 inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink underline underline-offset-4"
+                  onClick={() => {
+                    setSelectedId(row.id);
+                    document.getElementById("sky-featured")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  {lang === "en" ? "Read this sky event" : lang === "zh-Hans" ? "查看本期天象" : "查看本期天象"}
+                </button>
               </article>
             ))}
           </div>
         </details>
       ) : null}
+
+      {allEvents.length > 1 ? (
+        <nav className="mt-6 grid gap-3 sm:grid-cols-2" aria-label={ui.archive} data-sky-event-pager>
+          {prevEvent ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(prevEvent.id);
+                document.getElementById("sky-featured")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="rounded-xl border border-line bg-paper p-4 text-left transition hover:border-cinnabar/45"
+            >
+              <span className="block text-xs tracking-[0.16em] text-cinnabar">← {lang === "en" ? "Newer sky event" : lang === "zh-Hans" ? "上一期（较新）" : "上一期（較新）"}</span>
+              <strong className="mt-1 block font-display text-base text-ink">{prevEvent.title[lang]}</strong>
+            </button>
+          ) : <div />}
+          {nextEvent ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(nextEvent.id);
+                document.getElementById("sky-featured")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="rounded-xl border border-line bg-paper p-4 text-right transition hover:border-cinnabar/45"
+            >
+              <span className="block text-xs tracking-[0.16em] text-cinnabar">{lang === "en" ? "Earlier sky event" : lang === "zh-Hans" ? "下一期（早前）" : "下一期（早前）"} →</span>
+              <strong className="mt-1 block font-display text-base text-ink">{nextEvent.title[lang]}</strong>
+            </button>
+          ) : null}
+        </nav>
+      ) : null}
+
+      <ContentContinuation
+        currentPath="/sky-events"
+        prev={{
+          to: "/knowledge",
+          title: lang === "en" ? "ZHAOWU Knowledge Base" : lang === "zh-Hans" ? "昭梧知识库" : "昭梧知識庫",
+        }}
+        next={{
+          to: "/serial",
+          title: lang === "en" ? "Original Serial Fiction" : lang === "zh-Hans" ? "原创长篇连载" : "原創長篇連載",
+        }}
+        related={[
+          { to: "/knowledge/southern-hemisphere-bazi", title: lang === "en" ? "Southern Hemisphere BaZi" : lang === "zh-Hans" ? "南半球八字怎么排" : "南半球八字怎麼排" },
+          { to: "/knowledge/true-solar-time", title: lang === "en" ? "True Solar Time calculation" : lang === "zh-Hans" ? "真太阳时怎么算" : "真太陽時怎麼算" },
+          { to: "/sample-report", title: lang === "en" ? "Sample Destiny Book" : lang === "zh-Hans" ? "公开命书示例" : "公開命書示例" },
+        ]}
+      />
     </main>
   );
 }

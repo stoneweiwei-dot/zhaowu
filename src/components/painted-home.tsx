@@ -109,24 +109,25 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       </header>
       <section className="wl-hero" aria-labelledby="zw-v2-title">
         {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
-        <p className="wl-caption">{t('霧 嶺 聽 泉','雾 岭 听 泉','Mist on the ridge')}</p>
-        <h1 id="zw-v2-title">
-          {t('昭梧','昭梧','Zhaowu')}
-          {locale === 'en' ? (
-            <small className="zw-season-mark zw-season-mark--en" aria-hidden="true">Mist</small>
-          ) : (
-            <small className="zw-season-mark" aria-hidden="true">{t('聽泉','听泉','Mist')}</small>
-          )}
-        </h1>
-        <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
-        <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
-        <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
-          <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
-          <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
-          <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
+        <div className="wl-hero__card">
+          <p className="wl-caption">{t('霧 嶺 聽 泉','雾 岭 听 泉','Mist on the ridge')}</p>
+          <h1 id="zw-v2-title">
+            {t('昭梧','昭梧','Zhaowu')}
+            {locale === 'en' ? (
+              <small className="zw-season-mark zw-season-mark--en" aria-hidden="true">Mist</small>
+            ) : (
+              <small className="zw-season-mark" aria-hidden="true">{t('聽泉','听泉','Mist')}</small>
+            )}
+          </h1>
+          <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
+          <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
+          <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
+            <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
+            <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
+            <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
+          </div>
         </div>
       </section>
-      <HomeAlmanacSpotlight />
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
@@ -171,6 +172,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
         <div className="zw-v2-actions">
           <Link className="zw-v2-sample" to="/sample-report">{t('先看公開命書示例', '先看公开命书示例', 'View a sample report')} <HomeLineIcon name="next" /></Link>
         </div>
+      <HomeAlmanacSpotlight />
       {(seasonalAuto || frostOnly || selectedPhase) && <p className="zw-v2-season">{seasonalAuto ? `${locale === 'en' ? seasonalAuto.term.en : locale === 'zh-Hans' ? seasonalAuto.term.hans : seasonalAuto.term.zh} · ${seasonalAuto.hou[locale]}` : selectedPhase && selectedTerm ? `${locale === 'en' ? selectedTerm.en : locale === 'zh-Hans' ? selectedTerm.hans : selectedTerm.zh} · ${selectedPhase.name[locale]}` : `${t('霜降', '霜降', 'Frost’s Descent')} · ${frostOnly!.name[locale]}`}</p>}
       {selectedPhase && <p className="zw-winter-quote">{selectedPhase.quote[locale]} <span>{locale === "zh-Hant" ? "STONE 原創" : locale === "zh-Hans" ? "STONE 原创" : "STONE ORIGINAL"}</span></p>}
     </div>

@@ -1,4 +1,4 @@
-import { seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
+import { seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
 import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -101,6 +101,77 @@ function upsertSerialJsonLd(payload: unknown) {
     document.head.appendChild(node);
   }
   node.textContent = JSON.stringify(payload);
+}
+
+function upsertRouteJsonLd(payload: unknown) {
+  let node = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"][data-route-jsonld="true"]');
+  if (!node) {
+    node = document.createElement("script");
+    node.type = "application/ld+json";
+    node.setAttribute("data-route-jsonld", "true");
+    document.head.appendChild(node);
+  }
+  node.textContent = JSON.stringify(payload);
+}
+
+function buildPublicRouteJsonLd(origin: string, normalizedPath: string, url: string, title: string, description: string, language: string) {
+  const publisher = { "@type": "Organization", "@id": `${origin}/#organization`, name: language === "zh-Hant" || language === "zh-Hans" ? "昭梧" : "ZHAOWU", url: `${origin}/` };
+  if (normalizedPath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        publisher,
+        { "@type": "WebSite", name: publisher.name, url, description, inLanguage: language, publisher: { "@id": `${origin}/#organization` } },
+        { "@type": "WebPage", name: title, description, url, inLanguage: language, isPartOf: { "@type": "WebSite", url: `${origin}/` } },
+      ],
+    };
+  }
+  if (normalizedPath === "/knowledge") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url,
+      inLanguage: language,
+      publisher,
+    };
+  }
+  if (normalizedPath.startsWith("/knowledge/") || normalizedPath === "/sample-report") {
+    return {
+      "@context": "https://schema.org",
+      "@type": normalizedPath === "/sample-report" ? ["CreativeWork", "Article"] : "Article",
+      headline: title,
+      name: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: language,
+      author: publisher,
+      publisher,
+    };
+  }
+  if (normalizedPath === "/sky-events" || normalizedPath === "/serial") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: language,
+      publisher,
+    };
+  }
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url,
+    inLanguage: language,
+    publisher,
+  };
 }
 
 function releaseSummaryForLanguage(summary: string, version: string, language: DisplayLanguage) {
@@ -500,17 +571,27 @@ export function SiteShell({ children }: { children: ReactNode }) {
     updateMeta('meta[name="twitter:description"]', description);
     updateMeta(
       'meta[property="og:locale"]',
-      language === "en" ? "en_AU" : language === "zh-Hans" ? "zh_CN" : "zh_TW",
+      ogLocaleFor(language),
     );
+    const origin = "https://zhao-wu.com";
+    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+    const isPrivate = PRIVATE_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
+    const urlLanguage = parseLanguagePath(currentPath).language;
+    const pageUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", urlLanguage));
     if (isSerialVol1) {
-      const origin = "https://zhao-wu.com";
-      const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
-      const serialUrl = origin + seoPath(languagePath(SERIES_PATH, parseLanguagePath(currentPath).language));
+      const serialUrl = origin + seoPath(languagePath(SERIES_PATH, urlLanguage));
       upsertSerialMeta("author", SERIAL_AUTHOR);
       upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
       upsertSerialJsonLd(buildSerialJsonLd(origin, serialUrl, title, description, language));
+      document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
     } else {
       document.querySelectorAll('meta[data-route-meta="serial"], script[data-serial-jsonld="true"]').forEach((node) => node.remove());
+      if (!isPrivate && SITEMAP_ROUTES.includes(normalized) && !(normalized === "/" && urlLanguage === "zh-Hant")) {
+        upsertRouteJsonLd(buildPublicRouteJsonLd(origin, normalized, pageUrl, title, description, language));
+      } else {
+        document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
+      }
     }
   }, [isSerialVol1, language, pathname]);
 
@@ -611,6 +692,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
             </Link>
           ) : null}
+          <a href="/feed.xml" className="zhaowu-latest-update-link" data-rss-link>
+            <span>{displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe RSS", "RSS 購読", "RSS 구독", "RSS")}</span>
+          </a>
           {user?.isOwner ? (
             <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
               <BrandIcon name="account" />
