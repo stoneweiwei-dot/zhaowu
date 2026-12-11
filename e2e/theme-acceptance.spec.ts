@@ -187,7 +187,7 @@ for (const skin of SKINS) {
     await shot('guide');
     await page.locator('[data-utility-panel="guide"]').getByRole('button', { name: language === 'en' ? 'Close' : '關閉', exact: true }).click();
     await open('/history', '.history-empty');
-    await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toBeVisible();
+    await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toHaveCount(0);
     await shot('history-empty');
 
     // Restored chart and question stage: keep the guest paid boundary intact.
