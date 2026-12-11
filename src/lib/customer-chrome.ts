@@ -3206,14 +3206,14 @@ export const CUSTOMER_CHROME = {
     "vi": "Cửu Thiên Phá Vọng Ký",
     "fil": "Kuwentong Jiu Tian Po Wang"
   },
-  "Heaven alters its decree; mortal Shen Zhao defies the nine skies. First three chapters free; Volume 1 buyout A$9.90.": {
-    "ja": "天条が改まり、人が薪とされた世。凡人・沈昭は己が身ひとつで九天に抗う。第1〜3章無料、第1巻買い切り A$9.90。",
-    "ko": "천조가 바뀌고 인간이 땔감이 된 세상. 평범한 심소가 홀로 구천에 맞섭니다. 1–3장 무료, 1권 구매 A$9.90.",
-    "hi": "जब स्वर्ग का विधान बदला, साधारण शेन झाओ ने नौ आकाशों को चुनौती दी। पहले तीन अध्याय निःशुल्क; खंड 1 खरीद A$9.90।",
-    "th": "เมื่อกฎสวรรค์เปลี่ยน มนุษย์ถูกใช้เป็นฟืน เสินเจาจึงยืนหยัดต้านเก้าชั้นฟ้า สามบทแรกฟรี เล่ม 1 ซื้อขาด A$9.90",
-    "id": "Saat titah langit berubah, Shen Zhao yang fana menantang sembilan langit. Tiga bab pertama gratis; beli Jilid 1 A$9.90.",
-    "vi": "Khi thiên điều đổi khác, phàm nhân Thẩm Chiêu một mình nghịch chín tầng trời. Miễn phí ba chương đầu; mua trọn Tập 1 A$9.90.",
-    "fil": "Nang magbago ang utos ng langit, hinarap ng mortal na si Shen Zhao ang siyam na langit. Libre ang unang tatlong kabanata; Tomo 1 A$9.90."
+  "Heaven alters its decree; mortal Shen Zhao defies the nine skies.": {
+    "ja": "天条が改まり、人が薪とされた世。凡人・沈昭は己が身ひとつで九天に抗う。",
+    "ko": "천조가 바뀌고 인간이 땔감이 된 세상. 평범한 심소가 홀로 구천에 맞섭니다.",
+    "hi": "जब स्वर्ग का विधान बदला, साधारण शेन झाओ ने नौ आकाशों को चुनौती दी।",
+    "th": "เมื่อกฎสวรรค์เปลี่ยน มนุษย์ถูกใช้เป็นฟืน เสินเจาจึงยืนหยัดต้านเก้าชั้นฟ้า",
+    "id": "Saat titah langit berubah, Shen Zhao yang fana menantang sembilan langit.",
+    "vi": "Khi thiên điều đổi khác, phàm nhân Thẩm Chiêu một mình nghịch chín tầng trời.",
+    "fil": "Nang magbago ang utos ng langit, hinarap ng mortal na si Shen Zhao ang siyam na langit."
   },
   "Read Chapter 1": {
     "ja": "第1章を読む",

@@ -48,7 +48,7 @@ function uiCopy(locale: Locale) {
   if (locale === "zh-Hans") {
     return {
       eyebrow: "昭梧 · 连载",
-      lead: "前三章免费试读。卷一全本一次买断 A$9.90，第四至六章及后续章节一并开通，不会自动续费。",
+      lead: "前三章免费试读，请慢慢读。",
       startFirst: "开始阅读第一章",
       continueLabel: (n: number) => `继续阅读第 ${n} 章`,
       tocTitle: "章节目录",
@@ -57,32 +57,32 @@ function uiCopy(locale: Locale) {
       nextChapter: "下一章",
       backToVol: "返回卷一目录",
       freeBadge: "免费试读",
-      paidBadge: "买断后开通",
+      paidBadge: "卷一全本",
       unlockedBadge: "已开通",
-      buyTitle: "卷一全本一次买断",
-      buyDesc: "解锁第四章至第六章及卷一后续全部章节，一次付款，不会自动续费。",
-      buyButton: `买断卷一 ${SERIES_PRICE_LABEL}`,
+      buyTitle: "续读卷一全本",
+      buyDesc: "卷一全本 A$9.90，一次开通，不自动续费。可读第四至六章及后续章节。",
+      buyButton: `开通卷一全本 · ${SERIES_PRICE_LABEL}`,
       ch3HookTitle: "前三章试读至此",
-      ch3HookBody: "第四章起为卷一买断内容。一次买断即可继续阅读第四章《以骨为炉》、第五章《瘴林问药》与第六章《镜照业火，血破重围》。",
-      ch3BuyLink: "前往买断卷一",
+      ch3HookBody: "卷一全本 A$9.90，一次开通，不自动续费。可续读第四章《以骨为炉》、第五章《瘴林问药》与第六章《镜照业火，血破重围》。",
+      ch3BuyLink: "续读卷一全本",
       unlockedStatus: "卷一已开通，可阅读全部已上线章节。",
-      notReady: "尚未开放购买。请稍后再试。",
-      storage: "无法在此浏览器保存付款凭证。请允许网站存储数据或改用其他浏览器后再付款。",
-      fail: "暂时无法前往付款，请稍后重试。",
-      pending: "正在确认付款状态。如等待较久，请先刷新本页，避免重复付款。",
-      lockedBody: "本章为卷一买断内容。完成一次买断后即可解锁阅读。",
-      unavailable: "本章暂时无法读取，请重试，不要重复付款。",
+      notReady: "尚未开放开通。请稍后再试。",
+      storage: "无法在此浏览器保存凭证。请允许网站存储数据或改用其他浏览器后再继续。",
+      fail: "暂时无法前往开通，请稍后重试。",
+      pending: "正在确认开通状态。如等待较久，请先刷新本页，避免重复操作。",
+      lockedBody: "本章收录于《九天破妄记》·卷一全本。一次开通即可阅读，不自动续费。",
+      unavailable: "本章暂时无法读取，请重试。",
       retry: "重试读取本章",
       checking: "正在确认本章阅读权限…",
       originalNote: "本作正文以繁体呈现，保留原著语感。",
-      serialLandingLead: "东方仙侠与因果秩序长篇连载。先读前三章，再决定是否买断卷一。",
+      serialLandingLead: "东方仙侠与因果秩序长篇连载。前三章免费试读，请慢慢读。",
       enterVol1: "查看目录与卷一简介",
     };
   }
   if (locale === "en") {
     return {
       eyebrow: "ZHAOWU · SERIAL",
-      lead: "Chapters 1–3 are free to read. A one-time A$9.90 buyout unlocks Volume 1 from Chapter 4 onward with no auto-renewal.",
+      lead: "Chapters 1–3 are free to read. Take your time.",
       startFirst: "Read Chapter 1",
       continueLabel: (n: number) => `Continue Chapter ${n}`,
       tocTitle: "Chapter directory",
@@ -91,31 +91,31 @@ function uiCopy(locale: Locale) {
       nextChapter: "Next chapter",
       backToVol: "Volume 1 contents",
       freeBadge: "Free",
-      paidBadge: "Unlocks with buyout",
+      paidBadge: "Volume 1",
       unlockedBadge: "Unlocked",
-      buyTitle: "Volume 1 one-time buyout",
-      buyDesc: "Unlock Chapters 4–6 and the rest of Volume 1 with a single payment and no subscription.",
-      buyButton: `Buy Volume 1 · ${SERIES_PRICE_LABEL}`,
-      ch3HookTitle: "End of free preview (Chapters 1–3)",
-      ch3HookBody: "Chapter 4 onward is unlocked by the one-time Volume 1 buyout, including Chapters 4, 5 and 6.",
-      ch3BuyLink: "Unlock Volume 1",
+      buyTitle: "Continue Volume 1",
+      buyDesc: "Volume 1 complete · A$9.90, one-time access with no auto-renewal. Opens Chapters 4–6 and onward.",
+      buyButton: `Continue Volume 1 · ${SERIES_PRICE_LABEL}`,
+      ch3HookTitle: "End of free chapters (1–3)",
+      ch3HookBody: "Volume 1 complete · A$9.90, one-time access with no auto-renewal. Continues with Chapters 4, 5, and 6.",
+      ch3BuyLink: "Continue Volume 1",
       unlockedStatus: "Volume 1 is unlocked. Chapters 4–6 are ready to read.",
-      notReady: "Purchasing is not open yet. Please try again later.",
-      storage: "This browser cannot save your purchase for recovery. Allow site storage or try another browser before paying.",
+      notReady: "Access is not open yet. Please try again later.",
+      storage: "This browser cannot save your reading pass for recovery. Allow site storage or try another browser before continuing.",
       fail: "Checkout could not open. Please try again.",
-      pending: "Checking payment status. Refresh before trying to pay again.",
-      lockedBody: "This chapter opens after the one-time Volume 1 buyout.",
-      unavailable: "This chapter could not load right now. Try again without paying twice.",
+      pending: "Checking access status. Refresh before trying again.",
+      lockedBody: "This chapter is part of Volume 1. One-time access opens Chapters 4 onward with no auto-renewal.",
+      unavailable: "This chapter could not load right now. Please try again.",
       retry: "Retry loading chapter",
       checking: "Checking chapter access…",
       originalNote: "Original Chinese serial text is presented below.",
-      serialLandingLead: "Original Chinese mythic serial fiction. Read Chapters 1–3 free before deciding on the Volume 1 buyout.",
-      enterVol1: "Volume 1 contents & buyout",
+      serialLandingLead: "Original Chinese mythic serial fiction. Read Chapters 1–3 free at your own pace.",
+      enterVol1: "Volume 1 contents",
     };
   }
   return {
     eyebrow: "昭梧 · 連載",
-    lead: "前三章免費試讀。卷一全本一次買斷 A$9.90，第四至六章及後續章節一併開通，不會自動續費。",
+    lead: "前三章免費試讀，請慢慢讀。",
     startFirst: "開始閱讀第一章",
     continueLabel: (n: number) => `繼續閱讀第 ${n} 章`,
     tocTitle: "章節目錄",
@@ -124,25 +124,25 @@ function uiCopy(locale: Locale) {
     nextChapter: "下一章",
     backToVol: "返回卷一目錄",
     freeBadge: "免費",
-    paidBadge: "買斷後開通",
+    paidBadge: "卷一全本",
     unlockedBadge: "已開通",
-    buyTitle: "卷一全本一次買斷",
-    buyDesc: "解鎖第四章至第六章及卷一後續全部章節，一次付款，不會自動續費。",
-    buyButton: `買斷卷一 ${SERIES_PRICE_LABEL}`,
+    buyTitle: "續讀卷一全本",
+    buyDesc: "卷一全本 A$9.90，一次開通，不自動續費。可讀第四至六章及後續章節。",
+    buyButton: `開通卷一全本 · ${SERIES_PRICE_LABEL}`,
     ch3HookTitle: "前三章試讀至此",
-    ch3HookBody: "第四章起為卷一買斷內容。一次買斷即可繼續閱讀第四章《以骨為爐》、第五章《瘴林問藥》與第六章《鏡照業火，血破重圍》。",
-    ch3BuyLink: "前往買斷卷一",
+    ch3HookBody: "卷一全本 A$9.90，一次開通，不自動續費。可續讀第四章《以骨為爐》、第五章《瘴林問藥》與第六章《鏡照業火，血破重圍》。",
+    ch3BuyLink: "續讀卷一全本",
     unlockedStatus: "卷一已開通，可閱讀全部已上線章節。",
-    notReady: "尚未開放購買。請稍後再試。",
-    storage: "無法在此瀏覽器保存付款憑證。請允許網站儲存資料或改用其他瀏覽器後再付款。",
-    fail: "暫時無法前往付款，請稍後重試。",
-    pending: "正在確認付款狀態。如等待較久，請先重新整理本頁，避免重複付款。",
-    lockedBody: "本章為卷一買斷內容。完成一次買斷後即可解鎖閱讀。",
-    unavailable: "本章暫時無法讀取，請重試，不要重複付款。",
+    notReady: "尚未開放開通。請稍後再試。",
+    storage: "無法在此瀏覽器保存憑證。請允許網站儲存資料或改用其他瀏覽器後再繼續。",
+    fail: "暫時無法前往開通，請稍後重試。",
+    pending: "正在確認開通狀態。如等待較久，請先重新整理本頁，避免重複操作。",
+    lockedBody: "本章收錄於《九天破妄記》·卷一全本。一次開通即可閱讀，不自動續費。",
+    unavailable: "本章暫時無法讀取，請重試。",
     retry: "重試讀取本章",
     checking: "正在確認本章閱讀權限…",
     originalNote: "",
-    serialLandingLead: "東方仙俠與因果秩序長篇連載。先讀前三章，再決定是否買斷卷一。",
+    serialLandingLead: "東方仙俠與因果秩序長篇連載。前三章免費試讀，請慢慢讀。",
     enterVol1: "查看目錄與卷一簡介",
   };
 }
@@ -324,7 +324,6 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
   const { chapter } = useVol1Entitlement("vol1/ch04");
   const [progress, setProgress] = useState<SerialReadingProgress | null>(null);
   const paid = chapter?.state === "ready";
-  const canBuy = chapter?.state === "locked";
 
   useEffect(() => {
     setProgress(readSerialProgress());
@@ -347,9 +346,6 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="serial-btn-primary" data-serial-start-ch01>
           {copy.startFirst}
         </Link>
-        {canBuy ? (
-          <a href="#buy" className="serial-btn-secondary">{copy.ch3BuyLink} · {SERIES_PRICE_LABEL}</a>
-        ) : null}
       </div>
 
       <section className="mt-8" aria-labelledby="serial-vol1-toc-heading" data-serial-toc>
@@ -375,7 +371,9 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         </div>
       </section>
 
-      <SerialBuyoutCard locale={locale} paid={paid} canBuy={canBuy} id="buy" />
+      {paid ? (
+        <p role="status" className="mt-6 text-sm font-medium text-[#2c584b]">{copy.unlockedStatus}</p>
+      ) : null}
       {showCopyright ? <SerialAttributionAndCopyright locale={locale} /> : null}
     </main>
   );
@@ -517,23 +515,14 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
       </article>
 
       {meta.number === 3 ? (
-        <>
-          {canBuy ? (
-            <p className="serial-reader-prose mt-6 text-[16px]">
-              <a href="#buy" className="text-[#954433] underline underline-offset-4" data-novel-vol1-ch3-buy-link>
-                {copy.ch3BuyLink} · {SERIES_PRICE_LABEL}
-              </a>
-            </p>
-          ) : null}
-          <SerialBuyoutCard
-            locale={locale}
-            paid={paid}
-            canBuy={canBuy}
-            id="buy"
-            heading={copy.ch3HookTitle}
-            body={copy.ch3HookBody}
-          />
-        </>
+        <SerialBuyoutCard
+          locale={locale}
+          paid={paid}
+          canBuy={canBuy}
+          id="buy"
+          heading={copy.ch3HookTitle}
+          body={copy.ch3HookBody}
+        />
       ) : null}
 
       {!meta.free && !paid ? (

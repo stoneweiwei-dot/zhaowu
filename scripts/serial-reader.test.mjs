@@ -83,3 +83,20 @@ test("homepage first screen and main navigation include serial entries and requi
   assert.match(novelLib, /昭梧・S 原創/);
   assert.match(novelLib, /《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。/);
 });
+
+test("homepage serial card and /serial/vol1/ TOC omit pricing while ch03 end and ch04+ unlock stay understated", () => {
+  const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
+  const reader = readFileSync(new URL("../src/components/serial-reader.tsx", import.meta.url), "utf8");
+  const ch03 = readFileSync(new URL("../src/content/serial-vol1/ch03.md", import.meta.url), "utf8");
+  const cardSlice = painted.slice(painted.indexOf("wl-serial-hero-card"), painted.indexOf("</section>", painted.indexOf("wl-serial-hero-card")));
+  assert.doesNotMatch(cardSlice, /A\$9\.90|買斷|买断|buyout/i);
+  const tocSlice = reader.slice(reader.indexOf("export function SerialVol1TocView"), reader.indexOf("function ChapterNavigationBar"));
+  assert.doesNotMatch(tocSlice, /SerialBuyoutCard|SERIES_PRICE_LABEL/);
+  assert.match(reader, /前三章免費試讀，請慢慢讀。/);
+  assert.match(reader, /前三章免费试读，请慢慢读。/);
+  assert.match(reader, /Chapters 1–3 are free to read\. Take your time\./);
+  assert.match(reader, /paidBadge:\s*"卷一全本"/);
+  assert.match(reader, /paidBadge:\s*"Volume 1"/);
+  assert.match(reader, /卷一全本 A\$9\.90，一次開通，不自動續費/);
+  assert.doesNotMatch(ch03, /A\$9\.90|買斷/);
+});
