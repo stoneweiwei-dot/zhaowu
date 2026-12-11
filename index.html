@@ -61,6 +61,80 @@
     <script>
       (function () {
         try {
+          if (!/^\/(?:(?:zh-hans|en|ja|ko|hi|th|id|vi|fil)\/?)?$/i.test(location.pathname)) return;
+          var HERO_MAP = {
+            "lotus-boat": "/theme-skins/reference-dragon.webp",
+            "cloud-jade": "/art/zhaowu-dragon-lake-v1.webp",
+            "golden-phoenix": "/theme-skins/golden-phoenix-art.webp",
+            "ink-dragon": "/hero-gallery/dragon-scholar.webp",
+            "dragon-lotus": "/theme-skins/reference-dragon.webp",
+            "night-flute": "/theme-skins/reference-night-flute.webp",
+            "day-flute": "/theme-skins/reference-day-flute.webp",
+            "night-palace": "/theme-skins/night-palace-art.webp",
+            "pine-ink": "/hero-gallery/temple-bamboo-rain.webp",
+            "pastel-koi": "/theme-skins/reference-koi.webp",
+            "song-clear-dragon": "/art/zhaowu-dragon-lake-v1.webp",
+            "song-rain-bank": "/hero-gallery/river-rain-boat.webp",
+            "song-lotus-still": "/art/scene-lotus-boat-v1.webp",
+            "song-osmanthus": "/art/scene-osmanthus-tea-v1.webp",
+            "verdant-dragon": "/theme-skins/verdant-dragon-art.webp",
+            "verdant-mist": "/theme-skins/verdant-mist-art.webp",
+            "verdant-pavilion": "/theme-skins/verdant-pavilion-art.webp",
+            "verdant-rain": "/theme-skins/verdant-rain-art.webp",
+            "dawn-dragon": "/theme-skins/dawn-dragon-art.webp",
+            "moon-lotus-boat": "/theme-skins/moon-lotus-boat-art.webp",
+            "bamboo-falls": "/theme-skins/bamboo-falls-art.webp",
+            "petal-immortal": "/theme-skins/petal-immortal-art.webp",
+            "pink-lotus-stream": "/theme-skins/pink-lotus-stream-art.webp",
+            "butterfly-lotus": "/theme-skins/butterfly-lotus-art.webp",
+            "song-gallery-frostleaf": "/theme-skins/song-gallery-frostleaf-art.webp"
+          };
+          var preloaded = {};
+          function preloadImg(href) {
+            if (!href || preloaded[href]) return;
+            preloaded[href] = true;
+            var l = document.createElement("link");
+            l.rel = "preload";
+            l.as = "image";
+            l.href = href;
+            l.setAttribute("fetchpriority", "high");
+            document.head.appendChild(l);
+          }
+          preloadImg("/wuling-art/yunlong-tingtian.svg");
+          try {
+            var cached = localStorage.getItem("zhaowu.skin.published.v1");
+            if (cached && HERO_MAP[cached]) preloadImg(HERO_MAP[cached]);
+          } catch (e3) {}
+          window.__zwSkinBootstrap = fetch("/api/owner-data?view=site-skin", { cache: "no-store", credentials: "same-origin" })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+              if (data && typeof data.skin === "string") {
+                window.__zwSkinBootstrapData = data;
+                if (data.skin !== "solar-auto" && /^[a-z][a-z0-9-]+$/.test(data.skin)) {
+                  var rootEl = document.documentElement;
+                  if (data.skin === "none") {
+                    rootEl.setAttribute("data-zws", "none");
+                    rootEl.removeAttribute("data-zws-mode");
+                    rootEl.removeAttribute("data-zw-theme");
+                  } else {
+                    var isDark = data.skin === "night-flute" || data.skin === "night-palace" || data.skin === "verdant-rain";
+                    rootEl.setAttribute("data-zws", data.skin);
+                    rootEl.setAttribute("data-zws-mode", isDark ? "dark" : "light");
+                    if (isDark) rootEl.setAttribute("data-zw-theme", "night");
+                    else rootEl.removeAttribute("data-zw-theme");
+                  }
+                }
+                if (HERO_MAP[data.skin]) preloadImg(HERO_MAP[data.skin]);
+              }
+              return data;
+            })
+            .catch(function () { return null; });
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
           // URL language wins over browser and remembered preferences; never redirect the root.
           var prefix = window.location.pathname.split("/")[1];
           var savedLanguage = prefix === "zh-hans" ? "zh-Hans" :
