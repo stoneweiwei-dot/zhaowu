@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { displayText, intlTagFor, useDisplayLanguage } from "@/lib/display-language";
 import { SORTED_PUBLIC_CHANGELOG, publicChangeText } from "@/lib/public-changelog";
 import { getPublicSiteStats, SITE_RELEASE_FALLBACK, type PublicSiteStats } from "@/lib/site-stats";
+import { ContentContinuation } from "@/components/content-continuation";
 
 export const Route = createFileRoute("/updates")({ head: pageHead, component: UpdatesPage });
 
@@ -118,6 +119,14 @@ function UpdatesPage() {
       </section>
 
       <Link to="/" className="zhaowu-updates-back">{backLabel}</Link>
+      <ContentContinuation
+        currentPath="/updates"
+        related={[
+          { to: "/knowledge", title: displayText(language, "昭梧知識庫", "昭梧知识库", "Knowledge Base", "知識ベース", "지식 보관소", "ज्ञान केंद्र") },
+          { to: "/sky-events", title: displayText(language, "此時天象", "此时天象", "The Sky Now", "今の空", "오늘의 하늘", "आकाश घटनाएँ") },
+          { to: "/serial", title: displayText(language, "原創連載目錄", "原创连载目录", "Serial Fiction", "連載一覧", "연재 목록", "धारावाहिक") },
+        ]}
+      />
     </main>
   );
 }

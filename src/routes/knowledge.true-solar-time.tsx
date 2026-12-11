@@ -3,6 +3,8 @@ import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import content from "@/lib/true-solar-time-content.json";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/true-solar-time")({ head: pageHead, component: TrueSolarTimeArticle });
 
@@ -139,6 +141,7 @@ function TrueSolarTimeArticle() {
         </Link>
       </div>
       <KnowledgeReadingNav path="/knowledge/true-solar-time" />
+      <ContentContinuation currentPath="/knowledge/true-solar-time" {...knowledgeContinuation("/knowledge/true-solar-time", locale)} />
     </main>
   );
 }

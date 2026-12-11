@@ -1681,6 +1681,48 @@
         "description": "Gabay sa mga tsart ng kapanganakan, limang elemento, pagsusulit at babasahin."
       }
     },
+    "/serial": {
+      "zh-Hant": {
+        "title": "連載目錄｜《九天破妄記》｜昭梧",
+        "description": "昭梧原創修仙與命理連載入口，瀏覽各卷目錄並免費試讀《九天破妄記》卷一前三章。"
+      },
+      "zh-Hans": {
+        "title": "连载目录｜《九天破妄记》｜昭梧",
+        "description": "昭梧原创修仙与命理连载入口，浏览各卷目录并免费试读《九天破妄记》卷一前三章。"
+      },
+      "en": {
+        "title": "Serial Fiction Index | ZHAOWU",
+        "description": "Browse ZHAOWU original serial fiction volumes and start reading Jiu Tian Po Wang Ji Volume 1 chapters 1–3 free."
+      },
+      "ja": {
+        "title": "連載一覧｜昭梧",
+        "description": "昭梧オリジナル連載の案内ページ。第一巻の第1〜3章を無料で試読できます。"
+      },
+      "ko": {
+        "title": "연재 목록｜昭梧",
+        "description": "소오 오리지널 연재 안내 페이지입니다. 1권 1–3장을 무료로 읽을 수 있습니다."
+      },
+      "hi": {
+        "title": "धारावाहिक सूची | ZHAOWU",
+        "description": "ZHAOWU की मूल धारावाहिक कथाओं की सूची देखें और खंड 1 के अध्याय 1–3 निःशुल्क पढ़ें।"
+      },
+      "th": {
+        "title": "สารบัญซีรีส์ | 昭梧",
+        "description": "หน้าสารบัญซีรีส์ต้นฉบับของ昭梧 อ่านเล่ม 1 บทที่ 1–3 ฟรี"
+      },
+      "id": {
+        "title": "Indeks Serial | ZHAOWU",
+        "description": "Daftar serial orisinal ZHAOWU; baca bab 1–3 Jilid 1 secara gratis."
+      },
+      "vi": {
+        "title": "Mục lục truyện dài kỳ | 昭梧",
+        "description": "Trang mục lục truyện dài kỳ nguyên tác của ZHAOWU; đọc miễn phí chương 1–3 Tập 1."
+      },
+      "fil": {
+        "title": "Talaan ng Serial | ZHAOWU",
+        "description": "Tingnan ang mga orihinal na serial ng ZHAOWU at basahin nang libre ang kabanata 1–3 ng Tomo 1."
+      }
+    },
     "/serial/vol1": {
       "zh-Hant": {
         "title": "《九天破妄記》·卷一｜昭梧",

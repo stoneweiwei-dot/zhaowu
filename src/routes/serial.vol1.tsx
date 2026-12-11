@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/route-meta";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
@@ -10,6 +10,7 @@ import { SERIES_PRICE_LABEL, SERIES_TITLE, serialCopyrightNotice } from "@/lib/n
 import { startNovelVol1Checkout } from "@/lib/report-access";
 import { loadNovelChapter, type ChapterResult } from "@/lib/novel-chapter-reader";
 import { NovelChapterBody } from "@/components/novel-chapter-body";
+import { ContentContinuation } from "@/components/content-continuation";
 
 export const Route = createFileRoute("/serial/vol1")({ head: pageHead, component: NovelVol1Page });
 
@@ -37,6 +38,9 @@ const CHAPTERS = {
     unavailable: "第四章暫時無法讀取。請重試，不要重複付款。",
     retry: "重試讀取第四章",
     checking: "正在確認第四章是否可讀。",
+    indexLabel: "連載目錄",
+    prevChapter: "上一章",
+    nextChapter: "繼續閱讀下一章",
   },
   "zh-Hans": {
     eyebrow: "昭梧 · 连载",
@@ -56,6 +60,9 @@ const CHAPTERS = {
     unavailable: "第四章暂时无法读取。请重试，不要重复付款。",
     retry: "重试读取第四章",
     checking: "正在确认第四章是否可读。",
+    indexLabel: "连载目录",
+    prevChapter: "上一章",
+    nextChapter: "继续阅读下一章",
   },
   en: {
     eyebrow: "ZHAOWU · SERIAL",
@@ -75,6 +82,9 @@ const CHAPTERS = {
     unavailable: "Chapter 4 could not load. Try again without making another payment.",
     retry: "Retry opening chapter 4",
     checking: "Checking whether chapter 4 is available.",
+    indexLabel: "Serial index",
+    prevChapter: "Previous chapter",
+    nextChapter: "Continue to next chapter",
   },
 } as const;
 
@@ -120,6 +130,9 @@ function NovelVol1Page() {
 
   return (
     <main className="mx-auto max-w-3xl px-5 pb-6 pt-6" data-novel-vol1-page>
+      <nav aria-label={copy.indexLabel} className="mb-3 text-sm text-ink-soft">
+        <Link to="/serial" className="inline-flex min-h-11 items-center underline underline-offset-4">← {copy.indexLabel}</Link>
+      </nav>
       <p className="text-xs tracking-[0.26em] text-cinnabar">{copy.eyebrow}</p>
       <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
         <span lang="zh-Hant">{SERIES_TITLE}</span>
@@ -130,6 +143,13 @@ function NovelVol1Page() {
       ) : null}
       <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-soft">{copy.lead}</p>
       <p className="mt-2 text-sm text-ink">{copy.ch[0]}–{copy.ch[2]} {copy.free} · {copy.ch[3]} {copy.included} · {SERIES_PRICE_LABEL}</p>
+      <nav aria-label={copy.eyebrow} className="mt-4 flex flex-wrap gap-2">
+        {copy.ch.map((label, idx) => (
+          <a key={label} href={`#ch-${idx + 1}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-4 py-1.5 text-sm text-ink">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       <section id="buy" className="mt-8" data-novel-vol1-buy>
         {paid ? (
@@ -153,6 +173,12 @@ function NovelVol1Page() {
             {lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
           </div>
           {index === 2 && canBuy ? <p className="mt-6 text-[15px] leading-8"><a href="#buy" className="text-cinnabar underline underline-offset-4" data-novel-vol1-ch3-buy-link>{copy.buyLink}</a> · {SERIES_PRICE_LABEL}</p> : null}
+          <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-4 text-sm" aria-label={copy.ch[index]}>
+            {index > 0 ? (
+              <a href={`#ch-${index}`} className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">← {copy.prevChapter}：{copy.ch[index - 1]}</a>
+            ) : <span />}
+            <a href={`#ch-${index + 2}`} className="inline-flex min-h-11 items-center text-cinnabar underline underline-offset-4">{copy.nextChapter}：{copy.ch[index + 1]} →</a>
+          </nav>
         </section>
       ))}
 
@@ -163,11 +189,28 @@ function NovelVol1Page() {
           <NovelChapterBody result={chapter} retry={retryChapter} locked={copy.lockedBody}
             pending={copy.pending} unavailable={copy.unavailable} retryLabel={copy.retry} />
         ) : <p role="status" className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.checking}</p>}
+        <nav className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-4 text-sm" aria-label={copy.ch[3]}>
+          <a href="#ch-3" className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">← {copy.prevChapter}：{copy.ch[2]}</a>
+          <Link to="/serial" className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">{copy.indexLabel} →</Link>
+        </nav>
       </section>
 
       <p className="mt-10 border-t border-line pt-4 text-xs leading-6 text-ink-mute" data-novel-vol1-copyright>
         {serialCopyrightNotice(locale)}
       </p>
+
+      <ContentContinuation
+        currentPath="/serial/vol1"
+        prev={{
+          to: "/serial",
+          title: copy.indexLabel,
+        }}
+        related={[
+          { to: "/knowledge/xiuxian-cultivation", title: locale === "en" ? "Cultivation: holding your destiny in your own hands" : locale === "zh-Hans" ? "修仙：把命运修在自己手里" : "修仙：把命運修在自己手裡" },
+          { to: "/knowledge/nine-heavens-lamps", title: locale === "en" ? "Beyond Nine Heavens · Four lamps" : locale === "zh-Hans" ? "九重天外，无人掌灯 · 缘起四境" : "九重天外，無人掌燈 · 緣起四境" },
+          { to: "/sky-events", title: locale === "en" ? "The Sky Now" : locale === "zh-Hans" ? "此时天象" : "此時天象" },
+        ]}
+      />
     </main>
   );
 }

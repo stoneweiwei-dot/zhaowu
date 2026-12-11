@@ -8685,6 +8685,42 @@ body:has(.zhaowu-home-layout) .zhaowu-has-wallpaper #birth-form select {
   line-height: 1.6;
 }
 
+.zhaowu-error-summary {
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  border: 1px solid #d59a8e;
+  border-left: 3px solid #9a3829;
+  border-radius: 10px;
+  background: rgba(252, 241, 236, 0.94);
+  color: #7c281c;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.zhaowu-error-summary__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.zhaowu-error-summary__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 4px;
+}
+
+.zhaowu-error-summary__list a {
+  color: #7c281c;
+  text-decoration: underline;
+}
+
+.zhaowu-field-error {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8f342a;
+}
+
 .zhaowu-analysis-submit-wrap {
   display: flex;
   align-items: center;

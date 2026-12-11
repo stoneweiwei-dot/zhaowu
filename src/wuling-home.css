@@ -39,6 +39,7 @@ html body #root:has(.wl-scroll) .zw-langpick button.zw-langpick__toggle {
 html body #root:has(.wl-scroll) .zw-langpick .zw-langpick__toggle span { color:#344b40!important; }
 html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:none; }
 .wl-hero { min-height:clamp(322px,46svh,480px); text-align:center; display:grid; justify-items:center; align-content:center; gap:10px; }
+.wl-hero__card { display:grid; justify-items:center; gap:10px; max-width:min(100%, 34rem); padding:clamp(16px,3vw,26px) clamp(16px,4vw,30px); border-radius:26px; background:rgba(250, 246, 236, .88); border:1px solid rgba(151, 123, 69, .18); backdrop-filter:blur(6px); box-shadow:0 10px 28px rgba(89, 85, 60, .07); }
 .wl-hero p { margin:0; font-size:14px; line-height:1.7; }
 .wl-hero .wl-caption { letter-spacing:.22em; font-size:12px; }
 .wl-hero h1 { margin:0; position:relative; display:inline-flex; align-items:flex-start; justify-content:center; gap:0.24em; font:500 clamp(52px,10vw,90px)/1.15 "Noto Serif TC",Georgia,serif; letter-spacing:.1em; color:#1c302a; text-shadow:none; }
@@ -268,13 +269,14 @@ html body #root .wl-scroll #birth-form #customer-record :is(input, select, butto
 }
 html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsules {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsule {
   min-height: 44px;
-  flex: 1;
+  flex: 1 1 auto;
   white-space: nowrap;
-  padding-inline: 8px;
+  padding-inline: 12px;
   border: 1px solid var(--wl-line) !important;
   border-radius: 999px;
   background: #fffaed !important;
@@ -512,8 +514,43 @@ html body #root .zhaowu-route-home .wl-menu summary {
   background: var(--wl-field) !important;
   color: var(--wl-ink) !important;
 }
-html body #root .wl-scroll #birth-form #customer-record input[aria-invalid="true"] {
+html body #root .wl-scroll #birth-form #customer-record :is(input, select, textarea)[aria-invalid="true"],
+html body #root .wl-scroll #birth-form #customer-record .zhaowu-gender-capsules[aria-invalid="true"] {
   border-color: #9a4936 !important;
+}
+.zhaowu-error-summary {
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  border: 1px solid #d59a8e;
+  border-left: 3px solid #9a3829;
+  border-radius: 14px;
+  background: rgba(252, 241, 236, 0.94);
+  color: #7c281c;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.zhaowu-error-summary__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #7c281c;
+}
+.zhaowu-error-summary__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 4px;
+}
+.zhaowu-error-summary__list a {
+  color: #7c281c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zhaowu-field-error {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8f342a !important;
+  -webkit-text-fill-color: #8f342a !important;
 }
 
 /* The install dialog is inside the app frame, beside the footer and utility dock. */

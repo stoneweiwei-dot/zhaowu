@@ -2,6 +2,8 @@ import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/xiuxian-cultivation")({
   head: pageHead,
@@ -284,6 +286,7 @@ function XiuxianCultivationArticle() {
         <span className="text-cinnabar">→</span>
       </a>
       <KnowledgeReadingNav path="/knowledge/xiuxian-cultivation" />
+      <ContentContinuation currentPath="/knowledge/xiuxian-cultivation" {...knowledgeContinuation("/knowledge/xiuxian-cultivation", locale)} />
     </main>
   );
 }
