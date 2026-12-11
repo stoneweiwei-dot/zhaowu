@@ -1,6 +1,8 @@
 import { reportAccessKey } from "@/lib/report-access";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
+export type PaidChapterId = "vol1/ch04" | "vol1/ch05" | "vol1/ch06";
+
 export type ChapterResult =
   | { state: "ready"; paragraphs: string[] }
   | { state: "locked" | "pending" | "unavailable" };
@@ -16,7 +18,12 @@ function sessionIds() {
     .filter((s): s is string => typeof s === "string" && sessionPattern.test(s));
 }
 
-export async function loadNovelChapter(signal?: AbortSignal): Promise<ChapterResult> {
+export async function loadNovelChapter(
+  chapterIdOrSignal: PaidChapterId | AbortSignal = "vol1/ch04",
+  maybeSignal?: AbortSignal,
+): Promise<ChapterResult> {
+  const chapterId: PaidChapterId = typeof chapterIdOrSignal === "string" ? chapterIdOrSignal : "vol1/ch04";
+  const signal = typeof chapterIdOrSignal === "string" ? maybeSignal : chapterIdOrSignal;
   if (typeof window === "undefined") return { state: "locked" };
   const sessions = sessionIds();
   const accessKey = reportAccessKey();
@@ -35,7 +42,7 @@ export async function loadNovelChapter(signal?: AbortSignal): Promise<ChapterRes
       const response = await fetch(`${SUPABASE_URL}/functions/v1/novel-chapter`, {
         method: "POST",
         headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify(credential),
+        body: JSON.stringify({ ...credential, chapterId }),
         cache: "no-store",
         credentials: "omit",
         signal,

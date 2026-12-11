@@ -8,14 +8,32 @@ export function JourneyNavigation({ showHelp = true }: { showHelp?: boolean }) {
   const language = useDisplayLanguage((state) => state.language);
   const labels = SITE_LOCALIZATION[language].navigation;
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const normalizedPath = parseLanguagePath(path).rest.replace(/\/+$/, "") || "/";
+  const normalized = parseLanguagePath(path).rest.replace(/\/+$/, "") || "/";
+  const isSerial = normalized === "/serial" || normalized.startsWith("/serial/");
   const items = [
     { href: "/", label: labels.home },
     { href: "/#birth-form", label: labels.book },
+    { href: "/serial", label: labels.serial },
     { href: "/history", label: labels.reports },
-  ].filter(item => normalizedPath !== "/wutong-study" || item.href === "/");
-  return <nav className="zw-journey-nav" aria-label={labels.aria}>
-    {items.map((item) => <a key={item.href} href={item.href} aria-current={normalizedPath === item.href ? "page" : undefined}>{item.label}</a>)}
-    {showHelp ? <button type="button" className="zw-journey-help" onClick={() => window.dispatchEvent(new Event("zhaowu:open-guide"))}>{labels.help}</button> : null}
-  </nav>;
+  ].filter(item => normalized !== "/wutong-study" || item.href === "/");
+
+  const nav = (
+    <nav className="zw-journey-nav" aria-label={labels.aria}>
+      {items.map((item) => <a key={item.href} href={item.href} aria-current={normalized === item.href ? "page" : undefined}>{item.label}</a>)}
+      {showHelp ? <button type="button" className="zw-journey-help" onClick={() => window.dispatchEvent(new Event("zhaowu:open-guide"))}>{labels.help}</button> : null}
+    </nav>
+  );
+
+  if (!isSerial) return nav;
+
+  const menuLabel = language === "zh-Hans" ? "导航菜单" : language === "zh-Hant" ? "導覽選單" : "Menu";
+  return (
+    <details className="zw-serial-nav-fold" data-serial-nav-fold>
+      <summary className="zw-serial-nav-fold__summary">
+        <span>{menuLabel}</span>
+        <span className="zw-serial-nav-fold__hint" aria-hidden="true">☰</span>
+      </summary>
+      {nav}
+    </details>
+  );
 }

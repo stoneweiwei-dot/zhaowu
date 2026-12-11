@@ -60,6 +60,7 @@ import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-aff
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
 import { Route as QuizSixRealmsRouteImport } from './routes/quiz.six-realms'
 import { Route as SerialVol1RouteImport } from './routes/serial.vol1'
+import { Route as SerialVol1ChapterRouteImport } from './routes/serial.vol1_.$chapter'
 import { Route as MythXianhuiChronicleCreaturesKaiMingBeastRouteImport } from './routes/myth.xianhui-chronicle.creatures.kai-ming-beast'
 
 const IndexRoute = IndexRouteImport.update({
@@ -322,6 +323,11 @@ const SerialVol1Route = SerialVol1RouteImport.update({
   path: '/vol1',
   getParentRoute: () => SerialRoute,
 } as any)
+const SerialVol1ChapterRoute = SerialVol1ChapterRouteImport.update({
+  id: '/vol1_/$chapter',
+  path: '/vol1/$chapter',
+  getParentRoute: () => SerialRoute,
+} as any)
 const MythXianhuiChronicleCreaturesKaiMingBeastRoute =
   MythXianhuiChronicleCreaturesKaiMingBeastRouteImport.update({
     id: '/myth/xianhui-chronicle/creatures/kai-ming-beast',
@@ -381,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesByTo {
@@ -435,6 +442,7 @@ export interface FileRoutesByTo {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRoutesById {
@@ -490,6 +498,7 @@ export interface FileRoutesById {
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
   '/serial/vol1': typeof SerialVol1Route
+  '/serial/vol1_/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 export interface FileRouteTypes {
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   id:
     | '__root__'
@@ -654,6 +665,7 @@ export interface FileRouteTypes {
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
     | '/serial/vol1'
+    | '/serial/vol1_/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
   fileRoutesById: FileRoutesById
 }
@@ -1062,6 +1074,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SerialVol1RouteImport
       parentRoute: typeof SerialRoute
     }
+    '/serial/vol1_/$chapter': {
+      id: '/serial/vol1_/$chapter'
+      path: '/vol1/$chapter'
+      fullPath: '/serial/vol1/$chapter'
+      preLoaderRoute: typeof SerialVol1ChapterRouteImport
+      parentRoute: typeof SerialRoute
+    }
     '/myth/xianhui-chronicle/creatures/kai-ming-beast': {
       id: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
       path: '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -1110,10 +1129,12 @@ const KnowledgeRouteWithChildren = KnowledgeRoute._addFileChildren(
 
 interface SerialRouteChildren {
   SerialVol1Route: typeof SerialVol1Route
+  SerialVol1ChapterRoute: typeof SerialVol1ChapterRoute
 }
 
 const SerialRouteChildren: SerialRouteChildren = {
   SerialVol1Route: SerialVol1Route,
+  SerialVol1ChapterRoute: SerialVol1ChapterRoute,
 }
 
 const SerialRouteWithChildren =
