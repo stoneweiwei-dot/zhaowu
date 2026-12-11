@@ -8,7 +8,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-import { LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates } from "../src/lib/language-routing.js";
+import { LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates, openGraphLocale } from "../src/lib/language-routing.js";
+
+import { KNOWLEDGE_ARTICLES, knowledgeReading, READING_LABELS, readingLinks, skyEventAnchor } from "../src/lib/content-reading.ts";
+import { getFeaturedSkyEvent, getArchivedSkyEvents } from "../src/lib/sky-events.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const META_PATH = join(ROOT, "src/lib/route-meta.json");
@@ -52,6 +55,7 @@ export function injectRouteMeta(html, entry, routePath, origin, language = "zh-H
 
   out = out.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtmlAttribute(entry.title)}</title>`);
   out = replaceMetaTag(out, /(<meta name="description" content=")[^"]*(")/, entry.description);
+  out = replaceMetaTag(out, /(<meta property="og:locale" content=")[^"]*(")/, openGraphLocale(language));
   out = replaceMetaTag(out, /(<meta property="og:title" content=")[^"]*(")/, entry.title);
   out = replaceMetaTag(out, /(<meta property="og:description" content=")[^"]*(")/, entry.description);
   out = replaceMetaTag(out, /(<meta property="og:url" content=")[^"]*(")/, url);
@@ -114,7 +118,7 @@ export function renderTrueSolarStatic(origin, language = "zh-Hant") {
     `<h2>${esc(t.faq.h)}</h2>`,
     ...t.faq.items.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`),
     `<p><a href="/#birth-form">${esc(t.cta.label)}</a> \u00b7 <a href="/knowledge">${esc(t.cta.back)}</a></p>`,
-    `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${["/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map"].map(p => `<li><a href="${p}">${esc(readRouteMeta().routes[p][language].title)}</a></li>`).join("")}</ul></nav>`,
+    renderKnowledgeReading(c.path, language, readRouteMeta().routes),
     "</main>",
   ].join("\n");
 
@@ -250,14 +254,37 @@ export const STATIC_PAGES = {
   "/myth/xianhui-chronicle/creatures/kai-ming-beast": renderKaimingStatic,
 };
 
+const HOME_NOSCRIPT_COPY = {
+  "zh-Hans": {
+    title: "请用 Safari／Chrome 打开，并允许 JavaScript",
+    help: "此页需要 JavaScript 才能排盘。微信用户请点右上角「⋯」，选「在浏览器打开」。",
+    chart: "免费八字排盘",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/en/" lang="en">English</a>',
+  },
+  en: {
+    title: "Open in Safari or Chrome and enable JavaScript",
+    help: "JavaScript is needed to calculate your birth chart. In WeChat, tap ⋯ in the top right and choose Open in Browser.",
+    chart: "Free birth chart",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/zh-hans/" lang="zh-Hans">简体中文</a>',
+  },
+};
+
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
   const render = (["zh-Hant", "zh-Hans", "en"].includes(language) || routePath === "/serial/vol1") && STATIC_PAGES[routePath];
-  const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language);
+  const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language, origin);
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
   const ld = jsonLd ? `<script type="application/ld+json"${routePath === "/serial/vol1" ? ' data-serial-jsonld="true"' : ""}>${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
-  return html.replace(shellPattern, () => main).replace("</head>", () => `${ld}</head>`);
+  const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
+  const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
+    <p class="zw-static-noscript-title">${esc(notice.title)}</p>
+    <p class="zw-static-noscript-help">${esc(notice.help)}</p>
+    <noscript>
+      <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
+      <p class="zw-static-noscript-langs">${notice.languages}</p>
+    </noscript>`) : main;
+  return html.replace(shellPattern, () => body).replace("</head>", () => `${ld}</head>`);
 }
 
 const SUMMARIES = JSON.parse(readFileSync(join(ROOT, "src/lib/route-static-summaries.json"), "utf8"));
@@ -267,20 +294,87 @@ function localizeStaticLinks(main, language) {
   return main.replace(/href="(\/[^"\s]*)"/g, (_, path) => `href="${languagePath(path, language)}"`);
 }
 
+const SKY_READING_ORDER = [getFeaturedSkyEvent(), ...getArchivedSkyEvents()];
+
+function readingLanguage(language) {
+  return language === "zh-Hant" || language === "zh-Hans" ? language : "en";
+}
+
+function renderReadingNav(language, { previous, next, related = [] }) {
+  const labels = READING_LABELS[readingLanguage(language)];
+  const item = (link, rel) => `<li>${rel ? `${esc(labels[rel === "prev" ? "previous" : "next"])} · ` : ""}<a ${rel ? `rel="${rel}" ` : ""}href="${esc(link.href)}">${esc(link.title)}</a></li>`;
+  return `<nav aria-label="${esc(labels.related)}"><ul>${previous ? item(previous, "prev") : ""}${next ? item(next, "next") : ""}</ul>${related.length ? `<h2>${esc(labels.related)}</h2><ul>${related.map(link => item(link)).join("")}</ul>` : ""}</nav>`;
+}
+
+function renderKnowledgeReading(path, language, routes) {
+  const { previous, next, related } = knowledgeReading(path);
+  const link = href => href && ({ href, title: routes[href][language].title });
+  return renderReadingNav(language, { previous: link(previous), next: link(next), related: related.map(link) });
+}
+
+function renderSkyReading(language, routes) {
+  const lang = readingLanguage(language);
+  const link = row => row && ({ href: `#${skyEventAnchor(row.id)}`, title: row.title[lang] });
+  const related = ["/knowledge/southern-hemisphere-bazi", "/knowledge/true-solar-time", "/updates"]
+    .map(href => ({ href, title: routes[href][language].title }));
+  return SKY_READING_ORDER.map((row, index) => {
+    const { previous, next } = readingLinks(SKY_READING_ORDER, index);
+    const nav = renderReadingNav(language, { previous: link(previous), next: link(next), related: index === 0 ? related : [] });
+    return `<section id="${skyEventAnchor(row.id)}" lang="${lang}"><h2>${esc(row.title[lang])}</h2><p>${esc(row.subtitle[lang])}</p>${nav}</section>`;
+  }).join("\n");
+}
+
+function routeJsonLd(route, entry, language, origin) {
+  const url = origin + seoPath(languagePath(route, language));
+  const base = { "@context": "https://schema.org", url, inLanguage: language, description: entry.description };
+  if (route === "/" && language === "en") {
+    const website = `${origin}/#website`;
+    return {
+      "@context": base["@context"],
+      "@graph": [
+        { "@type": "WebSite", "@id": website, name: "ZHAOWU", url: `${origin}/` },
+        { ...base, "@context": undefined, "@type": "WebPage", name: entry.title, isPartOf: { "@id": website } },
+      ],
+    };
+  }
+  if (KNOWLEDGE_ARTICLES.includes(route)) {
+    return { ...base, "@type": "Article", headline: entry.title, mainEntityOfPage: url, publisher: { "@type": "Organization", name: "ZHAOWU", url: `${origin}/` } };
+  }
+  if (route === "/sky-events") {
+    const lang = readingLanguage(language);
+    return {
+      ...base, "@type": "CollectionPage", name: entry.title,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: SKY_READING_ORDER.map((row, index) => ({
+          "@type": "ListItem", position: index + 1, name: row.title[lang], url: `${url}#${skyEventAnchor(row.id)}`,
+        })),
+      },
+    };
+  }
+  if (route === "/knowledge" || route === "/serial/vol1") return { ...base, "@type": "CollectionPage", name: entry.title };
+  if (route === "/sample-report") return { ...base, "@type": "WebPage", name: entry.title };
+  return null;
+}
+
 /** Localized title, lead and editorial body; never a claim of full article translation. */
-export function renderRouteSummary(routePath, language = "zh-Hant") {
+export function renderRouteSummary(routePath, language = "zh-Hant", origin = readRouteMeta().origin) {
   const routes = readRouteMeta().routes;
   const client = clientRouteMeta[routePath];
   const entry = routes[routePath]?.[language] ?? client?.[language] ?? client?.["zh-Hant"];
   if (!entry) throw new Error(`missing route metadata for ${routePath} ${language}`);
   const copy = SHELL_COPY[language];
-  const knowledgePaths = ["/knowledge/true-solar-time", "/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map", "/knowledge/xiuxian-cultivation"];
-  const links = (routePath === "/knowledge" || knowledgePaths.includes(routePath))
-    ? `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${knowledgePaths.filter(p => p !== routePath).map(p => `<li><a href="${esc(p)}">${esc(routes[p][language].title)}</a></li>`).join("")}</ul></nav>`
-    : "";
+  let links = "";
+  if (routePath === "/knowledge") {
+    links = `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${KNOWLEDGE_ARTICLES.map(p => `<li><a href="${p}">${esc(routes[p][language].title)}</a></li>`).join("")}</ul></nav>`;
+  } else if (KNOWLEDGE_ARTICLES.includes(routePath)) {
+    links = renderKnowledgeReading(routePath, language, routes);
+  } else if (routePath === "/sky-events") {
+    links = renderSkyReading(language, routes);
+  }
   const paragraphs = SUMMARIES[routePath]?.[language] ?? [];
   const main = `<main class="zw-static-shell" lang="${language}"><nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav><h1>${esc(entry.title)}</h1><p data-static-lead>${esc(entry.description)}</p><section data-static-summary>${paragraphs.map(p => `<p>${esc(p)}</p>`).join("\n")}</section>${links}<p>${esc(copy.fallback)}</p><p><a href="/?zw_entry=chart#birth-form">${esc(copy.chart)}</a></p></main>`;
-  return { main: localizeStaticLinks(main, language), jsonLd: null };
+  return { main: localizeStaticLinks(main, language), jsonLd: routeJsonLd(routePath, entry, language, origin) };
 }
 
 export function buildRouteHtml(distDir = join(ROOT, "dist")) {

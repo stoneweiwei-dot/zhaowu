@@ -195,7 +195,7 @@ export function CityPicker({
         aria-controls={listId}
         aria-expanded={open && hits.length > 0}
         aria-invalid={invalid || tzError || undefined}
-        aria-describedby={invalid && errorMessage ? errorId : undefined}
+        aria-describedby={(invalid && errorMessage) || tzError ? errorId : undefined}
         className={`h-12 w-full rounded-md border bg-cream px-4 text-base outline-none transition focus:border-cinnabar ${invalid || tzError ? "border-cinnabar" : "border-line"}`}
         onFocus={() => {
           focused.current = true;
@@ -246,8 +246,9 @@ export function CityPicker({
       ) : null}
       {showSearching || resolving ? <p className="mt-2 text-xs text-ink-mute" role="status">{resolving ? copy.resolving : copy.searching}</p> : null}
       {showEmpty ? <p className="mt-2 text-xs text-ink-mute" role="status">{copy.none}</p> : null}
-      {tzError ? <p role="alert" className="mt-2 text-sm text-cinnabar">{copy.tzFailed}</p> : null}
-      {invalid && errorMessage ? <p id={errorId} role="alert" className="mt-2 text-sm text-cinnabar">{errorMessage}</p> : null}
+      {invalid && errorMessage
+        ? <p id={errorId} className="mt-2 text-sm text-cinnabar">{errorMessage}</p>
+        : tzError && <p id={errorId} role="alert" className="mt-2 text-sm text-cinnabar">{copy.tzFailed}</p>}
       {open && hits.length ? (
         <div id={listId} role="listbox" aria-label={query.trim().length < 2 ? popularLabel : label} className="relative z-10 mt-1 max-h-48 w-full overflow-auto overscroll-contain rounded-md border border-line bg-cream shadow-xl">
           {query.trim().length < 2 ? (

@@ -1,4 +1,4 @@
-import { seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
+import { openGraphLocale, seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
 import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -500,7 +500,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     updateMeta('meta[name="twitter:description"]', description);
     updateMeta(
       'meta[property="og:locale"]',
-      language === "en" ? "en_AU" : language === "zh-Hans" ? "zh_CN" : "zh_TW",
+      openGraphLocale(language),
     );
     if (isSerialVol1) {
       const origin = "https://zhao-wu.com";
@@ -681,6 +681,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
             serialCopyrightData.siteFooter.en,
             serialCopyrightData.siteFooter.en,
           )}
+          <span aria-hidden="true"> · </span>
+          <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
+          </a>
         </p>
       </footer> : null}
     </div>

@@ -1052,6 +1052,9 @@ html body #root .zw-painted-home.zw-v2-home .ph-bottom-nav {
     gap: 8px;
     margin-bottom: 8px;
   }
+  html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-footer-top-links > a:only-child {
+    grid-column: 1 / -1;
+  }
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-footer-top-links > a,
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-views {
     box-sizing: border-box;

@@ -81,6 +81,7 @@
     <link rel="canonical" href="https://zhao-wu.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
+    <link rel="alternate" type="application/rss+xml" title="ZHAOWU RSS" href="/feed.xml" />
     <meta property="og:site_name" content="昭梧" />
     <meta property="og:title" content="昭梧｜昭於未見，梧於有歸" />
     <meta property="og:description" content="昭梧以出生資料與傳統子平八字為基礎，整理個人命盤、人生節奏、今日提示與自我探索內容。" />
@@ -105,10 +106,6 @@
       }
       html.js .zw-static-shell { display: none; }
 
-      /* Plain paragraph and anchors stay discoverable when Reader/translation strips <nav>. */
-      .zw-static-reader-access { margin: 0 0 1rem; font-size: .91rem !important; line-height: 1.85; }
-      .zw-static-reader-access a { display: inline-block; box-sizing: border-box; min-height: 44px; padding: .35rem .25rem; text-decoration: underline; text-underline-offset: .18em; font-weight: 650; }
-      .zw-static-reader-access a:focus-visible { outline: 3px solid #a16c40; outline-offset: 2px; }
       /* The crawlable/no-JS fallback must remain navigable on the first mobile screen. */
       .zw-static-entry { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; align-items: center; margin: 0 0 1.25rem; }
       .zw-static-entry a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; font-size: .95rem; letter-spacing: .035em; }
@@ -119,7 +116,6 @@
       html[lang="zh-Hant"] .zw-static-entry [lang="zh-Hant"],
       html[lang="zh-Hans"] .zw-static-entry [lang="zh-Hans"],
       html[lang="en"] .zw-static-entry [lang="en"] { display: inline; }
-      .zw-static-entry-help { font-size: .82rem !important; line-height: 1.65; margin: 0 0 1.3rem; color: #625f54 !important; }
       @media (max-width: 350px) { .zw-static-entry { gap: .4rem .85rem; } .zw-static-entry a { font-size: .9rem; } }
       .zw-static-shell h1 { font-size: 1.75rem; letter-spacing: 0.12em; margin: 0 0 1rem;
         font-family: "Songti TC", "Songti SC", "STSong", "PMingLiU", serif; }
@@ -134,6 +130,20 @@
       .zw-static-shell nav { font-size: 0.85rem; margin-bottom: 0.6rem; }
       .zw-static-note { margin-top: 2rem; padding: 0.9rem 1rem; border: 1px solid #d8c7a4;
         border-radius: 8px; background: #fffdf7; font-size: 0.88rem; color: #5a554c; }
+      .zw-static-noscript-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 .6rem; letter-spacing: .03em; line-height: 1.5; }
+      .zw-static-noscript-help { font-size: .9rem; line-height: 1.7; margin: 0 0 1rem; color: #5a554c; }
+      .zw-static-shell .zw-static-noscript-cta { display: inline-flex; min-height: 48px; align-items: center; justify-content: center;
+        box-sizing: border-box; padding: .7rem 1.5rem; background: #244b44; color: #fffaf0; border-radius: 2px;
+        text-decoration: none; font-size: 1rem; font-weight: 650; letter-spacing: .04em; }
+      .zw-static-noscript-cta:focus-visible { outline: 3px solid #a16c40; outline-offset: 3px; }
+      .zw-static-noscript-langs { font-size: .82rem; margin: .9rem 0 0; }
+      .zw-static-noscript-langs a { display: inline-block; min-height: 36px; padding: .2rem 0; }
+      .zw-static-intro { font-size: .9rem; line-height: 1.7; margin: 1.5rem 0 .5rem; color: #5a554c; }
+      .zw-static-faq details { border: 1px solid #d8c7a4; border-radius: 6px; margin: .5rem 0; background: #fffdf7; }
+      .zw-static-faq summary { cursor: pointer; padding: .5rem .8rem; font-size: .9rem; font-weight: 600; color: #27241f; min-height: 44px; display: flex; align-items: center; }
+      .zw-static-faq summary:focus-visible { outline: 3px solid #a16c40; outline-offset: 2px; }
+      .zw-static-faq details[open] summary { border-bottom: 1px solid #d8c7a4; }
+      .zw-static-faq details p { padding: .5rem .8rem; margin: 0; }
     </style>
     <script type="application/ld+json">
       {
@@ -209,11 +219,16 @@
   <body>
     <div id="root">
       <main class="zw-static-shell" lang="zh-Hant">
+        <p class="zw-static-noscript-title">請用 Safari／Chrome 開啟，並允許 JavaScript</p>
+        <p class="zw-static-noscript-help">此頁需要 JavaScript 才能排盤。微信用戶請點右上角「⋯」，選「在瀏覽器開啟」。</p>
+        <noscript>
+          <a class="zw-static-noscript-cta" href="/?zw_entry=chart#birth-form">免費八字排盤</a>
+          <p class="zw-static-noscript-langs">
+            <a href="/zh-hans/" lang="zh-Hans">简体中文</a> · <a href="/en/" lang="en">English</a>
+          </p>
+        </noscript>
         <h1>昭梧｜昭於未見，梧於有歸</h1>
-        <p class="zw-static-reader-access" data-static-reader-access>
-          <strong>開始使用昭梧 ZHAOWU：</strong><a href="https://zhao-wu.com/#birth-form" target="_blank" rel="noopener noreferrer">免費八字排盤</a>，或<a href="https://zhao-wu.com/" target="_blank" rel="noopener noreferrer">進入正式首頁</a>。
-          如果你從微信（WeChat）開啟，畫面頂部有「Translate Full Text／翻譯全文」，卻只看到文字，請點右上角「⋯」選「在瀏覽器開啟／Open in Browser」；沒有此選項時，請複製 zhao-wu.com 到 Safari／Chrome 開啟。這個純文字畫面無法直接操作排盤。
-        </p>
+        <p class="zw-static-intro">免登入免費八字排盤：依子平八字與<a href="/knowledge/true-solar-time">真太陽時</a>校正，整理五行旺衰、大運與流年運勢、今日提示。宋式畫卷美學、二十四節氣與七十二候依悉尼日曆自動換景；南半球出生只按當地季節與作息理解，不反轉四柱，詳見<a href="/knowledge/southern-hemisphere-bazi">南半球八字說明</a>。</p>
         <nav class="zw-static-entry" aria-label="ZHAOWU entry">
           <a class="zw-static-entry-primary" href="/?zw_entry=home" data-static-home-link>
             <span lang="zh-Hant">進入昭梧首頁</span><span lang="zh-Hans">进入昭梧首页</span><span lang="en">Enter ZHAOWU</span>
@@ -222,34 +237,25 @@
             <span lang="zh-Hant">免費八字排盤</span><span lang="zh-Hans">免费八字排盘</span><span lang="en">Free birth chart</span>
           </a>
         </nav>
-        <p class="zw-static-entry-help">若點擊後仍只見這份文字介紹，表示互動網站尚未正常載入。請改在 Safari／Chrome 開啟 https://zhao-wu.com/，並確保允許 JavaScript。<noscript>目前瀏覽器未啟用 JavaScript，完整排盤功能需要 JavaScript。</noscript></p>
-        <p>免登入免費八字排盤：依子平八字與真太陽時校正，整理五行旺衰、大運與流年運勢、今日提示。</p>
-        <p>昭梧以出生資料與傳統子平八字為基礎，整理個人命盤、人生節奏、今日提示與自我探索內容。</p>
-        <h2>主要功能</h2>
-        <ul>
-          <li>八字排盤</li>
-          <li>子平八字</li>
-          <li>真太陽時校正</li>
-          <li>五行旺衰</li>
-          <li>大運與流年運勢</li>
-          <li>今日提示</li>
-        </ul>
-        <h2>網站特色</h2>
-        <ul>
-          <li>宋式畫卷美學：暖紙、礦物青綠、細墨線與留白，全站同一套視覺語言。</li>
-          <li>二十四節氣與七十二候：節氣自動模式依悉尼日曆日更換整站畫境；七十二候是傳統文化意象，不是當地天氣預報，目前只有霜降三候有專屬畫作。</li>
-          <li>今日指引：黃曆（農曆、干支、宜與忌、合沖刑害）、當地天氣與所在半球的季節、五行穿衣色彩、靈籤與近期天象。</li>
-          <li>南半球出生或居住只按當地季節與作息理解，不反轉四柱、月令與大運。詳見<a href="/knowledge/southern-hemisphere-bazi">南半球八字與季節環境校正說明</a>。</li>
-        </ul>
         <h2>常見問題</h2>
-        <h3>昭梧的八字排盤需要註冊登入嗎？</h3>
-        <p>不需要。輸入出生年月日、時間與出生地即可排盤並閱讀免費的三段式核心直斷；更深入的大運、流年與流月內容為單次解鎖，不設自動續費。</p>
-        <h3>什麼是真太陽時？為什麼八字要用它校正？</h3>
-        <p>真太陽時是依出生地經度與時區，把時鐘時間換算成當地太陽時間。出生時辰接近兩個時辰交界時，校正可能改變時柱，因此昭梧提供是否採用真太陽時的選項。計算公式與實例見<a href="/knowledge/true-solar-time">真太陽時計算說明</a>。</p>
-        <h3>子平八字是依據什麼來判斷的？</h3>
-        <p>以出生年、月、日、時四柱干支為基礎，看日主、月令、五行旺衰與十神關係；年柱以立春為界，月柱以節氣為界。</p>
-        <h3>流年運勢是怎麼產生的？是在預測事件嗎？</h3>
-        <p>依流年、流月干支與日主的十神關係，再結合用神與洩耗方向，以固定規則整理行動節奏提示。它是時機參考，不是事件預測，也不取代醫療、法律或投資的專業意見。</p>
+        <div class="zw-static-faq">
+          <details>
+            <summary>昭梧的八字排盤需要註冊登入嗎？</summary>
+            <p>不需要。輸入出生年月日、時間與出生地即可排盤並閱讀免費的三段式核心直斷；更深入的大運、流年與流月內容為單次解鎖，不設自動續費。</p>
+          </details>
+          <details>
+            <summary>什麼是真太陽時？為什麼八字要用它校正？</summary>
+            <p>真太陽時是依出生地經度與時區，把時鐘時間換算成當地太陽時間。出生時辰接近兩個時辰交界時，校正可能改變時柱，因此昭梧提供是否採用真太陽時的選項。計算公式與實例見<a href="/knowledge/true-solar-time">真太陽時計算說明</a>。</p>
+          </details>
+          <details>
+            <summary>子平八字是依據什麼來判斷的？</summary>
+            <p>以出生年、月、日、時四柱干支為基礎，看日主、月令、五行旺衰與十神關係；年柱以立春為界，月柱以節氣為界。</p>
+          </details>
+          <details>
+            <summary>流年運勢是怎麼產生的？是在預測事件嗎？</summary>
+            <p>依流年、流月干支與日主的十神關係，再結合用神與洩耗方向，以固定規則整理行動節奏提示。它是時機參考，不是事件預測，也不取代醫療、法律或投資的專業意見。</p>
+          </details>
+        </div>
         <h2>頁面</h2>
         <ul>
           <li><a href="/about">認識昭梧</a></li>

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FROST_PHASES, FROST_END, FROST_SECTIONS, START_WINTER_PHASES, SOLAR_TERMS_24, seasonalPackForSkin, seasonalState, solarTermsForYear, solarTermInstant, frostEdition, seasonalSkinId } from '../src/lib/seasonal-skins.ts';
+import { FROST_PHASES, FROST_END, FROST_SECTIONS, START_WINTER_PHASES, SOLAR_TERMS_24, seasonalPackForSkin, seasonalState, solarTermsForYear, solarTermInstant, frostEdition, seasonalSkinId, resolvePentadArt, SEASONAL_FALLBACK_ART } from '../src/lib/seasonal-skins.ts';
 import { SITE_SKIN_IDS } from '../lib/owner-site-skin-public.js';
-import { southernAutoArt } from '../src/lib/theme-skins.ts';
+import { skinById, southernAutoArt } from '../src/lib/theme-skins.ts';
 
 test('auto spans all seasons, and Sydney civil 00:01 switch is timezone independent', () => {
   assert.equal(seasonalSkinId(new Date('2026-10-22T13:00:59.999Z')), 'solar-cold-dew');
@@ -184,4 +184,75 @@ test('solar-auto uses the accepted southern Start of Winter original during the 
 
   const themeSource = readFileSync('src/lib/theme-skins.ts', 'utf8');
   assert.match(themeSource, /southernAutoArt\(auto\.term, visitorHemisphere, new Date\(\)\)/);
+});
+
+test('automatic and manually selected Frost use the generic hero when a pentad has no art', (t) => {
+  const phase = FROST_PHASES[1];
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-10-30T12:00:00Z') });
+  const frostHero = FROST_PHASES[0].art;
+  for (const id of ['solar-auto', 'solar-frost-descent']) {
+    assert.equal(skinById(id).hero, phase.art);
+  }
+
+  const dedicatedArt = phase.art;
+  try {
+    phase.art = '';
+    for (const id of ['solar-auto', 'solar-frost-descent']) {
+      assert.equal(skinById(id).hero, frostHero);
+    }
+    assert.equal(frostEdition(new Date(), '').art, SEASONAL_FALLBACK_ART);
+  } finally {
+    phase.art = dedicatedArt;
+  }
+});
+
+test('resolvePentadArt implements a 3-layer fallback: pentad → term hero → global default', () => {
+  // Layer 1: dedicated pentad painting when the pack defines one.
+  const frostHero = '/theme-skins/solar-frost-descent/hero-frost-descent.webp';
+  assert.equal(
+    resolvePentadArt('solar-frost-descent', 0, frostHero),
+    FROST_PHASES[0].art,
+    'Frost pentad 0 should resolve to its dedicated painting',
+  );
+  assert.equal(
+    resolvePentadArt('solar-start-winter', 1, '/theme-skins/solar-start-winter/water-begins-freezing.webp'),
+    START_WINTER_PHASES[1].art,
+    'Start-of-winter pentad 1 should resolve to its dedicated painting',
+  );
+  // A term with extra quotes pack resolves to its numbered pentad art.
+  const majorColdHero = '/theme-skins/solar-major-cold/1.webp';
+  assert.equal(
+    resolvePentadArt('solar-major-cold', 2, majorColdHero),
+    '/theme-skins/solar-major-cold/3.webp',
+    'Major Cold pentad 2 should resolve to /3.webp',
+  );
+
+  // Layer 2: when no pack exists, fall back to the term's generic hero.
+  const unknownHero = '/theme-skins/some-generic-hero.webp';
+  assert.equal(
+    resolvePentadArt('nonexistent-skin-id', 0, unknownHero),
+    unknownHero,
+    'Unknown skin should fall back to the provided hero',
+  );
+
+  // Layer 3: when both pentad art and hero are absent, fall back to global default.
+  assert.equal(
+    resolvePentadArt('nonexistent-skin-id', 0, ''),
+    SEASONAL_FALLBACK_ART,
+    'Empty hero should fall back to the global default',
+  );
+
+  // The global default must be a real local file.
+  assert.ok(existsSync(`public${SEASONAL_FALLBACK_ART}`), 'Global fallback art must exist on disk');
+
+  // Every term's pentad art must never be empty, whether resolved via a dedicated
+  // pack, the extra-quotes pack, or the global default.
+  for (const term of SOLAR_TERMS_24) {
+    const pack = term.skinId === 'solar-frost-descent' ? FROST_PHASES : seasonalPackForSkin(term.skinId);
+    assert.ok(pack, `Every term must have a pack: ${term.skinId}`);
+    for (let i = 0; i < 3; i++) {
+      const art = resolvePentadArt(term.skinId, i, '');
+      assert.ok(art && art.length > 0, `Pentad art for ${term.zh} #${i} must never be empty`);
+    }
+  }
 });
