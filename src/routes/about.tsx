@@ -239,12 +239,13 @@ function AboutZhaowu() {
       </aside> : <button className="zw-about-preview-open" type="button" onClick={()=>setControlsVisible(true)}>開啟設定</button>}
     </div>:null}
     <header className="zw-about-opening">
-      <h1 id="zw-about-title">{editor.pageTitle}</h1>
-      <div className="zw-about-opening-copy">
+      <div className="zw-about-opening-meta">
+        <p className="zw-about-eyebrow">{detailed.eyebrow}</p>
+        <h1 id="zw-about-title">{editor.pageTitle}</h1>
         <p className="zw-about-lead">{editor.opening}</p>
         <p className="zw-about-intro">{editor.summary}</p>
-        <figure className="zw-about-figure"><img src="/theme-skins/reference-day-flute.webp" alt={locale==="en"?"A flute player in an original Zhaowu landscape painting":locale==="zh-Hans"?"昭梧原有吹笛人物山水画":"昭梧原有吹笛人物山水畫"} width={1254} height={1254} decoding="async" fetchPriority="high"/></figure>
       </div>
+      <figure className="zw-about-figure"><img src="/theme-skins/reference-day-flute.webp" alt={locale==="en"?"A flute player in an original Zhaowu landscape painting":locale==="zh-Hans"?"昭梧原有吹笛人物山水画":"昭梧原有吹笛人物山水畫"} width={1254} height={1254} decoding="async" fetchPriority="high"/></figure>
     </header>
     <div className="zw-about-sections">
       {editor.sections.map(([heading, body],i)=><section className="zw-about-section" key={heading} aria-labelledby={`zw-about-section-${i}`}>

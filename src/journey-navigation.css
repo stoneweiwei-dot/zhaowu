@@ -1,7 +1,7 @@
 /* Explicit task navigation: scoped away from decorative header and report styles. */
 .zw-journey-nav { display:flex; flex-wrap:wrap; gap:.45rem; max-width:64rem; margin:.65rem auto 0; padding:0 1rem; position:relative; z-index:11; }
-.zw-journey-nav a,.zw-journey-nav .zw-journey-help { display:flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem .85rem; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; color:var(--zws-ink, #24483e); font-size:.875rem; font-weight:600; text-decoration:none; line-height:1.35; }
-.zw-journey-nav a[aria-current=page] { border-bottom:2px solid var(--zws-accent, #24483e); color:var(--zws-ink, #24483e); }
+.zw-journey-nav a,.zw-journey-nav .zw-journey-help { display:flex; align-items:center; justify-content:center; min-height:44px; padding:.55rem .85rem; border:0; border-radius:0; background:transparent; color:var(--zws-ink, #24483e); font-size:.875rem; font-weight:600; text-decoration:none; line-height:1.35; }
+.zw-journey-nav a[aria-current=page] { color:var(--zw-cinnabar, #963b32); font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
 .zw-owner-access-note,.zw-report-save-status { margin:.8rem 0; border:1px solid #b8cbbf; border-radius:.65rem; background:#f0f6ef; color:#24483e; padding:.8rem 1rem; font-size:.875rem; line-height:1.6; }
 .zw-report-save-status button { margin-left:.6rem; text-decoration:underline; min-height:44px; }
 /* Permission itself is checked by resolveReportAccess against the server.

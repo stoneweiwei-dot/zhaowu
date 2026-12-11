@@ -14,6 +14,7 @@ type PickerProps = {
   locale: Locale;
   value?: CityHit | null;
   onSelect: (city: CityHit | null) => void;
+  onQueryChange?: (query: string) => void;
   invalid?: boolean;
   errorMessage?: string;
 };
@@ -36,6 +37,7 @@ export function CityPicker({
   locale,
   value = null,
   onSelect,
+  onQueryChange,
   invalid = false,
   errorMessage,
 }: PickerProps) {
@@ -99,7 +101,10 @@ export function CityPicker({
       return;
     }
     setSelected(ready);
-    if (rewriteText) setQuery(ready.display);
+    if (rewriteText) {
+      setQuery(ready.display);
+      onQueryChange?.(ready.display);
+    }
     setHits([]);
     onSelect(ready);
   }
@@ -169,6 +174,13 @@ export function CityPicker({
   const isCurrentSearchComplete = completedSearch?.query === currentQuery && completedSearch.locale === locale;
   const showSearching = mayShowFeedback && !isCurrentSearchComplete;
   const showEmpty = mayShowFeedback && isCurrentSearchComplete;
+  const tzErrorId = `${id}-tz-error`;
+  const emptyId = `${id}-empty`;
+  const describedBy = [
+    invalid && errorMessage ? errorId : null,
+    tzError ? tzErrorId : null,
+    showEmpty ? emptyId : null,
+  ].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="relative" data-city-picker onBlur={(event) => {
@@ -195,7 +207,7 @@ export function CityPicker({
         aria-controls={listId}
         aria-expanded={open && hits.length > 0}
         aria-invalid={invalid || tzError || undefined}
-        aria-describedby={invalid && errorMessage ? errorId : undefined}
+        aria-describedby={describedBy}
         className={`h-12 w-full rounded-md border bg-cream px-4 text-base outline-none transition focus:border-cinnabar ${invalid || tzError ? "border-cinnabar" : "border-line"}`}
         onFocus={() => {
           focused.current = true;
@@ -215,6 +227,7 @@ export function CityPicker({
         onCompositionEnd={(e) => {
           composing.current = false;
           setQuery(e.currentTarget.value);
+          onQueryChange?.(e.currentTarget.value);
           runSearch(e.currentTarget.value);
         }}
         onKeyDown={(e) => {
@@ -234,6 +247,7 @@ export function CityPicker({
           setHits([]);
           setCompletedSearch(null);
           setQuery(e.target.value);
+          onQueryChange?.(e.target.value);
           setTzError(false);
           if (selected) {
             setSelected(null);
@@ -245,8 +259,8 @@ export function CityPicker({
         <p className="mt-2 text-xs text-ink-mute" data-city-confirmed>{copy.confirmed}：{selected.display} · {selected.timezone}</p>
       ) : null}
       {showSearching || resolving ? <p className="mt-2 text-xs text-ink-mute" role="status">{resolving ? copy.resolving : copy.searching}</p> : null}
-      {showEmpty ? <p className="mt-2 text-xs text-ink-mute" role="status">{copy.none}</p> : null}
-      {tzError ? <p role="alert" className="mt-2 text-sm text-cinnabar">{copy.tzFailed}</p> : null}
+      {showEmpty ? <p id={emptyId} className="mt-2 text-xs text-cinnabar" role="status">{copy.none}</p> : null}
+      {tzError ? <p id={tzErrorId} role="alert" className="mt-2 text-sm text-cinnabar">{copy.tzFailed}</p> : null}
       {invalid && errorMessage ? <p id={errorId} role="alert" className="mt-2 text-sm text-cinnabar">{errorMessage}</p> : null}
       {open && hits.length ? (
         <div id={listId} role="listbox" aria-label={query.trim().length < 2 ? popularLabel : label} className="relative z-10 mt-1 max-h-48 w-full overflow-auto overscroll-contain rounded-md border border-line bg-cream shadow-xl">

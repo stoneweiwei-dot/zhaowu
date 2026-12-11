@@ -45,15 +45,15 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
-  for (const [language, skyTitle, studyTitle, serialTitle] of [
-    ['繁體中文', '今日星象', '命理知識', '九天破妄記'],
-    ['简体中文', '今日星象', '命理知识', '九天破妄記'],
-    ['English', 'Today’s sky', 'Chinese Astrology', 'Jiu Tian Po Wang Ji'],
+  for (const [language, languageLabel, skyTitle, studyTitle, serialTitle] of [
+    ['繁體中文', '繁體', '今日星象', '命理知識', '九天破妄記'],
+    ['简体中文', '简体', '今日星象', '命理知识', '九天破妄記'],
+    ['English', 'EN', 'Today’s sky', 'Chinese Astrology', 'Jiu Tian Po Wang Ji'],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    if (language !== '简体中文') await expect(toggle).toHaveText('中 / EN');
+    await expect(toggle).toHaveText(languageLabel);
     const portalTitles = language === 'English'
       ? ['In-depth reading', 'Destiny book']
       : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
@@ -81,9 +81,8 @@ test('the menu opens by keyboard and the remaining entries reach the existing re
   await expect(menu.locator('a[href="/history"]')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(menu).toHaveJSProperty('open', false);
-  await page.locator('a[href="#wl-portals"]').click();
   const portals = page.locator('#wl-portals');
-  await expect(portals).toBeInViewport();
+  await expect(portals).toBeVisible();
   await expect(portals.locator('a').nth(0)).toHaveAttribute('href', '/sample-report');
   await portals.locator('a').nth(1).click();
   await expect(page.locator('#birth-form')).toBeVisible();

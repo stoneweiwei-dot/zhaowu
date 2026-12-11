@@ -9,6 +9,7 @@ import { LifeViewHomeSection } from "@/components/life-view-home-section";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { CuratedVideoShelf } from "@/components/curated-video-shelf";
 import { RealityPatchSection } from "@/components/2012-reality-patch-section";
+import { ContentContinuation } from "@/components/content-continuation";
 import { trackConversion } from "@/lib/observability/conversion-telemetry";
 
 export const Route = createFileRoute("/knowledge")({ head: pageHead, component: KnowledgePage });
@@ -64,7 +65,7 @@ function KnowledgePage() {
         </div>
 
         <a href="/yunyi-shenxiang" className="seal-border flex min-h-[132px] items-center gap-4 rounded-xl border border-[#a3815940] bg-[#fffaf1]/90 p-4 shadow-sm transition hover:border-cinnabar/40 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-6 sm:p-6">
-          <img src="/articles/yunyi-shenxiang/01.webp" alt="" width={941} height={1672} fetchPriority="high" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
+          <img src="/articles/yunyi-shenxiang/01.webp" alt={tr(locale,"《雲衣神相》卷首人物畫像","《云衣神相》卷首人物画像","Opening mythic portrait from Yunyi Shenxiang")} width={941} height={1672} fetchPriority="high" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
           <span className="min-w-0">
           <p className="text-xs tracking-[0.2em] text-cinnabar">{tr(locale,"昭梧原創圖志 · 三卷 75 圖","昭梧原创图志 · 三卷 75 图","ZHAOWU ORIGINAL ATLAS · 75 WORKS IN THREE VOLUMES")}</p>
           <h3 className="mt-1 font-display text-xl leading-snug text-ink sm:text-2xl">{tr(locale,"《雲衣神相》：封神、九歌與上古四時","《云衣神相》：封神、九歌与上古四时","Yunyi Shenxiang: Investiture, Nine Songs & the Four Seasons")}</h3>
@@ -75,7 +76,7 @@ function KnowledgePage() {
 
         <LifeViewHomeSection archiveMode />
         <a href="/bajinggong" className="seal-border flex min-h-[132px] items-center gap-4 rounded-xl border border-[#a3815940] bg-[#fffaf1]/90 p-4 shadow-sm transition hover:border-cinnabar/40 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-6 sm:p-6">
-          <img src="/bajinggong/01-hanhai-cangming.webp" alt="" width={941} height={1672} loading="lazy" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
+          <img src="/bajinggong/01-hanhai-cangming.webp" alt={tr(locale,"八景宮第一景〈瀚海滄溟〉畫作","八景宫第一景〈瀚海沧溟〉画作","First scene of Nine Visions of Bajinggong: Boundless Azure Sea")} width={941} height={1672} loading="lazy" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
           <span className="min-w-0">
           <p className="text-xs tracking-[0.2em] text-cinnabar">{tr(locale,"文化考據 · 原創圖志","文化考据 · 原创图志","CULTURAL SOURCES · ORIGINAL ART")}</p>
           <h3 className="mt-2 font-display text-2xl text-ink">{tr(locale,"八景宮九景：古典仙境與當代藝術演繹","八景宫九景：古典仙境与当代艺术演绎","Nine Visions of Bajinggong")}</h3>
@@ -115,6 +116,20 @@ function KnowledgePage() {
         <span>{tr(locale,"產生完整命盤","产生完整命盘","Create complete chart")}</span>
         <span className="text-cinnabar">→</span>
       </a>
+
+      <ContentContinuation
+        currentPath="/knowledge"
+        next={{
+          to: "/knowledge/true-solar-time",
+          title: tr(locale, "真太陽時怎麼算：經度差、均時差與夏令時", "真太阳时怎么算：经度差、均时差与夏令时", "How true solar time is calculated"),
+        }}
+        related={[
+          { to: "/knowledge/southern-hemisphere-bazi", title: tr(locale, "南半球八字怎麼排", "南半球八字怎么排", "Southern Hemisphere BaZi") },
+          { to: "/knowledge/five-elements-tone-qi", title: tr(locale, "五行五色、五音與五氣", "五行五色、五音与五气", "Five Elements, colours, tones and qi") },
+          { to: "/sky-events", title: tr(locale, "此時天象", "此时天象", "The Sky Now") },
+          { to: "/serial", title: tr(locale, "原創連載目錄", "原创连载目录", "Serial Fiction Index") },
+        ]}
+      />
     </main>
   );
 }

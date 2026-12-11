@@ -50,6 +50,6 @@ test("development commits are distinguished from numbered releases", () => {
   assert.match(route, /development-history\.json/);
   assert.match(route, /一次正式發布可以包含多次提交/);
   assert.match(route, /history\.sha/);
-  assert.match(shell, /正式版本序號/);
+  assert.match(shell, /正式版本/);
   assert.doesNotMatch(shell, /累計更新/);
 });

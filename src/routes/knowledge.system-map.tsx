@@ -1,7 +1,10 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { SYSTEM_BOUNDARIES, SYSTEM_CAPABILITIES, SYSTEM_CAPABILITY_SYNC, type CapabilityStatus, type LocalizedText, type SystemCapability } from "@/lib/system-capability-map";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/system-map")({ head: pageHead, component: SystemMapPage });
 
@@ -108,6 +111,8 @@ function SystemMapPage() {
           "Features that already work stay as they are; anything unfinished is labelled as such, never presented as done. New material is checked against its sources first, and how a chart is calculated is kept separate from how it is interpreted.",
         ])}
       </footer>
+      <KnowledgeReadingNav path="/knowledge/system-map" />
+      <ContentContinuation currentPath="/knowledge/system-map" {...knowledgeContinuation("/knowledge/system-map", locale)} />
     </main>
   );
 }

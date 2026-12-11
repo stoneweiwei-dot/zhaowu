@@ -3,6 +3,16 @@ import { ZHAOWU_ENGINE_VERSION, ZHAOWU_RELEASE } from "../lib/zhaowu-verificatio
 import { ZHAOWU_BUILD_RELEASE } from "../lib/release-id.js";
 
 export default async function handler(req, res) {
+  const url = String(req.url || "");
+  if ((req.method || "GET") === "POST" && url.includes("csp-report")) {
+    const headers = { "Cache-Control": "no-store" };
+    if (res && typeof res.writeHead === "function") {
+      res.writeHead(204, headers);
+      res.end();
+      return;
+    }
+    return new Response(null, { status: 204, headers });
+  }
   if ((req.method || "GET") !== "GET") {
     return jsonResponse(res, 405, { ok: false, error: { code: "METHOD_NOT_ALLOWED" } });
   }

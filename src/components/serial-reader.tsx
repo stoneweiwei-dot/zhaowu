@@ -318,7 +318,7 @@ export function SerialLandingView() {
   );
 }
 
-export function SerialVol1TocView() {
+export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: boolean } = {}) {
   const { locale } = useI18n();
   const copy = uiCopy(locale);
   const { chapter } = useVol1Entitlement("vol1/ch04");
@@ -376,7 +376,7 @@ export function SerialVol1TocView() {
       </section>
 
       <SerialBuyoutCard locale={locale} paid={paid} canBuy={canBuy} id="buy" />
-      <SerialAttributionAndCopyright locale={locale} />
+      {showCopyright ? <SerialAttributionAndCopyright locale={locale} /> : null}
     </main>
   );
 }

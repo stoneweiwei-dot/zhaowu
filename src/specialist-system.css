@@ -1,7 +1,30 @@
 .zhaowu-specialist-page {
   width: min(100%, 780px);
   margin: 0 auto;
-  padding: 12px 0 48px;
+  padding: 12px 0 16px;
+}
+
+.zhaowu-specialist-empty-scope {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-top: 1px solid rgba(88, 69, 43, .14);
+  border-radius: 14px;
+  background: rgba(239, 241, 230, .52);
+}
+
+.zhaowu-specialist-empty-scope h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display, "Songti TC", "Noto Serif TC", serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: #2d2923;
+}
+
+.zhaowu-specialist-empty-scope p {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #5a5044;
 }
 
 .zhaowu-specialist-sheet {

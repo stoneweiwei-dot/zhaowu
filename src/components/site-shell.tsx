@@ -1,4 +1,4 @@
-import { seoPath, languagePath, languageAlternates, parseLanguagePath } from "@/lib/language-routing.js";
+import { seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
 import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -32,6 +32,14 @@ import { HomeLanguageMount, LanguageSwitcher } from "@/components/language-switc
 import { runLocalHousekeeping } from "@/lib/local-housekeeping";
 import { resolveReportAccess } from "@/lib/report-access";
 import { routeMetaFor, routeMetaForLanguage, ROUTE_META_PATHS } from "@/lib/route-meta";
+import {
+  buildSerialJsonLd,
+  SERIAL_AUTHOR,
+  SERIAL_COPYRIGHT_META,
+  SERIES_PATH,
+  serialCopyrightNotice,
+} from "@/lib/novel-vol1";
+import serialCopyrightData from "@/lib/serial-copyright.json";
 import { applyBrandTheme, hydrateBrandTheme, NIGHT_MODE_ENABLED, useBrandTheme } from "@/lib/brand-theme";
 import { applySkin, readSkinId, hydrateSkin, refreshSharedSkin, chooseVisitorSkin, useSkin, skinById, MANUAL_THEME_FAMILIES, SEASONAL_SKINS, SYDNEY_SEASON_IDS } from "@/lib/theme-skins";
 import { backgroundPublicUrl, chooseDailyBackground, listPublicBackgrounds } from "@/lib/background-assets";
@@ -48,14 +56,22 @@ const EMPTY_STATS: PublicSiteStats = {
   latestSummary: SITE_RELEASE_FALLBACK.latestSummary,
 };
 
-function formatReleaseDate(value: string | null, language: DisplayLanguage) {
+function formatIsoDate(date: Date, timeZone = "Australia/Sydney") {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const y = parts.find((p) => p.type === "year")?.value ?? String(date.getUTCFullYear());
+  const m = parts.find((p) => p.type === "month")?.value ?? String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = parts.find((p) => p.type === "day")?.value ?? String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatReleaseDate(value: string | null, _language?: DisplayLanguage) {
   if (!value) return "";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlTagFor(language), { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return formatIsoDate(date, "UTC");
 }
 
-const PRIVATE_ROUTES = ["/login", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
+const PRIVATE_ROUTES = ["/login", "/admin", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
 // Only sitemap-listed routes advertise alternate language URLs.
 // The set lives in src/lib/route-meta.json (shared with the static-HTML build step).
 const SITEMAP_ROUTES = ROUTE_META_PATHS;
@@ -63,6 +79,99 @@ const SITEMAP_ROUTES = ROUTE_META_PATHS;
 function updateMeta(selector: string, content: string) {
   const node = document.querySelector<HTMLMetaElement>(selector);
   if (node) node.content = content;
+}
+
+function upsertSerialMeta(name: string, content: string) {
+  let node = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (!node) {
+    node = document.createElement("meta");
+    node.name = name;
+    document.head.appendChild(node);
+  }
+  node.setAttribute("data-route-meta", "serial");
+  node.content = content;
+}
+
+function upsertSerialJsonLd(payload: unknown) {
+  let node = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"][data-serial-jsonld="true"]');
+  if (!node) {
+    node = document.createElement("script");
+    node.type = "application/ld+json";
+    node.setAttribute("data-serial-jsonld", "true");
+    document.head.appendChild(node);
+  }
+  node.textContent = JSON.stringify(payload);
+}
+
+function upsertRouteJsonLd(payload: unknown) {
+  let node = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"][data-route-jsonld="true"]');
+  if (!node) {
+    node = document.createElement("script");
+    node.type = "application/ld+json";
+    node.setAttribute("data-route-jsonld", "true");
+    document.head.appendChild(node);
+  }
+  node.textContent = JSON.stringify(payload);
+}
+
+function buildPublicRouteJsonLd(origin: string, normalizedPath: string, url: string, title: string, description: string, language: string) {
+  const publisher = { "@type": "Organization", "@id": `${origin}/#organization`, name: language === "zh-Hant" || language === "zh-Hans" ? "昭梧" : "ZHAOWU", url: `${origin}/` };
+  if (normalizedPath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        publisher,
+        { "@type": "WebSite", name: publisher.name, url, description, inLanguage: language, publisher: { "@id": `${origin}/#organization` } },
+        { "@type": "WebPage", name: title, description, url, inLanguage: language, isPartOf: { "@type": "WebSite", url: `${origin}/` } },
+      ],
+    };
+  }
+  if (normalizedPath === "/knowledge") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url,
+      inLanguage: language,
+      publisher,
+    };
+  }
+  if (normalizedPath.startsWith("/knowledge/") || normalizedPath === "/sample-report") {
+    return {
+      "@context": "https://schema.org",
+      "@type": normalizedPath === "/sample-report" ? ["CreativeWork", "Article"] : "Article",
+      headline: title,
+      name: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: language,
+      author: publisher,
+      publisher,
+    };
+  }
+  if (normalizedPath === "/sky-events" || normalizedPath === "/serial") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: language,
+      publisher,
+    };
+  }
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url,
+    inLanguage: language,
+    publisher,
+  };
 }
 
 function releaseSummaryForLanguage(summary: string, version: string, language: DisplayLanguage) {
@@ -275,11 +384,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
   ];
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
+  const isSerialVol1 = parseLanguagePath(pathname).rest === SERIES_PATH;
   const isWutongStudy = pathname === "/wutong-study";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
   const [stats, setStats] = useState<PublicSiteStats>(EMPTY_STATS);
   const [statsLoaded, setStatsLoaded] = useState(false);
+  const [deployedDate, setDeployedDate] = useState<string>(() => SORTED_PUBLIC_CHANGELOG[0]?.date ?? "");
   const didLoadSiteStatsRef = useRef(false);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
@@ -382,6 +493,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
     if (isLogin || didLoadSiteStatsRef.current) return;
     didLoadSiteStatsRef.current = true;
     let alive = true;
+    void fetch("/release.json", { cache: "no-cache" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { builtAt?: string } | null) => {
+        if (!alive || !data?.builtAt) return;
+        const parsed = new Date(data.builtAt);
+        if (Number.isFinite(parsed.getTime())) {
+          setDeployedDate(formatIsoDate(parsed));
+        }
+      })
+      .catch(() => undefined);
     void recordVisit().catch(() => undefined).finally(() => {
       void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
     });
@@ -398,15 +519,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
     { value: "en" as const, label: "English", aria: "English" },
   ];
 
-  const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Numbered release", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
-  const buildLabel = displayShellText(language, "目前部署", "当前部署", "Current deployment", "現在のデプロイ", "현재 배포", "वर्तमान परिनियोजन");
-  const buildId = SITE_RELEASE_FALLBACK.version;
-  const buildDisplay = /^[0-9a-f]{40}$/i.test(buildId) ? buildId.slice(0, 8) : buildId;
+  const versionLabel = displayShellText(language, "正式版本", "正式版本", "Release", "正式版", "정식 버전", "रिलीज़");
   // Owner 2026-10-01 / 2026-11-11: cumulative visit counts must always be visible in the footer as legacy base + new DB count.
   const displayedTotal = getDisplayedTotalVisits(stats.totalVisits);
   const cumulativeVisitsNumber = formatCumulativeVisitsNumber(displayedTotal, language);
   const displayedVisitsNumber = statsLoaded ? cumulativeVisitsNumber : "—";
-  const todayDate = new Intl.DateTimeFormat(intlTagFor(language), { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const todayDate = formatIsoDate(new Date());
   const cumulativeVisitsLabel = formatCumulativeVisitsLabel(language);
   const latestLabel = displayShellText(language, "最新更新", "最新更新", "Latest update", "最新更新", "최신 업데이트", "नवीनतम अपडेट");
   const siteControlsLabel = displayShellText(language, "網站控制", "网站控制", "Site controls", "サイト操作", "사이트 메뉴", "साइट नियंत्रण");
@@ -453,9 +571,29 @@ export function SiteShell({ children }: { children: ReactNode }) {
     updateMeta('meta[name="twitter:description"]', description);
     updateMeta(
       'meta[property="og:locale"]',
-      language === "en" ? "en_AU" : language === "zh-Hans" ? "zh_CN" : "zh_TW",
+      ogLocaleFor(language),
     );
-  }, [language, pathname]);
+    const origin = "https://zhao-wu.com";
+    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+    const isPrivate = PRIVATE_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
+    const urlLanguage = parseLanguagePath(currentPath).language;
+    const pageUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", urlLanguage));
+    if (isSerialVol1) {
+      const serialUrl = origin + seoPath(languagePath(SERIES_PATH, urlLanguage));
+      upsertSerialMeta("author", SERIAL_AUTHOR);
+      upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
+      upsertSerialJsonLd(buildSerialJsonLd(origin, serialUrl, title, description, language));
+      document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
+    } else {
+      document.querySelectorAll('meta[data-route-meta="serial"], script[data-serial-jsonld="true"]').forEach((node) => node.remove());
+      if (!isPrivate && SITEMAP_ROUTES.includes(normalized) && !(normalized === "/" && urlLanguage === "zh-Hant")) {
+        upsertRouteJsonLd(buildPublicRouteJsonLd(origin, normalized, pageUrl, title, description, language));
+      } else {
+        document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
+      }
+    }
+  }, [isSerialVol1, language, pathname]);
 
   // Known routes self-canonicalise; only sitemap routes advertise language alternates.
   useEffect(() => {
@@ -487,14 +625,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {!isLogin ? (
         <header className={`zhaowu-site-header sticky top-0 z-30${isHome ? " is-home-compact" : ""}`}>
           <div className="zhaowu-header-shell mx-auto max-w-5xl px-3 py-2 sm:px-4">
-            {!isOwnerWorkspace && !isHome ? (
-              <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line/50 pb-1 text-[11px] leading-4 text-ink-mute" data-site-status-strip>
-                {!isWutongStudy && <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
-                  <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
-                </Link>}
-              </div>
-            ) : null}
-
             {!isHome ? (
               <div className="zhaowu-header-primary">
                 <Link to="/" className="zhaowu-brand-link text-ink" aria-label={`${t("brand")} ${t("tagline")}`}>
@@ -538,9 +668,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {!isOwnerWorkspace ? <SiteUtilityDock /> : null}
 
       {!isLogin && !isOwnerWorkspace ? <footer className="zhaowu-site-footer zhaowu-site-footer--minimal relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-2 text-center">
-        <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
-          <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
-          {policyReady && visitorOptions.size > 0 ? (
+        {policyReady && visitorOptions.size > 0 ? (
+          <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
+            <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
             <select className="mb-2 min-h-11 max-w-full rounded-lg border border-line bg-transparent px-3"
               aria-label={displayShellText(language, "主題", "主题", "Theme", "テーマ", "테마", "थीम")}
               value={visitorOptions.has(activeSkin) ? activeSkin : ""}
@@ -554,36 +684,27 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </optgroup>
               ))}
             </select>
-          ) : (
-            <p className="pb-3">{policyReady
-              ? themeText("目前使用全站預設主題。", "目前使用全站默认主题。", "The site default is currently in use.")
-              : themeText("目前無法選擇其他主題。", "目前无法选择其他主题。", "Theme choices are currently unavailable.")}</p>
-          )}
-        </details>
+          </details>
+        ) : null}
         <div className="zhaowu-footer-top-links" data-footer-status-strip>
-          {isHome ? (
+          {!isWutongStudy ? (
             <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
-              <span>{latestLabel}</span><span aria-hidden="true">›</span>
+              <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
             </Link>
           ) : null}
+          <a href="/feed.xml" className="zhaowu-latest-update-link" data-rss-link>
+            <span>{displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe RSS", "RSS 購読", "RSS 구독", "RSS")}</span>
+          </a>
           {user?.isOwner ? (
-              <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
-                <BrandIcon name="account" />
-                <span>{displayShellText(language, "後台管理", "后台管理", "Admin", "管理", "관리", "कंसोल")}</span>
-              </Link>
-            ) : (
-              <Link to="/login" className="zhaowu-home-login-inline" data-owner-login-entry aria-label={displayShellText(language, "站主登入", "站主登录", "Owner sign-in", "管理者ログイン", "관리자 로그인", "मालिक लॉगिन")}>
-                <BrandIcon name="account" />
-                <span>{displayShellText(language, "站主登入", "站主登录", "Owner sign-in", "管理者ログイン", "관리자 로그인", "मालिक लॉगिन")}</span>
-              </Link>
-            )}
+            <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
+              <BrandIcon name="account" />
+              <span>{displayShellText(language, "後台管理", "后台管理", "Admin", "管理", "관리", "कंसोल")}</span>
+            </Link>
+          ) : null}
         </div>
-        {!isOwnerWorkspace ? (
+        {!isOwnerWorkspace && deployedDate ? (
           <div data-footer-release-status className="mx-auto mb-2 flex max-w-full flex-wrap justify-center gap-x-3 gap-y-1 px-2 text-center text-xs leading-relaxed text-ink-mute">
-            <span data-site-release={buildId} className="min-w-0 max-w-full break-words">{buildLabel} · {buildDisplay}</span>
-            {stats.updateNumber > 0 && stats.version !== buildId ? (
-              <span data-site-numbered-release className="min-w-0 max-w-full break-words">{updateLabel} · {stats.version}</span>
-            ) : null}
+            <span data-site-release-version className="min-w-0 max-w-full break-words">{versionLabel} · {deployedDate}</span>
           </div>
         ) : null}
         <p
@@ -629,8 +750,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </ul>
         {!user?.isOwner ? <p className="zhaowu-member-link text-sm leading-7"><Link to="/member" className="inline-flex min-h-11 items-center rounded-full border border-line bg-cream/80 px-5 font-medium text-ink underline-offset-4" data-member-entry>{displayShellText(language, "會員登入／註冊", "会员登录／注册", "Sign in / Sign up", "ログイン／登録", "로그인／가입", "साइन इन／साइन अप")}</Link></p> : null}
         <p className="text-xs leading-6 text-ink-mute">{!isWutongStudy && <><Link to="/history" className="underline underline-offset-4">{displayShellText(language, "我的報告", "我的报告", "My reports", "履歴", "내 보고서", "मेरी रिपोर्ट")}</Link> · </>}{displayShellText(language, "無需註冊，報告會加密保存在這台裝置的瀏覽器", "无需注册，报告会加密保存在这台设备的浏览器", "No registration required. Reports are stored in this browser on this device.", "登録不要。レポートはこの端末のブラウザに保存されます。", "가입 없이 이 기기의 브라우저에 저장됩니다.", "पंजीकरण की आवश्यकता नहीं; रिपोर्ट इस ब्राउज़र में सहेजी जाती हैं।")}</p>
+        {isSerialVol1 ? (
+          <p className="mx-auto my-2 max-w-md px-2 text-xs leading-6 text-ink-mute" data-serial-footer-copyright>
+            {serialCopyrightNotice(locale)}
+          </p>
+        ) : null}
         <p className="font-display text-xs tracking-[0.22em] text-ink-mute">{t("brand")}<span className="ml-2">ZHAOWU</span></p>
-        <p className="text-xs text-ink-mute">© 2026 {t("brand")} ZHAOWU</p>
+        <p className="mt-1 text-xs text-ink-mute" data-site-copyright>
+          {displayShellText(
+            language,
+            serialCopyrightData.siteFooter["zh-Hant"],
+            serialCopyrightData.siteFooter["zh-Hans"],
+            serialCopyrightData.siteFooter.en,
+            serialCopyrightData.siteFooter.en,
+            serialCopyrightData.siteFooter.en,
+          )}
+          <span aria-hidden="true"> · </span>
+          <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
+          </a>
+        </p>
       </footer> : null}
     </div>
   );

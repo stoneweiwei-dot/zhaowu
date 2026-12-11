@@ -1,6 +1,9 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/shushu-boundary")({ head: pageHead, component: ShushuBoundaryArticle });
 
@@ -137,6 +140,8 @@ function ShushuBoundaryArticle() {
       </section>
 
       <Link to="/knowledge" className="seal-border flex min-h-14 items-center justify-between rounded-2xl bg-cream px-5 py-4 text-sm text-ink"><span>{tr(locale,"返回昭梧 · 觀世錄","返回昭梧 · 观世录","Back to Zhaowu Notes on Life")}</span><span className="text-cinnabar">→</span></Link>
+      <KnowledgeReadingNav path="/knowledge/shushu-boundary" />
+      <ContentContinuation currentPath="/knowledge/shushu-boundary" {...knowledgeContinuation("/knowledge/shushu-boundary", locale)} />
     </main>
   );
 }

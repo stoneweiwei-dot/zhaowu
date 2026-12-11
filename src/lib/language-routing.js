@@ -1,6 +1,27 @@
 /** URL language is authoritative; unknown first segments remain ordinary routes. */
 export const LANGUAGES = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'hi', 'th', 'id', 'vi', 'fil'];
 export const LANGUAGE_PREFIXES = { 'zh-Hant': '', 'zh-Hans': '/zh-hans', en: '/en', ja: '/ja', ko: '/ko', hi: '/hi', th: '/th', id: '/id', vi: '/vi', fil: '/fil' };
+export const OG_LOCALES = {
+  'zh-Hant': 'zh_TW',
+  'zh-Hans': 'zh_CN',
+  en: 'en_US',
+  ja: 'ja_JP',
+  ko: 'ko_KR',
+  hi: 'hi_IN',
+  th: 'th_TH',
+  id: 'id_ID',
+  vi: 'vi_VN',
+  fil: 'tl_PH',
+};
+export function ogLocaleFor(language) {
+  return OG_LOCALES[language] ?? 'en_US';
+}
+export function openGraphLocale(language) {
+  return {
+    'zh-Hant': 'zh_TW', 'zh-Hans': 'zh_CN', en: 'en_AU', ja: 'ja_JP', ko: 'ko_KR',
+    hi: 'hi_IN', th: 'th_TH', id: 'id_ID', vi: 'vi_VN', fil: 'fil_PH',
+  }[language] ?? 'zh_TW';
+}
 export function parseLanguagePath(pathname) {
   const first = pathname.split('/')[1];
   const language = LANGUAGES.find(lang => LANGUAGE_PREFIXES[lang] === `/${first}` && lang !== 'zh-Hant');

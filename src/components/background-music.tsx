@@ -106,6 +106,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
   const [requested, setRequested] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [tracks, setTracks] = useState<OwnerMusicTrack[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [playOrder, setPlayOrder] = useState<string[]>([]);
@@ -121,17 +122,20 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
   const primaryType = currentTrack?.contentType || "audio/mpeg";
 
   useEffect(() => {
+    const empty = hasLoaded && !loading && tracks.length === 0;
     window.dispatchEvent(new CustomEvent("zhaowu-music-status", {
       detail: {
         playing,
         loading,
+        empty,
+        trackCount: tracks.length,
         trackId: currentTrack?.id ?? null,
         trackName: currentTrack ? musicDisplayName(currentTrack.name, locale).primary : null,
         loopEnabled,
         shuffleEnabled,
       },
     }));
-  }, [playing, loading, currentTrack?.id, currentTrack?.name, locale, loopEnabled, shuffleEnabled]);
+  }, [playing, loading, hasLoaded, tracks.length, currentTrack?.id, currentTrack?.name, locale, loopEnabled, shuffleEnabled]);
 
   const syncAudioSource = useCallback((track: OwnerMusicTrack | null) => {
     const audio = audioRef.current;
@@ -184,6 +188,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       }
       return { tracks: list, selected };
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, []);
@@ -568,8 +573,10 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
     </div>
   );
 
+  const hideEmptyState = hasLoaded && !loading && !tracks.length;
+
   return (
-    <section className="zhaowu-dragon-music" data-background-music-player data-dragon-music-controls aria-label={copy.controls}>
+    <section className="zhaowu-dragon-music" data-background-music-player data-dragon-music-controls aria-label={copy.controls} hidden={hideEmptyState}>
       <audio
         ref={audioRef}
         playsInline
@@ -589,6 +596,8 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
         <source src={primarySrc} type={primaryType} />
       </audio>
 
+      {hideEmptyState ? null : (
+        <>
       <div className="zhaowu-dragon-music-meta">
         <div className="zhaowu-dragon-music-title">
           <span aria-hidden="true" className={`zhaowu-dragon-music-dot ${playing ? "is-playing" : ""}`} />
@@ -621,7 +630,6 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
         <h3 className="font-display text-base text-ink">{copy.playlist} <span className="text-xs font-normal text-ink-mute">· {tracks.length}</span></h3>
         <p className="mt-1 text-xs leading-5 text-ink-mute">{copy.playlistHint}</p>
         {loading && !tracks.length ? <p role="status" className="mt-3 text-sm text-ink-mute">{copy.loading}</p> : null}
-        {!loading && !tracks.length ? <p className="mt-3 text-sm text-ink-mute">{copy.empty}</p> : null}
         <ol className="mt-3 max-h-72 list-none space-y-1 overflow-y-auto overscroll-contain pr-1" aria-label={copy.playlist}>
           {tracks.map((track, index) => {
             const title = musicDisplayName(track.name, locale);
@@ -644,6 +652,8 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
         </ol>
       </div>
       <span className="sr-only" aria-live="polite">{playing ? legacyPlayingStatus : copy.paused}</span>
+        </>
+      )}
     </section>
   );
 }

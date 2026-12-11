@@ -8,7 +8,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-import { LANGUAGES, seoPath, languagePath, languageAlternates } from "../src/lib/language-routing.js";
+import { LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates, ogLocaleFor } from "../src/lib/language-routing.js";
+
+import { KNOWLEDGE_ARTICLES, knowledgeReading, READING_LABELS, readingLinks, skyEventAnchor } from "../src/lib/content-reading.ts";
+import { getFeaturedSkyEvent, getArchivedSkyEvents } from "../src/lib/sky-events.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const META_PATH = join(ROOT, "src/lib/route-meta.json");
@@ -45,12 +48,16 @@ export function injectRouteMeta(html, entry, routePath, origin, language = "zh-H
   out = out.replace(/<link[^>]*hreflang=[^>]*>\s*/g, "");
   const alternates = languageAlternates(routePath, origin).map(({ language, href }) =>
     `<link rel="alternate" hreflang="${language}" href="${escapeHtmlAttribute(href)}" />`).join("\n  ");
-  out = out.replace("</head>", `${alternates}\n</head>`);
+  const serialMeta = parseLanguagePath(routePath).rest === "/serial/vol1"
+    ? `\n  <meta name="author" content="${esc(SERIAL_COPYRIGHT.author)}" data-route-meta="serial" />\n  <meta name="copyright" content="${esc(SERIAL_COPYRIGHT.copyrightMeta)}" data-route-meta="serial" />`
+    : "";
+  out = out.replace("</head>", `${alternates}${serialMeta}\n</head>`);
 
   out = out.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtmlAttribute(entry.title)}</title>`);
   out = replaceMetaTag(out, /(<meta name="description" content=")[^"]*(")/, entry.description);
   out = replaceMetaTag(out, /(<meta property="og:title" content=")[^"]*(")/, entry.title);
   out = replaceMetaTag(out, /(<meta property="og:description" content=")[^"]*(")/, entry.description);
+  out = replaceMetaTag(out, /(<meta property="og:locale" content=")[^"]*(")/, ogLocaleFor(language));
   out = replaceMetaTag(out, /(<meta property="og:url" content=")[^"]*(")/, url);
   out = replaceMetaTag(out, /(<meta name="twitter:title" content=")[^"]*(")/, entry.title);
   out = replaceMetaTag(out, /(<meta name="twitter:description" content=")[^"]*(")/, entry.description);
@@ -111,7 +118,7 @@ export function renderTrueSolarStatic(origin, language = "zh-Hant") {
     `<h2>${esc(t.faq.h)}</h2>`,
     ...t.faq.items.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`),
     `<p><a href="/#birth-form">${esc(t.cta.label)}</a> \u00b7 <a href="/knowledge">${esc(t.cta.back)}</a></p>`,
-    `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${["/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map"].map(p => `<li><a href="${p}">${esc(readRouteMeta().routes[p][language].title)}</a></li>`).join("")}</ul></nav>`,
+    renderKnowledgeReading(c.path, language, readRouteMeta().routes),
     "</main>",
   ].join("\n");
 
@@ -157,6 +164,7 @@ export function renderKaimingStatic(origin) {
 }
 
 const REPORT_PRICES = JSON.parse(readFileSync(join(ROOT, "src/lib/public-report-prices.json"), "utf8"));
+const SERIAL_COPYRIGHT = JSON.parse(readFileSync(join(ROOT, "src/lib/serial-copyright.json"), "utf8"));
 // Consume the same standalone editorial module as the interactive updates page.
 const changelogSource = readFileSync(join(ROOT, "src/lib/public-changelog.ts"), "utf8");
 const { outputText: changelogJavaScript } = ts.transpileModule(changelogSource, {
@@ -165,7 +173,7 @@ const { outputText: changelogJavaScript } = ts.transpileModule(changelogSource, 
 const { SORTED_PUBLIC_CHANGELOG } = await import(`data:text/javascript;base64,${Buffer.from(changelogJavaScript).toString("base64")}`);
 const RECENT_PUBLIC_CHANGES = SORTED_PUBLIC_CHANGELOG.slice(0, 3);
 
-function renderPricingStatic(_origin, language) {
+function renderPricingStatic(origin, language) {
   const entry = readRouteMeta().routes["/pricing"][language];
   const labels = {
     "zh-Hant": ["排盤系統", "完整版（澳幣）", "六系統套裝", "公開命書示例"],
@@ -175,22 +183,117 @@ function renderPricingStatic(_origin, language) {
   const rows = REPORT_PRICES.systems.map(({ path, name, amount }) =>
     `<tr><th scope="row"><a href="${esc(path)}">${esc(name[language])}</a></th><td>${esc(amount)}</td></tr>`).join("");
   const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p><table><thead><tr><th scope="col">${esc(labels[0])}</th><th scope="col">${esc(labels[1])}</th></tr></thead><tbody>${rows}</tbody></table><p>${esc(labels[2])}: ${esc(REPORT_PRICES.bundle)}</p><p><a href="/sample-report">${esc(labels[3])}</a></p></main>`;
-  return { main: localizeStaticLinks(main, language), jsonLd: null };
+  return { main: localizeStaticLinks(main, language), jsonLd: buildRouteJsonLd(origin, "/pricing", entry, language) };
 }
 
-function renderUpdatesStatic(_origin, language) {
+function renderUpdatesStatic(origin, language) {
   const entry = readRouteMeta().routes["/updates"][language];
   const key = { "zh-Hant": "zhHant", "zh-Hans": "zhHans", en: "en" }[language];
   const changes = RECENT_PUBLIC_CHANGES.map(({ date, [key]: item }) =>
     `<li><time datetime="${esc(date)}">${esc(date)}</time><h2>${esc(item.title)}</h2><p>${esc(item.summary)}</p></li>`).join("");
-  const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p><ol>${changes}</ol></main>`;
-  return { main, jsonLd: null };
+  const rssLabel = language === "en" ? "Subscribe via RSS" : language === "zh-Hans" ? "订阅 RSS" : "訂閱 RSS";
+  const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p><p><a href="/feed.xml">${rssLabel}</a></p><ol>${changes}</ol></main>`;
+  return { main, jsonLd: buildRouteJsonLd(origin, "/updates", entry, language) };
+}
+
+function renderSerialIndexStatic(origin, language) {
+  const entry = readRouteMeta().routes["/serial"][language] ?? readRouteMeta().routes["/serial"].en;
+  const vol1Entry = readRouteMeta().routes["/serial/vol1"][language] ?? readRouteMeta().routes["/serial/vol1"].en;
+  const url = `${origin}${seoPath(languagePath("/serial", language))}`;
+  const vol1Url = `${origin}${seoPath(languagePath("/serial/vol1", language))}`;
+  const copy = SHELL_COPY[language] ?? SHELL_COPY.en;
+  const rssLabel = language === "en" ? "Subscribe via RSS" : language === "zh-Hans" ? "订阅 RSS" : "訂閱 RSS";
+  const main = [
+    `<main class="zw-static-shell" lang="${language}">`,
+    `<nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav>`,
+    `<h1>${esc(entry.title)}</h1>`,
+    `<p data-static-lead>${esc(entry.description)}</p>`,
+    `<section><h2><a href="/serial/vol1">${esc(vol1Entry.title)}</a></h2><p>${esc(vol1Entry.description)}</p></section>`,
+    `<p><a href="/feed.xml" data-rss-link>${rssLabel}</a></p>`,
+    `</main>`,
+  ].join("\n");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: entry.title,
+        description: entry.description,
+        inLanguage: language,
+        url,
+        mainEntityOfPage: url,
+        publisher: { "@type": "Organization", name: SERIAL_COPYRIGHT.copyrightHolder, url: `${origin}/` },
+      },
+      {
+        "@type": "Book",
+        name: vol1Entry.title,
+        description: vol1Entry.description,
+        inLanguage: language,
+        url: vol1Url,
+        author: { "@type": "Person", name: SERIAL_COPYRIGHT.author },
+      },
+    ],
+  };
+  return { main: localizeStaticLinks(main, language).replace(`href="${languagePath("/feed.xml", language)}"`, 'href="/feed.xml"'), jsonLd };
+}
+
+function renderSerialStatic(origin, language) {
+  const entry = readRouteMeta().routes["/serial/vol1"][language] ?? readRouteMeta().routes["/serial/vol1"].en;
+  const url = `${origin}${seoPath(languagePath("/serial/vol1", language))}`;
+  const copy = SHELL_COPY[language] ?? SHELL_COPY.en;
+  const notice = SERIAL_COPYRIGHT.serial[language] ?? SERIAL_COPYRIGHT.serial.en;
+  const siteCopyright = SERIAL_COPYRIGHT.siteFooter[language] ?? SERIAL_COPYRIGHT.siteFooter.en;
+  const rssLabel = language === "en" ? "Subscribe via RSS" : language === "zh-Hans" ? "订阅 RSS" : "訂閱 RSS";
+  const indexLabel = language === "en" ? "Serial index" : language === "zh-Hans" ? "连载目录" : "連載目錄";
+  const main = [
+    `<main class="zw-static-shell" lang="${language}">`,
+    `<nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/serial">${indexLabel}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav>`,
+    `<h1>${esc(entry.title)}</h1>`,
+    `<p>昭梧 · S 原創</p>`,
+    `<p data-static-lead>${esc(entry.description)}</p>`,
+    `<p data-novel-vol1-copyright>${esc(notice)}</p>`,
+    `<p><a href="/feed.xml" data-rss-link>${rssLabel}</a></p>`,
+    `<footer><p data-serial-footer-copyright>${esc(notice)}</p><p data-site-copyright>${esc(siteCopyright)}</p></footer>`,
+    `<p>${esc(copy.fallback)}</p>`,
+    `<p><a href="/?zw_entry=chart#birth-form">${esc(copy.chart)}</a></p>`,
+    `</main>`,
+  ].join("\n");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["Book", "CreativeWork"],
+    name: entry.title,
+    description: entry.description,
+    inLanguage: language,
+    url,
+    mainEntityOfPage: url,
+    author: {
+      "@type": "Person",
+      name: SERIAL_COPYRIGHT.author,
+      alternateName: "S (ZHAOWU)",
+    },
+    copyrightHolder: {
+      "@type": "Organization",
+      name: SERIAL_COPYRIGHT.copyrightHolder,
+      url: `${origin}/`,
+    },
+    copyrightYear: SERIAL_COPYRIGHT.copyrightYear,
+    copyrightNotice: notice,
+    hasPart: [
+      { "@type": "Chapter", position: 1, name: language === "en" ? "Chapter 1" : "第一章", url: `${url}#ch-1`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 2, name: language === "en" ? "Chapter 2" : "第二章", url: `${url}#ch-2`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 3, name: language === "en" ? "Chapter 3" : "第三章", url: `${url}#ch-3`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 4, name: language === "en" ? "Chapter 4" : "第四章", url: `${url}#ch-4`, isAccessibleForFree: false },
+    ],
+  };
+  return { main: localizeStaticLinks(main, language).replace(`href="${languagePath("/feed.xml", language)}"`, 'href="/feed.xml"'), jsonLd };
 }
 
 /** Route path -> renderer returning { main, jsonLd }. Other routes get their localized summary. */
 export const STATIC_PAGES = {
   "/pricing": renderPricingStatic,
   "/updates": renderUpdatesStatic,
+  "/serial": renderSerialIndexStatic,
+  "/serial/vol1": renderSerialStatic,
   "/yunyi-shenxiang": (_origin, language) => {
     const story = JSON.parse(readFileSync(join(ROOT, "src/lib/yunyi-story.json"), "utf8"));
     const entry = clientRouteMeta["/yunyi-shenxiang"][language];
@@ -203,14 +306,37 @@ export const STATIC_PAGES = {
   "/myth/xianhui-chronicle/creatures/kai-ming-beast": renderKaimingStatic,
 };
 
+const HOME_NOSCRIPT_COPY = {
+  "zh-Hans": {
+    title: "请用 Safari／Chrome 打开，并允许 JavaScript",
+    help: "此页需要 JavaScript 才能排盘。微信用户请点右上角「⋯」，选「在浏览器打开」。",
+    chart: "免费八字排盘",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/en/" lang="en">English</a>',
+  },
+  en: {
+    title: "Open in Safari or Chrome and enable JavaScript",
+    help: "JavaScript is needed to calculate your birth chart. In WeChat, tap ⋯ in the top right and choose Open in Browser.",
+    chart: "Free birth chart",
+    languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/zh-hans/" lang="zh-Hans">简体中文</a>',
+  },
+};
+
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
-  const render = ["zh-Hant", "zh-Hans", "en"].includes(language) && STATIC_PAGES[routePath];
-  const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language);
+  const render = (["zh-Hant", "zh-Hans", "en"].includes(language) || routePath === "/serial/vol1" || routePath === "/serial") && STATIC_PAGES[routePath];
+  const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language, origin);
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
-  const ld = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
-  return html.replace(shellPattern, () => main).replace("</head>", () => `${ld}</head>`);
+  const ld = jsonLd ? `<script type="application/ld+json"${routePath === "/serial/vol1" ? ' data-serial-jsonld="true"' : ""}>${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
+  const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
+  const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
+    <p class="zw-static-noscript-title">${esc(notice.title)}</p>
+    <p class="zw-static-noscript-help">${esc(notice.help)}</p>
+    <noscript>
+      <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
+      <p class="zw-static-noscript-langs">${notice.languages}</p>
+    </noscript>`) : main;
+  return html.replace(shellPattern, () => body).replace("</head>", () => `${ld}</head>`);
 }
 
 const SUMMARIES = JSON.parse(readFileSync(join(ROOT, "src/lib/route-static-summaries.json"), "utf8"));
@@ -220,20 +346,220 @@ function localizeStaticLinks(main, language) {
   return main.replace(/href="(\/[^"\s]*)"/g, (_, path) => `href="${languagePath(path, language)}"`);
 }
 
+export function buildRouteJsonLd(origin, routePath, entry, language = "zh-Hant") {
+  const url = `${origin}${seoPath(languagePath(routePath, language))}`;
+  const homeUrl = `${origin}${seoPath(languagePath("/", language))}`;
+  const orgName = language === "zh-Hant" || language === "zh-Hans" ? "昭梧" : "ZHAOWU";
+  const publisher = { "@type": "Organization", "@id": `${origin}/#organization`, name: orgName, url: `${origin}/` };
+  if (routePath === "/") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        publisher,
+        {
+          "@type": "WebSite",
+          name: orgName,
+          alternateName: "ZHAOWU",
+          url,
+          description: entry.description,
+          inLanguage: language,
+          publisher: { "@id": `${origin}/#organization` },
+        },
+        {
+          "@type": "WebPage",
+          name: entry.title,
+          description: entry.description,
+          url,
+          inLanguage: language,
+          isPartOf: { "@type": "WebSite", url },
+        },
+        {
+          "@type": ["SoftwareApplication", "WebApplication"],
+          name: orgName === "昭梧" ? "昭梧 · 個人命書" : "ZHAOWU · Personal Destiny Book",
+          applicationCategory: "LifestyleApplication",
+          operatingSystem: "Any",
+          url,
+          inLanguage: language,
+          publisher: { "@id": `${origin}/#organization` },
+        },
+      ],
+    };
+  }
+  const knowledgeList = ["/knowledge/true-solar-time", "/knowledge/southern-hemisphere-bazi", "/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map", "/knowledge/xiuxian-cultivation", "/knowledge/nine-heavens-lamps"];
+  if (routePath === "/knowledge") {
+    const routes = readRouteMeta().routes;
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          name: entry.title,
+          description: entry.description,
+          url,
+          mainEntityOfPage: url,
+          inLanguage: language,
+          publisher,
+        },
+        {
+          "@type": "ItemList",
+          itemListElement: knowledgeList.map((p, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: (routes[p]?.[language] ?? routes[p]?.en)?.title ?? p,
+            url: `${origin}${seoPath(languagePath(p, language))}`,
+          })),
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: orgName, item: homeUrl },
+            { "@type": "ListItem", position: 2, name: entry.title, item: url },
+          ],
+        },
+      ],
+    };
+  }
+  if (routePath.startsWith("/knowledge/") || routePath === "/sample-report") {
+    const isSample = routePath === "/sample-report";
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": isSample ? ["CreativeWork", "Article"] : "Article",
+          headline: entry.title,
+          name: entry.title,
+          description: entry.description,
+          inLanguage: language,
+          url,
+          mainEntityOfPage: url,
+          author: publisher,
+          publisher,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: isSample
+            ? [
+                { "@type": "ListItem", position: 1, name: orgName, item: homeUrl },
+                { "@type": "ListItem", position: 2, name: entry.title, item: url },
+              ]
+            : [
+                { "@type": "ListItem", position: 1, name: orgName, item: homeUrl },
+                { "@type": "ListItem", position: 2, name: SHELL_COPY[language]?.knowledge ?? "Knowledge", item: `${origin}${seoPath(languagePath("/knowledge", language))}` },
+                { "@type": "ListItem", position: 3, name: entry.title, item: url },
+              ],
+        },
+      ],
+    };
+  }
+  if (routePath === "/sky-events") {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          name: entry.title,
+          description: entry.description,
+          url,
+          mainEntityOfPage: url,
+          inLanguage: language,
+          publisher,
+        },
+        {
+          "@type": "Article",
+          headline: entry.title,
+          description: entry.description,
+          url,
+          mainEntityOfPage: url,
+          inLanguage: language,
+          author: publisher,
+          publisher,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: orgName, item: homeUrl },
+            { "@type": "ListItem", position: 2, name: entry.title, item: url },
+          ],
+        },
+      ],
+    };
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        name: entry.title,
+        description: entry.description,
+        url,
+        inLanguage: language,
+        publisher,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: orgName, item: homeUrl },
+          { "@type": "ListItem", position: 2, name: entry.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 /** Localized title, lead and editorial body; never a claim of full article translation. */
-export function renderRouteSummary(routePath, language = "zh-Hant") {
+const SKY_READING_ORDER = [getFeaturedSkyEvent(), ...getArchivedSkyEvents()];
+
+function readingLanguage(language) {
+  return language === "zh-Hant" || language === "zh-Hans" ? language : "en";
+}
+
+function renderReadingNav(language, { previous, next, related = [] }) {
+  const labels = READING_LABELS[readingLanguage(language)];
+  const item = (link, rel) => `<li>${rel ? `${esc(labels[rel === "prev" ? "previous" : "next"])} · ` : ""}<a ${rel ? `rel="${rel}" ` : ""}href="${esc(link.href)}">${esc(link.title)}</a></li>`;
+  return `<nav aria-label="${esc(labels.related)}"><ul>${previous ? item(previous, "prev") : ""}${next ? item(next, "next") : ""}</ul>${related.length ? `<h2>${esc(labels.related)}</h2><ul>${related.map(link => item(link)).join("")}</ul>` : ""}</nav>`;
+}
+
+function renderKnowledgeReading(path, language, routes) {
+  const { previous, next, related } = knowledgeReading(path);
+  const link = href => href && ({ href, title: routes[href][language].title });
+  return renderReadingNav(language, { previous: link(previous), next: link(next), related: related.map(link) });
+}
+
+function renderSkyReading(language, routes) {
+  const lang = readingLanguage(language);
+  const link = row => row && ({ href: `#${skyEventAnchor(row.id)}`, title: row.title[lang] });
+  const related = ["/knowledge/southern-hemisphere-bazi", "/knowledge/true-solar-time", "/updates"]
+    .map(href => ({ href, title: routes[href][language].title }));
+  return SKY_READING_ORDER.map((row, index) => {
+    const { previous, next } = readingLinks(SKY_READING_ORDER, index);
+    const nav = renderReadingNav(language, { previous: link(previous), next: link(next), related: index === 0 ? related : [] });
+    return `<section id="${skyEventAnchor(row.id)}" lang="${lang}"><h2>${esc(row.title[lang])}</h2><p>${esc(row.subtitle[lang])}</p>${nav}</section>`;
+  }).join("\n");
+}
+
+export function renderRouteSummary(routePath, language = "zh-Hant", origin = readRouteMeta().origin) {
   const routes = readRouteMeta().routes;
   const client = clientRouteMeta[routePath];
+  const isPublic = Boolean(routes[routePath]);
   const entry = routes[routePath]?.[language] ?? client?.[language] ?? client?.["zh-Hant"];
   if (!entry) throw new Error(`missing route metadata for ${routePath} ${language}`);
   const copy = SHELL_COPY[language];
-  const knowledgePaths = ["/knowledge/true-solar-time", "/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map", "/knowledge/xiuxian-cultivation"];
-  const links = (routePath === "/knowledge" || knowledgePaths.includes(routePath))
-    ? `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${knowledgePaths.filter(p => p !== routePath).map(p => `<li><a href="${esc(p)}">${esc(routes[p][language].title)}</a></li>`).join("")}</ul></nav>`
+  let links = "";
+  if (routePath === "/knowledge") {
+    links = `<nav aria-label="${esc(copy.knowledge)}"><h2>${esc(copy.knowledge)}</h2><ul>${KNOWLEDGE_ARTICLES.map(p => `<li><a href="${esc(p)}">${esc(routes[p][language].title)}</a></li>`).join("")}</ul></nav>`;
+  } else if (KNOWLEDGE_ARTICLES.includes(routePath)) {
+    links = renderKnowledgeReading(routePath, language, routes);
+  } else if (routePath === "/sky-events") {
+    links = renderSkyReading(language, routes);
+  }
+  const rssLabel = language === "en" ? "Subscribe via RSS" : language === "zh-Hans" ? "订阅 RSS" : "訂閱 RSS";
+  const rssBlock = isPublic && (routePath === "/" || routePath === "/knowledge" || routePath === "/sky-events")
+    ? `<p><a href="/feed.xml" data-rss-link>${rssLabel}</a></p>`
     : "";
   const paragraphs = SUMMARIES[routePath]?.[language] ?? [];
-  const main = `<main class="zw-static-shell" lang="${language}"><nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav><h1>${esc(entry.title)}</h1><p data-static-lead>${esc(entry.description)}</p><section data-static-summary>${paragraphs.map(p => `<p>${esc(p)}</p>`).join("\n")}</section>${links}<p>${esc(copy.fallback)}</p><p><a href="/?zw_entry=chart#birth-form">${esc(copy.chart)}</a></p></main>`;
-  return { main: localizeStaticLinks(main, language), jsonLd: null };
+  const main = `<main class="zw-static-shell" lang="${language}"><nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav><h1>${esc(entry.title)}</h1><p data-static-lead>${esc(entry.description)}</p><section data-static-summary>${paragraphs.map(p => `<p>${esc(p)}</p>`).join("\n")}</section>${links}${rssBlock}<p>${esc(copy.fallback)}</p><p><a href="/?zw_entry=chart#birth-form">${esc(copy.chart)}</a></p></main>`;
+  const localizedMain = localizeStaticLinks(main, language).replace(`href="${languagePath("/feed.xml", language)}"`, 'href="/feed.xml"');
+  return { main: localizedMain, jsonLd: isPublic ? buildRouteJsonLd(origin, routePath, entry, language) : null };
 }
 
 export function buildRouteHtml(distDir = join(ROOT, "dist")) {

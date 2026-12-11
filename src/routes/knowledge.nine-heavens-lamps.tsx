@@ -1,6 +1,9 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { ContentContinuation } from "@/components/content-continuation";
+import { knowledgeContinuation } from "@/lib/knowledge-sequence";
 
 export const Route = createFileRoute("/knowledge/nine-heavens-lamps")({ head: pageHead, component: LampsParable });
 type Copy = [string, string, string];
@@ -131,6 +134,8 @@ function LampsParable() {
         </div>
         <nav className="mt-12"><Link to="/knowledge" className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4 text-ink">{t(locale, ["返回昭梧知識庫", "返回昭梧知识库", "Back to ZHAOWU Knowledge"])}</Link></nav>
       </section>
+      <KnowledgeReadingNav path="/knowledge/nine-heavens-lamps" />
+      <ContentContinuation currentPath="/knowledge/nine-heavens-lamps" {...knowledgeContinuation("/knowledge/nine-heavens-lamps", locale)} />
     </main>
   );
 }

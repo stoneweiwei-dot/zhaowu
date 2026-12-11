@@ -36,12 +36,24 @@ export function SiteUtilityDock() {
     ["/knowledge", advanced.knowledge], ["/auspicious-atlas", advanced.atlas],
   ];
   const [panel, setPanel] = useState<UtilityPanel>(null);
+  const [musicEmpty, setMusicEmpty] = useState(false);
   const musicClose = useRef<HTMLButtonElement>(null);
   const musicTrigger = useRef<HTMLButtonElement>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState(false);
   const [answer, setAnswer] = useState<SiteGuideAnswer>(() => defaultSiteGuide(language));
+
+  useEffect(() => {
+    const onMusicStatus = (event: Event) => {
+      const detail = (event as CustomEvent<{ empty?: boolean }>).detail;
+      const isEmpty = Boolean(detail?.empty);
+      setMusicEmpty(isEmpty);
+      if (isEmpty) setPanel((current) => (current === "music" ? null : current));
+    };
+    window.addEventListener("zhaowu-music-status", onMusicStatus);
+    return () => window.removeEventListener("zhaowu-music-status", onMusicStatus);
+  }, []);
 
   useEffect(() => {
     setAnswer(defaultSiteGuide(language));
@@ -98,7 +110,7 @@ export function SiteUtilityDock() {
 
   return (
     <aside className="zhaowu-site-utility-dock" data-site-utility-dock aria-label={copy.siteAria}>
-      <section id="site-music-panel" className="zw-music-panel" data-utility-panel="music" hidden={panel !== "music"} aria-label={copy.music}>
+      <section id="site-music-panel" className="zw-music-panel" data-utility-panel="music" hidden={musicEmpty || panel !== "music"} aria-label={copy.music}>
         <header className="zw-music-panel-heading">
           <h2>{copy.music}</h2>
           <button ref={musicClose} type="button" onClick={() => { setPanel(null); musicTrigger.current?.focus(); }} aria-label={copy.close}>
@@ -140,18 +152,20 @@ export function SiteUtilityDock() {
       </section>
 
       <div className="zhaowu-site-utility-buttons">
-        <button
-          type="button"
-          ref={musicTrigger}
-          data-background-music-control
-          aria-controls="site-music-panel"
-          className={panel === "music" ? "is-active" : ""}
-          aria-expanded={panel === "music"}
-          onClick={() => setPanel((current) => current === "music" ? null : "music")}
-        >
-          <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="music" /></span>
-          <span>{copy.music}</span>
-        </button>
+        {!musicEmpty ? (
+          <button
+            type="button"
+            ref={musicTrigger}
+            data-background-music-control
+            aria-controls="site-music-panel"
+            className={panel === "music" ? "is-active" : ""}
+            aria-expanded={panel === "music"}
+            onClick={() => setPanel((current) => current === "music" ? null : "music")}
+          >
+            <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="music" /></span>
+            <span>{copy.music}</span>
+          </button>
+        ) : null}
         <button
           type="button"
           className={panel === "guide" ? "is-active" : ""}

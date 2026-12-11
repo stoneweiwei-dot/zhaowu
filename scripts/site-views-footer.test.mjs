@@ -33,16 +33,16 @@ test("footer always shows cumulative visits (confirmed 2444 legacy base + new DB
   assert.match(shell, /data-site-views/);
   assert.match(shell, /data-site-views-number/);
   assert.match(shell, /data-site-views-label/);
-  assert.match(shell, /LEGACY_VISITS_BASE/);
+  assert.match(shell, /getDisplayedTotalVisits\(stats\.totalVisits\)/);
   assert.match(shell, /formatCumulativeVisitsNumber\(displayedTotal,\s*language\)/);
   assert.match(shell, /formatCumulativeVisitsLabel\(language\)/);
-  assert.match(shell, /const displayedTotal = LEGACY_VISITS_BASE \+ \(stats\.totalVisits > 0 \? stats\.totalVisits : 0\)/);
   assert.doesNotMatch(shell, /stats\.totalVisits > 0 \?\s*\(\s*<p[^>]*data-site-views/);
   assert.doesNotMatch(shell, /data-site-views-today/);
   assert.doesNotMatch(shell, /stats\.todayVisits/);
   assert.doesNotMatch(shell, /今日瀏覽|Views today/);
-  const statusStripMatch = shell.match(/<div[^>]*data-site-status-strip>[\s\S]*?<\/div>/);
-  assert.ok(statusStripMatch, "header status strip must exist");
+  const statusStripMatch = shell.match(/<div[^>]*data-footer-status-strip>[\s\S]*?<\/div>/);
+  assert.ok(statusStripMatch, "footer status strip must exist");
+  assert.doesNotMatch(shell, /data-site-status-strip/);
   assert.doesNotMatch(statusStripMatch[0], /cumulativeVisits|todayVisits|totalVisits/);
 });
 

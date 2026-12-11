@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useDisplayLanguage } from "@/lib/display-language";
-import { parseLanguagePath } from "@/lib/language-routing";
+import { parseLanguagePath } from "@/lib/language-routing.js";
 import { SITE_LOCALIZATION } from "@/lib/site-localization";
 import "@/journey-navigation.css";
 
@@ -9,18 +9,17 @@ export function JourneyNavigation({ showHelp = true }: { showHelp?: boolean }) {
   const labels = SITE_LOCALIZATION[language].navigation;
   const path = useRouterState({ select: (state) => state.location.pathname });
   const normalized = parseLanguagePath(path).rest.replace(/\/+$/, "") || "/";
-  const isWutongStudy = normalized === "/wutong-study";
   const isSerial = normalized === "/serial" || normalized.startsWith("/serial/");
   const items = [
     { href: "/", label: labels.home },
     { href: "/#birth-form", label: labels.book },
     { href: "/serial", label: labels.serial },
     { href: "/history", label: labels.reports },
-  ].filter(item => !isWutongStudy || item.href === "/");
+  ].filter(item => normalized !== "/wutong-study" || item.href === "/");
 
   const nav = (
     <nav className="zw-journey-nav" aria-label={labels.aria}>
-      {items.map((item) => <a key={item.href} href={item.href} aria-current={normalized !== "/" && normalized === item.href ? "page" : undefined}>{item.label}</a>)}
+      {items.map((item) => <a key={item.href} href={item.href} aria-current={normalized === item.href ? "page" : undefined}>{item.label}</a>)}
       {showHelp ? <button type="button" className="zw-journey-help" onClick={() => window.dispatchEvent(new Event("zhaowu:open-guide"))}>{labels.help}</button> : null}
     </nav>
   );

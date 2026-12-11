@@ -1,5 +1,7 @@
+import serialCopyrightData from "./serial-copyright.json";
+
 /** Display title for volume 1. Change this one line when Stone approves a title. */
-export const SERIES_TITLE = "《九天破妄記》・卷一";
+export const SERIES_TITLE = "《九天破妄記》·卷一";
 export const SERIES_SHORT_TITLE = "九天破妄記";
 export const SERIES_AUTHOR_BADGE = "昭梧・S 原創";
 export const SERIES_COPYRIGHT = "《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。";
@@ -73,6 +75,48 @@ export function saveSerialProgress(slug: Vol1ChapterMeta["slug"]): SerialReading
     window.localStorage.setItem(SERIAL_PROGRESS_STORAGE_KEY, JSON.stringify(record));
   } catch { /* storage unavailable */ }
   return record;
+}
+
+export const SERIAL_AUTHOR = serialCopyrightData.author;
+export const SERIAL_COPYRIGHT_META = serialCopyrightData.copyrightMeta;
+export const SERIAL_COPYRIGHT_YEAR = serialCopyrightData.copyrightYear;
+export const SERIAL_COPYRIGHT_HOLDER = serialCopyrightData.copyrightHolder;
+export const SERIAL_COPYRIGHT_NOTICES = serialCopyrightData.serial;
+
+export function serialCopyrightNotice(locale: string): string {
+  if (locale === "zh-Hans") return SERIAL_COPYRIGHT_NOTICES["zh-Hans"];
+  if (locale === "zh-Hant") return SERIAL_COPYRIGHT_NOTICES["zh-Hant"];
+  return SERIAL_COPYRIGHT_NOTICES.en;
+}
+
+export function buildSerialJsonLd(origin: string, url: string, title: string, description: string, language: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": ["Book", "CreativeWork"],
+    name: title,
+    description,
+    inLanguage: language,
+    url,
+    mainEntityOfPage: url,
+    author: {
+      "@type": "Person",
+      name: SERIAL_AUTHOR,
+      alternateName: "S (ZHAOWU)",
+    },
+    copyrightHolder: {
+      "@type": "Organization",
+      name: SERIAL_COPYRIGHT_HOLDER,
+      url: `${origin}/`,
+    },
+    copyrightYear: SERIAL_COPYRIGHT_YEAR,
+    copyrightNotice: serialCopyrightNotice(language),
+    hasPart: [
+      { "@type": "Chapter", position: 1, name: language === "en" ? "Chapter 1" : "第一章", url: `${url}#ch-1`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 2, name: language === "en" ? "Chapter 2" : "第二章", url: `${url}#ch-2`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 3, name: language === "en" ? "Chapter 3" : "第三章", url: `${url}#ch-3`, isAccessibleForFree: true },
+      { "@type": "Chapter", position: 4, name: language === "en" ? "Chapter 4" : "第四章", url: `${url}#ch-4`, isAccessibleForFree: false },
+    ],
+  };
 }
 
 export function novelVol1ClientReference(accessKey: string) {

@@ -47,24 +47,35 @@ function jieLabel(name: string, locale: Locale) {
   if (locale === "en") return en[name] ?? name;
   return locale === "zh-Hans" ? name.replace("驚蟄", "惊蛰") : name;
 }
-function seasonLabel(month: number, locale: Locale) {
-  let tz = "";
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { tz = ""; }
-  const south = /^(Australia\/|Pacific\/(Auckland|Chatham|Fiji|Noumea)|America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Asuncion|La_Paz|Lima)|Africa\/(Johannesburg|Maputo|Harare|Windhoek))/.test(tz);
+function readConfirmedVisitorContext(): { city?: string; timezone?: string; latitude?: number | null } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const cached = window.localStorage.getItem("zhaowu:visitor-context:v4");
+    if (!cached) return null;
+    const row = JSON.parse(cached) as { at?: number; value?: { source?: string; city?: string; timezone?: string; latitude?: number | null } };
+    const value = row.value;
+    if (typeof row.at !== "number" || Date.now() - row.at >= 30 * 24 * 60 * 60_000) return null;
+    if (value?.source !== "browser" && value?.source !== "ip") return null;
+    if ((value.city || "").trim().toLowerCase() === "washington") return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+function seasonLabel(month: number, locale: Locale, latitude: number | null) {
+  const south = latitude != null ? latitude < 0 : true;
   const north = month <= 2 || month === 12 ? "winter" : month <= 5 ? "spring" : month <= 8 ? "summer" : "autumn";
   const southern = month <= 2 || month === 12 ? "summer" : month <= 5 ? "autumn" : month <= 8 ? "winter" : "spring";
   const season = south ? southern : north;
   if (locale === "en") return `${south ? "Southern" : "Northern"} Hemisphere · ${season[0].toUpperCase()}${season.slice(1)}`;
   const map: Record<string, string> = { spring: "春季", summer: "夏季", autumn: "秋季", winter: "冬季" };
-  const label = `${south ? "南半球" : "北半球"}${map[season]}`;
-  return locale === "zh-Hans" ? label.replace("半球", "半球") : label;
+  return `${south ? "南半球" : "北半球"}${map[season]}`;
 }
-function timezonePlace(locale: Locale) {
-  let tz = "";
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { tz = ""; }
-  if (tz === "Australia/Sydney") return locale === "en" ? "Sydney" : "悉尼";
-  const city = tz.split("/").filter(Boolean).at(-1)?.replaceAll("_", " ").trim();
-  return city || (locale === "en" ? "Local calendar" : locale === "zh-Hans" ? "当地日程" : "當地日程");
+function defaultSpotlightPlace(locale: Locale, confirmed: { city?: string; timezone?: string } | null) {
+  if (confirmed?.city?.trim()) return confirmed.city.trim();
+  const tzCity = confirmed?.timezone?.split("/").filter(Boolean).at(-1)?.replaceAll("_", " ").trim();
+  if (tzCity) return tzCity;
+  return locale === "en" ? "Sydney" : "悉尼";
 }
 function sacredDay(date: Date, jieName: string, locale: Locale) {
   const lunar = toLunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
@@ -81,6 +92,7 @@ export function HomeAlmanacSpotlight() {
   const { locale } = useI18n();
   const t = customerChrome;
   const now = useMemo(() => new Date(), []);
+  const confirmed = useMemo(() => readConfirmedVisitorContext(), []);
   const pillars = useMemo(() => {
     const day = dayGanzhi(now.getFullYear(), now.getMonth() + 1, now.getDate());
     const ym = yearMonthPillars(now);
@@ -100,10 +112,10 @@ export function HomeAlmanacSpotlight() {
           weekday={weekdayLabel(now, locale)}
           time={timeLabel(now)}
           jie={jieLabel(pillars.jieName, locale)}
-          locationName={timezonePlace(locale)}
+          locationName={defaultSpotlightPlace(locale, confirmed)}
           weather=""
-          season={seasonLabel(now.getMonth() + 1, locale)}
-          latitude={null}
+          season={seasonLabel(now.getMonth() + 1, locale, confirmed?.latitude ?? null)}
+          latitude={confirmed?.latitude ?? -33.8688}
           sacred={sacredDay(now, pillars.jieName, locale)}
           pillarsSlot={null}
           locationControl={null}
