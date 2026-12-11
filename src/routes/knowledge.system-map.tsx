@@ -1,3 +1,4 @@
+import { KnowledgeReadingNav } from "@/components/content-reading-nav";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { SYSTEM_BOUNDARIES, SYSTEM_CAPABILITIES, SYSTEM_CAPABILITY_SYNC, type CapabilityStatus, type LocalizedText, type SystemCapability } from "@/lib/system-capability-map";
@@ -108,6 +109,7 @@ function SystemMapPage() {
           "Features that already work stay as they are; anything unfinished is labelled as such, never presented as done. New material is checked against its sources first, and how a chart is calculated is kept separate from how it is interpreted.",
         ])}
       </footer>
+      <KnowledgeReadingNav path="/knowledge/system-map" />
     </main>
   );
 }
