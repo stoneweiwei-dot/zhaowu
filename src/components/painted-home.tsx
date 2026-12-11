@@ -131,7 +131,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           <span className="wl-serial-hero-card__badge">{t('前三章免費試讀','前三章免费试读','Chapters 1–3 free')}</span>
         </div>
         <h2 id="wl-serial-hero-title" lang="zh-Hant">{t('九天破妄記','九天破妄記','九天破妄記 · Jiu Tian Po Wang Ji')}</h2>
-        <p className="wl-serial-hero-card__desc">{t('天條改制，人間為薪。米白宣紙閱讀頁，卷一一次買斷 A$9.90。','天条改制，人间为薪。米白宣纸阅读页，卷一一次买断 A$9.90。','Original mythic serial fiction. Read Chapters 1–3 free; one-time A$9.90 Volume 1 buyout.')}</p>
+        <p className="wl-serial-hero-card__desc">{t('天條改制，人間為薪。凡人沈昭，以一身逆九天。前三章免費，卷一買斷 A$9.90。','天条改制，人间为薪。凡人沈昭，以一身逆九天。前三章免费，卷一买断 A$9.90。','Heaven alters its decree; mortal Shen Zhao defies the nine skies. First three chapters free; Volume 1 buyout A$9.90.')}</p>
         <div className="wl-serial-hero-card__actions">
           <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="wl-serial-hero-card__cta" data-home-serial-start>
             {t('開始閱讀第一章','开始阅读第一章','Read Chapter 1')}

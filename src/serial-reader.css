@@ -1,11 +1,22 @@
 /* 宋徽宗／宋代院體美學連載閱讀樣式：米白宣紙、玉綠、青綠、深藍、朱紅一點；禁止暗色、發光、紫色、粗外框。 */
 
+/* Hide floating bottom-right utility buttons on serial reading pages so they never overlap prose. */
+html body #root:has(.serial-reader-shell) .zhaowu-site-utility-dock[data-site-utility-dock] {
+  display: none !important;
+}
+
 .serial-reader-shell,
 html body .zhaowu-home-sheet-shell:has(.serial-reader-shell),
 html[data-zws] body .zhaowu-home-sheet-shell:has(.serial-reader-shell),
 html[data-zw-theme="night"] body .zhaowu-home-sheet-shell:has(.serial-reader-shell) {
   background-color: #f7f3ea !important;
   color: #1c2d27 !important;
+}
+
+html body #root:has(.serial-reader-shell) #zhaowu-main-content {
+  padding-inline: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip;
 }
 
 .serial-reader-shell {
@@ -20,9 +31,11 @@ html[data-zw-theme="night"] body .zhaowu-home-sheet-shell:has(.serial-reader-she
   --sr-hairline: rgba(44, 88, 75, 0.2);
   --sr-heading-font: "Songti TC", "Songti SC", "STSong", "Noto Serif TC", "KaiTi", "STKaiti", serif;
   --sr-body-font: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", Georgia, serif;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 44rem;
   margin-inline: auto;
-  padding: 1.25rem 1rem 4.5rem;
+  padding: 1rem 22px 4rem;
   background-color: var(--sr-paper);
   color: var(--sr-ink);
 }
@@ -151,14 +164,16 @@ html[data-zw-theme="night"] body .zhaowu-home-sheet-shell:has(.serial-reader-she
 #zhaowu-main-content [data-novel-vol1-chapter] > div.serial-reader-prose.whitespace-pre-wrap > p,
 #zhaowu-main-content [data-novel-vol1-chapter] .serial-reader-prose,
 #zhaowu-main-content [data-novel-vol1-chapter] .serial-reader-prose > p {
+  box-sizing: border-box;
+  width: 100%;
   font-family: var(--sr-body-font);
   font-size: 18px !important;
   line-height: 1.9 !important;
-  max-width: 34em;
+  max-width: min(34em, 100%);
   margin-inline: auto;
   color: #1c2d27 !important;
   letter-spacing: 0.025em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 @media (min-width: 768px) {

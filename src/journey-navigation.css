@@ -53,6 +53,11 @@ html body #birth-form .zw-flow-progress button:disabled { color:var(--zws-soft, 
 /* Navigation is one quiet reading strip, not a row of separate cream labels. */
 .zw-journey-nav { background:var(--zws-surface, #f7f3ea); border-bottom:1px solid var(--zws-divider, #d5cbbb); border-radius:0; padding-block:.25rem; }
 .zw-journey-nav :is(a,button):focus-visible { outline:2px solid var(--zws-action-bg, #315e50); outline-offset:2px; }
+.zw-serial-nav-fold { max-width:44rem; margin:.4rem auto 0; padding:0 22px; position:relative; z-index:11; }
+.zw-serial-nav-fold__summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 .25rem; cursor:pointer; list-style:none; border-bottom:1px solid rgba(44, 88, 75, .2); color:#24483e; font-size:.875rem; font-weight:600; letter-spacing:.08em; }
+.zw-serial-nav-fold__summary::-webkit-details-marker { display:none; }
+.zw-serial-nav-fold__hint { font-size:1rem; line-height:1; }
+.zw-serial-nav-fold .zw-journey-nav { margin-top:.25rem; padding:0; }
 
 /* 2026-10-16 birth flow: the form grid track must not grow to its widest child's
  * min-content (it pushed the whole column ~50px past a 390px phone). */

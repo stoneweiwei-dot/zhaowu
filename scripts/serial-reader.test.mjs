@@ -62,7 +62,9 @@ test("serial reader CSS enforces 18-19px body, 1.9 line-height, ~34em width, ric
   assert.match(css, /font-size:\s*18px\s*!important/);
   assert.match(css, /font-size:\s*19px\s*!important/);
   assert.match(css, /line-height:\s*1\.9\s*!important/);
-  assert.match(css, /max-width:\s*34em/);
+  assert.match(css, /max-width:\s*min\(34em,\s*100%\)/);
+  assert.match(css, /padding:\s*1rem 22px 4rem/);
+  assert.match(css, /zhaowu-site-utility-dock\[data-site-utility-dock\]\s*\{\s*display:\s*none\s*!important;/);
   assert.match(css, /#f7f3ea/);
   assert.match(css, /#1c2d27/);
   assert.match(css, /Songti TC/);
@@ -74,8 +76,10 @@ test("homepage first screen and main navigation include serial entries and requi
   const novelLib = readFileSync(new URL("../src/lib/novel-vol1.ts", import.meta.url), "utf8");
   assert.match(painted, /data-home-serial-card/);
   assert.match(painted, /開始閱讀第一章/);
+  assert.doesNotMatch(painted, /米白宣紙閱讀頁/);
   assert.match(painted, /to="\/serial"/);
   assert.match(nav, /href:\s*"\/serial"/);
+  assert.match(nav, /data-serial-nav-fold/);
   assert.match(novelLib, /昭梧・S 原創/);
   assert.match(novelLib, /《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。/);
 });
