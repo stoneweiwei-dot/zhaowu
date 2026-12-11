@@ -38,7 +38,8 @@ export function LanguageSwitcher<T extends string>({
 
   const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const active = options[activeIndex] ?? options[0];
-  const toggleText = value === "zh-Hant" || value === "en" ? "中 / EN" : (active?.label ?? "");
+  const toggleText =
+    value === "zh-Hant" ? "繁體" : value === "zh-Hans" ? "简体" : value === "en" ? "EN" : (active?.label ?? "");
   const toggleAriaLabel = `${toggleText} · ${label}: ${active?.aria ?? ""}`;
 
   useEffect(() => {

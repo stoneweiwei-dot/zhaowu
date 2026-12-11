@@ -110,10 +110,17 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       <section className="wl-hero" aria-labelledby="zw-v2-title">
         {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
         <p className="wl-caption">{t('霧 嶺 聽 泉','雾 岭 听 泉','Mist on the ridge')}</p>
-        <h1 id="zw-v2-title">{t('昭梧','昭梧','Zhaowu')}<small className="zw-season-mark" aria-hidden="true">聽泉</small></h1>
+        <h1 id="zw-v2-title">
+          {t('昭梧','昭梧','Zhaowu')}
+          {locale === 'en' ? (
+            <small className="zw-season-mark zw-season-mark--en" aria-hidden="true">Mist</small>
+          ) : (
+            <small className="zw-season-mark" aria-hidden="true">{t('聽泉','听泉','Mist')}</small>
+          )}
+        </h1>
         <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
         <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1" data-home-entry-actions>
+        <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
           <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
           <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
           <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
@@ -124,26 +131,29 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {[
           {
-            artwork: ['/theme-skins/verdant-pavilion-art.webp', '/wuling-art/mengdie-lianxin-560.svg'],
+            artwork: [
+              ['/theme-skins/verdant-pavilion-art.webp', t('青綠山水亭閣插畫', '青绿山水亭阁插画', 'Green-and-azure mountain pavilion painting')],
+              ['/wuling-art/mengdie-lianxin-560.svg', t('夢蝶蓮心水墨線稿', '梦蝶莲心水墨线稿', 'Ink drawing of butterflies and lotus')],
+            ],
             links: [
               ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report')],
               ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰，免費讀核心解讀','录入生辰，免费读核心解读','Enter your birth details for free insights')],
             ],
           },
           {
-            artwork: ['/sky-universe/cosmic-nebula.webp'],
+            artwork: [['/theme-skins/moon-lotus-boat-art.webp', t('明月照夜舟山水插畫', '明月照夜舟山水插画', 'Song-style ink painting of moonlit peaks and a lotus boat')]],
             links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
           },
           {
-            artwork: ['/theme-skins/verdant-mist-art.webp'],
+            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
             links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
-            artwork: ['/home-tiles/guaili.webp'],
+            artwork: [['/home-tiles/guaili.webp', t('《九天破妄記》卷一插畫', '《九天破妄记》卷一插画', 'Illustrated plate for Jiu Tian Po Wang Ji Volume 1')]],
             links: [['/serial/vol1', t('九天破妄記','九天破妄記','Jiu Tian Po Wang Ji'), t('前三章免費閱讀','前三章免费阅读','First three chapters free')]],
           },
         ].map(({ artwork, links }) => <div className="wl-tile" key={links[0][0]}>
-          {artwork.map(image => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt="" />)}
+          {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
           {links.map(([href, title, detail]) => <a href={href} key={href}>
             <div><strong>{title}</strong><span>{detail}</span></div>
             <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>

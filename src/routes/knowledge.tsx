@@ -64,7 +64,7 @@ function KnowledgePage() {
         </div>
 
         <a href="/yunyi-shenxiang" className="seal-border flex min-h-[132px] items-center gap-4 rounded-xl border border-[#a3815940] bg-[#fffaf1]/90 p-4 shadow-sm transition hover:border-cinnabar/40 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-6 sm:p-6">
-          <img src="/articles/yunyi-shenxiang/01.webp" alt="" width={941} height={1672} fetchPriority="high" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
+          <img src="/articles/yunyi-shenxiang/01.webp" alt={tr(locale,"《雲衣神相》卷首人物畫像","《云衣神相》卷首人物画像","Opening mythic portrait from Yunyi Shenxiang")} width={941} height={1672} fetchPriority="high" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
           <span className="min-w-0">
           <p className="text-xs tracking-[0.2em] text-cinnabar">{tr(locale,"昭梧原創圖志 · 三卷 75 圖","昭梧原创图志 · 三卷 75 图","ZHAOWU ORIGINAL ATLAS · 75 WORKS IN THREE VOLUMES")}</p>
           <h3 className="mt-1 font-display text-xl leading-snug text-ink sm:text-2xl">{tr(locale,"《雲衣神相》：封神、九歌與上古四時","《云衣神相》：封神、九歌与上古四时","Yunyi Shenxiang: Investiture, Nine Songs & the Four Seasons")}</h3>
@@ -75,7 +75,7 @@ function KnowledgePage() {
 
         <LifeViewHomeSection archiveMode />
         <a href="/bajinggong" className="seal-border flex min-h-[132px] items-center gap-4 rounded-xl border border-[#a3815940] bg-[#fffaf1]/90 p-4 shadow-sm transition hover:border-cinnabar/40 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-6 sm:p-6">
-          <img src="/bajinggong/01-hanhai-cangming.webp" alt="" width={941} height={1672} loading="lazy" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
+          <img src="/bajinggong/01-hanhai-cangming.webp" alt={tr(locale,"八景宮第一景〈瀚海滄溟〉畫作","八景宫第一景〈瀚海沧溟〉画作","First scene of Nine Visions of Bajinggong: Boundless Azure Sea")} width={941} height={1672} loading="lazy" className="h-24 w-20 shrink-0 rounded-lg object-cover sm:h-32 sm:w-24" />
           <span className="min-w-0">
           <p className="text-xs tracking-[0.2em] text-cinnabar">{tr(locale,"文化考據 · 原創圖志","文化考据 · 原创图志","CULTURAL SOURCES · ORIGINAL ART")}</p>
           <h3 className="mt-2 font-display text-2xl text-ink">{tr(locale,"八景宮九景：古典仙境與當代藝術演繹","八景宫九景：古典仙境与当代艺术演绎","Nine Visions of Bajinggong")}</h3>

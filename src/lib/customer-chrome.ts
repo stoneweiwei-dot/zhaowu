@@ -2486,14 +2486,14 @@ export const CUSTOMER_CHROME = {
     "vi": "Trang sức",
     "fil": "Alahas"
   },
-  "Persona mask": {
-    "ja": "ペルソナの仮面",
-    "ko": "페르소나 가면",
-    "hi": "व्यक्तित्व का मुखौटा",
-    "th": "หน้ากากบุคลิก",
-    "id": "Topeng persona",
-    "vi": "Mặt nạ tính cách",
-    "fil": "Maskara ng pagkatao"
+  "Persona": {
+    "ja": "今日のペルソナ",
+    "ko": "오늘의 페르소나",
+    "hi": "आज का व्यक्तित्व",
+    "th": "บุคลิกวันนี้",
+    "id": "Persona hari ini",
+    "vi": "Nhân cách hôm nay",
+    "fil": "Persona ngayon"
   },
   "Open today guide": {
     "ja": "今日のガイドを開く",

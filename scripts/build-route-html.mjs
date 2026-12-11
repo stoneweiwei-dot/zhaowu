@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-import { LANGUAGES, seoPath, languagePath, languageAlternates, openGraphLocale } from "../src/lib/language-routing.js";
+import { LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates, openGraphLocale } from "../src/lib/language-routing.js";
 
 import { KNOWLEDGE_ARTICLES, knowledgeReading, READING_LABELS, readingLinks, skyEventAnchor } from "../src/lib/content-reading.ts";
 import { getFeaturedSkyEvent, getArchivedSkyEvents } from "../src/lib/sky-events.ts";
@@ -48,7 +48,10 @@ export function injectRouteMeta(html, entry, routePath, origin, language = "zh-H
   out = out.replace(/<link[^>]*hreflang=[^>]*>\s*/g, "");
   const alternates = languageAlternates(routePath, origin).map(({ language, href }) =>
     `<link rel="alternate" hreflang="${language}" href="${escapeHtmlAttribute(href)}" />`).join("\n  ");
-  out = out.replace("</head>", `${alternates}\n</head>`);
+  const serialMeta = parseLanguagePath(routePath).rest === "/serial/vol1"
+    ? `\n  <meta name="author" content="${esc(SERIAL_COPYRIGHT.author)}" data-route-meta="serial" />\n  <meta name="copyright" content="${esc(SERIAL_COPYRIGHT.copyrightMeta)}" data-route-meta="serial" />`
+    : "";
+  out = out.replace("</head>", `${alternates}${serialMeta}\n</head>`);
 
   out = out.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtmlAttribute(entry.title)}</title>`);
   out = replaceMetaTag(out, /(<meta name="description" content=")[^"]*(")/, entry.description);
@@ -161,6 +164,7 @@ export function renderKaimingStatic(origin) {
 }
 
 const REPORT_PRICES = JSON.parse(readFileSync(join(ROOT, "src/lib/public-report-prices.json"), "utf8"));
+const SERIAL_COPYRIGHT = JSON.parse(readFileSync(join(ROOT, "src/lib/serial-copyright.json"), "utf8"));
 // Consume the same standalone editorial module as the interactive updates page.
 const changelogSource = readFileSync(join(ROOT, "src/lib/public-changelog.ts"), "utf8");
 const { outputText: changelogJavaScript } = ts.transpileModule(changelogSource, {
@@ -191,10 +195,53 @@ function renderUpdatesStatic(_origin, language) {
   return { main, jsonLd: null };
 }
 
+function renderSerialStatic(origin, language) {
+  const entry = readRouteMeta().routes["/serial/vol1"][language] ?? readRouteMeta().routes["/serial/vol1"].en;
+  const url = `${origin}${seoPath(languagePath("/serial/vol1", language))}`;
+  const copy = SHELL_COPY[language] ?? SHELL_COPY.en;
+  const notice = SERIAL_COPYRIGHT.serial[language] ?? SERIAL_COPYRIGHT.serial.en;
+  const siteCopyright = SERIAL_COPYRIGHT.siteFooter[language] ?? SERIAL_COPYRIGHT.siteFooter.en;
+  const main = [
+    `<main class="zw-static-shell" lang="${language}">`,
+    `<nav aria-label="${esc(copy.home)}"><a href="/">${esc(copy.home)}</a> · <a href="/knowledge">${esc(copy.knowledge)}</a></nav>`,
+    `<h1>${esc(entry.title)}</h1>`,
+    `<p>昭梧 · S 原創</p>`,
+    `<p data-static-lead>${esc(entry.description)}</p>`,
+    `<p data-novel-vol1-copyright>${esc(notice)}</p>`,
+    `<footer><p data-serial-footer-copyright>${esc(notice)}</p><p data-site-copyright>${esc(siteCopyright)}</p></footer>`,
+    `<p>${esc(copy.fallback)}</p>`,
+    `<p><a href="/?zw_entry=chart#birth-form">${esc(copy.chart)}</a></p>`,
+    `</main>`,
+  ].join("\n");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["Book", "CreativeWork"],
+    name: entry.title,
+    description: entry.description,
+    inLanguage: language,
+    url,
+    mainEntityOfPage: url,
+    author: {
+      "@type": "Person",
+      name: SERIAL_COPYRIGHT.author,
+      alternateName: "S (ZHAOWU)",
+    },
+    copyrightHolder: {
+      "@type": "Organization",
+      name: SERIAL_COPYRIGHT.copyrightHolder,
+      url: `${origin}/`,
+    },
+    copyrightYear: SERIAL_COPYRIGHT.copyrightYear,
+    copyrightNotice: notice,
+  };
+  return { main: localizeStaticLinks(main, language), jsonLd };
+}
+
 /** Route path -> renderer returning { main, jsonLd }. Other routes get their localized summary. */
 export const STATIC_PAGES = {
   "/pricing": renderPricingStatic,
   "/updates": renderUpdatesStatic,
+  "/serial/vol1": renderSerialStatic,
   "/yunyi-shenxiang": (_origin, language) => {
     const story = JSON.parse(readFileSync(join(ROOT, "src/lib/yunyi-story.json"), "utf8"));
     const entry = clientRouteMeta["/yunyi-shenxiang"][language];
@@ -224,11 +271,11 @@ const HOME_NOSCRIPT_COPY = {
 
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
-  const render = ["zh-Hant", "zh-Hans", "en"].includes(language) && STATIC_PAGES[routePath];
+  const render = (["zh-Hant", "zh-Hans", "en"].includes(language) || routePath === "/serial/vol1") && STATIC_PAGES[routePath];
   const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language, origin);
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
-  const ld = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
+  const ld = jsonLd ? `<script type="application/ld+json"${routePath === "/serial/vol1" ? ' data-serial-jsonld="true"' : ""}>${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
   const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
   const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
     <p class="zw-static-noscript-title">${esc(notice.title)}</p>

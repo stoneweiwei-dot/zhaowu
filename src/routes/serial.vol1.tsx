@@ -6,7 +6,7 @@ import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/compon
 import chapterOne from "@/content/serial-vol1/ch01.md?raw";
 import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
 import chapterThree from "@/content/serial-vol1/ch03.md?raw";
-import { SERIES_PRICE_LABEL, SERIES_TITLE } from "@/lib/novel-vol1";
+import { SERIES_PRICE_LABEL, SERIES_TITLE, serialCopyrightNotice } from "@/lib/novel-vol1";
 import { startNovelVol1Checkout } from "@/lib/report-access";
 import { loadNovelChapter, type ChapterResult } from "@/lib/novel-chapter-reader";
 import { NovelChapterBody } from "@/components/novel-chapter-body";
@@ -20,7 +20,7 @@ const FREE_CHAPTERS = [chapterOne, chapterTwo, chapterThree].map((chapter) => {
 
 const CHAPTERS = {
   "zh-Hant": {
-    eyebrow: "昭梧連載",
+    eyebrow: "昭梧 · 連載",
     lead: "前三章免費閱讀。卷一全本一次買斷，第四章起一併開通。不會自動續費。",
     buy: "買斷卷一",
     notReady: "尚未開放購買。請稍後再試。",
@@ -39,7 +39,7 @@ const CHAPTERS = {
     checking: "正在確認第四章是否可讀。",
   },
   "zh-Hans": {
-    eyebrow: "昭梧连载",
+    eyebrow: "昭梧 · 连载",
     lead: "前三章免费阅读。卷一全本一次买断，第四章起一并开通。不会自动续费。",
     buy: "买断卷一",
     notReady: "尚未开放购买。请稍后再试。",
@@ -58,7 +58,7 @@ const CHAPTERS = {
     checking: "正在确认第四章是否可读。",
   },
   en: {
-    eyebrow: "ZHAOWU serial",
+    eyebrow: "ZHAOWU · SERIAL",
     lead: "Chapters 1–3 are free. A one-time volume-1 buyout unlocks chapter 4 onward. There is no subscription or auto-renewal.",
     buy: "Buy volume 1",
     notReady: "Purchasing is not open yet. Please try again later.",
@@ -119,12 +119,15 @@ function NovelVol1Page() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-20 pt-6" data-novel-vol1-page>
+    <main className="mx-auto max-w-3xl px-5 pb-6 pt-6" data-novel-vol1-page>
       <p className="text-xs tracking-[0.26em] text-cinnabar">{copy.eyebrow}</p>
       <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
         <span lang="zh-Hant">{SERIES_TITLE}</span>
       </h1>
-      <p lang="zh-Hant" className="mt-2 text-sm text-ink">昭梧・S 原創</p>
+      <p lang="zh-Hant" className="mt-2 text-sm text-ink">昭梧 · S 原創</p>
+      {locale === "zh-Hans" ? (
+        <p className="mt-1 text-xs text-ink-mute" data-serial-script-note>本作正文以繁体呈现</p>
+      ) : null}
       <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-soft">{copy.lead}</p>
       <p className="mt-2 text-sm text-ink">{copy.ch[0]}–{copy.ch[2]} {copy.free} · {copy.ch[3]} {copy.included} · {SERIES_PRICE_LABEL}</p>
 
@@ -161,6 +164,10 @@ function NovelVol1Page() {
             pending={copy.pending} unavailable={copy.unavailable} retryLabel={copy.retry} />
         ) : <p role="status" className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.checking}</p>}
       </section>
+
+      <p className="mt-10 border-t border-line pt-4 text-xs leading-6 text-ink-mute" data-novel-vol1-copyright>
+        {serialCopyrightNotice(locale)}
+      </p>
     </main>
   );
 }

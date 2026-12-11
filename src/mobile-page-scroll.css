@@ -272,7 +272,7 @@ html body .zhaowu-gender-capsule.is-active {
      scrolling; fully eliminating that needs a hide-on-scroll JS change —
      not in this PR.) --- */
   html body .zhaowu-site-utility-buttons {
-    gap: 6px !important;
+    gap: 12px !important;
     padding: 6px !important;
   }
   html body .zhaowu-site-utility-buttons > button {

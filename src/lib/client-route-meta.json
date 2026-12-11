@@ -13,6 +13,20 @@
       "description": "Manage Zhaowu site content, saved reports, media assets, themes and daily owner tasks."
     }
   },
+  "/admin": {
+    "zh-Hant": {
+      "title": "站主入口",
+      "description": "昭梧站主登入與管理台入口。"
+    },
+    "zh-Hans": {
+      "title": "站主入口",
+      "description": "昭梧站主登录与管理台入口。"
+    },
+    "en": {
+      "title": "Owner sign-in",
+      "description": "Owner sign-in and console entry for Zhaowu."
+    }
+  },
   "/auth/callback": {
     "zh-Hant": {
       "title": "登入驗證",

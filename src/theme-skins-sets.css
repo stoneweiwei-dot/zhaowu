@@ -20,7 +20,7 @@ html[data-zws] body :is(.zw-hero-nav-item.zw-hero-card, .zw-birth-entry-ticket, 
   box-shadow: var(--zws-card-frame, var(--zws-shadow)) !important;
 }
 html[data-zws] body .zw-hero-nav-item.zw-hero-card { border-radius: var(--zws-card-radius, var(--zws-radius)) !important; }
-html[data-zws] body :is(button[type="submit"], .bg-cinnabar, .zhaowu-primary-button) {
+html[data-zws] body :is(button[type="submit"], .bg-cinnabar:not([data-pricing-primary-cta]), .zhaowu-primary-button) {
   background: var(--zws-btn-bg, var(--zws-accent)) !important;
   border-radius: var(--zws-btn-radius, 999px) !important;
 }

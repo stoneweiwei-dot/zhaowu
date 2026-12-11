@@ -56,7 +56,7 @@ export function homeTree(t: T): TreeNode[] {
           id: 'today-guide', title: t('查今日', '查今日', 'Check today'),
           hint: t('黃曆、星象與色彩', '黄历、星象与色彩', 'Almanac, sky and daily colour'),
           children: [
-            { kind: 'link', href: '/sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/sky-universe/cosmic-nebula.webp' },
+            { kind: 'link', href: '/sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/theme-skins/moon-lotus-boat-art.webp', alt: t('月夜泛舟山水畫作', '月夜泛舟山水画作', 'Moonlit river and boat landscape painting') },
           ],
         },
         {

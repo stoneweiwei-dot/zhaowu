@@ -268,12 +268,18 @@ html[data-zws] body .zhaowu-site-header {
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
-html[data-zws] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary) {
+html[data-zws] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar:not([data-pricing-primary-cta]), .zhaowu-primary-button, .stone-login-primary) {
   background: var(--zws-btn-bg, var(--zws-accent)) !important;
   color: var(--zws-on-accent) !important;
   border: 1px solid color-mix(in srgb, var(--zws-gold) 70%, transparent) !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--zws-accent) 28%, transparent);
   letter-spacing: .04em;
+}
+html[data-zws] body [data-pricing-page] a[data-pricing-primary-cta].bg-cinnabar {
+  background: #9b4438 !important;
+  border: 1px solid #84362b !important;
+  color: #fffaf0 !important;
+  -webkit-text-fill-color: #fffaf0 !important;
 }
 html[data-zws] body .zw-journey-nav a {
   background: color-mix(in srgb, var(--zws-card) 82%, transparent) !important;
@@ -564,7 +570,7 @@ html[data-zws^="song-"] body .zw-hero-inscription-title {
 html[data-zws^="song-"] body :is(.zw-hero-nav-item.zw-hero-card, .seal-border, .zw-birth-entry-ticket) {
   outline: none;
 }
-html[data-zws^="song-"] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button) {
+html[data-zws^="song-"] body :is(button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar:not([data-pricing-primary-cta]), .zhaowu-primary-button) {
   box-shadow: 0 2px 8px rgba(32, 54, 48, .08) !important;
 }
 
@@ -1121,7 +1127,7 @@ html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-
 
 /* accent buttons: label in the skin's on-accent ink (night accents are light) */
 html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content :is(
-  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar, .zhaowu-primary-button, .stone-login-primary, .zw-flow-next,
+  button[type="submit"]:not(:where(.hepan-form-actions button)), .bg-cinnabar:not([data-pricing-primary-cta]), .zhaowu-primary-button, .stone-login-primary, .zw-flow-next,
   .zhaowu-report-pricing article > button
 ),
 html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content :is(
@@ -1813,4 +1819,13 @@ html[data-zws][data-zws-mode="dark"] body .stone-login-sheet {
 }
 @media (prefers-reduced-motion: no-preference) {
   .theme-saving-spinner { animation: spin .8s linear infinite; }
+}
+
+/* 2026-12-11 · Pricing CTA colour distinction: 紅＝排盤入口、綠＝購買 */
+html[data-zws][data-zws][data-zws][data-zws] body #zhaowu-main-content [data-pricing-page] a[data-pricing-primary-cta].bg-cinnabar {
+  background: #9b4438 !important;
+  background-image: none !important;
+  border: 1px solid #84362b !important;
+  color: #fffaf0 !important;
+  -webkit-text-fill-color: #fffaf0 !important;
 }

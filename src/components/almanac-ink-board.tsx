@@ -304,7 +304,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
     : null;
   const isPersonalCompact = compact && Boolean(natal && personalSentence);
   const advice = seasonAdvice(props.latitude, now.getMonth() + 1, props.weather, locale);
-  const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+  const mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const kindLabel = (k: Relation["kind"]) => isEnglish(locale) ? ({ 合: "Combine", 沖: "Clash", 刑: "Penalty", 害: "Harm" } as const)[k] : locale === "zh-Hans" && k === "沖" ? "冲" : k;
   const branchName = (b: string) => isEnglish(locale) ? BRANCH_EN[b] : b;
   const hourLabel = isEnglish(locale) ? "" : T(locale, "時", "");
@@ -326,7 +326,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
           <small>{props.lunar}</small>
         </div>
         <div className="zw-ink-title">
-          <h3>{T(locale, "今日黃曆", "Today's Almanac")}<img className="zw-ink-seal" src="/brand-ui/seal-red.svg" alt="" width={22} height={22} decoding="async" /></h3>
+          <h3>{T(locale, "今日黃曆", "Today's Almanac")}<img className="zw-ink-seal" src="/brand-ui/seal-red.svg" alt="" aria-hidden="true" width={22} height={22} decoding="async" /></h3>
           <p>{natal ? T(locale, "依個人八字提供每日指引", "Tuned to your chart · daily guide") : T(locale, "通用黃曆・輸入生辰後可查看個人化指引", "General almanac · save your birth record to personalise")}</p>
           <small>{props.time} · {props.jie}</small>
         </div>
@@ -349,7 +349,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
         </section>
         <section className="zw-ink-panel zw-ink-sacred">
           <small>{T(locale, "今日聖日", "Observance")}</small>
-          <img className="zw-ink-sacred__art" src="/today/almanac-lotus-v1.webp" alt="" loading="lazy" decoding="async" />
+          <img className="zw-ink-sacred__art" src="/today/almanac-lotus-v1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <Icon name="lotus" />
           <strong>{props.sacred}</strong>
         </section>
@@ -449,7 +449,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
           <ul>{data.jewellery.map(([zh, en]) => <li key={zh}><svg viewBox="0 0 24 24" aria-hidden className="zw-ink-icon" fill="none" stroke="currentColor" strokeWidth={1.4}><circle cx="12" cy="14" r="6" /><path d="M9 8.5L12 4l3 4.5" /></svg><span>{isEnglish(locale) ? en : T(locale, zh, "")}</span></li>)}</ul>
         </section>
         <section className="zw-ink-panel zw-ink-mask">
-          <small>{T(locale, "今日性格面具", "Persona mask")}</small>
+          <small>{T(locale, "今日人格面相", "Persona")}</small>
           <svg viewBox="0 0 64 32" aria-hidden className="zw-ink-maskart" fill="none" stroke="currentColor" strokeWidth={1.3}><path d="M4 8c8-5 20-5 28 2 8-7 20-7 28-2-1 12-9 20-18 20-5 0-8-3-10-6-2 3-5 6-10 6C13 28 5 20 4 8z" /><path d="M14 15c2-2 6-2 8 0M42 15c2-2 6-2 8 0" /></svg>
           <strong>{isEnglish(locale) ? data.mask[1] : T(locale, data.mask[0], "")}</strong>
         </section>
@@ -483,7 +483,7 @@ export function AlmanacInkBoard(props: AlmanacInkBoardProps) {
           <ul>{data.jewellery.map(([zh, en]) => <li key={zh}><svg viewBox="0 0 24 24" aria-hidden className="zw-ink-icon" fill="none" stroke="currentColor" strokeWidth={1.4}><circle cx="12" cy="14" r="6" /><path d="M9 8.5L12 4l3 4.5" /></svg><span>{isEnglish(locale) ? en : T(locale, zh, "")}</span></li>)}</ul>
         </section>
         <section className="zw-ink-panel zw-ink-mask">
-          <small>{T(locale, "今日性格面具", "Persona mask")}</small>
+          <small>{T(locale, "今日人格面相", "Persona")}</small>
           <svg viewBox="0 0 64 32" aria-hidden className="zw-ink-maskart" fill="none" stroke="currentColor" strokeWidth={1.3}><path d="M4 8c8-5 20-5 28 2 8-7 20-7 28-2-1 12-9 20-18 20-5 0-8-3-10-6-2 3-5 6-10 6C13 28 5 20 4 8z" /><path d="M14 15c2-2 6-2 8 0M42 15c2-2 6-2 8 0" /></svg>
           <strong>{isEnglish(locale) ? data.mask[1] : T(locale, data.mask[0], "")}</strong>
         </section>

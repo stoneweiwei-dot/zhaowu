@@ -204,7 +204,15 @@ function articleThumbnail(article: IllustratedArticle) {
   // Own illustration is suitable by default only when explicitly present; the
   // remaining uncatalogued pieces are text-led reflections, represented by a
   // simple glyph instead of borrowed artwork.
-  if (article.illustrations?.[0]?.src) return { src: article.illustrations[0].src, alt: "", kind: "image" as const };
+  if (article.illustrations?.[0]?.src) {
+    const first = article.illustrations[0];
+    const altText =
+      typeof first.alt === "string"
+        ? first.alt
+        : (first.alt?.["zh-Hant"] || first.alt?.en || "");
+    const fallbackAlt = altText || article.title["zh-Hant"] || article.title.en || "";
+    return { src: first.src, alt: fallbackAlt, kind: "image" as const };
+  }
   return { src: "", alt: "", kind: "icon" as const };
 }
 
