@@ -692,9 +692,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
             </Link>
           ) : null}
-          <a href="/feed.xml" className="zhaowu-latest-update-link" data-rss-link>
-            <span>{displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe RSS", "RSS 購読", "RSS 구독", "RSS")}</span>
-          </a>
           {user?.isOwner ? (
             <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
               <BrandIcon name="account" />
@@ -765,6 +762,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
             serialCopyrightData.siteFooter.en,
             serialCopyrightData.siteFooter.en,
           )}
+          <span aria-hidden="true"> · </span>
+          <a href="/feed.xml" data-rss-link className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
+          </a>
         </p>
       </footer> : null}
     </div>

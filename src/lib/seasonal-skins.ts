@@ -66,6 +66,21 @@ export function seasonalPackForSkin(id: string) {
   return null;
 }
 
+/** Global default backdrop when no term-specific painting is available. */
+export const SEASONAL_FALLBACK_ART = '/theme-skins/reference-koi.webp';
+
+/**
+ * Three-layer painting fallback for a solar-term backdrop:
+ * 1. dedicated 候 (pentad) painting if the pack defines one for this index;
+ * 2. the term's generic hero painting (skinHero);
+ * 3. the global default background.
+ * Never returns an empty string — callers can always rely on a valid path.
+ */
+export function resolvePentadArt(skinId: string, houIndex: number, skinHero: string): string {
+  const pack = skinId === FROST_SKIN_ID ? FROST_PHASES : seasonalPackForSkin(skinId);
+  return pack?.[houIndex]?.art || skinHero || SEASONAL_FALLBACK_ART;
+}
+
 /**
  * Traditional North-hemisphere 24 solar terms and 72 pentads.
  * Names follow the traditional Chinese 月令七十二候系; they are cultural
@@ -181,7 +196,12 @@ export function seasonalState(now=new Date()) {
 export function seasonalSkinId(now = new Date()): string {
   return seasonalState(now).term.skinId;
 }
-export function frostEdition(now = new Date()) {
-  const phase = [...FROST_PHASES].reverse().find(p => now.getTime() >= Date.parse(p.start)) ?? FROST_PHASES[0];
-  return { ...phase, current: now.getTime() >= Date.parse(FROST_PHASES[0].start) && now.getTime() < Date.parse(FROST_END) };
+export function frostEdition(now = new Date(), skinHero: string = FROST_PHASES[0].art) {
+  const time = now.getTime();
+  const index = FROST_PHASES.reduce((selected, phase, index) => time >= Date.parse(phase.start) ? index : selected, 0);
+  return {
+    ...FROST_PHASES[index],
+    art: resolvePentadArt(FROST_SKIN_ID, index, skinHero),
+    current: time >= Date.parse(FROST_PHASES[0].start) && time < Date.parse(FROST_END),
+  };
 }

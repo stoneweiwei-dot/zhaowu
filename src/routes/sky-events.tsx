@@ -1,3 +1,4 @@
+import { skyEventAnchor } from "@/lib/content-reading";
 import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -213,7 +214,7 @@ function SkyEventsPage() {
         <SkyObservationBrief {...skyObservation} />
       </section>
 
-      <article data-reading-prose className="sky-event-article">
+      <article data-reading-prose className="sky-event-article" id={skyEventAnchor(featured.id)}>
         <section className="sky-event-impact" id="sky-featured" aria-labelledby="sky-impact-heading">
           <span className="sky-layer-tag">INTERPRETIVE · {ui.symbolic}</span>
           <h2 id="sky-impact-heading">{guide.impactTitle}</h2>
@@ -281,7 +282,6 @@ function SkyEventsPage() {
         </details>
       </article>
 
-
       <details className="sky-section-disclosure sky-observation-disclosure" id="sky-observation-record">
         <summary><strong>{guide.observation}</strong><span>{labels.expand}</span></summary>
         <div className="sky-observation-disclosure-body">
@@ -297,11 +297,11 @@ function SkyEventsPage() {
       </details>
 
       {archive.length > 0 ? (
-        <details className="sky-section-disclosure sky-events-archive" id="sky-archive" aria-label={ui.archive}>
-          <summary><strong>{ui.archive}</strong><span>{archive.length}</span></summary>
+        <section className="sky-section-disclosure sky-events-archive" id="sky-archive" aria-label={ui.archive}>
+          <h2 className="px-5 pt-4 font-semibold">{ui.archive}</h2>
           <div className="sky-events-archive-grid">
             {archive.map((row) => (
-              <article key={row.id} className="sky-events-archive-card">
+              <article key={row.id} id={skyEventAnchor(row.id)} className="sky-events-archive-card scroll-mt-24">
                 <span className="sky-events-kicker">{row.published}</span>
                 <strong>{row.title[lang]}</strong>
                 <small>{row.subtitle[lang]}</small>
@@ -315,10 +315,14 @@ function SkyEventsPage() {
                 >
                   {lang === "en" ? "Read this sky event" : lang === "zh-Hans" ? "查看本期天象" : "查看本期天象"}
                 </button>
+                <details>
+                  <summary>{ui.science}</summary>
+                  {row.science[lang].map((paragraph) => <p key={paragraph} className="mt-2">{paragraph}</p>)}
+                </details>
               </article>
             ))}
           </div>
-        </details>
+        </section>
       ) : null}
 
       {allEvents.length > 1 ? (
@@ -365,6 +369,7 @@ function SkyEventsPage() {
         related={[
           { to: "/knowledge/southern-hemisphere-bazi", title: lang === "en" ? "Southern Hemisphere BaZi" : lang === "zh-Hans" ? "南半球八字怎么排" : "南半球八字怎麼排" },
           { to: "/knowledge/true-solar-time", title: lang === "en" ? "True Solar Time calculation" : lang === "zh-Hans" ? "真太阳时怎么算" : "真太陽時怎麼算" },
+          { to: "/updates", title: lang === "en" ? "Latest updates" : lang === "zh-Hans" ? "最新更新" : "最新更新" },
           { to: "/sample-report", title: lang === "en" ? "Sample Destiny Book" : lang === "zh-Hans" ? "公开命书示例" : "公開命書示例" },
         ]}
       />

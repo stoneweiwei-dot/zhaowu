@@ -1,3 +1,4 @@
+import { knowledgeReading } from "@/lib/content-reading";
 import type { Locale } from "@/lib/i18n";
 
 export type KnowledgeArticleEntry = {
@@ -68,11 +69,18 @@ export function knowledgeContinuation(currentPath: string, locale: Locale) {
   const index = KNOWLEDGE_SEQUENCE.findIndex((item) => item.path === currentPath);
   const prevItem = index > 0 ? KNOWLEDGE_SEQUENCE[index - 1] : null;
   const nextItem = index >= 0 && index < KNOWLEDGE_SEQUENCE.length - 1 ? KNOWLEDGE_SEQUENCE[index + 1] : null;
+  const supplemental = knowledgeReading(currentPath).related.filter((path) => path === "/knowledge" || path === "/sky-events");
   const relatedItems = KNOWLEDGE_SEQUENCE.filter((item) => item.path !== currentPath && item.path !== prevItem?.path && item.path !== nextItem?.path).slice(0, 3);
   return {
     prev: prevItem ? { to: prevItem.path, title: prevItem.title[locale] } : undefined,
     next: nextItem ? { to: nextItem.path, title: nextItem.title[locale] } : undefined,
     related: [
+      ...supplemental.map((to) => ({
+        to,
+        title: to === "/knowledge"
+          ? (locale === "en" ? "ZHAOWU Knowledge Base" : locale === "zh-Hans" ? "昭梧知识库" : "昭梧知識庫")
+          : (locale === "en" ? "The Sky Now" : locale === "zh-Hans" ? "此时天象" : "此時天象"),
+      })),
       ...relatedItems.map((item) => ({ to: item.path, title: item.title[locale] })),
       {
         to: "/sample-report",

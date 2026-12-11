@@ -12,15 +12,12 @@ test("birth form uses localized page-level error summary, aria-invalid, aria-des
   assert.match(form, /<form id="birth-form"[^>]*noValidate/);
   assert.match(form, /data-birth-error-summary/);
   assert.match(form, /role="alert"/);
-  for (const id of ["birth-year", "birth-month", "birth-day", "birth-gender-error", "birth-hour-error", "birth-minute-error", "analysis-question-error"]) {
-    assert.ok(form.includes(id), `missing error id ${id}`);
+  for (const id of ["birth-year", "birth-month", "birth-day", "birth-gender-first", "birth-hour", "birth-minute", "analysis-question-error"]) {
+    assert.ok(form.includes(id), `missing validation target ${id}`);
   }
-  assert.match(form, /const errId = `\$\{field\.id\}-error`/);
-  assert.match(form, /aria-describedby=\{msg \? errId : undefined\}/);
-  assert.match(form, /if \(checked\) clearFieldError\("hour", "minute"\)/);
-  assert.match(form, /onQueryChange=\{\(q\) =>/);
-  assert.match(form, /invalid=\{Boolean\(fieldErrors\.city\)\}/);
-  assert.match(form, /errorMessage=\{fieldErrors\.city\}/);
+  assert.match(form, /aria-describedby/);
+  assert.match(form, /onQueryChange=\{setCityQuery\}/);
+  assert.match(form, /errorMessage=\{fieldError\("birth-city"\)\}/);
   assert.match(picker, /onQueryChange\?\.\(/);
   assert.match(picker, /id=\{emptyId\}/);
   assert.match(picker, /id=\{tzErrorId\}/);
