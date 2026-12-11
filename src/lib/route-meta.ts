@@ -1,5 +1,6 @@
 import clientRouteData from "./client-route-meta.json";
 import { seoPath, languagePath, parseLanguagePath, type UrlLanguage } from "./language-routing.js";
+import { SERIAL_AUTHOR, SERIAL_COPYRIGHT_META, SERIES_PATH } from "./novel-vol1";
 import routeMetaData from "./route-meta.json";
 
 export const SITE_ORIGIN: string = routeMetaData.origin;
@@ -45,15 +46,23 @@ export function pageHead({ matches }: { matches: readonly { pathname: string }[]
   const entry = routeMetaFor(pathname);
   if (!entry) return {};
   const { title, description } = routeMetaForLanguage(entry, language);
+  const normalizedRest = normalizePathname(rest);
+  const serialMeta = normalizedRest === SERIES_PATH
+    ? [
+        { name: "author", content: SERIAL_AUTHOR },
+        { name: "copyright", content: SERIAL_COPYRIGHT_META },
+      ]
+    : [];
   return {
     meta: [
       { title },
       { name: "description", content: description },
+      ...serialMeta,
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:image", content: SITE_ORIGIN + "/og-g1.jpg" },
     ],
-    links: [{ rel: "canonical", href: SITE_ORIGIN + seoPath(languagePath(normalizePathname(rest), language)) }],
+    links: [{ rel: "canonical", href: SITE_ORIGIN + seoPath(languagePath(normalizedRest, language)) }],
   };
 }
 

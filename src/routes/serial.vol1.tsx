@@ -6,7 +6,7 @@ import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/compon
 import chapterOne from "@/content/serial-vol1/ch01.md?raw";
 import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
 import chapterThree from "@/content/serial-vol1/ch03.md?raw";
-import { SERIES_PRICE_LABEL, SERIES_TITLE } from "@/lib/novel-vol1";
+import { SERIES_PRICE_LABEL, SERIES_TITLE, serialCopyrightNotice } from "@/lib/novel-vol1";
 import { startNovelVol1Checkout } from "@/lib/report-access";
 import { loadNovelChapter, type ChapterResult } from "@/lib/novel-chapter-reader";
 import { NovelChapterBody } from "@/components/novel-chapter-body";
@@ -119,7 +119,7 @@ function NovelVol1Page() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-20 pt-6" data-novel-vol1-page>
+    <main className="mx-auto max-w-3xl px-5 pb-6 pt-6" data-novel-vol1-page>
       <p className="text-xs tracking-[0.26em] text-cinnabar">{copy.eyebrow}</p>
       <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
         <span lang="zh-Hant">{SERIES_TITLE}</span>
@@ -164,6 +164,10 @@ function NovelVol1Page() {
             pending={copy.pending} unavailable={copy.unavailable} retryLabel={copy.retry} />
         ) : <p role="status" className="mt-4 text-[15px] leading-8 text-ink-soft">{copy.checking}</p>}
       </section>
+
+      <p className="mt-10 border-t border-line pt-4 text-xs leading-6 text-ink-mute" data-novel-vol1-copyright>
+        {serialCopyrightNotice(locale)}
+      </p>
     </main>
   );
 }

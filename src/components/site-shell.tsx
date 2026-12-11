@@ -32,6 +32,14 @@ import { HomeLanguageMount, LanguageSwitcher } from "@/components/language-switc
 import { runLocalHousekeeping } from "@/lib/local-housekeeping";
 import { resolveReportAccess } from "@/lib/report-access";
 import { routeMetaFor, routeMetaForLanguage, ROUTE_META_PATHS } from "@/lib/route-meta";
+import {
+  buildSerialJsonLd,
+  SERIAL_AUTHOR,
+  SERIAL_COPYRIGHT_META,
+  SERIES_PATH,
+  serialCopyrightNotice,
+} from "@/lib/novel-vol1";
+import serialCopyrightData from "@/lib/serial-copyright.json";
 import { applyBrandTheme, hydrateBrandTheme, NIGHT_MODE_ENABLED, useBrandTheme } from "@/lib/brand-theme";
 import { applySkin, readSkinId, hydrateSkin, refreshSharedSkin, chooseVisitorSkin, useSkin, skinById, MANUAL_THEME_FAMILIES, SEASONAL_SKINS, SYDNEY_SEASON_IDS } from "@/lib/theme-skins";
 import { backgroundPublicUrl, chooseDailyBackground, listPublicBackgrounds } from "@/lib/background-assets";
@@ -71,6 +79,28 @@ const SITEMAP_ROUTES = ROUTE_META_PATHS;
 function updateMeta(selector: string, content: string) {
   const node = document.querySelector<HTMLMetaElement>(selector);
   if (node) node.content = content;
+}
+
+function upsertSerialMeta(name: string, content: string) {
+  let node = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (!node) {
+    node = document.createElement("meta");
+    node.name = name;
+    document.head.appendChild(node);
+  }
+  node.setAttribute("data-route-meta", "serial");
+  node.content = content;
+}
+
+function upsertSerialJsonLd(payload: unknown) {
+  let node = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"][data-serial-jsonld="true"]');
+  if (!node) {
+    node = document.createElement("script");
+    node.type = "application/ld+json";
+    node.setAttribute("data-serial-jsonld", "true");
+    document.head.appendChild(node);
+  }
+  node.textContent = JSON.stringify(payload);
 }
 
 function releaseSummaryForLanguage(summary: string, version: string, language: DisplayLanguage) {
@@ -283,6 +313,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   ];
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
+  const isSerialVol1 = parseLanguagePath(pathname).rest === SERIES_PATH;
   const isWutongStudy = pathname === "/wutong-study";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
@@ -471,7 +502,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
       'meta[property="og:locale"]',
       language === "en" ? "en_AU" : language === "zh-Hans" ? "zh_CN" : "zh_TW",
     );
-  }, [language, pathname]);
+    if (isSerialVol1) {
+      const origin = "https://zhao-wu.com";
+      const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
+      const serialUrl = origin + seoPath(languagePath(SERIES_PATH, parseLanguagePath(currentPath).language));
+      upsertSerialMeta("author", SERIAL_AUTHOR);
+      upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
+      upsertSerialJsonLd(buildSerialJsonLd(origin, serialUrl, title, description, language));
+    } else {
+      document.querySelectorAll('meta[data-route-meta="serial"], script[data-serial-jsonld="true"]').forEach((node) => node.remove());
+    }
+  }, [isSerialVol1, language, pathname]);
 
   // Known routes self-canonicalise; only sitemap routes advertise language alternates.
   useEffect(() => {
@@ -625,8 +666,22 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </ul>
         {!user?.isOwner ? <p className="zhaowu-member-link text-sm leading-7"><Link to="/member" className="inline-flex min-h-11 items-center rounded-full border border-line bg-cream/80 px-5 font-medium text-ink underline-offset-4" data-member-entry>{displayShellText(language, "會員登入／註冊", "会员登录／注册", "Sign in / Sign up", "ログイン／登録", "로그인／가입", "साइन इन／साइन अप")}</Link></p> : null}
         <p className="text-xs leading-6 text-ink-mute">{!isWutongStudy && <><Link to="/history" className="underline underline-offset-4">{displayShellText(language, "我的報告", "我的报告", "My reports", "履歴", "내 보고서", "मेरी रिपोर्ट")}</Link> · </>}{displayShellText(language, "無需註冊，報告會加密保存在這台裝置的瀏覽器", "无需注册，报告会加密保存在这台设备的浏览器", "No registration required. Reports are stored in this browser on this device.", "登録不要。レポートはこの端末のブラウザに保存されます。", "가입 없이 이 기기의 브라우저에 저장됩니다.", "पंजीकरण की आवश्यकता नहीं; रिपोर्ट इस ब्राउज़र में सहेजी जाती हैं।")}</p>
+        {isSerialVol1 ? (
+          <p className="mx-auto my-2 max-w-md px-2 text-xs leading-6 text-ink-mute" data-serial-footer-copyright>
+            {serialCopyrightNotice(locale)}
+          </p>
+        ) : null}
         <p className="font-display text-xs tracking-[0.22em] text-ink-mute">{t("brand")}<span className="ml-2">ZHAOWU</span></p>
-        <p className="text-xs text-ink-mute">© 2026 {t("brand")} ZHAOWU</p>
+        <p className="mt-1 text-xs text-ink-mute" data-site-copyright>
+          {displayShellText(
+            language,
+            serialCopyrightData.siteFooter["zh-Hant"],
+            serialCopyrightData.siteFooter["zh-Hans"],
+            serialCopyrightData.siteFooter.en,
+            serialCopyrightData.siteFooter.en,
+            serialCopyrightData.siteFooter.en,
+          )}
+        </p>
       </footer> : null}
     </div>
   );
