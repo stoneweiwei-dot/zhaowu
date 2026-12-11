@@ -93,6 +93,27 @@ const COPY = {
     back: "Back to six readings",
     overview: "Reading overview",
     basicFree: "The basic chart is free. Interpretation after the chart is paid per reading.",
+    scopeTitle: "What this volume covers",
+    scopeFree: "Free basic chart: deterministic positions calculated directly from your birth date, time and place.",
+    scopePaid: "Optional full reading: one-time unlock with no automatic renewal; keeps calculation rules separate from symbolic interpretation.",
+  },
+} as const;
+
+const COPY_SCOPE = {
+  "zh-Hant": {
+    scopeTitle: "本卷包含內容",
+    scopeFree: "免費基本盤：依你的出生日期、時間與地點直接排盤，不需重複填寫資料。",
+    scopePaid: "完整解讀：單次付費解鎖，不自動續費；計算依據與象徵詮釋分別標註。",
+  },
+  "zh-Hans": {
+    scopeTitle: "本卷包含内容",
+    scopeFree: "免费基本盘：依你的出生日期、时间与地点直接排盘，不需重复填写资料。",
+    scopePaid: "完整解读：单次付费解锁，不自动续费；计算依据与象征诠释分别标注。",
+  },
+  en: {
+    scopeTitle: "What this volume covers",
+    scopeFree: "Free basic chart: calculated directly from your birth date, time and place with no re-entry needed.",
+    scopePaid: "Full reading: optional one-time unlock with no subscription; calculation rules stay separate from symbolic interpretation.",
   },
 } as const;
 
@@ -163,6 +184,14 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
           <Link to="/" hash="bazi" className="is-secondary">{birth ? copy.edit : copy.add}</Link>
           <Link to="/" hash="analysis-reports" className="is-secondary">{copy.back}</Link>
         </div>
+
+        {!birth ? (
+          <section className="zhaowu-specialist-empty-scope" data-specialist-empty-scope aria-labelledby="specialist-scope-title">
+            <h2 id="specialist-scope-title">{COPY_SCOPE[locale].scopeTitle}</h2>
+            <p>{COPY_SCOPE[locale].scopeFree}</p>
+            <p>{COPY_SCOPE[locale].scopePaid}</p>
+          </section>
+        ) : null}
 
         {reading?.chart ? <SpecialistChart chart={reading.chart} locale={locale} /> : null}
         {reading?.chart ? <p className="zhaowu-specialist-free-note">{copy.basicFree}</p> : null}

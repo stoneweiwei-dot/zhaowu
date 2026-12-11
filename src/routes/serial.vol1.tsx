@@ -20,7 +20,7 @@ const FREE_CHAPTERS = [chapterOne, chapterTwo, chapterThree].map((chapter) => {
 
 const CHAPTERS = {
   "zh-Hant": {
-    eyebrow: "昭梧連載",
+    eyebrow: "昭梧 · 連載",
     lead: "前三章免費閱讀。卷一全本一次買斷，第四章起一併開通。不會自動續費。",
     buy: "買斷卷一",
     notReady: "尚未開放購買。請稍後再試。",
@@ -39,7 +39,7 @@ const CHAPTERS = {
     checking: "正在確認第四章是否可讀。",
   },
   "zh-Hans": {
-    eyebrow: "昭梧连载",
+    eyebrow: "昭梧 · 连载",
     lead: "前三章免费阅读。卷一全本一次买断，第四章起一并开通。不会自动续费。",
     buy: "买断卷一",
     notReady: "尚未开放购买。请稍后再试。",
@@ -58,7 +58,7 @@ const CHAPTERS = {
     checking: "正在确认第四章是否可读。",
   },
   en: {
-    eyebrow: "ZHAOWU serial",
+    eyebrow: "ZHAOWU · SERIAL",
     lead: "Chapters 1–3 are free. A one-time volume-1 buyout unlocks chapter 4 onward. There is no subscription or auto-renewal.",
     buy: "Buy volume 1",
     notReady: "Purchasing is not open yet. Please try again later.",
@@ -124,7 +124,10 @@ function NovelVol1Page() {
       <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
         <span lang="zh-Hant">{SERIES_TITLE}</span>
       </h1>
-      <p lang="zh-Hant" className="mt-2 text-sm text-ink">昭梧・S 原創</p>
+      <p lang="zh-Hant" className="mt-2 text-sm text-ink">昭梧 · S 原創</p>
+      {locale === "zh-Hans" ? (
+        <p className="mt-1 text-xs text-ink-mute" data-serial-script-note>本作正文以繁体呈现</p>
+      ) : null}
       <p className="mt-4 max-w-2xl text-[15px] leading-7 text-ink-soft">{copy.lead}</p>
       <p className="mt-2 text-sm text-ink">{copy.ch[0]}–{copy.ch[2]} {copy.free} · {copy.ch[3]} {copy.included} · {SERIES_PRICE_LABEL}</p>
 

@@ -21,14 +21,13 @@ test("journey navigation never exposes owner/all reports link in the public head
   assert.doesNotMatch(journeyNav, /isOwner/);
 });
 
-test("owner sign-in is discoverable only in the shared footer, with no report-access leak", () => {
+test("owner sign-in is hidden from ordinary visitors in footer while /admin and /account remain protected", () => {
   const header = siteShell.split('<header className=')[1]?.split('</header>')[0] || '';
   const footer = siteShell.split('<footer className=')[1]?.split('</footer>')[0] || '';
   assert.ok(footer.includes('data-footer-status-strip'));
-  assert.match(footer, /to="\/login" className="zhaowu-home-login-inline" data-owner-login-entry/);
-  assert.match(footer, /站主登入/);
-  assert.match(footer, /站主登录/);
-  assert.match(footer, /Owner sign-in/);
+  assert.doesNotMatch(footer, /data-owner-login-entry/);
+  assert.doesNotMatch(footer, /to="\/login"/);
+  assert.doesNotMatch(footer, /Owner sign-in/);
   assert.match(footer, /user\?\.isOwner/);
   assert.match(footer, /to="\/account"/);
   assert.doesNotMatch(header, /data-owner-login-entry/);

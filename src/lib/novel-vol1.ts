@@ -1,5 +1,5 @@
 /** Display title for volume 1. Change this one line when Stone approves a title. */
-export const SERIES_TITLE = "《九天破妄記》・卷一";
+export const SERIES_TITLE = "《九天破妄記》·卷一";
 
 export const SERIES_ID = "novel-vol1";
 export const SERIES_PRICE_LABEL = "A$9.90";

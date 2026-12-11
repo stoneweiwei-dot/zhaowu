@@ -33,6 +33,8 @@
 /sb/storage/v1/object/public/* https://gyisxbkjzvdretbqzeuw.supabase.co/storage/v1/object/public/:splat 200
 /login / 200
 /login/* / 200
+/admin / 200
+/admin/* / 200
 /account / 200
 /account/* / 200
 /member / 200

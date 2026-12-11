@@ -92,6 +92,6 @@ test("grouped destinations retain every existing thumbnail and the Bajinggong pa
   assert.match(tree, /ph-tree-tile/);
   const thumbs = tree.match(/thumb: '[^']+'/g) || [];
   assert.equal(thumbs.length, 14, `expected 14 tile thumbs, found ${thumbs.length}`);
-  for (const path of ["/bajinggong/01-hanhai-cangming.webp", "/articles/list-thumbs/five-elements-as-movement.webp", "/home-tiles/quiz-who.webp", "/home-tiles/quiz-state.webp", "/home-tiles/quiz-brand.webp", "/home-tiles/sample-report.webp", "/home-tiles/my-reports.webp", "/home-tiles/knowledge-basics.webp", "/home-tiles/mythic-atlas.webp", "/home-tiles/guaili.webp", "/home-tiles/updates.webp", "/home-tiles/about.webp", "/images/soul-chapters/zh/volume-1.webp", "/sky-universe/cosmic-nebula.webp"]) assert.ok(tree.includes(path), path);
+  for (const path of ["/bajinggong/01-hanhai-cangming.webp", "/articles/list-thumbs/five-elements-as-movement.webp", "/home-tiles/quiz-who.webp", "/home-tiles/quiz-state.webp", "/home-tiles/quiz-brand.webp", "/home-tiles/sample-report.webp", "/home-tiles/my-reports.webp", "/home-tiles/knowledge-basics.webp", "/home-tiles/mythic-atlas.webp", "/home-tiles/guaili.webp", "/home-tiles/updates.webp", "/home-tiles/about.webp", "/images/soul-chapters/zh/volume-1.webp", "/theme-skins/moon-lotus-boat-art.webp"]) assert.ok(tree.includes(path), path);
   assert.match(tree, /loading="lazy"/);
 });

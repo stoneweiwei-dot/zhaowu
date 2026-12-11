@@ -58,10 +58,7 @@ function weatherLabel(code: number | null, locale: Locale) {
   return code === 0 ? "Clear" : code <= 3 ? "Partly cloudy" : code <= 48 ? "Fog" : code <= 67 ? "Rain" : code <= 77 ? "Snow" : code <= 82 ? "Showers" : "Thunderstorms";
 }
 function seasonLabel(latitude: number | null, month: number, locale: Locale) {
-  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { tz = ""; }
-  const tzSouth = /^(Australia\/|Pacific\/(Auckland|Chatham|Fiji|Noumea)|America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Asuncion|La_Paz|Lima)|Africa\/(Johannesburg|Maputo|Harare|Windhoek))/.test(tz);
-  if (latitude == null && !tz) return locale === "en" ? "Season pending location" : locale === "zh-Hans" ? "季节待定位" : "季節待定位";
-  const south = latitude != null ? latitude < 0 : tzSouth; const north = month <= 2 || month === 12 ? "winter" : month <= 5 ? "spring" : month <= 8 ? "summer" : "autumn"; const southern = month <= 2 || month === 12 ? "summer" : month <= 5 ? "autumn" : month <= 8 ? "winter" : "spring"; const season = south ? southern : north;
+  const south = latitude != null ? latitude < 0 : true; const north = month <= 2 || month === 12 ? "winter" : month <= 5 ? "spring" : month <= 8 ? "summer" : "autumn"; const southern = month <= 2 || month === 12 ? "summer" : month <= 5 ? "autumn" : month <= 8 ? "winter" : "spring"; const season = south ? southern : north;
   if (locale === "en") return `${south ? "Southern" : "Northern"} Hemisphere · ${season[0].toUpperCase()}${season.slice(1)}`;
   const map: Record<string, string> = { spring: "春季", summer: "夏季", autumn: "秋季", winter: "冬季" }; return `${south ? "南半球" : "北半球"}${map[season]}`;
 }
@@ -72,7 +69,7 @@ function locationLabel(visitor: VisitorContext | null, locale: Locale) {
     if (timezoneCity) return timezoneCity;
     return locale === "en" ? "Located" : "已定位";
   }
-  return locale === "en" ? "Location not confirmed" : locale === "zh-Hans" ? "尚未确认位置" : "尚未確認位置";
+  return locale === "en" ? "Sydney" : "悉尼";
 }
 function weatherUnavailable(locale: Locale) {
   return locale === "en" ? "Weather unavailable" : locale === "zh-Hans" ? "天气暂不可用" : "天氣暫不可用";
@@ -123,6 +120,9 @@ function useVisitorContext() {
       if (!body.ok) return;
       const latitude = typeof body.latitude === "number" ? body.latitude : null;
       const longitude = typeof body.longitude === "number" ? body.longitude : null;
+      const city = String(body.city ?? "").trim();
+      const timezone = String(body.timezone ?? "").trim();
+      if (!city && latitude == null && !timezone) return;
       let temperature: number | null = null;
       let weatherCode: number | null = null;
       if (latitude != null && longitude != null) {
@@ -140,11 +140,11 @@ function useVisitorContext() {
       }
       const value: VisitorContext = {
         source: "ip",
-        city: String(body.city ?? ""),
+        city,
         country: String(body.country ?? ""),
         latitude,
         longitude,
-        timezone: String(body.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""),
+        timezone,
         temperature,
         weatherCode,
       };
@@ -370,13 +370,13 @@ export function DailyAlmanacWidget({ embedded = false, onExpand }: { embedded?: 
   const pillars = useMemo(() => { const day = dayGanzhi(now.getFullYear(), now.getMonth() + 1, now.getDate()); const ym = yearMonthPillars(now); return { year: ym.year, month: ym.month, day, hour: hourPillar(day, now.getHours()), jieName: ym.jieName }; }, [dayKey, now.getHours(), now.getMinutes()]);
   const values = [pillars.year, pillars.month, pillars.day, pillars.hour]; const tone = dayStyle(pillars.day[0], locale); const toneSwatches = wardrobeColourSwatches(tone.colors); const slipIndex = useMemo(() => stableHash(`${dayKey}|daily-spirit-slip`) % SLIPS[locale].length, [dayKey, locale]); const slip = SLIPS[locale][slipIndex]; const slipSequence = String(slipIndex + 1).padStart(2, "0");
   const accessoryElement = personal?.materialElement ?? stemElement(pillars.day[0]) ?? "水";
-  const baseLabels = locale === "en" ? { title: "Today Guide", sub: "Local time · weather · almanac rhythm", almanac: "Daily Almanac", wardrobe: "Daily Dress · Five Elements", spirit: "Daily Spirit Slip", location: "Location & weather", sacred: "Sacred day", pillars: "Stems & branches", core: "Core dynamic", yi: "Good for", ji: "Avoid", relation: "Combine · clash · penalty", good: "Supportive hours", caution: "Caution hours", colors: "Colours", jewellery: "Jewellery", mask: "Persona mask", open: "Open today guide" } : locale === "zh-Hans" ? { title: "今日指引", sub: "当地时间・即时天气・今日气机", almanac: "每日黄历", wardrobe: "每日穿衣｜五行色彩", spirit: "今日灵签｜签文指引", location: "所在地｜天气", sacred: "今日圣日", pillars: "今日干支", core: "核心气机", yi: "宜", ji: "忌", relation: "合冲刑害", good: "吉时", caution: "慎时", colors: "适宜颜色", jewellery: "适宜首饰", mask: "性格面具", open: "查看今日完整指引" } : { title: "今日指引", sub: "當地時間・即時天氣・今日氣機", almanac: "每日黃曆", wardrobe: "每日穿衣｜五行色彩", spirit: "今日靈籤｜籤文指引", location: "所在地｜天氣", sacred: "今日聖日", pillars: "今日干支", core: "核心氣機", yi: "宜", ji: "忌", relation: "合沖刑害", good: "吉時", caution: "慎時", colors: "適宜顏色", jewellery: "適宜首飾", mask: "性格面具", open: "查看今日完整指引" };
+  const baseLabels = locale === "en" ? { title: "Today Guide", sub: "Local time · weather · almanac rhythm", almanac: "Daily Almanac", wardrobe: "Daily Dress · Five Elements", spirit: "Daily Spirit Slip", location: "Location & weather", sacred: "Sacred day", pillars: "Stems & branches", core: "Core dynamic", yi: "Good for", ji: "Avoid", relation: "Combine · clash · penalty", good: "Supportive hours", caution: "Caution hours", colors: "Colours", jewellery: "Jewellery", mask: "Persona", open: "Open today guide" } : locale === "zh-Hans" ? { title: "今日指引", sub: "当地时间・即时天气・今日气机", almanac: "每日黄历", wardrobe: "每日穿衣｜五行色彩", spirit: "今日灵签｜签文指引", location: "所在地｜天气", sacred: "今日圣日", pillars: "今日干支", core: "核心气机", yi: "宜", ji: "忌", relation: "合冲刑害", good: "吉时", caution: "慎时", colors: "适宜颜色", jewellery: "适宜首饰", mask: "今日人格面相", open: "查看今日完整指引" } : { title: "今日指引", sub: "當地時間・即時天氣・今日氣機", almanac: "每日黃曆", wardrobe: "每日穿衣｜五行色彩", spirit: "今日靈籤｜籤文指引", location: "所在地｜天氣", sacred: "今日聖日", pillars: "今日干支", core: "核心氣機", yi: "宜", ji: "忌", relation: "合沖刑害", good: "吉時", caution: "慎時", colors: "適宜顏色", jewellery: "適宜首飾", mask: "今日人格面相", open: "查看今日完整指引" };
   const labels = translateChromeObject(language, baseLabels);
   const personalLabels = locale === "en"
     ? { heroSub: "Your birth chart · local weather · today's rhythm", active: "Personal edition active", birth: "Your birth chart", core: "Your chart structure", cycle: "Current cycle", todayColors: "Today's sky palette", yourColors: "Your working palette", quietColors: "Use lightly", materials: "Jewellery / materials", relations: "Natal relations", persona: "Your natal persona" }
     : locale === "zh-Hans"
-      ? { heroSub: "你的生辰・当地天气・今日气机", active: "个人版已启用", birth: "你的命盘", core: "你的命局底盘", cycle: "目前大运", todayColors: "今日天时色", yourColors: "你的主色", quietColors: "少量使用", materials: "首饰／材质", relations: "原局合冲刑害", persona: "你的命局面具" }
-      : { heroSub: "你的生辰・當地天氣・今日氣機", active: "個人版已啟用", birth: "你的命盤", core: "你的命局底盤", cycle: "目前大運", todayColors: "今日天時色", yourColors: "你的主色", quietColors: "少量使用", materials: "首飾／材質", relations: "原局合沖刑害", persona: "你的命局面具" };
+      ? { heroSub: "你的生辰・当地天气・今日气机", active: "个人版已启用", birth: "你的命盘", core: "你的命局底盘", cycle: "目前大运", todayColors: "今日天时色", yourColors: "你的主色", quietColors: "少量使用", materials: "首饰／材质", relations: "原局合冲刑害", persona: "你的命局人格面相" }
+      : { heroSub: "你的生辰・當地天氣・今日氣機", active: "個人版已啟用", birth: "你的命盤", core: "你的命局底盤", cycle: "目前大運", todayColors: "今日天時色", yourColors: "你的主色", quietColors: "少量使用", materials: "首飾／材質", relations: "原局合沖刑害", persona: "你的命局人格面相" };
   const locationName = locationLabel(visitor, locale); const weather = visitor.source !== "none" ? (visitor.weatherCode != null ? `${weatherLabel(visitor.weatherCode, locale)}${visitor.temperature != null ? ` ${Math.round(visitor.temperature)}°C` : ""}` : weatherUnavailable(locale)) : weatherPendingLocation(locale); const season = seasonLabel(visitor.latitude, now.getMonth() + 1, locale);
   const locationSource = visitor.source === "browser" ? (locale === "en" ? "Browser location" : locale === "zh-Hans" ? "浏览器定位" : "瀏覽器定位") : visitor.source === "ip" ? (locale === "en" ? "IP location" : "IP 定位") : null;
   function drawSlip() { setSlipOpen(true); }
@@ -386,7 +386,7 @@ export function DailyAlmanacWidget({ embedded = false, onExpand }: { embedded?: 
       <details className={`zhaowu-daily-details${embedded ? " is-embedded-open" : ""}`} open={embedded || undefined} onToggle={(event) => { if (!embedded && event.currentTarget.open) { if (onExpand) onExpand(); else void requestLocation(); } }}>
         {embedded ? <summary hidden>{labels.title}</summary> : <summary className="zhaowu-today-guide__summary">
           <div className="zhaowu-today-guide__summary-head"><div><p>{labels.title}</p><span>{personal ? personalLabels.heroSub : labels.sub}</span></div><b><HomeLineIcon name="next" /></b></div>
-          <div className="zhaowu-today-guide__summary-row"><strong>{now.getFullYear()}.{String(now.getMonth() + 1).padStart(2, "0")}.{String(now.getDate()).padStart(2, "0")}</strong><span>{locationName}{locationSource ? ` · ${locationSource}` : ""} · {weather}</span></div>
+          <div className="zhaowu-today-guide__summary-row"><strong>{now.getFullYear()}-{String(now.getMonth() + 1).padStart(2, "0")}-{String(now.getDate()).padStart(2, "0")}</strong><span>{locationName}{locationSource ? ` · ${locationSource}` : ""} · {weather}</span></div>
           <div className="zhaowu-today-guide__summary-meta"><span>{pillars.day}</span><span>{season}</span>{personal ? <span className="is-personal">{personalLabels.active}</span> : null}<em>{labels.open}</em></div>
         </summary>}
 

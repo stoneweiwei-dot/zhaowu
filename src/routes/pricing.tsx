@@ -19,13 +19,36 @@ function PricingPage() {
     "/yizhangjing": t("「前四世來自哪一道」依序解讀年、月、日、時四宮；「四世合看」整理反覆出現的習性。缺出生時辰時只讀前三宮。報告可存於本機，在「我的紀錄」重讀。", "「前四世来自哪一道」依序解读年、月、日、时四宫；「四世合看」整理反复出现的习性。缺出生时辰时只读前三宫。报告可存于本机，在「我的记录」重读。", "The Four Lives reading follows the year, month, day and hour palaces, then brings them together to explore recurring habits. Without a birth time, it covers the first three palaces. You can revisit the locally saved reading in My history."),
     "/numerology": t("人生角色、五項天賦、容易卡在哪裡、真正的人生課題與現實行動。", "人生角色、五项天赋、容易卡在哪里、真正的人生课题与现实行动。", "Life role, five strengths, common sticking points, core life lesson and practical action."),
   };
-  return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10">
+  return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10" data-pricing-page>
     <h1 className="text-3xl">{t("命書價目", "命书价目", "Report prices")}</h1>
     <p>{t("先免費排盤。想讀完整版時，再到對應的系統頁單次付費解鎖，不自動續費。", "先免费排盘。想读完整版时，再到对应的系统页单次付费解锁，不自动续费。", "Start with a free chart. When you want the full report, unlock it on the system page with a single payment. There is no automatic renewal.")}</p>
-    <nav className="flex flex-wrap gap-4 underline"><Link to="/" hash="birth-form">{t("先免費排盤", "先免费排盘", "Create a free chart")}</Link><Link to="/sample-report">{t("先看公開命書示例", "先看公开命书示例", "Read a sample report")}</Link></nav>
-    <table className="w-full text-left"><thead><tr><th scope="col">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</th><th scope="col">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</th></tr></thead>
-      <tbody>{priceList.systems.map(row => { const path = row.path as keyof typeof contents; return <tr key={path} className="border-b"><th scope="row" className="py-3"><Link className="underline" to={path}>{t(row.name["zh-Hant"], row.name["zh-Hans"], row.name.en)}</Link><p className="mt-1 pr-4 text-sm font-normal">{contents[path]}</p></th><td className="align-top whitespace-nowrap py-3">{row.amount}</td></tr>; })}</tbody>
-    </table>
+    <nav className="flex flex-wrap gap-3" aria-label={t("主要入口", "主要入口", "Quick links")}>
+      <Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center justify-center rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition hover:opacity-90" data-pricing-primary-cta>{t("先免費排盤", "先免费排盘", "Create a free chart")}</Link>
+      <Link to="/sample-report" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-cream/90 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-pine/50" data-pricing-secondary-cta>{t("先看公開命書示例", "先看公开命书示例", "Read a sample report")}</Link>
+    </nav>
+    <section aria-labelledby="pricing-systems-heading" className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
+        <h2 id="pricing-systems-heading" className="text-xl">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</h2>
+        <span className="text-xs tracking-[0.12em] text-ink-mute">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</span>
+      </div>
+      <div className="grid gap-3" data-pricing-cards>
+        {priceList.systems.map(row => {
+          const path = row.path as keyof typeof contents;
+          return <article key={path} className="seal-border flex flex-col justify-between gap-4 rounded-xl bg-cream/90 p-5 sm:flex-row sm:items-center" data-pricing-card={path}>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="font-display text-lg font-semibold text-ink">{t(row.name["zh-Hant"], row.name["zh-Hans"], row.name.en)}</h3>
+                <span className="font-display text-base font-semibold text-cinnabar" data-pricing-amount>{row.amount}</span>
+              </div>
+              <p className="text-sm leading-6 text-ink-soft">{contents[path]}</p>
+            </div>
+            <Link to={path} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90" data-pricing-card-cta>
+              {t("前往解鎖", "前往解锁", "Open & unlock")}
+            </Link>
+          </article>;
+        })}
+      </div>
+    </section>
     <p>{t(`八字報告依地區幣別計價，${priceList.bundle} 的六系統套裝與 A$9.90 的連載單章為個別販售的產品。`, `八字报告按地区币种定价，${priceList.bundle} 的六系统套装与 A$9.90 的连载单章为单独销售的产品。`, `BaZi report prices vary by regional currency, and the ${priceList.bundle} six-system bundle and A$9.90 serial chapter are sold separately.`)}</p>
     <section className="space-y-2">
       <h2 className="text-xl">{t("計算依據", "计算依据", "How the charts are calculated")}</h2>

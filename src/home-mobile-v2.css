@@ -61,8 +61,8 @@ html body #root .zw-painted-home.zw-v2-home .zw-v2-wordmark strong {
   letter-spacing: .14em;
 }
 html body #root .zw-painted-home.zw-v2-home .zw-v2-wordmark small {
-  font: 500 9px/1.5 Georgia, serif;
-  letter-spacing: .24em;
+  font: 500 11px/1.5 Georgia, serif;
+  letter-spacing: .18em;
 }
 html body #root .zw-painted-home.zw-v2-home .zw-v2-eyebrow {
   font: 400 12px/1.75 var(--zw-font-body, sans-serif);
@@ -159,8 +159,8 @@ html body #root .zw-painted-home.zw-v2-home .zw-v2-painting img {
   background: transparent;
 }
 html body #root .zw-painted-home.zw-v2-home .zw-v2-painting figcaption {
-  font: 400 10px/1.5 Georgia, serif;
-  letter-spacing: .2em;
+  font: 400 11px/1.5 Georgia, serif;
+  letter-spacing: .16em;
   text-align: right;
   color: var(--zw-v2-soft);
   margin: 8px 0 0;
@@ -835,7 +835,7 @@ html[data-zws][data-zws][data-zws] body #root .zhaowu-site-utility-dock[data-sit
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons {
   display: inline-flex !important;
   flex-direction: column !important;
-  gap: 6px !important;
+  gap: 12px !important;
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
@@ -852,9 +852,9 @@ html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-u
   min-height: 44px !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(146, 112, 64, .24) !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: 1px solid rgba(146, 112, 64, .34) !important;
+  background: rgba(250, 246, 237, .94) !important;
+  box-shadow: 0 4px 12px rgba(45, 36, 22, .08) !important;
   backdrop-filter: none;
 }
 html body #root .zhaowu-site-utility-buttons > button svg {

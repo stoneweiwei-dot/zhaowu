@@ -48,14 +48,22 @@ const EMPTY_STATS: PublicSiteStats = {
   latestSummary: SITE_RELEASE_FALLBACK.latestSummary,
 };
 
-function formatReleaseDate(value: string | null, language: DisplayLanguage) {
+function formatIsoDate(date: Date, timeZone = "Australia/Sydney") {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const y = parts.find((p) => p.type === "year")?.value ?? String(date.getUTCFullYear());
+  const m = parts.find((p) => p.type === "month")?.value ?? String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = parts.find((p) => p.type === "day")?.value ?? String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatReleaseDate(value: string | null, _language?: DisplayLanguage) {
   if (!value) return "";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlTagFor(language), { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return formatIsoDate(date, "UTC");
 }
 
-const PRIVATE_ROUTES = ["/login", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
+const PRIVATE_ROUTES = ["/login", "/admin", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
 // Only sitemap-listed routes advertise alternate language URLs.
 // The set lives in src/lib/route-meta.json (shared with the static-HTML build step).
 const SITEMAP_ROUTES = ROUTE_META_PATHS;
@@ -280,6 +288,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
   const [stats, setStats] = useState<PublicSiteStats>(EMPTY_STATS);
   const [statsLoaded, setStatsLoaded] = useState(false);
+  const [deployedDate, setDeployedDate] = useState<string>(() => SORTED_PUBLIC_CHANGELOG[0]?.date ?? "");
   const didLoadSiteStatsRef = useRef(false);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
@@ -382,6 +391,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
     if (isLogin || didLoadSiteStatsRef.current) return;
     didLoadSiteStatsRef.current = true;
     let alive = true;
+    void fetch("/release.json", { cache: "no-cache" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { builtAt?: string } | null) => {
+        if (!alive || !data?.builtAt) return;
+        const parsed = new Date(data.builtAt);
+        if (Number.isFinite(parsed.getTime())) {
+          setDeployedDate(formatIsoDate(parsed));
+        }
+      })
+      .catch(() => undefined);
     void recordVisit().catch(() => undefined).finally(() => {
       void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
     });
@@ -398,15 +417,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
     { value: "en" as const, label: "English", aria: "English" },
   ];
 
-  const updateLabel = displayShellText(language, "正式版本序號", "正式版本序号", "Numbered release", "正式版番号", "정식 버전 번호", "रिलीज़ संख्या");
-  const buildLabel = displayShellText(language, "目前部署", "当前部署", "Current deployment", "現在のデプロイ", "현재 배포", "वर्तमान परिनियोजन");
-  const buildId = SITE_RELEASE_FALLBACK.version;
-  const buildDisplay = /^[0-9a-f]{40}$/i.test(buildId) ? buildId.slice(0, 8) : buildId;
+  const versionLabel = displayShellText(language, "正式版本", "正式版本", "Release", "正式版", "정식 버전", "रिलीज़");
   // Owner 2026-10-01 / 2026-11-11: cumulative visit counts must always be visible in the footer as legacy base + new DB count.
   const displayedTotal = getDisplayedTotalVisits(stats.totalVisits);
   const cumulativeVisitsNumber = formatCumulativeVisitsNumber(displayedTotal, language);
   const displayedVisitsNumber = statsLoaded ? cumulativeVisitsNumber : "—";
-  const todayDate = new Intl.DateTimeFormat(intlTagFor(language), { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const todayDate = formatIsoDate(new Date());
   const cumulativeVisitsLabel = formatCumulativeVisitsLabel(language);
   const latestLabel = displayShellText(language, "最新更新", "最新更新", "Latest update", "最新更新", "최신 업데이트", "नवीनतम अपडेट");
   const siteControlsLabel = displayShellText(language, "網站控制", "网站控制", "Site controls", "サイト操作", "사이트 메뉴", "साइट नियंत्रण");
@@ -487,14 +503,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {!isLogin ? (
         <header className={`zhaowu-site-header sticky top-0 z-30${isHome ? " is-home-compact" : ""}`}>
           <div className="zhaowu-header-shell mx-auto max-w-5xl px-3 py-2 sm:px-4">
-            {!isOwnerWorkspace && !isHome ? (
-              <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line/50 pb-1 text-[11px] leading-4 text-ink-mute" data-site-status-strip>
-                {!isWutongStudy && <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
-                  <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
-                </Link>}
-              </div>
-            ) : null}
-
             {!isHome ? (
               <div className="zhaowu-header-primary">
                 <Link to="/" className="zhaowu-brand-link text-ink" aria-label={`${t("brand")} ${t("tagline")}`}>
@@ -538,9 +546,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       {!isOwnerWorkspace ? <SiteUtilityDock /> : null}
 
       {!isLogin && !isOwnerWorkspace ? <footer className="zhaowu-site-footer zhaowu-site-footer--minimal relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-2 text-center">
-        <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
-          <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
-          {policyReady && visitorOptions.size > 0 ? (
+        {policyReady && visitorOptions.size > 0 ? (
+          <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
+            <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
             <select className="mb-2 min-h-11 max-w-full rounded-lg border border-line bg-transparent px-3"
               aria-label={displayShellText(language, "主題", "主题", "Theme", "テーマ", "테마", "थीम")}
               value={visitorOptions.has(activeSkin) ? activeSkin : ""}
@@ -554,36 +562,24 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </optgroup>
               ))}
             </select>
-          ) : (
-            <p className="pb-3">{policyReady
-              ? themeText("目前使用全站預設主題。", "目前使用全站默认主题。", "The site default is currently in use.")
-              : themeText("目前無法選擇其他主題。", "目前无法选择其他主题。", "Theme choices are currently unavailable.")}</p>
-          )}
-        </details>
+          </details>
+        ) : null}
         <div className="zhaowu-footer-top-links" data-footer-status-strip>
-          {isHome ? (
+          {!isWutongStudy ? (
             <Link to="/updates" className="zhaowu-latest-update-link" data-latest-change-report aria-label={`${latestLabel}：${releaseSummary}`}>
-              <span>{latestLabel}</span><span aria-hidden="true">›</span>
+              <span>{latestLabel}{latestUpdateDate ? ` · ${latestUpdateDate}` : ""}</span><span aria-hidden="true">›</span>
             </Link>
           ) : null}
           {user?.isOwner ? (
-              <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
-                <BrandIcon name="account" />
-                <span>{displayShellText(language, "後台管理", "后台管理", "Admin", "管理", "관리", "कंसोल")}</span>
-              </Link>
-            ) : (
-              <Link to="/login" className="zhaowu-home-login-inline" data-owner-login-entry aria-label={displayShellText(language, "站主登入", "站主登录", "Owner sign-in", "管理者ログイン", "관리자 로그인", "मालिक लॉगिन")}>
-                <BrandIcon name="account" />
-                <span>{displayShellText(language, "站主登入", "站主登录", "Owner sign-in", "管理者ログイン", "관리자 로그인", "मालिक लॉगिन")}</span>
-              </Link>
-            )}
+            <Link to="/account" className="zhaowu-home-login-inline" data-owner-console-entry aria-label={t("navAdmin")}>
+              <BrandIcon name="account" />
+              <span>{displayShellText(language, "後台管理", "后台管理", "Admin", "管理", "관리", "कंसोल")}</span>
+            </Link>
+          ) : null}
         </div>
-        {!isOwnerWorkspace ? (
+        {!isOwnerWorkspace && deployedDate ? (
           <div data-footer-release-status className="mx-auto mb-2 flex max-w-full flex-wrap justify-center gap-x-3 gap-y-1 px-2 text-center text-xs leading-relaxed text-ink-mute">
-            <span data-site-release={buildId} className="min-w-0 max-w-full break-words">{buildLabel} · {buildDisplay}</span>
-            {stats.updateNumber > 0 && stats.version !== buildId ? (
-              <span data-site-numbered-release className="min-w-0 max-w-full break-words">{updateLabel} · {stats.version}</span>
-            ) : null}
+            <span data-site-release-version className="min-w-0 max-w-full break-words">{versionLabel} · {deployedDate}</span>
           </div>
         ) : null}
         <p

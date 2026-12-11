@@ -151,10 +151,16 @@ html[data-zws] body :is(.seal-border, .zhaowu-result-card, .zhaowu-customer-reco
   border-radius: var(--zws-radius) !important;
   color: var(--zws-ink);
 }
-html[data-zws] body :is(button[type="submit"], .bg-cinnabar, .zhaowu-primary-button) {
+html[data-zws] body :is(button[type="submit"], .bg-cinnabar:not([data-pricing-primary-cta]), .zhaowu-primary-button) {
   background: var(--zws-accent) !important;
   color: var(--zws-on-accent) !important;
   border-color: var(--zws-gold) !important;
+}
+html[data-zws] body [data-pricing-page] a[data-pricing-primary-cta].bg-cinnabar {
+  background: #9b4438 !important;
+  border-color: #84362b !important;
+  color: #fffaf0 !important;
+  -webkit-text-fill-color: #fffaf0 !important;
 }
 html[data-zws="night-flute"] body :is(button[type="submit"], .bg-cinnabar),
 html[data-zws="night-palace"] body :is(button[type="submit"], .bg-cinnabar) { background: linear-gradient(180deg, #f0d6a0, #c9a063) !important; }
@@ -202,7 +208,7 @@ html body .zw-ink-board[data-variant="jade"] .zw-ink-hero__art {
 }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-title { grid-column: 1 / -1; grid-row: 1; align-self: end; justify-items: start; text-align: left; padding: 0 16px 30px; z-index: 2; pointer-events: none; gap: 2px; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-title h3 { color: #f1dba0; font-size: clamp(1.9rem, 9.5vw, 2.7rem); letter-spacing: .06em; line-height: 1.05; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-html body .zw-ink-board[data-variant="jade"] .zw-ink-title p { color: #f3ecd8; font-size: 13px; letter-spacing: .1em; white-space: nowrap; }
+html body .zw-ink-board[data-variant="jade"] .zw-ink-title p { color: #f3ecd8; font-size: 14px; letter-spacing: .04em; line-height: 1.45; white-space: normal; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-title small { display: none; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-city { grid-column: 1 / -1; grid-row: 1; align-self: start; justify-self: end; margin: 10px 12px 0 0; padding: 4px 10px; background: rgba(8, 30, 26, .6); border-color: var(--j-line); z-index: 2; display: flex; gap: 8px; align-items: baseline; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-city strong { color: #f1dba0; font-size: 14px; }
@@ -277,7 +283,7 @@ html body .zw-ink-board[data-variant="jade"] .zhaowu-today-location-inline { col
 /* English: no wrapping labels, serif stack, cards re-flow so nothing breaks into two lines */
 html[lang="en"] body .zw-ink-board[data-variant="jade"] { font-family: var(--zws-font-en, Georgia, serif); }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-title h3 { font-size: clamp(1.7rem, 8.4vw, 2.4rem); letter-spacing: .01em; }
-html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-title p { letter-spacing: .02em; font-size: 12.5px; white-space: normal; max-width: 70%; line-height: 1.35; }
+html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-title p { letter-spacing: .01em; font-size: 14px; white-space: normal; max-width: 78%; line-height: 1.45; }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-datecard { grid-column: span 3; }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-weather { grid-column: span 3; }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-sacred { grid-column: 1 / -1; grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; gap: 4px 10px; }

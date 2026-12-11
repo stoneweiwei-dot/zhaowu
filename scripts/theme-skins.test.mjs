@@ -310,13 +310,11 @@ test("owner theme manager groups manual themes and keeps solar and Sydney season
   assert.doesNotMatch(readFileSync("src/theme-skins-full.css", "utf8"), /@keyframes/);
 });
 
-test("all published skins keep the footer owner login transparent", () => {
+test("all published skins hide guest footer owner login and keep skin rules intact", () => {
   const shell = readFileSync("src/components/site-shell.tsx", "utf8");
   const painted = readFileSync("src/painted-home.css", "utf8");
   const designSystem = readFileSync("src/zhaowu-design-system.css", "utf8");
-  const ownerLogin = shell.match(/<Link\b[^>]*\bdata-owner-login-entry\b[^>]*>/)?.[0] ?? "";
-  assert.match(ownerLogin, /\bto="\/login"/);
-  assert.match(ownerLogin, /\bclassName="zhaowu-home-login-inline"/);
+  assert.doesNotMatch(shell, /\bdata-owner-login-entry\b/);
   assert.match(shell, /data-footer-status-strip/);
   for (const skinSheet of [css, full]) {
     assert.match(skinSheet, /\.zhaowu-header-owner-login:not\(\.zhaowu-home-login-inline\)/);

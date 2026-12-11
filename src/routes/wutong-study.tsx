@@ -9,17 +9,34 @@ export const Route = createFileRoute("/wutong-study")({ head: pageHead, componen
 
 function WutongStudy() {
   const language = useDisplayLanguage(state => state.language);
-  return <main className="mx-auto max-w-3xl px-6 py-10">
-    <h1 className="font-serif text-3xl">{t('命理知識', '命理知识', 'Chinese Astrology')}</h1>
-    {homeTree(t).map(node => <section key={node.id} className="mt-8">
-      <h2 className="border-b border-current/25 pb-2 font-serif text-2xl">{node.title}</h2>
-      {node.groups.map(group => <div key={group.id} className="mt-4">
-        {group.id !== 'today-guide' && <h3 className="font-semibold">{group.title}</h3>}
-        <ul>{group.children.map(leaf => {
-          const href = leaf.kind === 'link' ? leaf.href : leaf.section === 'form' ? '/#birth-form' : `/#${leaf.section}`;
-          return <li key={href}><a className="inline-block py-2 underline underline-offset-4" href={href.endsWith('.html') ? href : languagePath(href, language)}>{leaf.title}</a></li>;
-        })}</ul>
-      </div>)}
-    </section>)}
+  return <main className="mx-auto max-w-4xl space-y-6 px-4 py-8" data-wutong-study-page>
+    <header className="seal-border rounded-2xl bg-cream/95 p-6 sm:p-8">
+      <p className="text-[11px] font-semibold tracking-[0.22em] text-cinnabar">ZHAOWU · {t('命理知識導覽', '命理知识导览', 'STUDY DIRECTORY')}</p>
+      <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">{t('命理知識', '命理知识', 'Chinese Astrology')}</h1>
+      <p className="mt-3 max-w-2xl text-[15px] leading-7 text-ink-soft">
+        {t('依命盤、五行、測驗與文章四條線索整理，點選卡片直接前往對應頁面。', '依命盘、五行、测验与文章四条线索整理，点击卡片直接前往对应页面。', 'Browse charts, five-element guides, self-reflection quizzes and essays in four clear sections.')}
+      </p>
+    </header>
+    <div className="grid gap-5 md:grid-cols-2">
+      {homeTree(t).map(node => <section key={node.id} className="seal-border rounded-2xl bg-paper/90 p-5 sm:p-6">
+        <h2 className="border-b border-line pb-2.5 font-display text-2xl text-ink">{node.title}</h2>
+        <p className="mt-2 text-xs leading-5 text-ink-mute">{node.hint}</p>
+        {node.groups.map(group => <div key={group.id} className="mt-4">
+          {group.id !== 'today-guide' && <h3 className="text-xs font-semibold tracking-[0.12em] text-cinnabar">{group.title}</h3>}
+          <ul className="mt-2 space-y-2">{group.children.map(leaf => {
+            const href = leaf.kind === 'link' ? leaf.href : leaf.section === 'form' ? '/#birth-form' : `/#${leaf.section}`;
+            return <li key={href}>
+              <a className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line/70 bg-cream/85 px-4 py-2.5 text-sm text-ink transition hover:border-pine/50" href={href.endsWith('.html') ? href : languagePath(href, language)}>
+                <span>
+                  <strong className="block font-medium text-ink">{leaf.title}</strong>
+                  {leaf.hint ? <span className="mt-0.5 block text-xs leading-5 text-ink-mute">{leaf.hint}</span> : null}
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-cinnabar">→</span>
+              </a>
+            </li>;
+          })}</ul>
+        </div>)}
+      </section>)}
+    </div>
   </main>;
 }

@@ -9108,7 +9108,7 @@ html body .zw-ink-title h3 {
   letter-spacing: .12em;
   text-shadow: 0 2px 10px rgba(0, 0, 0, .35);
 }
-html body .zw-ink-title p { margin: 0; color: var(--ink-text); font-size: 12.5px; letter-spacing: .12em; }
+html body .zw-ink-title p { margin: 0; color: var(--ink-text); font-size: 14px; letter-spacing: .04em; line-height: 1.45; }
 html body .zw-ink-title small { color: var(--ink-mute); font-weight: 500; font-size: 12px; }
 html body .zw-ink-city {
   display: grid;
@@ -9600,7 +9600,7 @@ html body .zw-ink-board[data-variant="day"] .zw-ink-title h3 {
   line-height: 1.05;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 2px 14px rgba(255, 255, 255, .6);
 }
-html body .zw-ink-board[data-variant="day"] .zw-ink-title p { color: #33475f; font-size: 12.5px; letter-spacing: .08em; }
+html body .zw-ink-board[data-variant="day"] .zw-ink-title p { color: #33475f; font-size: 14px; letter-spacing: .03em; line-height: 1.45; }
 html body .zw-ink-board[data-variant="day"] .zw-ink-title small { color: #4c5a69; font-size: 12px; letter-spacing: .04em; }
 html body .zw-ink-board[data-variant="day"] .zw-ink-city {
   grid-area: city;
@@ -10631,5 +10631,28 @@ html body #root .zhaowu-home-sheet-shell #bazi .zhaowu-bazi-preview > details.zh
     position: relative;
     inset: auto;
     margin: 0 1rem 1rem;
+  }
+}
+
+/* Align shared header, journey nav, inner frame, and footer to the same 980px column. */
+.zhaowu-home-sheet-shell:not(.zhaowu-route-home) .zhaowu-site-header .zhaowu-header-shell,
+.zhaowu-home-sheet-shell .zw-journey-nav,
+.zhaowu-home-sheet-shell .zhaowu-site-footer {
+  width: min(calc(100% - 24px), 980px) !important;
+  max-width: 980px !important;
+  margin-inline: auto !important;
+}
+.zhaowu-home-sheet-shell:not(.zhaowu-route-home) .zhaowu-site-header .zhaowu-header-shell {
+  padding-inline: clamp(14px, 3vw, 38px) !important;
+}
+.zhaowu-home-sheet-shell .zw-journey-nav {
+  padding-inline: clamp(14px, 3vw, 38px) !important;
+}
+@media (max-width: 620px) {
+  .zhaowu-home-sheet-shell:not(.zhaowu-route-home) .zhaowu-site-header .zhaowu-header-shell,
+  .zhaowu-home-sheet-shell .zw-journey-nav,
+  .zhaowu-home-sheet-shell .zhaowu-site-footer {
+    width: calc(100% - 16px) !important;
+    padding-inline: 12px !important;
   }
 }
