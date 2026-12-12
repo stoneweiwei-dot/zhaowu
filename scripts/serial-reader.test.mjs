@@ -110,6 +110,9 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
   const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8");
   const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
   assert.doesNotMatch(redirects, /^\/serial\/?\s+\/serial\/vol1\//m);
+  assert.doesNotMatch(redirects, /^\/(?:(?:zh-hans|en|ja|ko|hi|th|id|vi|fil)\/)?serial\/vol1\/\*/m);
+  assert.match(redirects, /^\/serial\/vol1\/ch\* \/ 200$/m);
+  assert.match(redirects, /^\/en\/serial\/vol1\/ch\* \/en\/ 200$/m);
   assert.match(headers, /frame-src 'self' https:\/\/www\.youtube-nocookie\.com/);
   assert.match(data, /敢問九霄誰是真・掃開浮霧見星辰/);
   assert.match(data, /每晚 8 點更新/);
