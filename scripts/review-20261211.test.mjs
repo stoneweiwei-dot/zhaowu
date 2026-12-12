@@ -57,7 +57,8 @@ test("og:locale, content JSON-LD, /serial/ index, and RSS alternate are wired ac
 
   const routes = readRouteMeta().routes;
   assert.ok(routes["/serial"]?.en?.title);
-  assert.match(read("public/sitemap.xml"), /https:\/\/zhao-wu\.com\/serial\/<\/loc>/);
+  assert.doesNotMatch(read("public/sitemap.xml"), /https:\/\/zhao-wu\.com\/serial\/<\/loc>/);
+  assert.match(read("public/sitemap.xml"), /https:\/\/zhao-wu\.com\/serial\/vol1\/<\/loc>/);
 
   for (const routePath of ["/", "/sample-report", "/knowledge", "/knowledge/true-solar-time", "/sky-events", "/serial", "/serial/vol1"]) {
     const entry = routes[routePath].en;
