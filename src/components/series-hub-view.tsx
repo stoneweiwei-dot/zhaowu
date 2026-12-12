@@ -10,8 +10,8 @@ import {
   VOL1_CHAPTERS,
   type SerialReadingProgress,
 } from "@/lib/novel-vol1";
-import type { CharacterEntry, GalleryItem } from "@/lib/series-hub-data";
-import { seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
+import type { CharacterEntry, GalleryItem, ShenzhaoCardOverlay } from "@/lib/series-hub-data";
+import { resolveSeriesVideoEmbedUrl, seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
 import "@/serial-reader.css";
 
 function localizedChapterTitle(item: { title: string; titleEn?: string }, locale: Locale) {
@@ -47,26 +47,82 @@ function HubChapterTitle({ title, titleEn, locale }: { title: string; titleEn?: 
 
 function CharacterCard({
   char,
-  portraitSeal,
-  portraitBlankLabel,
+  shenzhaoCard,
   expandLabel,
 }: {
   char: CharacterEntry;
-  portraitSeal: string;
-  portraitBlankLabel: string;
+  shenzhaoCard: ShenzhaoCardOverlay;
   expandLabel: string;
 }) {
   return (
-    <article className="serial-paper-card min-w-0 p-4 sm:p-5" data-series-character={char.id}>
+    <article
+      className={`serial-paper-card min-w-0 p-4 sm:p-5 ${char.hasPortraitSlot ? "sm:col-span-2" : ""}`}
+      data-series-character={char.id}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs tracking-[0.12em] text-[#954433]">{char.role}</span>
         <span className="text-xs text-[#2c584b]">{char.title}</span>
       </div>
       <h3 className="serial-heading-font mt-1.5 text-lg font-semibold break-words">{char.name}</h3>
       {char.hasPortraitSlot ? (
-        <div className="serial-portrait-reserve mt-3" data-shenzhao-portrait-slot>
-          <span className="serial-portrait-seal" aria-hidden="true">{portraitSeal}</span>
-          <span className="text-xs tracking-[0.12em] text-[#2c584b]">{portraitBlankLabel}</span>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:items-start">
+          <div className="serial-portrait-frame" data-shenzhao-portrait-slot>
+            <img
+              src={shenzhaoCard.portraitSrc}
+              alt={shenzhaoCard.portraitAlt}
+              width={800}
+              height={1200}
+              loading="lazy"
+              decoding="async"
+              className="serial-portrait-img"
+            />
+          </div>
+          <div className="serial-shenzhao-card-stage" data-shenzhao-card>
+            <img
+              src={shenzhaoCard.bgSrc}
+              alt={shenzhaoCard.bgAlt}
+              width={960}
+              height={1440}
+              loading="lazy"
+              decoding="async"
+              className="serial-shenzhao-card-bg"
+            />
+            <div className="serial-card-cell serial-card-l1">
+              <span className="serial-card-tag">{shenzhaoCard.leftTopRole}</span>
+              <span className="serial-heading-font serial-card-name">{shenzhaoCard.leftTopName}</span>
+            </div>
+            <div className="serial-card-cell serial-card-l2">
+              <span className="serial-card-val">{shenzhaoCard.leftMidTitle}</span>
+              <span className="serial-card-sub">{shenzhaoCard.leftMidCultivation}</span>
+            </div>
+            <div className="serial-card-cell serial-card-l3">
+              <span className="serial-card-sub">{shenzhaoCard.leftBotAppearance}</span>
+            </div>
+            <div className="serial-card-cell serial-card-m1">
+              <span className="serial-card-summary">{shenzhaoCard.midSummary}</span>
+            </div>
+            <div className="serial-card-cell serial-card-circle-1">
+              <span>{shenzhaoCard.medallions[0]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-circle-2">
+              <span>{shenzhaoCard.medallions[1]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-circle-3">
+              <span>{shenzhaoCard.medallions[2]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-b1">
+              <span>{shenzhaoCard.bottomCols[0]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-b2">
+              <span>{shenzhaoCard.bottomCols[1]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-b3">
+              <span>{shenzhaoCard.bottomCols[2]}</span>
+            </div>
+            <div className="serial-card-cell serial-card-b4">
+              <span>{shenzhaoCard.bottomCols[3]}</span>
+            </div>
+          </div>
         </div>
       ) : null}
       <p className="mt-2.5 text-sm leading-7 text-ink break-words">{char.appearanceAndAbility}</p>
@@ -208,8 +264,7 @@ export function SerialHubView() {
             <CharacterCard
               key={char.id}
               char={char}
-              portraitSeal={copy.portraitSeal}
-              portraitBlankLabel={copy.portraitBlankLabel}
+              shenzhaoCard={copy.shenzhaoCard}
               expandLabel={copy.expandLabel}
             />
           ))}
@@ -226,8 +281,7 @@ export function SerialHubView() {
                 <CharacterCard
                   key={char.id}
                   char={char}
-                  portraitSeal={copy.portraitSeal}
-                  portraitBlankLabel={copy.portraitBlankLabel}
+                  shenzhaoCard={copy.shenzhaoCard}
                   expandLabel={copy.expandLabel}
                 />
               ))}
@@ -279,7 +333,7 @@ export function SerialHubView() {
             <div className="serial-video-frame serial-video-wide">
               {loadedVideos.main ? (
                 <iframe
-                  src={`${SERIES_VIDEOS.mainEmbed}?autoplay=1`}
+                  src={`${resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, locale)}?autoplay=1`}
                   title={copy.videoMainTitle}
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -295,10 +349,10 @@ export function SerialHubView() {
                   data-series-video-poster="main"
                 >
                   <img
-                    src={SERIES_VIDEOS.mainCover}
+                    src={SERIES_VIDEOS.main.cover}
                     alt={copy.videoMainTitle}
-                    width={1280}
-                    height={720}
+                    width={SERIES_VIDEOS.main.width}
+                    height={SERIES_VIDEOS.main.height}
                     loading="lazy"
                     decoding="async"
                     className="serial-video-poster-img"
@@ -316,7 +370,7 @@ export function SerialHubView() {
             <div className="serial-video-frame serial-video-short">
               {loadedVideos.short ? (
                 <iframe
-                  src={`${SERIES_VIDEOS.shortEmbed}?autoplay=1`}
+                  src={`${resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, locale)}?autoplay=1`}
                   title={copy.videoShortTitle}
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -332,10 +386,10 @@ export function SerialHubView() {
                   data-series-video-poster="short"
                 >
                   <img
-                    src={SERIES_VIDEOS.shortCover}
+                    src={SERIES_VIDEOS.short.cover}
                     alt={copy.videoShortTitle}
-                    width={720}
-                    height={1280}
+                    width={SERIES_VIDEOS.short.width}
+                    height={SERIES_VIDEOS.short.height}
                     loading="lazy"
                     decoding="async"
                     className="serial-video-poster-img"

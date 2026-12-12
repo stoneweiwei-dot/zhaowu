@@ -123,17 +123,31 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
   assert.match(data, /敢問九霄誰是真・掃開浮霧見星辰/);
   assert.match(data, /每晚 8 點更新/);
   assert.doesNotMatch(data, /紅娘子|红娘子/);
-  assert.match(data, /https:\/\/www\.youtube-nocookie\.com\/embed\/xPfHJAxC0sU/);
-  assert.match(data, /https:\/\/www\.youtube-nocookie\.com\/embed\/5jEMBxxCFYA/);
+  assert.match(data, /youtubeId:\s*"xPfHJAxC0sU"/);
+  assert.match(data, /youtubeId:\s*"5jEMBxxCFYA"/);
+  assert.match(data, /youtubeIdEn:\s*""/);
+  assert.match(data, /resolveSeriesVideoEmbedUrl/);
+  assert.match(data, /lingzhi-herbal\.webp/);
   assert.match(hub, /loading="lazy"/);
   assert.match(hub, /data-series-spoiler-gallery/);
   assert.match(hub, /data-series-spoiler-characters/);
   assert.doesNotMatch(hub, /<details[^>]*\bopen\b[^>]*data-series-spoiler/);
   assert.match(hub, /data-shenzhao-portrait-slot/);
-  assert.doesNotMatch(data, /待含右臂刺青|原含浮水印|watermarked reference/);
+  assert.match(hub, /data-shenzhao-card/);
+  assert.doesNotMatch(data, /待含右臂刺青|原含浮水印|watermarked reference|畫卷留白/);
   assert.match(data, /spoiler:\s*true/);
   assert.match(hub, /data-series-video-poster/);
-  for (const webp of ["i1-banner.webp", "i2-worldoutline.webp", "i3-mindmap.webp", "i4-tengrotto.webp", "video-main-cover.webp", "video-short-cover.webp"]) {
+  for (const webp of [
+    "i1-banner.webp",
+    "i2-worldoutline.webp",
+    "i3-mindmap.webp",
+    "i4-tengrotto.webp",
+    "video-main-cover.webp",
+    "video-short-cover.webp",
+    "shenzhao-portrait.webp",
+    "shenzhao-card-bg.webp",
+    "lingzhi-herbal.webp",
+  ]) {
     const filePath = new URL(`../public/serial-gallery/${webp}`, import.meta.url);
     assert.equal(existsSync(filePath), true, `missing public/serial-gallery/${webp}`);
     assert.ok(readFileSync(filePath).byteLength < 250_000, `${webp} must be <250KB`);
