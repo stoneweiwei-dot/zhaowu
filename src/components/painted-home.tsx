@@ -155,7 +155,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from Jiu Tian Po Wang Ji')]],
             links: [
               ['/serial/vol1/ch01', t('九天破妄記','九天破妄记','Jiu Tian Po Wang Ji'), t('天條改制，人間為薪。凡人沈昭，以一身逆九天。','天条改制，人间为薪。凡人沈昭，以一身逆九天。','Heaven alters its decree; mortal Shen Zhao defies the nine skies.'), t('開始閱讀第一章','开始阅读第一章','Read Chapter 1'), true],
-              ['/serial/vol1', t('章節目錄','章节目录','Table of contents'), ''],
+              ['/serial', t('章節目錄','章节目录','Table of contents'), ''],
             ],
           },
           {

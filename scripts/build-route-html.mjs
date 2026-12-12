@@ -209,6 +209,7 @@ function renderSerialIndexStatic(origin, language) {
     `<h1>${esc(entry.title)}</h1>`,
     `<p data-static-lead>${esc(entry.description)}</p>`,
     `<section><h2><a href="/serial/vol1">${esc(vol1Entry.title)}</a></h2><p>${esc(vol1Entry.description)}</p></section>`,
+    `<p data-royal-road-notice>English edition on Royal Road by ZhaowuS (official) — <a href="https://www.royalroad.com/profile/1155232" target="_blank" rel="noopener noreferrer">https://www.royalroad.com/profile/1155232</a></p>`,
     `<p><a href="/feed.xml" data-rss-link>${rssLabel}</a></p>`,
     `</main>`,
   ].join("\n");
@@ -252,6 +253,7 @@ function renderSerialStatic(origin, language) {
     `<p>昭梧 · S 原創</p>`,
     `<p data-static-lead>${esc(entry.description)}</p>`,
     `<p data-novel-vol1-copyright>${esc(notice)}</p>`,
+    `<p data-royal-road-notice>English edition on Royal Road by ZhaowuS (official) — <a href="https://www.royalroad.com/profile/1155232" target="_blank" rel="noopener noreferrer">https://www.royalroad.com/profile/1155232</a></p>`,
     `<p><a href="/feed.xml" data-rss-link>${rssLabel}</a></p>`,
     `<footer><p data-serial-footer-copyright>${esc(notice)}</p><p data-site-copyright>${esc(siteCopyright)}</p></footer>`,
     `<p>${esc(copy.fallback)}</p>`,

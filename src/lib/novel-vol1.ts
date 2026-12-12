@@ -18,17 +18,18 @@ export type Vol1ChapterMeta = {
   number: number;
   slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06";
   title: string;
+  titleEn: string;
   free: boolean;
   paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
-  { number: 1, slug: "ch01", title: "第一章　天條改制，人間為薪", free: true, paidChapterId: null },
-  { number: 2, slug: "ch02", title: "第二章　藏鋒破曉", free: true, paidChapterId: null },
-  { number: 3, slug: "ch03", title: "第三章　燃燈入局", free: true, paidChapterId: null },
-  { number: 4, slug: "ch04", title: "第四章　以骨為爐", free: false, paidChapterId: "vol1/ch04" },
-  { number: 5, slug: "ch05", title: "第五章　瘴林問藥", free: false, paidChapterId: "vol1/ch05" },
-  { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", free: false, paidChapterId: "vol1/ch06" },
+  { number: 1, slug: "ch01", title: "第一章　天條改制，人間為薪", titleEn: "Chapter 1: The Celestial Edict Revised, the Mortal Realm Made Kindling", free: true, paidChapterId: null },
+  { number: 2, slug: "ch02", title: "第二章　藏鋒破曉", titleEn: "Chapter 2: A Hidden Blade at Daybreak", free: true, paidChapterId: null },
+  { number: 3, slug: "ch03", title: "第三章　燃燈入局", titleEn: "Chapter 3: Light the Lantern, Enter the Game", free: true, paidChapterId: null },
+  { number: 4, slug: "ch04", title: "第四章　以骨為爐", titleEn: "Chapter 4: Bones as the Furnace", free: false, paidChapterId: "vol1/ch04" },
+  { number: 5, slug: "ch05", title: "第五章　瘴林問藥", titleEn: "Chapter 5: Seeking Medicine in the Miasma Forest", free: false, paidChapterId: "vol1/ch05" },
+  { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", titleEn: "Chapter 6: The Mirror Reveals Karmic Fire, Blood Breaks the Siege", free: false, paidChapterId: "vol1/ch06" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {
