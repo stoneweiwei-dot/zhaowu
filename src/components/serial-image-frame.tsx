@@ -27,28 +27,33 @@ const CHAPTER_PLACES = [1, 2, 3, 4, 5] as const;
 
 export function SerialChapterIllustrations({
   chapter,
+  lines,
+  language = "zh",
   children: paragraphs,
 }: {
   chapter: SerialChapterSlug;
+  lines: string[];
+  language?: "zh" | "en";
   children: ReactElement[];
 }) {
-  const gaps = Math.max(0, paragraphs.length - 1);
-  const places = CHAPTER_PLACES.slice(0, gaps);
-  const imageAfter = new Map(
-    places.map((place) => [
-      Math.round((place * paragraphs.length) / (places.length + 1)) - 1,
-      `${chapter}-${place}` as const,
-    ]),
-  );
+  const imagesAfter = new Map<number, SerialImageKey[]>();
+  for (const place of CHAPTER_PLACES) {
+    const slot = `${chapter}-${place}` as const;
+    const anchor = getImage(slot)?.placement?.[language];
+    if (!anchor) continue;
+
+    const index = lines.findIndex((line) => line.includes(anchor));
+    if (index >= 0) imagesAfter.set(index, [...(imagesAfter.get(index) ?? []), slot]);
+  }
 
   return paragraphs.map((paragraph, index) => {
-    const slot = imageAfter.get(index);
-    if (!slot) return paragraph;
+    const slots = imagesAfter.get(index);
+    if (!slots) return paragraph;
 
     return (
       <Fragment key={paragraph.key}>
         {paragraph}
-        <SerialImageFrame slot={slot} />
+        {slots.map((slot) => <SerialImageFrame key={slot} slot={slot} />)}
       </Fragment>
     );
   });

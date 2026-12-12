@@ -65,6 +65,7 @@ function CharacterCard({
         <span className="text-xs text-[#2c584b]">{char.title}</span>
       </div>
       <h3 className="serial-heading-font mt-1.5 text-lg font-semibold break-words">{char.name}</h3>
+      <SerialImageFrame slot={`characters-${char.id}`} />
       {char.hasPortraitSlot ? (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:items-start">
           <div className="serial-portrait-frame" data-shenzhao-portrait-slot>
@@ -127,7 +128,6 @@ function CharacterCard({
         </div>
       ) : null}
       <p className="mt-2.5 text-sm leading-7 text-ink break-words">{char.appearanceAndAbility}</p>
-      <SerialImageFrame slot={`characters-${char.id}`} />
       <details className="serial-card-expand mt-2.5" data-series-expand-note={char.id}>
         <summary className="serial-expand-summary">{expandLabel}</summary>
         <p className="mt-2 text-xs leading-6 text-ink-soft break-words">{char.note}</p>
@@ -185,10 +185,10 @@ export function SerialHubView() {
           {copy.subtitle}
         </p>
 
+        <SerialImageFrame slot="intro" />
+
         <p className="mt-4 font-medium leading-7 text-ink">{copy.synopsisLead}</p>
         <p className="mt-2 text-[15px] leading-7 text-ink-soft sm:text-base">{copy.synopsisBody}</p>
-
-        <SerialImageFrame slot="intro" />
 
         <div className="mt-4 border-t border-[rgba(44,88,75,0.16)] pt-4">
           <p className="text-xs font-medium tracking-[0.14em] text-[#2c584b]">{copy.sellingPointsTitle}</p>
@@ -300,7 +300,6 @@ export function SerialHubView() {
           {copy.tocTitle}
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.tocLead}</p>
-        <SerialImageFrame slot="toc" />
         <div className="serial-toc-list mt-4">
           {VOL1_CHAPTERS.map((item) => (
             <Link
