@@ -1,3 +1,4 @@
+import { SerialChapterIllustrations, SerialImageFrame } from "@/components/serial-image-frame";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -427,6 +428,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
       )}
       <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
 
+      <SerialImageFrame slot="intro" />
       <ResumeBanner progress={progress} locale={locale} />
 
       <div className="mt-6 flex flex-wrap gap-3">
@@ -439,6 +441,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         <h2 id="serial-vol1-toc-heading" className="serial-heading-font text-xl font-semibold">
           {copy.tocTitle}
         </h2>
+        <SerialImageFrame slot="toc" />
         <div className="serial-toc-list mt-3">
           {VOL1_CHAPTERS.map((item) => (
             <Link
@@ -622,22 +625,28 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
         {meta.free && freeContent ? (
           readLang === "en" && freeContentEn ? (
             <div lang="en" className="serial-reader-prose" data-serial-prose-lang="en">
-              {freeContentEn.lines.map((line, i) => <p key={i}>{line}</p>)}
+              <SerialChapterIllustrations chapter={meta.slug}>
+                {freeContentEn.lines.map((line, i) => <p key={i}>{line}</p>)}
+              </SerialChapterIllustrations>
             </div>
           ) : readLang === "bilingual" && freeContentEn ? (
             <div className="serial-reader-prose space-y-5" data-serial-prose-lang="bilingual">
-              {freeContent.lines.map((line, i) => (
-                <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
-                  <p lang="zh-Hant" className="serial-bilingual-zh">{line}</p>
-                  {freeContentEn.lines[i] ? (
-                    <p lang="en" className="serial-bilingual-en">{freeContentEn.lines[i]}</p>
-                  ) : null}
-                </div>
-              ))}
+              <SerialChapterIllustrations chapter={meta.slug}>
+                {freeContent.lines.map((line, i) => (
+                  <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
+                    <p lang="zh-Hant" className="serial-bilingual-zh">{line}</p>
+                    {freeContentEn.lines[i] ? (
+                      <p lang="en" className="serial-bilingual-en">{freeContentEn.lines[i]}</p>
+                    ) : null}
+                  </div>
+                ))}
+              </SerialChapterIllustrations>
             </div>
           ) : (
             <div lang="zh-Hant" className="serial-reader-prose whitespace-pre-wrap" data-serial-prose-lang="zh">
-              {freeContent.lines.map((line, i) => <p key={i}>{line}</p>)}
+              <SerialChapterIllustrations chapter={meta.slug}>
+                {freeContent.lines.map((line, i) => <p key={i}>{line}</p>)}
+              </SerialChapterIllustrations>
             </div>
           )
         ) : (
@@ -651,6 +660,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
                 unavailable={copy.unavailable}
                 retryLabel={copy.retry}
                 readLang={readLang}
+                chapterSlug={meta.slug}
               />
             ) : (
               <p role="status" className="text-ink-soft">{copy.checking}</p>

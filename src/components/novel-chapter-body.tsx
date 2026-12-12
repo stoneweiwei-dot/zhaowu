@@ -1,3 +1,5 @@
+import { SerialChapterIllustrations } from "@/components/serial-image-frame";
+import type { SerialChapterSlug } from "@/lib/serial-images";
 import type { ChapterResult } from "@/lib/novel-chapter-reader";
 
 export type ChapterReadLang = "zh" | "en" | "bilingual";
@@ -10,6 +12,7 @@ export function NovelChapterBody({
   unavailable,
   retryLabel,
   readLang = "zh",
+  chapterSlug,
 }: {
   result: ChapterResult;
   retry: () => void;
@@ -18,13 +21,16 @@ export function NovelChapterBody({
   unavailable: string;
   retryLabel: string;
   readLang?: ChapterReadLang;
+  chapterSlug: SerialChapterSlug;
 }) {
   if (result.state === "ready") {
     const enParagraphs = result.paragraphsEn;
     if (readLang === "en" && enParagraphs?.length) {
       return (
         <div lang="en" data-novel-vol1-paid-body data-serial-prose-lang="en" className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft">
-          {enParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+          <SerialChapterIllustrations chapter={chapterSlug}>
+            {enParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+          </SerialChapterIllustrations>
         </div>
       );
     }
@@ -32,22 +38,26 @@ export function NovelChapterBody({
       const count = Math.max(result.paragraphs.length, enParagraphs.length);
       return (
         <div data-novel-vol1-paid-body data-serial-prose-lang="bilingual" className="mt-4 space-y-5 text-[15px] leading-8 text-ink-soft">
-          {Array.from({ length: count }, (_, i) => (
-            <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
-              {result.paragraphs[i] ? (
-                <p lang="zh-Hant" className="serial-bilingual-zh">{result.paragraphs[i]}</p>
-              ) : null}
-              {enParagraphs[i] ? (
-                <p lang="en" className="serial-bilingual-en">{enParagraphs[i]}</p>
-              ) : null}
-            </div>
-          ))}
+          <SerialChapterIllustrations chapter={chapterSlug}>
+            {Array.from({ length: count }, (_, i) => (
+              <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
+                {result.paragraphs[i] ? (
+                  <p lang="zh-Hant" className="serial-bilingual-zh">{result.paragraphs[i]}</p>
+                ) : null}
+                {enParagraphs[i] ? (
+                  <p lang="en" className="serial-bilingual-en">{enParagraphs[i]}</p>
+                ) : null}
+              </div>
+            ))}
+          </SerialChapterIllustrations>
         </div>
       );
     }
     return (
       <div lang="zh-Hant" data-novel-vol1-paid-body data-serial-prose-lang="zh" className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
-        {result.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+        <SerialChapterIllustrations chapter={chapterSlug}>
+          {result.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+        </SerialChapterIllustrations>
       </div>
     );
   }

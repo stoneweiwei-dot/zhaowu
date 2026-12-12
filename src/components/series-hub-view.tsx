@@ -1,3 +1,4 @@
+import { SerialImageFrame } from "@/components/serial-image-frame";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -126,6 +127,7 @@ function CharacterCard({
         </div>
       ) : null}
       <p className="mt-2.5 text-sm leading-7 text-ink break-words">{char.appearanceAndAbility}</p>
+      <SerialImageFrame slot={`characters-${char.id}`} />
       <details className="serial-card-expand mt-2.5" data-series-expand-note={char.id}>
         <summary className="serial-expand-summary">{expandLabel}</summary>
         <p className="mt-2 text-xs leading-6 text-ink-soft break-words">{char.note}</p>
@@ -186,6 +188,8 @@ export function SerialHubView() {
         <p className="mt-4 font-medium leading-7 text-ink">{copy.synopsisLead}</p>
         <p className="mt-2 text-[15px] leading-7 text-ink-soft sm:text-base">{copy.synopsisBody}</p>
 
+        <SerialImageFrame slot="intro" />
+
         <div className="mt-4 border-t border-[rgba(44,88,75,0.16)] pt-4">
           <p className="text-xs font-medium tracking-[0.14em] text-[#2c584b]">{copy.sellingPointsTitle}</p>
           <ul className="mt-2 space-y-1.5 text-sm leading-6 text-ink-soft">
@@ -245,6 +249,7 @@ export function SerialHubView() {
               <p className="text-xs tracking-[0.12em] text-[#954433]">{pillar.tag}</p>
               <h3 className="serial-heading-font mt-1.5 text-lg font-semibold break-words">{pillar.title}</h3>
               <p className="mt-2 text-sm leading-7 text-ink break-words">{pillar.body}</p>
+              <SerialImageFrame slot={`worldview-${pillar.id}`} />
               <details className="serial-card-expand mt-2.5" data-series-expand-world={pillar.id}>
                 <summary className="serial-expand-summary">{copy.expandLabel}</summary>
                 <p className="mt-2 text-xs leading-6 text-ink-soft break-words">{pillar.detail}</p>
@@ -295,6 +300,7 @@ export function SerialHubView() {
           {copy.tocTitle}
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.tocLead}</p>
+        <SerialImageFrame slot="toc" />
         <div className="serial-toc-list mt-4">
           {VOL1_CHAPTERS.map((item) => (
             <Link
