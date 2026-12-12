@@ -174,7 +174,7 @@ const ZH_HANT_COPY: SeriesHubCopy = {
   startReading: "開始閱讀第一章",
   vol1TocCta: "前往卷一閱讀頁",
   worldTitle: "世界觀設定",
-  worldLead: "依《設定－最終封版總綱》與前三章脈絡精簡呈現；細部推演與後續結構可點「展開」或見下方劇透區。",
+  worldLead: "三界九天的基本規則，先讀這幾條就夠了。",
   worldPillars: [
     {
       id: "tian-tiao",
@@ -206,7 +206,7 @@ const ZH_HANT_COPY: SeriesHubCopy = {
     },
   ],
   charactersTitle: "主要人物圖鑑",
-  charactersLead: "卷一前三章公開人物一覽；各角色延伸背景可點擊「展開」，後續卷數劇透角色收於下方收合區。",
+  charactersLead: "先認識前三章登場的人物，想知道他們的來歷可展開各張卡片。",
   characters: [
     {
       id: "shenzhao",
@@ -314,7 +314,7 @@ const ZH_HANT_COPY: SeriesHubCopy = {
   videoShortTitle: "《九天破妄記》豎屏短片精選",
   loadVideoLabel: "點擊載入播放",
   galleryTitle: "宣紙設定圖集",
-  galleryLead: "以下為前三章及總頁可公開展示之宣紙畫幅，點擊圖片可放大檢視完整細節。",
+  galleryLead: "從九霄星象到青溪靈植，點開畫作就能看清細節。",
   galleryItems: [
     {
       id: "i1-banner",
@@ -391,7 +391,7 @@ const ZH_HANS_COPY: SeriesHubCopy = {
   startReading: "开始阅读第一章",
   vol1TocCta: "前往卷一阅读页",
   worldTitle: "世界观设定",
-  worldLead: "依《设定－最终封版总纲》与前三章脉络精简呈现；细部推演与后续结构可点“展开”或见下方剧透区。",
+  worldLead: "三界九天的基本规则，先读这几条就够了。",
   worldPillars: [
     {
       id: "tian-tiao",
@@ -423,7 +423,7 @@ const ZH_HANS_COPY: SeriesHubCopy = {
     },
   ],
   charactersTitle: "主要人物图鉴",
-  charactersLead: "卷一前三章公开人物一览；各角色延伸背景可点击“展开”，后续卷数剧透角色收于下方收合区。",
+  charactersLead: "先认识前三章登场的人物，想知道他们的来历可展开各张卡片。",
   characters: [
     {
       id: "shenzhao",
@@ -531,7 +531,7 @@ const ZH_HANS_COPY: SeriesHubCopy = {
   videoShortTitle: "《九天破妄记》竖屏短片精选",
   loadVideoLabel: "点击加载播放",
   galleryTitle: "宣纸设定图集",
-  galleryLead: "以下为前三章及总页可公开展示之宣纸画幅，点击图片可放大查看完整细节。",
+  galleryLead: "从九霄星象到青溪灵植，点开画作就能看清细节。",
   galleryItems: [
     {
       id: "i1-banner",
@@ -609,7 +609,7 @@ const EN_COPY: SeriesHubCopy = {
   startReading: "Read Chapter 1",
   vol1TocCta: "Open Volume 1 Reader",
   worldTitle: "Worldbuilding Codex",
-  worldLead: "Concise overview from the canonical setting outline; expand any card below or open the spoiler vault for deeper lore.",
+  worldLead: "Start here to learn the basic rules of the Three Realms and Nine Heavens.",
   worldPillars: [
     {
       id: "tian-tiao",
@@ -641,7 +641,7 @@ const EN_COPY: SeriesHubCopy = {
     },
   ],
   charactersTitle: "Character Codex",
-  charactersLead: "Public Volume 1 figures shown first; expand any card for details, or open the spoiler drawer for later-arc figures.",
+  charactersLead: "Meet the characters from the first three chapters and expand any card to learn their story.",
   characters: [
     {
       id: "shenzhao",
@@ -749,7 +749,7 @@ const EN_COPY: SeriesHubCopy = {
   videoShortTitle: "The Ninefold Empyrean: A Chronicle of Maya's End — Vertical Short",
   loadVideoLabel: "Click to play video",
   galleryTitle: "Rice-Paper Visual Archive",
-  galleryLead: "Early non-spoiler spreads and outlines curated for Volume 1 readers; click any artwork to inspect full size.",
+  galleryLead: "Explore the Nine Heavens and the spirit plants of Qingxi, and open any image for a closer look.",
   galleryItems: [
     {
       id: "i1-banner",
