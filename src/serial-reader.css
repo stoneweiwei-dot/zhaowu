@@ -250,32 +250,104 @@ html body #root:has(.serial-reader-shell) #zhaowu-main-content {
   letter-spacing: 0.06em;
 }
 
-.serial-portrait-reserve {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 76px;
-  padding: 0.85rem 1rem;
-  border: 1px solid rgba(44, 88, 75, 0.22);
-  border-radius: 4px;
-  background: linear-gradient(135deg, #f7f3ea 0%, #f1ebd9 100%);
+.serial-portrait-frame {
+  overflow: hidden;
+  border: 1px solid var(--sr-hairline);
+  border-radius: 6px;
+  background-color: var(--sr-paper);
 }
 
-.serial-portrait-seal {
-  display: inline-flex;
+.serial-portrait-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.serial-shenzhao-card-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--sr-hairline);
+  background-color: var(--sr-paper);
+  aspect-ratio: 2 / 3;
+}
+
+.serial-shenzhao-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.serial-card-cell {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 2.35rem;
-  height: 2.35rem;
-  padding: 0.2rem 0.45rem;
-  border: 1.5px solid rgba(149, 68, 51, 0.65);
-  border-radius: 2px;
-  color: var(--sr-vermilion);
+  text-align: center;
+  padding: 2%;
+  overflow: hidden;
+  color: var(--sr-ink);
   font-family: var(--sr-heading-font);
-  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.serial-card-l1 { left: 2.5%; width: 23.6%; top: 7.1%; height: 17.6%; gap: 0.15rem; }
+.serial-card-l2 { left: 2.5%; width: 23.6%; top: 26.2%; height: 16.2%; gap: 0.15rem; }
+.serial-card-l3 { left: 2.5%; width: 23.6%; top: 43.9%; height: 21.4%; }
+.serial-card-tag { font-size: clamp(9px, 2vw, 11px); color: var(--sr-vermilion); letter-spacing: 0.12em; }
+.serial-card-name { font-size: clamp(12px, 3vw, 17px); font-weight: 600; color: var(--sr-ink); }
+.serial-card-val { font-size: clamp(10px, 2.2vw, 12.5px); font-weight: 600; color: var(--sr-jade); }
+.serial-card-sub { font-size: clamp(9px, 1.95vw, 11.5px); color: var(--sr-ink-soft); }
+
+.serial-card-m1 { left: 10.6%; width: 38.8%; top: 68.1%; height: 11.8%; padding: 1.4%; }
+.serial-card-summary { font-size: clamp(8.5px, 1.8vw, 10.5px); line-height: 1.3; color: var(--sr-ink); }
+
+.serial-card-circle-1,
+.serial-card-circle-2,
+.serial-card-circle-3 {
+  top: 68.4%;
+  height: 11.2%;
+  width: 13.4%;
+  font-size: clamp(7px, 1.45vw, 9.5px);
+  line-height: 1.15;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  color: var(--sr-jade);
+  padding: 0.8%;
+}
+.serial-card-circle-1 { left: 52.3%; }
+.serial-card-circle-2 { left: 68.0%; }
+.serial-card-circle-3 { left: 83.7%; }
+
+.serial-card-b1,
+.serial-card-b2,
+.serial-card-b3,
+.serial-card-b4 {
+  top: 82.2%;
+  height: 15.1%;
+  font-size: clamp(9px, 1.9vw, 11.5px);
+  color: var(--sr-ink);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.08em;
+}
+.serial-card-b1 { left: 11.4%; width: 20.8%; }
+.serial-card-b2 { left: 33.6%; width: 20.4%; }
+.serial-card-b3 { left: 55.6%; width: 20.4%; }
+.serial-card-b4 { left: 77.6%; width: 19.8%; }
+html[lang="en"] .serial-card-b1,
+html[lang="en"] .serial-card-b2,
+html[lang="en"] .serial-card-b3,
+html[lang="en"] .serial-card-b4 {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  font-size: clamp(7.5px, 1.6vw, 9.5px);
+  letter-spacing: 0.01em;
 }
 
 .serial-card-expand {

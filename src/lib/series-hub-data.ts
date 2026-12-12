@@ -44,6 +44,30 @@ export type FollowChannel = {
   href?: string;
 };
 
+export type ShenzhaoCardOverlay = {
+  bgSrc: string;
+  bgAlt: string;
+  portraitSrc: string;
+  portraitAlt: string;
+  leftTopRole: string;
+  leftTopName: string;
+  leftMidTitle: string;
+  leftMidCultivation: string;
+  leftBotAppearance: string;
+  midSummary: string;
+  medallions: readonly [string, string, string];
+  bottomCols: readonly [string, string, string, string];
+};
+
+export type SeriesVideoEntry = {
+  id: "main" | "short";
+  youtubeId: string;
+  youtubeIdEn: string;
+  cover: string;
+  width: number;
+  height: number;
+};
+
 export type SeriesHubCopy = {
   eyebrow: string;
   authorSeal: string;
@@ -63,8 +87,7 @@ export type SeriesHubCopy = {
   charactersTitle: string;
   charactersLead: string;
   characters: readonly CharacterEntry[];
-  portraitSeal: string;
-  portraitBlankLabel: string;
+  shenzhaoCard: ShenzhaoCardOverlay;
   expandLabel: string;
   spoilerCharactersSummary: string;
   spoilerCharactersWarning: string;
@@ -93,12 +116,34 @@ export type SeriesHubCopy = {
   copyRightTitle: string;
 };
 
-export const SERIES_VIDEOS = {
-  mainEmbed: "https://www.youtube-nocookie.com/embed/xPfHJAxC0sU",
-  shortEmbed: "https://www.youtube-nocookie.com/embed/5jEMBxxCFYA",
-  mainCover: "/serial-gallery/video-main-cover.webp",
-  shortCover: "/serial-gallery/video-short-cover.webp",
-} as const;
+export const SERIES_VIDEOS: Record<"main" | "short", SeriesVideoEntry> = {
+  main: {
+    id: "main",
+    youtubeId: "xPfHJAxC0sU",
+    youtubeIdEn: "",
+    cover: "/serial-gallery/video-main-cover.webp",
+    width: 1280,
+    height: 720,
+  },
+  short: {
+    id: "short",
+    youtubeId: "5jEMBxxCFYA",
+    youtubeIdEn: "",
+    cover: "/serial-gallery/video-short-cover.webp",
+    width: 720,
+    height: 1280,
+  },
+};
+
+export function resolveSeriesVideoEmbedUrl(
+  video: Pick<SeriesVideoEntry, "youtubeId" | "youtubeIdEn">,
+  locale: Locale,
+): string {
+  const isEn = normalizeHubLocale(locale) === "en";
+  const enId = video.youtubeIdEn.trim();
+  const chosenId = isEn && enId ? enId : video.youtubeId.trim();
+  return `https://www.youtube-nocookie.com/embed/${chosenId}`;
+}
 
 const ZH_HANT_COPY: SeriesHubCopy = {
   eyebrow: "昭梧 · 連載總頁",
@@ -228,8 +273,20 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       note: "不貪財不好色，真心信奉以清洗三界換取「極樂」秩序的極端清道夫，為中後段核心宿敵。",
     },
   ],
-  portraitSeal: "沈昭",
-  portraitBlankLabel: "畫卷留白・靜候入畫",
+  shenzhaoCard: {
+    bgSrc: "/serial-gallery/shenzhao-card-bg.webp",
+    bgAlt: "沈昭人物圖鑑卡片底圖",
+    portraitSrc: "/serial-gallery/shenzhao-portrait.webp",
+    portraitAlt: "沈昭主肖像：短髮、青衫漢服、右臂狐紋刺青",
+    leftTopRole: "主角",
+    leftTopName: "沈昭",
+    leftMidTitle: "青溪遺孤",
+    leftMidCultivation: "禁忌古修",
+    leftBotAppearance: "青衫漢服・右臂狐紋",
+    midSummary: "十七歲青溪鎮唯一倖存者，修持上清《隱景八化》與禁忌古修「六翅金蟬」。",
+    medallions: ["隱景八化", "六翅金蟬", "六甲兵符"],
+    bottomCols: ["青溪灰雪", "右臂狐紋", "白鶴殘氣", "血字兵符"],
+  },
   expandLabel: "展開",
   spoilerCharactersSummary: "劇透人物區（預設收合）：點擊展開後續卷數同伴與貫穿反派",
   spoilerCharactersWarning: "內含卷十八入隊同伴「妖風」與中後段貫穿反派「祇陀太子」揭示；未讀至中後段者可暫不展開。",
@@ -271,6 +328,14 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       height: 1623,
       title: "《昭梧・黃泉紀》八大部類脈絡全書總圖",
       caption: "呈現全五十四卷由底層邏輯、天庭幽冥、妖修自治至歷史凶神的八大篇章結構。",
+    },
+    {
+      id: "lingzhi-herbal",
+      src: "/serial-gallery/lingzhi-herbal.webp",
+      width: 900,
+      height: 1200,
+      title: "「玄脈流光蔽」靈植本草圖",
+      caption: "青溪與大孤山秘藥譜中所載玄脈靈植，老藤盤旋如雲脈，花葉白青、果懸似燈。",
     },
     {
       id: "i4-tengrotto",
@@ -425,8 +490,20 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       note: "不贪财不好色，真心信奉以清洗三界换取“极乐”秩序的极端清道夫，为中后段核心宿敌。",
     },
   ],
-  portraitSeal: "沈昭",
-  portraitBlankLabel: "画卷留白・静候入画",
+  shenzhaoCard: {
+    bgSrc: "/serial-gallery/shenzhao-card-bg.webp",
+    bgAlt: "沈昭人物图鉴卡片底图",
+    portraitSrc: "/serial-gallery/shenzhao-portrait.webp",
+    portraitAlt: "沈昭主肖像：短发、青衫汉服、右臂狐纹刺青",
+    leftTopRole: "主角",
+    leftTopName: "沈昭",
+    leftMidTitle: "青溪遗孤",
+    leftMidCultivation: "禁忌古修",
+    leftBotAppearance: "青衫汉服・右臂狐纹",
+    midSummary: "十七岁青溪镇唯一幸存者，修持上清《隐景八化》与禁忌古修“六翅金蝉”。",
+    medallions: ["隐景八化", "六翅金蝉", "六甲兵符"],
+    bottomCols: ["青溪灰雪", "右臂狐纹", "白鹤残气", "血字兵符"],
+  },
   expandLabel: "展开",
   spoilerCharactersSummary: "剧透人物区（默认收合）：点击展开后续卷数同伴与贯穿反派",
   spoilerCharactersWarning: "内含卷十八入队同伴“妖风”与中后段贯穿反派“祇陀太子”揭示；未读至中后段者可暂不展开。",
@@ -468,6 +545,14 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       height: 1623,
       title: "《昭梧・黄泉纪》八大部类脉络全书总图",
       caption: "呈现全五十四卷由底层逻辑、天庭幽冥、妖修自治至历史凶神的八大篇章结构。",
+    },
+    {
+      id: "lingzhi-herbal",
+      src: "/serial-gallery/lingzhi-herbal.webp",
+      width: 900,
+      height: 1200,
+      title: "《玄脉流光蔽》灵植本草图",
+      caption: "青溪与大孤山秘药谱中所载玄脉灵植，老藤盘旋如云脉，花叶白青、果悬似灯。",
     },
     {
       id: "i4-tengrotto",
@@ -623,8 +708,20 @@ const EN_COPY: SeriesHubCopy = {
       note: "Neither greedy nor vain — a chilling true believer purging all three realms for rigid 'bliss' in mid-to-late arcs.",
     },
   ],
-  portraitSeal: "Shen Zhao",
-  portraitBlankLabel: "Blank Scroll · Portrait Forthcoming",
+  shenzhaoCard: {
+    bgSrc: "/serial-gallery/shenzhao-card-bg.webp",
+    bgAlt: "Shen Zhao illustrated character codex card frame",
+    portraitSrc: "/serial-gallery/shenzhao-portrait.webp",
+    portraitAlt: "Shen Zhao portrait: celadon hanfu and right-arm fox tattoo",
+    leftTopRole: "Lead",
+    leftTopName: "Shen Zhao",
+    leftMidTitle: "Qingxi Orphan",
+    leftMidCultivation: "Forbidden Art",
+    leftBotAppearance: "Celadon robes · Fox sleeve",
+    midSummary: "Seventeen-year-old Qingxi survivor practicing Yin Jing Ba Hua and Six-Winged Golden Cicada.",
+    medallions: ["Yin Jing Ba Hua", "Golden Cicada", "Liujia Tally"],
+    bottomCols: ["Qingxi Ash", "Right Fox Arm", "Crane Essence", "Blood Tally"],
+  },
   expandLabel: "More",
   spoilerCharactersSummary: "Spoiler Characters (collapsed by default): Reveal later companions & antagonist",
   spoilerCharactersWarning: "Reveals Vol. 18 companion Yao Feng and mid-late arc antagonist Prince Jituo; keep collapsed if avoiding spoilers.",
@@ -666,6 +763,14 @@ const EN_COPY: SeriesHubCopy = {
       height: 1623,
       title: "Eight-Branch Saga Taxonomy",
       caption: "From Celestial Bureaucracy and Yellow Springs Justice to Ancient Cultivation and Outer Realms.",
+    },
+    {
+      id: "lingzhi-herbal",
+      src: "/serial-gallery/lingzhi-herbal.webp",
+      width: 900,
+      height: 1200,
+      title: "Botanical Plate: Xuanmai Flowing-Light Canopy (「玄脈流光蔽」)",
+      caption: "Spiral spirit-vine preserved in the Qingxi and Mount Dagu materia medica.",
     },
     {
       id: "i4-tengrotto",
