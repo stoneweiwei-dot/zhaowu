@@ -20,7 +20,7 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     const cards = page.locator('#wl-portals > .wl-tile');
     await expect(cards).toHaveCount(5);
     await checkLayout(page, cards.locator('a'));
-    const destinations = [['/sample-report'], ['/serial/vol1/ch01', '/serial/vol1'], ['/sky-events'], ['/wutong-study'], ['/pricing']];
+    const destinations = [['/sample-report'], ['/serial/vol1/ch01', '/serial'], ['/sky-events'], ['/wutong-study'], ['/pricing']];
     for (const [index, links] of destinations.entries()) {
       const card = cards.nth(index);
       await expect(card.locator('a')).toHaveCount(links.length);
