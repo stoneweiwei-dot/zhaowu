@@ -66,5 +66,15 @@
 /tianji-dual/* / 200
 /tianji-xinggong / 200
 /tianji-xinggong/* / 200
+/serial/vol1/* / 200
+/zh-hans/serial/vol1/* /zh-hans/ 200
+/en/serial/vol1/* /en/ 200
+/ja/serial/vol1/* /ja/ 200
+/ko/serial/vol1/* /ko/ 200
+/hi/serial/vol1/* /hi/ 200
+/th/serial/vol1/* /th/ 200
+/id/serial/vol1/* /id/ 200
+/vi/serial/vol1/* /vi/ 200
+/fil/serial/vol1/* /fil/ 200
 # Serve generated public route HTML and the root robots.txt, sitemap.xml and llms.txt as static files.
 /* /index.html 200

@@ -10,6 +10,7 @@ export const Route = createFileRoute("/serial/vol1")({ head: pageHead, component
 function NovelVol1Page() {
   const { locale } = useI18n();
   const indexLabel = locale === "en" ? "Serial fiction index" : locale === "zh-Hans" ? "连载目录" : "連載目錄";
+  const authorBadge = locale === "zh-Hans" ? "昭梧・S 原创" : locale === "en" ? "ZHAOWU · S Original" : SERIES_AUTHOR_BADGE;
   return (
     <>
       <SerialVol1TocView showCopyright={false} />
@@ -20,9 +21,9 @@ function NovelVol1Page() {
           </p>
         ) : null}
         <footer className="serial-copyright-box" data-serial-copyright>
-          <p lang="zh-Hant" className="font-medium text-ink">
+          <p lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="font-medium text-ink">
             <span className="serial-seal-dot mr-2" aria-hidden="true" />
-            {SERIES_AUTHOR_BADGE}
+            {authorBadge}
           </p>
           <p className="mt-2" data-novel-vol1-copyright>
             {serialCopyrightNotice(locale)}

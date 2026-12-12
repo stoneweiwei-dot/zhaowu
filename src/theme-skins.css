@@ -129,8 +129,8 @@ html[data-zws="pine-ink"] body :is(h1, h2, h3) { font-weight: 800 !important; }
 /* primary entry ticket, portal cards, utility dock, nav links */
 html[data-zws] body .zw-birth-entry-ticket,
 html[data-zws] body .zw-hero-nav-item.zw-hero-card,
-html[data-zws] body .zhaowu-home-sheet-shell a[class=""]:not(:where(.sky-events-shortcuts a, .sky-observation-brief a)),
-html[data-zws] body .zhaowu-home-sheet-shell a:not([class]):not(:where(.sky-events-shortcuts a, .sky-observation-brief a)) {
+html[data-zws] body .zhaowu-home-sheet-shell a[class=""]:not(:where(.sky-events-shortcuts a, .sky-observation-brief a, .sky-events-nav a, .zhaowu-data-notice a, nav[aria-label="breadcrumb"] a, .serial-reader-shell a, .zhaowu-app-frame p a, .zhaowu-app-frame li a, .zhaowu-site-footer a)),
+html[data-zws] body .zhaowu-home-sheet-shell a:not([class]):not(:where(.sky-events-shortcuts a, .sky-observation-brief a, .sky-events-nav a, .zhaowu-data-notice a, nav[aria-label="breadcrumb"] a, .serial-reader-shell a, .zhaowu-app-frame p a, .zhaowu-app-frame li a, .zhaowu-site-footer a)) {
   background: var(--zws-card) !important;
   border: 1px solid var(--zws-line) !important;
   border-radius: var(--zws-radius) !important;

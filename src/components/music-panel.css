@@ -184,7 +184,7 @@ html body .zw-music-panel [data-music-playlist-track][aria-current="true"] {
 }
 
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button[aria-controls="site-music-panel"] {
-  border-radius: 10px !important;
+  border-radius: 999px !important;
   background: #f7f3ea !important;
 }
 

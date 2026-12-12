@@ -46,6 +46,17 @@ html body #root:has(.serial-reader-shell) #zhaowu-main-content {
   }
 }
 
+.serial-reader-shell nav[aria-label="breadcrumb"] {
+  align-items: center;
+}
+.serial-reader-shell nav[aria-label="breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 .serial-heading-font {
   font-family: var(--sr-heading-font);
   letter-spacing: 0.04em;

@@ -48,13 +48,24 @@ function fadeVolumeTo(audio: HTMLAudioElement, target: number, durationMs = VOLU
     return;
   }
   const startTime = performance.now();
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    if (!audio.paused) applyLevel(audio, target);
+  };
   const step = (now: number) => {
-    if (audio.paused) return;
+    if (audio.paused) {
+      settled = true;
+      return;
+    }
     const progress = Math.min(1, (now - startTime) / durationMs);
     applyLevel(audio, start + delta * progress);
     if (progress < 1) requestAnimationFrame(step);
+    else settled = true;
   };
   requestAnimationFrame(step);
+  window.setTimeout(finish, durationMs + 120);
 }
 
 function readInitialPreference() {
