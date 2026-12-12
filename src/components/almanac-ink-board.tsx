@@ -43,6 +43,7 @@ const BOARD_HANS_PATCH: Record<string, string> = {
   紅: "红",
   畫: "划",
   臘: "腊",
+  衝: "冲",
 };
 function toSimplifiedBoardText(value: string) {
   const base = toSimplifiedCustomerText(value)

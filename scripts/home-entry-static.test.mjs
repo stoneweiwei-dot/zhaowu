@@ -19,10 +19,13 @@ for (const [locale, chart, update, sample] of cases) {
   });
 }
 
-test("the homepage primary action opens the existing form with two separate reference links", () => {
-  const source = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8").split("data-home-entry-actions>")[1].split("</div>")[0];
+test("the homepage hero keeps only one primary free-chart action while sample and pricing move into portals", () => {
+  const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
+  const source = painted.split("data-home-entry-actions>")[1].split("</div>")[0];
   assert.match(source, /onOpen\('form'\)/);
-  assert.match(source, /to="\/sample-report"/);
-  assert.match(source, /to="\/pricing"/);
+  assert.doesNotMatch(source, /to="\/sample-report"|to="\/pricing"|href="/);
   assert.doesNotMatch(source, /checkout|startBundle/i);
+  const portals = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  assert.match(portals, /'\/sample-report'/);
+  assert.match(portals, /'\/pricing'/);
 });

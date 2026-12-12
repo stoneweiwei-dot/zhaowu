@@ -129,65 +129,75 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
           <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
             <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
-            <Link to="/sample-report" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書示例','命书示例','Sample report')}</Link>
-            <Link to="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('命書價目','命书价目','Report prices')}</Link>
           </div>
-        </div>
-      </section>
-      <section className="wl-serial-hero-card" data-home-serial-card aria-labelledby="wl-serial-hero-title">
-        <div className="wl-serial-hero-card__meta">
-          <span className="wl-serial-hero-card__seal" lang="zh-Hant">{SERIES_AUTHOR_BADGE}</span>
-          <span className="wl-serial-hero-card__badge">{t('前三章免費試讀','前三章免费试读','Chapters 1–3 free')}</span>
-        </div>
-        <h2 id="wl-serial-hero-title" lang="zh-Hant">{t('九天破妄記','九天破妄記','九天破妄記 · Jiu Tian Po Wang Ji')}</h2>
-        <p className="wl-serial-hero-card__desc">{t('天條改制，人間為薪。凡人沈昭，以一身逆九天。','天条改制，人间为薪。凡人沈昭，以一身逆九天。','Heaven alters its decree; mortal Shen Zhao defies the nine skies.')}</p>
-        <div className="wl-serial-hero-card__actions">
-          <Link to="/serial/vol1/$chapter" params={{ chapter: "ch01" }} className="wl-serial-hero-card__cta" data-home-serial-start>
-            {t('開始閱讀第一章','开始阅读第一章','Read Chapter 1')}
-          </Link>
-          {serialProgress && serialProgress.chapter > 1 ? (
-            <Link to="/serial/vol1/$chapter" params={{ chapter: serialProgress.slug }} className="wl-serial-hero-card__link" data-home-serial-continue>
-              {locale === "zh-Hans" ? `继续阅读第 ${serialProgress.chapter} 章` : locale === "en" ? `Continue Chapter ${serialProgress.chapter}` : `繼續閱讀第 ${serialProgress.chapter} 章`}
-            </Link>
-          ) : (
-            <Link to="/serial/vol1" className="wl-serial-hero-card__link">
-              {t('章節目錄','章节目录','Table of contents')}
-            </Link>
-          )}
         </div>
       </section>
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
-        {[
+        {([
           {
+            key: 'sample-report',
             artwork: [
               ['/theme-skins/verdant-pavilion-art.webp', t('青綠山水亭閣插畫', '青绿山水亭阁插画', 'Green-and-azure mountain pavilion painting')],
               ['/wuling-art/mengdie-lianxin-560.svg', t('夢蝶蓮心水墨線稿', '梦蝶莲心水墨线稿', 'Ink drawing of butterflies and lotus')],
             ],
             links: [
-              ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例','翻阅命书示例','Open a sample report')],
-              ['#birth-form', t('命書','命书','Destiny book'), t('錄入生辰，免費讀核心解讀','录入生辰，免费读核心解读','Enter your birth details for free insights')],
+              ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例，先看完整閱讀結構','翻阅命书示例，先看完整阅读结构','Open a sample report and preview its full structure')],
             ],
           },
           {
+            key: 'serial-vol1',
+            serialCard: true,
+            kicker: [
+              locale === 'en' ? 'Zhaowu · S Original' : locale === 'zh-Hans' ? '昭梧・S 原创' : SERIES_AUTHOR_BADGE,
+              t('前三章免費試讀','前三章免费试读','Chapters 1–3 free'),
+            ],
+            artwork: [['/home-tiles/guaili.webp', t('《九天破妄記》卷一插畫', '《九天破妄记》卷一插画', 'Illustrated plate for Jiu Tian Po Wang Ji Volume 1')]],
+            links: [
+              ['/serial/vol1/ch01', t('九天破妄記','九天破妄记','Jiu Tian Po Wang Ji'), t('天條改制，人間為薪。凡人沈昭，以一身逆九天。','天条改制，人间为薪。凡人沈昭，以一身逆九天。','Heaven alters its decree; mortal Shen Zhao defies the nine skies.'), t('開始閱讀第一章','开始阅读第一章','Read Chapter 1'), true],
+              ['/serial/vol1', t('章節目錄','章节目录','Table of contents'), serialProgress && serialProgress.chapter > 1
+                ? (locale === 'zh-Hans' ? `卷一各章回（已读至第 ${serialProgress.chapter} 章）` : locale === 'en' ? `Volume 1 chapters · resume from Ch. ${serialProgress.chapter}` : `卷一各章回（已讀至第 ${serialProgress.chapter} 章）`)
+                : t('瀏覽卷一各章回與前情提要','浏览卷一各章回与前情提要','Browse Volume 1 chapters and synopsis')],
+            ],
+          },
+          {
+            key: 'sky-events',
             artwork: [['/theme-skins/moon-lotus-boat-art.webp', t('明月照夜舟山水插畫', '明月照夜舟山水插画', 'Song-style ink painting of moonlit peaks and a lotus boat')]],
             links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
           },
           {
-            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
+            key: 'wutong-study',
+            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插畫', 'Misty green mountain ridge painting')]],
             links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
-            artwork: [['/home-tiles/guaili.webp', t('《九天破妄記》卷一插畫', '《九天破妄记》卷一插画', 'Illustrated plate for Jiu Tian Po Wang Ji Volume 1')]],
-            links: [['/serial/vol1', t('九天破妄記','九天破妄記','Jiu Tian Po Wang Ji'), t('前三章免費閱讀','前三章免费阅读','First three chapters free')]],
+            key: 'pricing',
+            artwork: [['/home-tiles/sample-report.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插畫', 'Song-style study desk illustration for report pricing')]],
+            links: [['/pricing', t('命書價目','命书价目','Report prices'), t('先免費排盤試讀，再按需要了解完整解讀方案','先免费排盘试读，再按需要了解完整解读方案','Start with a free chart; view reading options anytime')]],
           },
-        ].map(({ artwork, links }) => <div className="wl-tile" key={links[0][0]}>
-          {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
-          {links.map(([href, title, detail]) => <a href={href} key={href}>
-            <div><strong>{title}</strong><span>{detail}</span></div>
-            <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
-          </a>)}
-        </div>)}
+        ] as Array<{
+          key: string;
+          serialCard?: boolean;
+          kicker?: [string, string];
+          artwork: [string, string][];
+          links: [string, string, string, string?, boolean?][];
+        }>).map(({ key, artwork, links, kicker, serialCard }) => (
+          <div className="wl-tile" key={key} data-home-serial-card={serialCard ? '' : undefined}>
+            {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
+            {links.map(([href, title, detail, actionHint, isStart], idx) => (
+              <a href={href} key={href} data-home-serial-start={isStart ? '' : undefined}>
+                <div>
+                  {idx === 0 && kicker ? (
+                    <p className="wl-tile-kicker"><b className="wl-tile-seal">{kicker[0]}</b><em>{kicker[1]}</em></p>
+                  ) : null}
+                  <strong>{title}</strong>
+                  <span>{detail}{actionHint ? <em className="wl-tile-action-hint">{actionHint}</em> : null}</span>
+                </div>
+                <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+              </a>
+            ))}
+          </div>
+        ))}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>
@@ -196,10 +206,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             <AnalysisForm onAnswerReady={onAnswerReady} />
           </div>
         </section>
-
-        <div className="zw-v2-actions">
-          <Link className="zw-v2-sample" to="/sample-report">{t('先看公開命書示例', '先看公开命书示例', 'View a sample report')} <HomeLineIcon name="next" /></Link>
-        </div>
       <HomeAlmanacSpotlight />
       {(seasonalAuto || frostOnly || selectedPhase) && <p className="zw-v2-season">{seasonalAuto ? `${locale === 'en' ? seasonalAuto.term.en : locale === 'zh-Hans' ? seasonalAuto.term.hans : seasonalAuto.term.zh} · ${seasonalAuto.hou[locale]}` : selectedPhase && selectedTerm ? `${locale === 'en' ? selectedTerm.en : locale === 'zh-Hans' ? selectedTerm.hans : selectedTerm.zh} · ${selectedPhase.name[locale]}` : `${t('霜降', '霜降', 'Frost’s Descent')} · ${frostOnly!.name[locale]}`}</p>}
       {selectedPhase && <p className="zw-winter-quote">{selectedPhase.quote[locale]} <span>{locale === "zh-Hant" ? "STONE 原創" : locale === "zh-Hans" ? "STONE 原创" : "STONE ORIGINAL"}</span></p>}
