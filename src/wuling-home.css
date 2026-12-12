@@ -70,9 +70,12 @@ html body #root .wl-hero #zw-v2-title .zw-season-mark--en { writing-mode:horizon
   mask-image: linear-gradient(to right, transparent, #000 78%);
 }
 .wl-tile[data-home-serial-card] .wl-tile-art {
-  object-position: right center;
-  opacity: .92;
-  mask-image: linear-gradient(to right, transparent 14%, #000 66%);
+  inset-inline-start: auto;
+  right: 0;
+  width: 54%;
+  object-position: right 45%;
+  opacity: .94;
+  mask-image: linear-gradient(to right, transparent 0%, #000 32%);
 }
 .wl-tile-art + .wl-tile-art {
   inset-inline-start: auto;
@@ -171,13 +174,17 @@ html body #root #wl-portals .wl-tile-actions a.wl-tile-link {
 @media (max-width: 759px) {
   .wl-tile > a,
   .wl-tile > .wl-tile-panel { padding-inline-end: 60px; }
+  .wl-tile[data-home-serial-card] > .wl-tile-panel { padding-inline-end: 14px; }
   .wl-tile[data-home-serial-card] .wl-tile-art {
-    width: 58%;
+    width: 45%;
     inset-inline-start: auto;
     right: 0;
-    object-position: right center;
-    mask-image: linear-gradient(to right, transparent 0%, #000 52%);
+    object-position: 94% 48%;
+    mask-image: linear-gradient(to right, transparent 0%, #000 36%);
   }
+  .wl-tile[data-home-serial-card] .wl-tile-copy { max-width: min(100%, 13rem); }
+  .wl-tile[data-home-serial-card] .wl-tile-actions { gap: 8px 10px; }
+  html body #root #wl-portals .wl-tile[data-home-serial-card] .wl-tile-actions a.wl-tile-cta { padding: 0 14px; font-size: 14px; }
   .wl-tile-copy { max-width: min(100%, 17.5rem); }
 }
 .wl-tile > a:focus-visible { outline-offset: -3px !important; }
