@@ -70,14 +70,16 @@ test("serial reader CSS enforces 18-19px body, 1.9 line-height, ~34em width, ric
   assert.match(css, /Songti TC/);
 });
 
-test("homepage first screen and main navigation include serial entries and required copyright", () => {
+test("homepage portal and main navigation include serial entries and required copyright", () => {
   const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../src/components/journey-navigation.tsx", import.meta.url), "utf8");
   const novelLib = readFileSync(new URL("../src/lib/novel-vol1.ts", import.meta.url), "utf8");
   assert.match(painted, /data-home-serial-card/);
+  assert.doesNotMatch(painted, /wl-serial-hero-card/);
   assert.match(painted, /開始閱讀第一章/);
+  assert.match(painted, /章節目錄/);
   assert.doesNotMatch(painted, /米白宣紙閱讀頁/);
-  assert.match(painted, /to="\/serial"/);
+  assert.match(painted, /\/serial\/vol1/);
   assert.match(nav, /href:\s*"\/serial"/);
   assert.match(nav, /data-serial-nav-fold/);
   assert.match(novelLib, /昭梧・S 原創/);
@@ -88,8 +90,8 @@ test("homepage serial card and /serial/vol1/ TOC omit pricing while ch03 end and
   const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
   const reader = readFileSync(new URL("../src/components/serial-reader.tsx", import.meta.url), "utf8");
   const ch03 = readFileSync(new URL("../src/content/serial-vol1/ch03.md", import.meta.url), "utf8");
-  const cardSlice = painted.slice(painted.indexOf("wl-serial-hero-card"), painted.indexOf("</section>", painted.indexOf("wl-serial-hero-card")));
-  assert.doesNotMatch(cardSlice, /A\$9\.90|買斷|买断|buyout/i);
+  const cardSlice = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  assert.doesNotMatch(cardSlice, /A\$9\.90|買斷|买断|buyout|\$\d/i);
   const tocSlice = reader.slice(reader.indexOf("export function SerialVol1TocView"), reader.indexOf("function ChapterNavigationBar"));
   assert.doesNotMatch(tocSlice, /SerialBuyoutCard|SERIES_PRICE_LABEL/);
   assert.match(reader, /前三章免費試讀，請慢慢讀。/);

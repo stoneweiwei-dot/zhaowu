@@ -178,6 +178,9 @@ html body .zw-ink-board[data-variant="jade"] {
   --j-line: rgba(176, 140, 76, .55);
   --j-yi: #2f6b55;
   --j-ji: #a63a2d;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   padding: 10px;
@@ -189,7 +192,8 @@ html body .zw-ink-board[data-variant="jade"] {
   box-shadow: 0 0 0 3px rgba(23, 63, 53, .5), 0 14px 34px rgba(15, 44, 38, .25);
   position: relative;
 }
-html body .zw-ink-board[data-variant="jade"] > * { min-width: 0; }
+html body .zw-ink-board[data-variant="jade"] *,
+html body .zw-ink-board[data-variant="jade"] > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-hero__art, .zw-ink-title, .zw-ink-city) { order: 0; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-variant { order: 1; }
 html body .zw-ink-board[data-variant="jade"] small { color: var(--j-soft); letter-spacing: .1em; font-size: 12px; white-space: nowrap; }
@@ -224,6 +228,26 @@ html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-panel, .zw-ink-paper, .
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
 }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-row { display: contents; }
+html body .zw-ink-board[data-variant="jade"] .zw-ink-row.is-three {
+  grid-column: 1 / -1;
+  order: 8;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+html body .zw-ink-board[data-variant="jade"][data-compact] .zw-ink-row:has(.is-yi) {
+  grid-column: 1 / -1;
+  order: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+html body .zw-ink-board[data-variant="jade"][data-compact] :is(.zw-ink-paper.is-yi, .zw-ink-paper.is-ji) {
+  grid-column: auto;
+  order: 0;
+}
 html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-panel, .zw-ink-paper) strong,
 html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-panel, .zw-ink-paper) span,
 html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-panel, .zw-ink-paper) li { color: var(--j-ink); }
@@ -269,10 +293,25 @@ html body .zw-ink-board[data-variant="jade"] .zw-ink-hours.is-good h4 { color: v
 html body .zw-ink-board[data-variant="jade"] .zw-ink-hours.is-caution h4 { color: var(--j-ji); }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-colors,
 html body .zw-ink-board[data-variant="jade"] .zw-ink-jewels,
-html body .zw-ink-board[data-variant="jade"] .zw-ink-mask { grid-column: span 2; order: 8; padding: 8px 6px; }
+html body .zw-ink-board[data-variant="jade"] .zw-ink-mask { grid-column: auto; order: 0; padding: 10px 8px; min-width: 0; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-colors ul,
-html body .zw-ink-board[data-variant="jade"] .zw-ink-jewels ul { grid-template-columns: 1fr 1fr; }
+html body .zw-ink-board[data-variant="jade"] .zw-ink-jewels ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html body .zw-ink-board[data-variant="jade"] :is(.zw-ink-colors, .zw-ink-jewels) li { color: var(--j-ink); font-size: 11px; }
+@media (max-width: 559px) {
+  html body .zw-ink-board[data-variant="jade"] .zw-ink-row.is-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body .zw-ink-board[data-variant="jade"] .zw-ink-colors ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html body .zw-ink-board[data-variant="jade"] .zw-ink-jewels ul {
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  }
+  html body .zw-ink-board[data-variant="jade"] small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 html body .zw-ink-board[data-variant="jade"] .zw-ink-jewels .zw-ink-icon,
 html body .zw-ink-board[data-variant="jade"] .zw-ink-maskart,
 html body .zw-ink-board[data-variant="jade"] .zw-ink-sacred .zw-ink-icon { color: var(--j-gold); }
@@ -294,7 +333,8 @@ html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-paper.is-ji ul {
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-paper.is-yi li,
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-paper.is-ji li { font-size: 12.5px; }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-hours li { font-size: 12px; }
-html[lang="en"] body .zw-ink-board[data-variant="jade"] :is(.zw-ink-colors, .zw-ink-jewels, .zw-ink-mask) { grid-column: 1 / -1; }
+html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-row.is-three { grid-template-columns: minmax(0, 1fr); }
+html[lang="en"] body .zw-ink-board[data-variant="jade"] :is(.zw-ink-colors, .zw-ink-jewels, .zw-ink-mask) { grid-column: auto; }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] :is(.zw-ink-colors, .zw-ink-jewels) ul { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
 html[lang="en"] body .zw-ink-board[data-variant="jade"] .zw-ink-closing { font-size: 15px; letter-spacing: .02em; }
 

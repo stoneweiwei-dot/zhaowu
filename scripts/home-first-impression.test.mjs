@@ -35,7 +35,7 @@ test("hero offers one quiet birth-book entry that opens the existing form instea
   assert.match(tree, /id: 'form'[\s\S]*title: t\('我的命盤', '我的命盘', 'My chart'\)/);
   assert.match(tree, /id: 'start'[\s\S]*?children: \[\s*\{ kind: 'action', section: 'form', title: t\('開始免費排盤'/);
   assert.match(painted, /data-home-birth-entry/);
-  assert.match(painted, /to="\/sample-report"/);
+  assert.match(painted, /'\/sample-report'/);
   assert.match(painted, /id="wl-portals"[\s\S]*<AnalysisForm/);
   assert.match(painted, /onOpen\('form'\)/);
   assert.match(home, /openBirthBook/);

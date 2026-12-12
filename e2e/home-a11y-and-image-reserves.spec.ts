@@ -41,8 +41,8 @@ test("homepage images across the four cards carry intrinsic width and height att
   await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
   await page.goto("/?zw_entry=home", { waitUntil: "domcontentloaded" });
   const cards = page.locator("#wl-portals > .wl-tile");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.locator("img.wl-tile-art")).toHaveCount(5);
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator("img.wl-tile-art")).toHaveCount(6);
 
   const missing = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>(".zw-painted-home img"));

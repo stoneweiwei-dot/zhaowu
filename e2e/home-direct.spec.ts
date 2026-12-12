@@ -18,9 +18,9 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
     await page.goto(home);
     const cards = page.locator('#wl-portals > .wl-tile');
-    await expect(cards).toHaveCount(4);
+    await expect(cards).toHaveCount(5);
     await checkLayout(page, cards.locator('a'));
-    const destinations = [['/sample-report', '#birth-form'], ['/sky-events'], ['/wutong-study'], ['/serial/vol1']];
+    const destinations = [['/sample-report'], ['/serial/vol1/ch01', '/serial/vol1'], ['/sky-events'], ['/wutong-study'], ['/pricing']];
     for (const [index, links] of destinations.entries()) {
       const card = cards.nth(index);
       await expect(card.locator('a')).toHaveCount(links.length);
@@ -28,7 +28,7 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
         await expect(card.locator('a').nth(linkIndex)).toHaveAttribute('href', href);
       }
     }
-    await expect(cards.last().locator('img')).toHaveAttribute('src', '/home-tiles/guaili.webp');
+    await expect(cards.nth(1).locator('img')).toHaveAttribute('src', '/home-tiles/guaili.webp');
     await expect(page.locator('.zw-study, .zw-daily-entries')).toHaveCount(0);
     const boxes = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
     for (const [index, box] of boxes.entries()) {
@@ -45,19 +45,16 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
-  for (const [language, languageLabel, skyTitle, studyTitle, serialTitle] of [
-    ['繁體中文', '繁體', '今日星象', '命理知識', '九天破妄記'],
-    ['简体中文', '简体', '今日星象', '命理知识', '九天破妄記'],
-    ['English', 'EN', 'Today’s sky', 'Chinese Astrology', 'Jiu Tian Po Wang Ji'],
+  for (const [language, languageLabel, portalTitles] of [
+    ['繁體中文', '繁體', ['深度解讀', '九天破妄記', '章節目錄', '今日星象', '命理知識', '命書價目']],
+    ['简体中文', '简体', ['深度解读', '九天破妄记', '章节目录', '今日星象', '命理知识', '命书价目']],
+    ['English', 'EN', ['In-depth reading', 'Jiu Tian Po Wang Ji', 'Table of contents', 'Today’s sky', 'Chinese Astrology', 'Report prices']],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveText(languageLabel);
-    const portalTitles = language === 'English'
-      ? ['In-depth reading', 'Destiny book']
-      : language === '简体中文' ? ['深度解读', '命书'] : ['深度解讀', '命書'];
-    await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles, skyTitle, studyTitle, serialTitle]);
+    await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles]);
     for (const link of await page.locator('#wl-portals .wl-tile a').all()) {
       const titleFits = await link.evaluate(anchor => {
         const range = document.createRange();
@@ -84,7 +81,7 @@ test('the menu opens by keyboard and the remaining entries reach the existing re
   const portals = page.locator('#wl-portals');
   await expect(portals).toBeVisible();
   await expect(portals.locator('a').nth(0)).toHaveAttribute('href', '/sample-report');
-  await portals.locator('a').nth(1).click();
+  await page.locator('[data-home-entry-actions] button').click();
   await expect(page.locator('#birth-form')).toBeVisible();
 });
 
