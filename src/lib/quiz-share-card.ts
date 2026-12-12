@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n";
-import { FROST_PHASES, FROST_SKIN_ID, seasonalPackForSkin, seasonalState, SOLAR_TERMS_24, type SolarTermSpec } from "@/lib/seasonal-skins";
+import { resolvePentadArt, seasonalPackForSkin, seasonalState, SOLAR_TERMS_24, type SolarTermSpec } from "@/lib/seasonal-skins";
 
 export const QUIZ_SHARE_SIZE = { width: 1080, height: 1920 } as const;
 export const QUIZ_SHARE_PALETTE = {
@@ -64,7 +64,8 @@ export function resolveQuizShareTerm(now = new Date(), override: { skinId?: stri
   if (!term) throw new Error(`Unknown solar term skin: ${override.skinId}`);
   const houIndex = Math.max(0, Math.min(2, Math.trunc(override.houIndex ?? (override.skinId ? 0 : live.houIndex))));
   const pack = seasonalPackForSkin(term.skinId);
-  const artPath = pack?.[houIndex]?.art ?? (term.skinId === FROST_SKIN_ID ? FROST_PHASES[houIndex].art : undefined) ?? pack?.[0]?.art ?? `/theme-skins/${term.skinId}/1.webp`;
+  const genericTermHero = pack?.[0]?.art ?? `/theme-skins/${term.skinId}/1.webp`;
+  const artPath = resolvePentadArt(term.skinId, houIndex, genericTermHero);
   return { term, houIndex, artPath, name: { "zh-Hant": term.zh, "zh-Hans": term.hans, en: term.en } };
 }
 

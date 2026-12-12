@@ -312,14 +312,57 @@ const HOME_NOSCRIPT_COPY = {
     help: "此页需要 JavaScript 才能排盘。微信用户请点右上角「⋯」，选「在浏览器打开」。",
     chart: "免费八字排盘",
     languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/en/" lang="en">English</a>',
+    brandHeading: "昭梧｜昭于未见，梧于有归",
+    introHtml: '免登录子平八字排盘：依<a href="/zh-hans/knowledge/true-solar-time">真太阳时</a>校正整理五行、大运与流年。<br>南半球只按当地季节理解、不反转四柱（<a href="/zh-hans/knowledge/southern-hemisphere-bazi">南半球说明</a>）。',
+    moreSummary: "常见问题与更多页面",
+    faqTitle: "常见问题",
+    faqs: [
+      ["昭梧的八字排盘需要注册登录吗？", "不需要。输入出生年月日、时间与出生地即可排盘并阅读免费的核心解读；进阶内容为单次解锁，不设自动续费。"],
+      ["什么是真太阳时？为什么八字要用它校正？", '真太阳时依出生地经度与时区换算当地太阳时间，接近时辰交界时可避免时柱误差；详见<a href="/zh-hans/knowledge/true-solar-time">真太阳时计算说明</a>。'],
+    ],
+    pagesTitle: "页面",
+    pages: [["/zh-hans/about", "认识昭梧"], ["/zh-hans/knowledge", "知识页"], ["/zh-hans/updates", "最新更新"], ["/zh-hans/daily-colors", "每日色彩"], ["/zh-hans/privacy", "隐私政策"], ["/zh-hans/terms", "服务条款"], ["/zh-hans/copyright", "版权声明"]],
   },
   en: {
     title: "Open in Safari or Chrome and enable JavaScript",
     help: "JavaScript is needed to calculate your birth chart. In WeChat, tap ⋯ in the top right and choose Open in Browser.",
     chart: "Free birth chart",
     languages: '<a href="/" lang="zh-Hant">繁體中文</a> · <a href="/zh-hans/" lang="zh-Hans">简体中文</a>',
+    brandHeading: "ZHAOWU · Four Pillars & Guidance",
+    introHtml: 'No-login Four Pillars chart calculator with <a href="/en/knowledge/true-solar-time">true solar time</a> correction.<br>Southern Hemisphere dates keep standard pillars without flipping (<a href="/en/knowledge/southern-hemisphere-bazi">guide</a>).',
+    moreSummary: "FAQ & site pages",
+    faqTitle: "FAQ",
+    faqs: [
+      ["Do I need an account to generate a birth chart?", "No. Enter your birth date, time and place to read your free core chart interpretation; deeper readings are optional single unlocks with no auto-renewal."],
+      ["Why use true solar time correction?", 'True solar time adjusts clock time by birthplace longitude so births near an hour boundary resolve to the right hour pillar (<a href="/en/knowledge/true-solar-time">details</a>).'],
+    ],
+    pagesTitle: "Pages",
+    pages: [["/en/about", "About"], ["/en/knowledge", "Knowledge"], ["/en/updates", "Updates"], ["/en/daily-colors", "Daily colours"], ["/en/privacy", "Privacy"], ["/en/terms", "Terms"], ["/en/copyright", "Copyright"]],
   },
 };
+
+function renderCompactHomeStatic(language) {
+  const notice = HOME_NOSCRIPT_COPY[language];
+  const faqs = notice.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("");
+  const pageLinks = notice.pages.map(([href, label]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join("");
+  return `<main class="zw-static-shell" lang="${language}">
+    <p class="zw-static-noscript-title">${esc(notice.title)}</p>
+    <p class="zw-static-noscript-help">${esc(notice.help)}</p>
+    <noscript>
+      <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
+      <p class="zw-static-noscript-langs">${notice.languages}</p>
+    </noscript>
+    <h1>${esc(notice.brandHeading)}</h1>
+    <p class="zw-static-intro">${notice.introHtml}</p>
+    <details class="zw-static-more">
+      <summary>${esc(notice.moreSummary)}</summary>
+      <h2>${esc(notice.faqTitle)}</h2>
+      <div class="zw-static-faq">${faqs}</div>
+      <h2>${esc(notice.pagesTitle)}</h2>
+      <ul>${pageLinks}</ul>
+    </details>
+  </main>`;
+}
 
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
@@ -328,14 +371,9 @@ export function injectStaticPage(html, routePath, origin, language = "zh-Hant") 
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
   const ld = jsonLd ? `<script type="application/ld+json"${routePath === "/serial/vol1" ? ' data-serial-jsonld="true"' : ""}>${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>\n  ` : "";
-  const notice = routePath === "/" ? HOME_NOSCRIPT_COPY[language] : undefined;
-  const body = notice ? main.replace(/^(<main[^>]*>)/, (_, open) => `${open}
-    <p class="zw-static-noscript-title">${esc(notice.title)}</p>
-    <p class="zw-static-noscript-help">${esc(notice.help)}</p>
-    <noscript>
-      <a class="zw-static-noscript-cta" href="${esc(languagePath("/?zw_entry=chart#birth-form", language))}">${esc(notice.chart)}</a>
-      <p class="zw-static-noscript-langs">${notice.languages}</p>
-    </noscript>`) : main;
+  const body = routePath === "/" && HOME_NOSCRIPT_COPY[language]
+    ? renderCompactHomeStatic(language)
+    : main;
   return html.replace(shellPattern, () => body).replace("</head>", () => `${ld}</head>`);
 }
 
