@@ -171,13 +171,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           {
             key: 'sky-events',
             artwork: [['/theme-skins/moon-lotus-boat-art.webp', t('明月照夜舟山水插畫', '明月照夜舟山水插画', 'Song-style ink painting of moonlit peaks and a lotus boat')]],
-            links: [[
-              '/sky-events',
-              t('今日星象','今日星象','Today’s sky'),
-              dailyWatch
-                ? dailyWatchOneLiner(dailyWatch, locale)
-                : t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes'),
-            ]],
+            links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), dailyWatch ? dailyWatchOneLiner(dailyWatch, locale) : t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
           },
           {
             key: 'wutong-study',
