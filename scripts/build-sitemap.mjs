@@ -2,9 +2,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES, seoPath, languagePath, languageAlternates } from '../src/lib/language-routing.js';
+/** Paths whose public URLs 301-redirect to canonical targets and must not appear in sitemap.xml. */
+export const SITEMAP_REDIRECT_ALIASES = new Set(['/serial']);
 export function renderSitemap(meta, previous = '') {
   const dates = new Map([...previous.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(([, url, date]) => [seoPath(new URL(url).pathname), date]));
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + Object.keys(meta.routes).flatMap(path => LANGUAGES.map(language => {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + Object.keys(meta.routes).filter(path => !SITEMAP_REDIRECT_ALIASES.has(path)).flatMap(path => LANGUAGES.map(language => {
     const loc = seoPath(languagePath(path, language));
     const alternates = languageAlternates(path, meta.origin).map(a => `    <xhtml:link rel="alternate" hreflang="${a.language}" href="${a.href}"/>`).join('\n');
     const lastmod = dates.has(loc) ? `<lastmod>${dates.get(loc)}</lastmod>` : '';

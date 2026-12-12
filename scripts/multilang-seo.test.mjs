@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LANGUAGES, LANGUAGE_PREFIXES, languagePath, parseLanguagePath, createLanguageRewrite } from '../src/lib/language-routing.js';
 import { readRouteMeta, buildRouteHtml, clientRouteMeta, escapeHtmlAttribute } from './build-route-html.mjs';
-import { renderSitemap } from './build-sitemap.mjs';
+import { renderSitemap, SITEMAP_REDIRECT_ALIASES } from './build-sitemap.mjs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const meta = readRouteMeta();
 const directory = path => path.endsWith('/') ? path : path + '/';
@@ -85,9 +85,14 @@ test('sitemap method B covers all public URLs with reciprocal alternates and sta
   assert.equal(renderSitemap(meta, xml), xml);
   assert.match(xml, /xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"/);
   const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(blocks.length, Object.keys(meta.routes).length * 10);
+  const canonicalPaths = Object.keys(meta.routes).filter(path => !SITEMAP_REDIRECT_ALIASES.has(path));
+  assert.equal(blocks.length, canonicalPaths.length * 10);
   const urls = blocks.map(b => b[1].match(/<loc>([^<]+)<\/loc>/)[1]);
   assert.ok(urls.includes(meta.origin + '/'));
+  assert.ok(urls.includes(meta.origin + '/serial/vol1/'));
+  for (const alias of SITEMAP_REDIRECT_ALIASES) {
+    for (const language of LANGUAGES) assert.ok(!urls.includes(`${meta.origin}${directory(languagePath(alias, language))}`), `301 alias must not be in sitemap: ${alias} (${language})`);
+  }
   assert.ok(urls.every(url => url.endsWith('/')));
   assert.equal(new Set(urls).size, urls.length);
   for (const [i, block] of blocks.entries()) {

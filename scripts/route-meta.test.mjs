@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { clientRouteMeta, readRouteMeta, escapeHtmlAttribute, injectRouteMeta, renderRouteSummary } from "./build-route-html.mjs";
+import { SITEMAP_REDIRECT_ALIASES } from "./build-sitemap.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -28,12 +29,15 @@ test("route-meta.json is well-formed with 10 languages per route", () => {
   }
 });
 
-test("every sitemap URL has a route-meta entry (and vice versa)", () => {
+test("every sitemap URL has a route-meta entry (and every non-redirect route-meta entry is in sitemap)", () => {
   const { routes } = readRouteMeta();
   const sitemap = read("public/sitemap.xml");
   const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => parseLanguagePath(m[1].replace("https://zhao-wu.com", "") || "/").rest.replace(/\/$/, '') || '/');
   for (const loc of locs) assert.ok(routes[loc], `sitemap URL ${loc} has no route-meta entry`);
-  for (const path of Object.keys(routes)) assert.ok(locs.includes(path), `route-meta entry ${path} is not in the sitemap`);
+  for (const path of Object.keys(routes)) {
+    if (SITEMAP_REDIRECT_ALIASES.has(path)) assert.ok(!locs.includes(path), `301 alias ${path} must not appear in sitemap`);
+    else assert.ok(locs.includes(path), `route-meta entry ${path} is not in the sitemap`);
+  }
 });
 
 test("site shell consumes the route-meta resolver (runtime per-page meta)", () => {
