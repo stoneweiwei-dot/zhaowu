@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { loadNovelChapter, type ChapterResult } from "@/lib/novel-chapter-reader";
 import {
+  chapterBySlug,
   readSerialProgress,
   serialCopyrightNotice,
   SERIES_PRICE_LABEL,
@@ -26,6 +27,22 @@ function localizedChapterTitle(item: { title: string; titleEn?: string }, locale
       .replace("鏡照業火，血破重圍", "镜照业火，血破重围");
   }
   return title;
+}
+
+function HubChapterTitle({ title, titleEn, locale }: { title: string; titleEn?: string; locale: Locale }) {
+  if (locale === "en" && titleEn) {
+    return (
+      <span className="min-w-0">
+        <span lang="en" className="block serial-heading-font text-base font-medium leading-snug">{titleEn}</span>
+        <span lang="zh-Hant" className="serial-bilingual-sub">{title}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="serial-heading-font text-base font-medium">
+      {localizedChapterTitle({ title, titleEn }, locale)}
+    </span>
+  );
 }
 
 function CharacterCard({
@@ -102,7 +119,10 @@ export function SerialHubView() {
           <span className="serial-schedule-pill">{copy.updateSchedule}</span>
         </div>
 
-        <h1 className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">{copy.title}</h1>
+        <h1 className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+          <span>{copy.title}</span>
+          {copy.titleSub ? <span lang="zh-Hant" className="serial-bilingual-title-zh">{copy.titleSub}</span> : null}
+        </h1>
         <p className="serial-heading-font mt-2 text-base leading-relaxed text-[#2c584b] sm:text-lg">
           {copy.subtitle}
         </p>
@@ -129,9 +149,13 @@ export function SerialHubView() {
                 <span className="serial-seal-dot mr-2" aria-hidden="true" />
                 {locale === "en" ? `Continue Chapter ${progress.chapter}` : locale === "zh-Hans" ? `继续阅读第 ${progress.chapter} 章` : `繼續閱讀第 ${progress.chapter} 章`}
               </p>
-              <p className="serial-heading-font mt-1 text-base font-medium">
-                {localizedChapterTitle(progress, locale)}
-              </p>
+              <div className="mt-1">
+                <HubChapterTitle
+                  title={progress.title}
+                  titleEn={chapterBySlug(progress.slug)?.titleEn}
+                  locale={locale}
+                />
+              </div>
             </div>
             <Link
               to="/serial/vol1/$chapter"
@@ -227,9 +251,7 @@ export function SerialHubView() {
               data-current={progress?.slug === item.slug ? "true" : "false"}
               data-serial-toc-item={item.slug}
             >
-              <span className="serial-heading-font text-base font-medium">
-                {localizedChapterTitle(item, locale)}
-              </span>
+              <HubChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
               <span className={`shrink-0 text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
                 {item.free ? copy.freeTag : paid ? copy.unlockedTag : copy.vol1Tag}
               </span>

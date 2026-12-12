@@ -1,4 +1,4 @@
-# Chapter 1: The Celestial Edict Revised, the Mortal Realm Made Kindling
+# Chapter 1: Heaven Rewrites the Law, and the World Is Kindling
 
 The sky went dark without warning, just past a quarter to six in the morning.
 
@@ -90,7 +90,9 @@ There was no calamity there, no wailing. There was only a lofty palace gleaming 
 
 There was a soft clink of cups. Someone tipped back their head and drained their cup.
 
-The lifeblood of the mortal realm was nectar to the immortal ranks. In the Nine Heavens, they called all of this the "Cycle of the Heavenly Way."
+The lifeblood of the mortal realm was nectar to the immortal ranks.
+
+In the Nine Heavens, they called all of this the "Cycle of the Heavenly Way."
 
 "Aaagh!"
 
@@ -100,9 +102,13 @@ Pain exploded through him in an instant.
 
 Shen Zhao screamed as the beam threw him to the ground. It felt as if a thousand red-hot hooks had sunk into his marrow at once. His organs convulsed as if they might burst out of him. He could hear his own blood shrieking. The edges of his vision darkened fast. His fingertips had already begun to turn the same dead gray his father's had moments before.
 
-Was he going to die? Like so much chaff, drained of the last drop of life and turned into a mouthful of wine for those people up in the sky?
+Was he going to die?
 
-He couldn't accept it. What gave them the right?
+Like so much chaff, drained of the last drop of life and turned into a mouthful of wine for those people up in the sky?
+
+He couldn't accept it.
+
+What gave them the right?
 
 At the last instant before his consciousness sank entirely into darkness, a pinprick of white light suddenly kindled in Shen Zhao's chest. It was barely visible, yet so pure nothing could defile it.
 

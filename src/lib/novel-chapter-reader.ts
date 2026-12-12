@@ -10,7 +10,7 @@ export type ChapterResult =
 function parsePaidParagraphs(raw: string, stripBuyoutLines = false): string[] {
   return raw
     .trim()
-    .split(/\r?\n/)
+    .split(/\r?\n|\x0b/)
     .map((line) => line.trim())
     .filter((line) => {
       if (!line || line === "---") return false;
@@ -18,8 +18,10 @@ function parsePaidParagraphs(raw: string, stripBuyoutLines = false): string[] {
       return (
         !line.includes("A$9.90") &&
         !line.includes("zhao-wu.com/serial/vol1") &&
-        !line.startsWith("Buy all of Volume One") &&
+        !line.startsWith("Buy ") &&
         !line.startsWith("Nine Heavens: Breaking the Illusion is an original work") &&
+        !line.startsWith("The Ninefold Empyrean: A Chronicle of Maya's End is an original work") &&
+        !/^第[一二三四五六]章\s/.test(line) &&
         !line.startsWith("(The first three chapters are free")
       );
     });

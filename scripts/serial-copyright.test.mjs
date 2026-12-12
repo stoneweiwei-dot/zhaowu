@@ -11,7 +11,7 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8"
 const EXPECTED_SERIAL_COPYRIGHT = {
   "zh-Hant": "《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。",
   "zh-Hans": "《九天破妄记》为 S（昭梧）原创作品。© 2026 昭梧 ZHAOWU 版权所有，未经授权禁止转载、改编或商业使用。",
-  en: "Nine Heavens: Breaking the Illusion is an original work by S (ZHAOWU). © 2026 ZHAOWU. All rights reserved. No reproduction, adaptation or commercial use without permission.",
+  en: "The Ninefold Empyrean: A Chronicle of Maya's End is an original work by S (ZHAOWU). © 2026 ZHAOWU. All rights reserved. No reproduction, adaptation or commercial use without permission.",
 };
 
 test("serial vol1 copyright notices match all three required languages", () => {

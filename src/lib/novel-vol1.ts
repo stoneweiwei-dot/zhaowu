@@ -3,6 +3,9 @@ import serialCopyrightData from "./serial-copyright.json";
 /** Display title for volume 1. Change this one line when Stone approves a title. */
 export const SERIES_TITLE = "《九天破妄記》·卷一";
 export const SERIES_SHORT_TITLE = "九天破妄記";
+export const SERIES_SHORT_TITLE_ZH = "《九天破妄記》";
+export const SERIES_SHORT_TITLE_EN = "The Ninefold Empyrean: A Chronicle of Maya's End";
+export const SERIES_TITLE_EN = "The Ninefold Empyrean: A Chronicle of Maya's End · Volume 1";
 export const SERIES_AUTHOR_BADGE = "昭梧・S 原創";
 export const SERIES_COPYRIGHT = "《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。";
 
@@ -24,12 +27,12 @@ export type Vol1ChapterMeta = {
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
-  { number: 1, slug: "ch01", title: "第一章　天條改制，人間為薪", titleEn: "Chapter 1: The Celestial Edict Revised, the Mortal Realm Made Kindling", free: true, paidChapterId: null },
-  { number: 2, slug: "ch02", title: "第二章　藏鋒破曉", titleEn: "Chapter 2: A Hidden Blade at Daybreak", free: true, paidChapterId: null },
-  { number: 3, slug: "ch03", title: "第三章　燃燈入局", titleEn: "Chapter 3: Light the Lantern, Enter the Game", free: true, paidChapterId: null },
-  { number: 4, slug: "ch04", title: "第四章　以骨為爐", titleEn: "Chapter 4: Bones as the Furnace", free: false, paidChapterId: "vol1/ch04" },
-  { number: 5, slug: "ch05", title: "第五章　瘴林問藥", titleEn: "Chapter 5: Seeking Medicine in the Miasma Forest", free: false, paidChapterId: "vol1/ch05" },
-  { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", titleEn: "Chapter 6: The Mirror Reveals Karmic Fire, Blood Breaks the Siege", free: false, paidChapterId: "vol1/ch06" },
+  { number: 1, slug: "ch01", title: "第一章　天條改制，人間為薪", titleEn: "Chapter 1: Heaven Rewrites the Law, and the World Is Kindling", free: true, paidChapterId: null },
+  { number: 2, slug: "ch02", title: "第二章　藏鋒破曉", titleEn: "Chapter 2: Dawn Breaks on a Sheathed Blade", free: true, paidChapterId: null },
+  { number: 3, slug: "ch03", title: "第三章　燃燈入局", titleEn: "Chapter 3: By Lamplight, into the Game", free: true, paidChapterId: null },
+  { number: 4, slug: "ch04", title: "第四章　以骨為爐", titleEn: "Chapter 4: Let These Bones Be the Furnace", free: false, paidChapterId: "vol1/ch04" },
+  { number: 5, slug: "ch05", title: "第五章　瘴林問藥", titleEn: "Chapter 5: What Cure the Mists Conceal", free: false, paidChapterId: "vol1/ch05" },
+  { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", titleEn: "Chapter 6: The Mirror Reflects Karmic Fire, and Blood Breaks the Ring", free: false, paidChapterId: "vol1/ch06" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {

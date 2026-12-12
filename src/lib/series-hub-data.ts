@@ -48,6 +48,7 @@ export type SeriesHubCopy = {
   eyebrow: string;
   authorSeal: string;
   title: string;
+  titleSub?: string;
   subtitle: string;
   updateSchedule: string;
   synopsisLead: string;
@@ -496,7 +497,8 @@ const ZH_HANS_COPY: SeriesHubCopy = {
 const EN_COPY: SeriesHubCopy = {
   eyebrow: "ZHAOWU · SERIAL ARCHIVE",
   authorSeal: "Zhaowu · S Original",
-  title: "Nine Heavens: Breaking the Illusion",
+  title: "The Ninefold Empyrean: A Chronicle of Maya's End",
+  titleSub: "《九天破妄記》",
   subtitle: "Who stands true above the Nine Heavens — parting the mist to glimpse the stars",
   updateSchedule: "Updated nightly at 20:00",
   synopsisLead: "Myths do not end because gods disappear — they end when mortal incense can no longer feed divine appetite.",
@@ -635,8 +637,8 @@ const EN_COPY: SeriesHubCopy = {
   unlockFooterLink: "Volume 1 unlock details",
   videosTitle: "Trailers & Shorts",
   videosLead: "Song-painted covers shown upfront; privacy-enhanced YouTube players load only after you click play.",
-  videoMainTitle: "Jiu Tian Po Wang Ji — Feature Trailer",
-  videoShortTitle: "Jiu Tian Po Wang Ji — Vertical Short",
+  videoMainTitle: "The Ninefold Empyrean: A Chronicle of Maya's End — Feature Trailer",
+  videoShortTitle: "The Ninefold Empyrean: A Chronicle of Maya's End — Vertical Short",
   loadVideoLabel: "Click to play video",
   galleryTitle: "Rice-Paper Visual Archive",
   galleryLead: "Early non-spoiler spreads and outlines curated for Volume 1 readers; click any artwork to inspect full size.",
