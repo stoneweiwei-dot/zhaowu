@@ -120,7 +120,7 @@ export const SERIES_VIDEOS: Record<"main" | "short", SeriesVideoEntry> = {
   main: {
     id: "main",
     youtubeId: "xPfHJAxC0sU",
-    youtubeIdEn: "",
+    youtubeIdEn: "M74NicajuUU",
     cover: "/serial-gallery/video-main-cover.webp",
     width: 1280,
     height: 720,
@@ -128,7 +128,7 @@ export const SERIES_VIDEOS: Record<"main" | "short", SeriesVideoEntry> = {
   short: {
     id: "short",
     youtubeId: "5jEMBxxCFYA",
-    youtubeIdEn: "",
+    youtubeIdEn: "AQpjhvH6mKc",
     cover: "/serial-gallery/video-short-cover.webp",
     width: 720,
     height: 1280,

@@ -124,8 +124,9 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
   assert.match(data, /每晚 8 點更新/);
   assert.doesNotMatch(data, /紅娘子|红娘子/);
   assert.match(data, /youtubeId:\s*"xPfHJAxC0sU"/);
+  assert.match(data, /youtubeIdEn:\s*"M74NicajuUU"/);
   assert.match(data, /youtubeId:\s*"5jEMBxxCFYA"/);
-  assert.match(data, /youtubeIdEn:\s*""/);
+  assert.match(data, /youtubeIdEn:\s*"AQpjhvH6mKc"/);
   assert.match(data, /resolveSeriesVideoEmbedUrl/);
   assert.match(data, /lingzhi-herbal\.webp/);
   assert.match(hub, /loading="lazy"/);
