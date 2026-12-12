@@ -817,9 +817,9 @@ html body #root .zw-painted-home.zw-v2-home .zw-winter-quote {
    Panels open upward above the buttons, and footer/subview padding keeps bottom text clear. */
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] {
   position: fixed !important;
-  inset: auto max(10px, env(safe-area-inset-right)) max(12px, calc(env(safe-area-inset-bottom) + 6px)) auto !important;
+  inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) auto !important;
   width: max-content !important;
-  max-width: calc(100vw - 20px) !important;
+  max-width: calc(100vw - 16px) !important;
   margin: 0 !important;
   justify-items: end !important;
   z-index: 46 !important;

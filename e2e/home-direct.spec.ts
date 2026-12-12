@@ -28,7 +28,7 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
         await expect(card.locator('a').nth(linkIndex)).toHaveAttribute('href', href);
       }
     }
-    await expect(cards.nth(1).locator('img')).toHaveAttribute('src', '/home-tiles/guaili.webp');
+    await expect(cards.nth(1).locator('img')).toHaveAttribute('src', '/home-tiles/serial-jiutian.webp');
     await expect(page.locator('.zw-study, .zw-daily-entries')).toHaveCount(0);
     const boxes = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
     for (const [index, box] of boxes.entries()) {
@@ -46,17 +46,17 @@ test('homepage supports all three languages', async ({ page }) => {
   await page.goto(home);
   const toggle = page.locator('.zw-langpick__toggle');
   for (const [language, languageLabel, portalTitles] of [
-    ['繁體中文', '繁體', ['深度解讀', '九天破妄記', '章節目錄', '今日星象', '命理知識', '命書價目']],
-    ['简体中文', '简体', ['深度解读', '九天破妄记', '章节目录', '今日星象', '命理知识', '命书价目']],
-    ['English', 'EN', ['In-depth reading', 'Jiu Tian Po Wang Ji', 'Table of contents', 'Today’s sky', 'Chinese Astrology', 'Report prices']],
+    ['繁體中文', '繁體', ['深度解讀', '九天破妄記', '今日星象', '命理知識', '命書價目']],
+    ['简体中文', '简体', ['深度解读', '九天破妄记', '今日星象', '命理知识', '命书价目']],
+    ['English', 'EN', ['In-depth reading', 'Jiu Tian Po Wang Ji', 'Today’s sky', 'Chinese Astrology', 'Report prices']],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveText(languageLabel);
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles]);
-    for (const link of await page.locator('#wl-portals .wl-tile a').all()) {
-      const titleFits = await link.evaluate(anchor => {
+    for (const row of await page.locator('#wl-portals .wl-tile > a').all()) {
+      const titleFits = await row.evaluate(anchor => {
         const range = document.createRange();
         range.selectNodeContents(anchor.querySelector('strong')!);
         const text = range.getBoundingClientRect();

@@ -14,7 +14,7 @@ test("homepage renders five uniform illustrated portal cards with zero duplicate
   assert.equal([...cards.matchAll(/key: '/g)].length, 5);
   assert.doesNotMatch(cards, /'#birth-form'/);
   assert.match(cards, /'\/sample-report'[\s\S]*'\/serial\/vol1\/ch01', t\('九天破妄記'[\s\S]*'\/serial\/vol1', t\('章節目錄'[\s\S]*'\/sky-events'[\s\S]*'\/wutong-study'[\s\S]*'\/pricing', t\('命書價目'/);
-  assert.match(cards, /'\/home-tiles\/guaili\.webp'/);
+  assert.match(cards, /'\/home-tiles\/serial-jiutian\.webp'/);
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm \/>/);
   const form = await source("src/components/analysis-form.tsx");
