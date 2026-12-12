@@ -64,6 +64,7 @@ export type SeriesVideoEntry = {
   youtubeId: string;
   youtubeIdEn: string;
   cover: string;
+  coverEn?: string;
   width: number;
   height: number;
 };
@@ -130,6 +131,7 @@ export const SERIES_VIDEOS: Record<"main" | "short", SeriesVideoEntry> = {
     youtubeId: "5jEMBxxCFYA",
     youtubeIdEn: "AQpjhvH6mKc",
     cover: "/serial-gallery/video-short-cover.webp",
+    coverEn: "/serial-gallery/video-short-cover-en.webp",
     width: 720,
     height: 1280,
   },
@@ -143,6 +145,15 @@ export function resolveSeriesVideoEmbedUrl(
   const enId = video.youtubeIdEn.trim();
   const chosenId = isEn && enId ? enId : video.youtubeId.trim();
   return `https://www.youtube-nocookie.com/embed/${chosenId}`;
+}
+
+export function resolveSeriesVideoCoverUrl(
+  video: Pick<SeriesVideoEntry, "cover" | "coverEn">,
+  locale: Locale,
+): string {
+  const isEn = normalizeHubLocale(locale) === "en";
+  const enCover = video.coverEn?.trim();
+  return isEn && enCover ? enCover : video.cover;
 }
 
 const ZH_HANT_COPY: SeriesHubCopy = {
