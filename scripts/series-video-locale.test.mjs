@@ -16,9 +16,11 @@ test("resolveSeriesVideoEmbedUrl handles zh, en with custom ID, and en fallback 
   // 3. en falls back to original youtubeId when youtubeIdEn is empty
   assert.equal(resolveSeriesVideoEmbedUrl(withoutEn, "en"), "https://www.youtube-nocookie.com/embed/zhOrig123");
 
-  // Current live catalog entries leave youtubeIdEn blank and fall back cleanly to original IDs
-  assert.equal(SERIES_VIDEOS.main.youtubeIdEn, "");
-  assert.equal(SERIES_VIDEOS.short.youtubeIdEn, "");
-  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, "en"), "https://www.youtube-nocookie.com/embed/xPfHJAxC0sU");
-  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, "en"), "https://www.youtube-nocookie.com/embed/5jEMBxxCFYA");
+  // Current live catalog entries use official English YouTube IDs on en and keep zh IDs untouched
+  assert.equal(SERIES_VIDEOS.main.youtubeIdEn, "M74NicajuUU");
+  assert.equal(SERIES_VIDEOS.short.youtubeIdEn, "AQpjhvH6mKc");
+  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, "zh-Hant"), "https://www.youtube-nocookie.com/embed/xPfHJAxC0sU");
+  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, "zh-Hans"), "https://www.youtube-nocookie.com/embed/5jEMBxxCFYA");
+  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, "en"), "https://www.youtube-nocookie.com/embed/M74NicajuUU");
+  assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, "en"), "https://www.youtube-nocookie.com/embed/AQpjhvH6mKc");
 });
