@@ -79,7 +79,8 @@ test("homepage portal and main navigation include serial entries and required co
   assert.match(painted, /開始閱讀第一章/);
   assert.match(painted, /章節目錄/);
   assert.doesNotMatch(painted, /米白宣紙閱讀頁/);
-  assert.match(painted, /\/serial\/vol1/);
+  assert.match(painted, /\/serial\/vol1\/ch01/);
+  assert.match(painted, /"\/serial"/);
   assert.match(nav, /href:\s*"\/serial"/);
   assert.match(nav, /data-serial-nav-fold/);
   assert.match(novelLib, /昭梧・S 原創/);
@@ -101,4 +102,49 @@ test("homepage serial card and /serial/vol1/ TOC omit pricing while ch03 end and
   assert.match(reader, /paidBadge:\s*"Volume 1"/);
   assert.match(reader, /卷一全本 A\$9\.90，一次開通，不自動續費/);
   assert.doesNotMatch(ch03, /A\$9\.90|買斷/);
+});
+
+test("series hub route, data, gallery assets, and YouTube CSP rules follow series-brief", () => {
+  const hub = readFileSync(new URL("../src/components/series-hub-view.tsx", import.meta.url), "utf8");
+  const data = readFileSync(new URL("../src/lib/series-hub-data.ts", import.meta.url), "utf8");
+  const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8");
+  const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+  assert.doesNotMatch(redirects, /^\/serial\/?\s+\/serial\/vol1\//m);
+  assert.match(headers, /frame-src 'self' https:\/\/www\.youtube-nocookie\.com/);
+  assert.match(data, /敢問九霄誰是真・掃開浮霧見星辰/);
+  assert.match(data, /每晚 8 點更新/);
+  assert.doesNotMatch(data, /紅娘子|红娘子/);
+  assert.match(data, /https:\/\/www\.youtube-nocookie\.com\/embed\/xPfHJAxC0sU/);
+  assert.match(data, /https:\/\/www\.youtube-nocookie\.com\/embed\/5jEMBxxCFYA/);
+  assert.match(hub, /loading="lazy"/);
+  assert.match(hub, /data-series-spoiler-gallery/);
+  assert.doesNotMatch(hub, /<details[^>]*\bopen\b[^>]*data-series-spoiler-gallery/);
+  assert.match(hub, /data-shenzhao-portrait-slot/);
+  for (const webp of ["i1-banner.webp", "i2-worldoutline.webp", "i3-mindmap.webp", "i4-tengrotto.webp"]) {
+    const filePath = new URL(`../public/serial-gallery/${webp}`, import.meta.url);
+    assert.equal(existsSync(filePath), true, `missing public/serial-gallery/${webp}`);
+    assert.ok(readFileSync(filePath).byteLength < 250_000, `${webp} must be <250KB`);
+  }
+
+  // Exact verbatim Royal Road official profile line in /serial/, /serial/vol1/, and static HTML
+  const vol1Route = readFileSync(new URL("../src/routes/serial.vol1.tsx", import.meta.url), "utf8");
+  const buildRoute = readFileSync(new URL("./build-route-html.mjs", import.meta.url), "utf8");
+  const readerFile = readFileSync(new URL("../src/components/serial-reader.tsx", import.meta.url), "utf8");
+  for (const [label, src] of [["series-hub-view", hub], ["serial-reader", readerFile], ["serial.vol1", vol1Route], ["build-route-html", buildRoute]]) {
+    assert.match(src, /English edition on Royal Road by ZhaowuS \(official\)/, `${label} missing Royal Road text`);
+    assert.match(src, /https:\/\/www\.royalroad\.com\/profile\/1155232/, `${label} missing Royal Road URL`);
+  }
+
+  // Free English manuscripts ch01-en..ch03-en align 1:1 with Chinese body paragraphs and omit trailing buyout lines
+  const filterZh = (raw) => raw.trim().split(/\r?\n/).slice(1).map((l) => l.trim()).filter(
+    (l) => l && l !== "昭梧・S 原創" && l !== "---" && !l.startsWith("卷一全本買斷") && !l.startsWith("《九天破妄記》為 S"),
+  );
+  const filterEn = (raw) => raw.trim().split(/\r?\n/).slice(1).map((l) => l.trim()).filter(Boolean);
+  for (const slug of ["ch01", "ch02", "ch03"]) {
+    const zhParas = filterZh(readFileSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url), "utf8"));
+    const enRaw = readFileSync(new URL(`../src/content/serial-vol1/${slug}-en.md`, import.meta.url), "utf8");
+    assert.doesNotMatch(enRaw, /A\$9\.90|zhao-wu\.com\/serial\/vol1/, `${slug}-en.md still contains trailing buyout prompt`);
+    const enParas = filterEn(enRaw);
+    assert.equal(enParas.length, zhParas.length, `${slug}-en.md paragraph count (${enParas.length}) must match ${slug}.md (${zhParas.length})`);
+  }
 });

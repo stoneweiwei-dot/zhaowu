@@ -3,7 +3,7 @@ import { pageHead } from "@/lib/route-meta";
 import { parseLanguagePath } from "@/lib/language-routing.js";
 import { useI18n } from "@/lib/i18n";
 import { SERIES_TITLE } from "@/lib/novel-vol1";
-import { SerialLandingView } from "@/components/serial-reader";
+import { SerialHubView } from "@/components/series-hub-view";
 import { ContentContinuation } from "@/components/content-continuation";
 
 export const Route = createFileRoute("/serial")({ head: pageHead, component: SerialIndexPage });
@@ -13,15 +13,21 @@ function SerialIndexPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const rest = parseLanguagePath(pathname).rest.replace(/\/+$/, "") || "/";
   if (rest !== "/serial") return <Outlet />;
+  const vol1Title =
+    locale === "en"
+      ? "Jiu Tian Po Wang Ji · Vol. 1"
+      : locale === "zh-Hans"
+      ? "《九天破妄记》·卷一"
+      : SERIES_TITLE;
   return (
     <>
-      <SerialLandingView />
+      <SerialHubView />
       <div className="serial-reader-shell pt-0">
         <ContentContinuation
           currentPath="/serial"
           next={{
             to: "/serial/vol1",
-            title: SERIES_TITLE,
+            title: vol1Title,
             note: locale === "en" ? "Chapters 1–3 free · Chapter 4 onward in Volume 1" : locale === "zh-Hans" ? "前三章免费 · 第四章起收录于卷一全本" : "前三章免費 · 第四章起收錄於卷一全本",
           }}
           related={[

@@ -8,6 +8,9 @@ import { startNovelVol1Checkout } from "@/lib/report-access";
 import chapterOne from "@/content/serial-vol1/ch01.md?raw";
 import chapterTwo from "@/content/serial-vol1/ch02.md?raw";
 import chapterThree from "@/content/serial-vol1/ch03.md?raw";
+import chapterOneEn from "@/content/serial-vol1/ch01-en.md?raw";
+import chapterTwoEn from "@/content/serial-vol1/ch02-en.md?raw";
+import chapterThreeEn from "@/content/serial-vol1/ch03-en.md?raw";
 import {
   chapterBySlug,
   readSerialProgress,
@@ -33,7 +36,10 @@ function parseFreeChapter(raw: string) {
         line !== SERIES_AUTHOR_BADGE &&
         line !== "---" &&
         !line.startsWith("卷一全本買斷") &&
-        !line.startsWith("《九天破妄記》為 S"),
+        !line.startsWith("《九天破妄記》為 S") &&
+        !line.includes("zhao-wu.com/serial/vol1") &&
+        !line.startsWith("Nine Heavens: Breaking the Illusion is an original work") &&
+        !line.startsWith("(The first three chapters are free"),
     );
   return { title: title.replace(/^#\s*/, "").trim(), lines: cleaned };
 }
@@ -42,6 +48,12 @@ const FREE_CHAPTER_BODIES: Record<string, { title: string; lines: string[] }> = 
   ch01: parseFreeChapter(chapterOne),
   ch02: parseFreeChapter(chapterTwo),
   ch03: parseFreeChapter(chapterThree),
+};
+
+const FREE_CHAPTER_BODIES_EN: Record<string, { title: string; lines: string[] }> = {
+  ch01: parseFreeChapter(chapterOneEn),
+  ch02: parseFreeChapter(chapterTwoEn),
+  ch03: parseFreeChapter(chapterThreeEn),
 };
 
 function uiCopy(locale: Locale) {
@@ -183,6 +195,17 @@ function SerialAttributionAndCopyright({ locale }: { locale: Locale }) {
         {serialAuthorBadge(locale)}
       </p>
       {copy.originalNote ? <p className="mt-1 text-xs">{copy.originalNote}</p> : null}
+      <p className="mt-2" data-royal-road-notice>
+        English edition on Royal Road by ZhaowuS (official) —{" "}
+        <a
+          href="https://www.royalroad.com/profile/1155232"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#954433] underline underline-offset-4"
+        >
+          https://www.royalroad.com/profile/1155232
+        </a>
+      </p>
       <p className="mt-2" data-novel-vol1-copyright>{serialCopyrightNotice(locale)}</p>
     </footer>
   );
@@ -368,7 +391,9 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
               data-current={progress?.slug === item.slug ? "true" : "false"}
               data-serial-toc-item={item.slug}
             >
-              <span lang="zh-Hant" className="serial-heading-font text-base font-medium">{item.title}</span>
+              <span lang={locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font text-base font-medium">
+                {locale === "en" ? item.titleEn : item.title}
+              </span>
               <span className={`shrink-0 text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
                 {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
               </span>
@@ -437,7 +462,9 @@ function ChapterNavigationBar({
               className="serial-toc-item"
               data-current={item.slug === current.slug ? "true" : "false"}
             >
-              <span lang="zh-Hant" className="serial-heading-font text-sm font-medium">{item.title}</span>
+              <span lang={locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font text-sm font-medium">
+                {locale === "en" ? item.titleEn : item.title}
+              </span>
               <span className="text-xs text-ink-soft">
                 {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
               </span>
@@ -455,6 +482,11 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const meta = chapterBySlug(chapterSlug);
   const targetPaidId: PaidChapterId = meta?.paidChapterId ?? "vol1/ch04";
   const { chapter, retry } = useVol1Entitlement(targetPaidId);
+  const [readLang, setReadLang] = useState<"zh" | "en" | "bilingual">(locale === "en" ? "en" : "zh");
+
+  useEffect(() => {
+    setReadLang(locale === "en" ? "en" : "zh");
+  }, [locale, chapterSlug]);
 
   useEffect(() => {
     if (meta) saveSerialProgress(meta.slug);
@@ -476,6 +508,8 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const paid = chapter?.state === "ready";
   const canBuy = chapter?.state === "locked";
   const freeContent = meta.free ? FREE_CHAPTER_BODIES[meta.slug] : null;
+  const freeContentEn = meta.free ? FREE_CHAPTER_BODIES_EN[meta.slug] : null;
+  const headingTitle = meta.free && readLang === "en" ? meta.titleEn : locale === "en" ? meta.titleEn : meta.title;
 
   return (
     <main className="serial-reader-shell" data-novel-vol1-page data-serial-chapter={meta.slug}>
@@ -486,22 +520,61 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
       </nav>
 
       <header className="mt-4 border-b border-[rgba(44,88,75,0.2)] pb-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <span lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-seal">{serialAuthorBadge(locale)}</span>
-          <span className={`text-xs tracking-[0.16em] ${meta.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
-            {meta.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-seal">{serialAuthorBadge(locale)}</span>
+            <span className={`text-xs tracking-[0.16em] ${meta.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
+              {meta.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
+            </span>
+          </div>
+          {meta.free && freeContentEn ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={locale === "en" ? "Reading language" : "正文語言切換"} data-serial-lang-toggle>
+              {([
+                ["zh", "中文"],
+                ["en", "English"],
+                ["bilingual", locale === "en" ? "Dual" : locale === "zh-Hans" ? "对照" : "對照"],
+              ] as const).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={readLang === mode}
+                  onClick={() => setReadLang(mode)}
+                  className={readLang === mode ? "serial-lang-btn is-active" : "serial-lang-btn"}
+                  data-serial-lang-mode={mode}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <h1 lang="zh-Hant" className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
-          {meta.title}
+        <h1 lang={readLang === "en" ? "en" : "zh-Hant"} className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
+          {headingTitle}
         </h1>
       </header>
 
       <article className="mt-7" data-novel-vol1-chapter={meta.number} data-locked={meta.free || paid ? "false" : "true"}>
         {meta.free && freeContent ? (
-          <div lang="zh-Hant" className="serial-reader-prose whitespace-pre-wrap">
-            {freeContent.lines.map((line, i) => <p key={i}>{line}</p>)}
-          </div>
+          readLang === "en" && freeContentEn ? (
+            <div lang="en" className="serial-reader-prose" data-serial-prose-lang="en">
+              {freeContentEn.lines.map((line, i) => <p key={i}>{line}</p>)}
+            </div>
+          ) : readLang === "bilingual" && freeContentEn ? (
+            <div className="serial-reader-prose space-y-5" data-serial-prose-lang="bilingual">
+              {freeContent.lines.map((line, i) => (
+                <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
+                  <p lang="zh-Hant" className="serial-bilingual-zh">{line}</p>
+                  {freeContentEn.lines[i] ? (
+                    <p lang="en" className="serial-bilingual-en">{freeContentEn.lines[i]}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div lang="zh-Hant" className="serial-reader-prose whitespace-pre-wrap" data-serial-prose-lang="zh">
+              {freeContent.lines.map((line, i) => <p key={i}>{line}</p>)}
+            </div>
+          )
         ) : (
           <div className="serial-reader-prose">
             {chapter ? (

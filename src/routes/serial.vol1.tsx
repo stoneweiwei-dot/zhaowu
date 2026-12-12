@@ -25,6 +25,17 @@ function NovelVol1Page() {
             <span className="serial-seal-dot mr-2" aria-hidden="true" />
             {authorBadge}
           </p>
+          <p className="mt-2" data-royal-road-notice>
+            English edition on Royal Road by ZhaowuS (official) —{" "}
+            <a
+              href="https://www.royalroad.com/profile/1155232"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#954433] underline underline-offset-4"
+            >
+              https://www.royalroad.com/profile/1155232
+            </a>
+          </p>
           <p className="mt-2" data-novel-vol1-copyright>
             {serialCopyrightNotice(locale)}
           </p>
