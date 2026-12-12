@@ -19,7 +19,10 @@ import {
   SERIES_AUTHOR_BADGE,
   SERIES_PRICE_LABEL,
   SERIES_SHORT_TITLE,
+  SERIES_SHORT_TITLE_EN,
+  SERIES_SHORT_TITLE_ZH,
   SERIES_TITLE,
+  SERIES_TITLE_EN,
   VOL1_CHAPTERS,
   type SerialReadingProgress,
   type Vol1ChapterMeta,
@@ -27,7 +30,7 @@ import {
 import "@/serial-reader.css";
 
 function parseFreeChapter(raw: string) {
-  const [title, ...lines] = raw.trim().split(/\r?\n/);
+  const [title, ...lines] = raw.trim().split(/\r?\n|\x0b/);
   const cleaned = lines
     .map((line) => line.trim())
     .filter(
@@ -37,8 +40,12 @@ function parseFreeChapter(raw: string) {
         line !== "---" &&
         !line.startsWith("卷一全本買斷") &&
         !line.startsWith("《九天破妄記》為 S") &&
+        !line.includes("A$9.90") &&
         !line.includes("zhao-wu.com/serial/vol1") &&
+        !line.startsWith("Buy ") &&
         !line.startsWith("Nine Heavens: Breaking the Illusion is an original work") &&
+        !line.startsWith("The Ninefold Empyrean: A Chronicle of Maya's End is an original work") &&
+        !/^第[一二三四五六]章\s/.test(line) &&
         !line.startsWith("(The first three chapters are free"),
     );
   return { title: title.replace(/^#\s*/, "").trim(), lines: cleaned };
@@ -284,9 +291,36 @@ function SerialBuyoutCard({
   );
 }
 
+function BilingualChapterLabel({
+  title,
+  titleEn,
+  showBilingual,
+  sizeClass = "text-base",
+}: {
+  title: string;
+  titleEn: string;
+  showBilingual: boolean;
+  sizeClass?: string;
+}) {
+  if (!showBilingual) {
+    return (
+      <span lang="zh-Hant" className={`serial-heading-font ${sizeClass} font-medium`}>
+        {title}
+      </span>
+    );
+  }
+  return (
+    <span className="min-w-0">
+      <span lang="en" className={`block serial-heading-font ${sizeClass} font-medium leading-snug`}>{titleEn}</span>
+      <span lang="zh-Hant" className="serial-bilingual-sub">{title}</span>
+    </span>
+  );
+}
+
 function ResumeBanner({ progress, locale }: { progress: SerialReadingProgress | null; locale: Locale }) {
   if (!progress) return null;
   const copy = uiCopy(locale);
+  const progressMeta = chapterBySlug(progress.slug);
   return (
     <div className="serial-resume-banner mt-5" data-serial-resume>
       <div className="min-w-0">
@@ -294,7 +328,13 @@ function ResumeBanner({ progress, locale }: { progress: SerialReadingProgress | 
           <span className="serial-seal-dot mr-2" aria-hidden="true" />
           {copy.continueLabel(progress.chapter)}
         </p>
-        <p lang="zh-Hant" className="serial-heading-font mt-1 text-base font-medium">{progress.title}</p>
+        <div className="mt-1">
+          <BilingualChapterLabel
+            title={progress.title}
+            titleEn={progressMeta?.titleEn ?? progress.title}
+            showBilingual={locale === "en"}
+          />
+        </div>
       </div>
       <Link
         to="/serial/vol1/$chapter"
@@ -324,10 +364,21 @@ export function SerialLandingView() {
         <p lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-badge">
           <span className="serial-author-seal">{serialAuthorBadge(locale)}</span>
         </p>
-        <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
-          {SERIES_SHORT_TITLE}
-        </h1>
-        <p lang="zh-Hant" className="mt-1 text-sm text-ink-soft">{SERIES_TITLE}</p>
+        {locale === "en" ? (
+          <>
+            <h1 lang="en" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+              <span>{SERIES_SHORT_TITLE_EN}</span>
+              <span lang="zh-Hant" className="serial-bilingual-title-zh">{SERIES_SHORT_TITLE_ZH}</span>
+            </h1>
+          </>
+        ) : (
+          <>
+            <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+              {SERIES_SHORT_TITLE}
+            </h1>
+            <p lang="zh-Hant" className="mt-1 text-sm text-ink-soft">{SERIES_TITLE}</p>
+          </>
+        )}
         <p className="mt-4 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.serialLandingLead}</p>
 
         <ResumeBanner progress={progress} locale={locale} />
@@ -364,9 +415,16 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <span lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-seal">{serialAuthorBadge(locale)}</span>
       </div>
-      <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
-        {SERIES_TITLE}
-      </h1>
+      {locale === "en" ? (
+        <h1 lang="en" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+          <span>{SERIES_TITLE_EN}</span>
+          <span lang="zh-Hant" className="serial-bilingual-title-zh">{SERIES_TITLE}</span>
+        </h1>
+      ) : (
+        <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
+          {SERIES_TITLE}
+        </h1>
+      )}
       <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
 
       <ResumeBanner progress={progress} locale={locale} />
@@ -391,9 +449,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
               data-current={progress?.slug === item.slug ? "true" : "false"}
               data-serial-toc-item={item.slug}
             >
-              <span lang={locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font text-base font-medium">
-                {locale === "en" ? item.titleEn : item.title}
-              </span>
+              <BilingualChapterLabel title={item.title} titleEn={item.titleEn} showBilingual={locale === "en"} />
               <span className={`shrink-0 text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
                 {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
               </span>
@@ -462,9 +518,7 @@ function ChapterNavigationBar({
               className="serial-toc-item"
               data-current={item.slug === current.slug ? "true" : "false"}
             >
-              <span lang={locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font text-sm font-medium">
-                {locale === "en" ? item.titleEn : item.title}
-              </span>
+              <BilingualChapterLabel title={item.title} titleEn={item.titleEn} showBilingual={locale === "en"} sizeClass="text-sm" />
               <span className="text-xs text-ink-soft">
                 {item.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
               </span>
@@ -511,14 +565,16 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const freeContentEn = meta.free ? FREE_CHAPTER_BODIES_EN[meta.slug] : null;
   const paidHasEnglish = paid && Boolean(chapter.paragraphsEn?.length);
   const canToggleLang = Boolean((meta.free && freeContentEn) || paidHasEnglish);
-  const headingTitle = canToggleLang && readLang === "en" ? meta.titleEn : locale === "en" ? meta.titleEn : meta.title;
+  const showBilingualHeading = locale === "en" || (canToggleLang && (readLang === "en" || readLang === "bilingual"));
 
   return (
     <main className="serial-reader-shell" data-novel-vol1-page data-serial-chapter={meta.slug}>
       <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-2 text-xs tracking-[0.14em] text-[#2c584b]">
         <Link to="/serial" className="underline underline-offset-4">{copy.eyebrow}</Link>
         <span aria-hidden="true">›</span>
-        <Link to="/serial/vol1" lang="zh-Hant" className="underline underline-offset-4">{SERIES_TITLE}</Link>
+        <Link to="/serial/vol1" lang={locale === "en" ? "en" : "zh-Hant"} className="underline underline-offset-4">
+          {locale === "en" ? SERIES_TITLE_EN : SERIES_TITLE}
+        </Link>
       </nav>
 
       <header className="mt-4 border-b border-[rgba(44,88,75,0.2)] pb-5">
@@ -550,8 +606,15 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
             </div>
           ) : null}
         </div>
-        <h1 lang={readLang === "en" && canToggleLang ? "en" : locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
-          {headingTitle}
+        <h1 lang={showBilingualHeading ? "en" : "zh-Hant"} className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
+          {showBilingualHeading ? (
+            <>
+              <span>{meta.titleEn}</span>
+              <span lang="zh-Hant" className="serial-bilingual-title-zh">{meta.title}</span>
+            </>
+          ) : (
+            meta.title
+          )}
         </h1>
       </header>
 

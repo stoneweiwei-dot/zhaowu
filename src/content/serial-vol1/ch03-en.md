@@ -1,4 +1,4 @@
-# Chapter 3: Light the Lantern, Enter the Game
+# Chapter 3: By Lamplight, into the Game
 
 Cold rain gathered into fine threads along the brim of the conical hat and pattered into the muddy water.
 

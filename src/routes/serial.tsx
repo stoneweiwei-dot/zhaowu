@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router"
 import { pageHead } from "@/lib/route-meta";
 import { parseLanguagePath } from "@/lib/language-routing.js";
 import { useI18n } from "@/lib/i18n";
-import { SERIES_TITLE } from "@/lib/novel-vol1";
+import { SERIES_TITLE, SERIES_TITLE_EN } from "@/lib/novel-vol1";
 import { SerialHubView } from "@/components/series-hub-view";
 import { ContentContinuation } from "@/components/content-continuation";
 
@@ -15,7 +15,7 @@ function SerialIndexPage() {
   if (rest !== "/serial") return <Outlet />;
   const vol1Title =
     locale === "en"
-      ? "Jiu Tian Po Wang Ji · Vol. 1"
+      ? `${SERIES_TITLE_EN} · 《九天破妄記》`
       : locale === "zh-Hans"
       ? "《九天破妄记》·卷一"
       : SERIES_TITLE;

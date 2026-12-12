@@ -148,8 +148,16 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
     assert.match(src, /https:\/\/www\.royalroad\.com\/profile\/1155232/, `${label} missing Royal Road URL`);
   }
 
+  const novelLib = readFileSync(new URL("../src/lib/novel-vol1.ts", import.meta.url), "utf8");
+  assert.match(novelLib, /The Ninefold Empyrean: A Chronicle of Maya's End/);
+  assert.match(novelLib, /Chapter 1: Heaven Rewrites the Law, and the World Is Kindling/);
+  assert.match(novelLib, /Chapter 6: The Mirror Reflects Karmic Fire, and Blood Breaks the Ring/);
+  assert.match(hub, /serial-bilingual-title-zh/);
+  assert.match(readerFile, /serial-bilingual-title-zh/);
+  assert.match(readerFile, /serial-bilingual-sub/);
+
   // Free English manuscripts ch01-en..ch03-en align 1:1 with Chinese body paragraphs and omit trailing buyout lines
-  const filterZh = (raw) => raw.trim().split(/\r?\n/).slice(1).map((l) => l.trim()).filter(
+  const filterZh = (raw) => raw.trim().split(/\r?\n|\x0b/).slice(1).map((l) => l.trim()).filter(
     (l) => l && l !== "昭梧・S 原創" && l !== "---" && !l.startsWith("卷一全本買斷") && !l.startsWith("《九天破妄記》為 S"),
   );
   const filterEn = (raw) => raw.trim().split(/\r?\n/).slice(1).map((l) => l.trim()).filter(Boolean);

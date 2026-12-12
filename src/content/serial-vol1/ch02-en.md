@@ -1,4 +1,4 @@
-# Chapter 2: A Hidden Blade at Daybreak
+# Chapter 2: Dawn Breaks on a Sheathed Blade
 
 Lightning struck outside the window with a crack of thunder, flooding the ruined main hall with a deathly white glare as bright as day.
 

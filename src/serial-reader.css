@@ -450,6 +450,26 @@ html body #root:has(.serial-reader-shell) #zhaowu-main-content {
   border-bottom: 1px solid rgba(44, 88, 75, 0.1);
 }
 
+.serial-bilingual-title-zh {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.54em;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--sr-jade);
+  letter-spacing: 0.06em;
+}
+
+.serial-bilingual-sub {
+  display: block;
+  margin-top: 0.16rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--sr-ink-soft);
+  letter-spacing: 0.03em;
+}
+
 .serial-bilingual-en {
   margin-top: 0.45em;
   font-family: Georgia, "Times New Roman", serif;
