@@ -509,7 +509,9 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const canBuy = chapter?.state === "locked";
   const freeContent = meta.free ? FREE_CHAPTER_BODIES[meta.slug] : null;
   const freeContentEn = meta.free ? FREE_CHAPTER_BODIES_EN[meta.slug] : null;
-  const headingTitle = meta.free && readLang === "en" ? meta.titleEn : locale === "en" ? meta.titleEn : meta.title;
+  const paidHasEnglish = paid && Boolean(chapter.paragraphsEn?.length);
+  const canToggleLang = Boolean((meta.free && freeContentEn) || paidHasEnglish);
+  const headingTitle = canToggleLang && readLang === "en" ? meta.titleEn : locale === "en" ? meta.titleEn : meta.title;
 
   return (
     <main className="serial-reader-shell" data-novel-vol1-page data-serial-chapter={meta.slug}>
@@ -527,7 +529,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
               {meta.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
             </span>
           </div>
-          {meta.free && freeContentEn ? (
+          {canToggleLang ? (
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={locale === "en" ? "Reading language" : "正文語言切換"} data-serial-lang-toggle>
               {([
                 ["zh", "中文"],
@@ -548,7 +550,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
             </div>
           ) : null}
         </div>
-        <h1 lang={readLang === "en" ? "en" : "zh-Hant"} className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
+        <h1 lang={readLang === "en" && canToggleLang ? "en" : locale === "en" ? "en" : "zh-Hant"} className="serial-heading-font mt-3 text-2xl leading-snug sm:text-3xl">
           {headingTitle}
         </h1>
       </header>
@@ -585,6 +587,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
                 pending={copy.pending}
                 unavailable={copy.unavailable}
                 retryLabel={copy.retry}
+                readLang={readLang}
               />
             ) : (
               <p role="status" className="text-ink-soft">{copy.checking}</p>

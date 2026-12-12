@@ -9,7 +9,8 @@ import {
   VOL1_CHAPTERS,
   type SerialReadingProgress,
 } from "@/lib/novel-vol1";
-import { seriesHubCopy, SERIES_VIDEOS, type GalleryItem } from "@/lib/series-hub-data";
+import type { CharacterEntry, GalleryItem } from "@/lib/series-hub-data";
+import { seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
 import "@/serial-reader.css";
 
 function localizedChapterTitle(item: { title: string; titleEn?: string }, locale: Locale) {
@@ -27,12 +28,46 @@ function localizedChapterTitle(item: { title: string; titleEn?: string }, locale
   return title;
 }
 
+function CharacterCard({
+  char,
+  portraitSeal,
+  portraitBlankLabel,
+  expandLabel,
+}: {
+  char: CharacterEntry;
+  portraitSeal: string;
+  portraitBlankLabel: string;
+  expandLabel: string;
+}) {
+  return (
+    <article className="serial-paper-card min-w-0 p-4 sm:p-5" data-series-character={char.id}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs tracking-[0.12em] text-[#954433]">{char.role}</span>
+        <span className="text-xs text-[#2c584b]">{char.title}</span>
+      </div>
+      <h3 className="serial-heading-font mt-1.5 text-lg font-semibold break-words">{char.name}</h3>
+      {char.hasPortraitSlot ? (
+        <div className="serial-portrait-reserve mt-3" data-shenzhao-portrait-slot>
+          <span className="serial-portrait-seal" aria-hidden="true">{portraitSeal}</span>
+          <span className="text-xs tracking-[0.12em] text-[#2c584b]">{portraitBlankLabel}</span>
+        </div>
+      ) : null}
+      <p className="mt-2.5 text-sm leading-7 text-ink break-words">{char.appearanceAndAbility}</p>
+      <details className="serial-card-expand mt-2.5" data-series-expand-note={char.id}>
+        <summary className="serial-expand-summary">{expandLabel}</summary>
+        <p className="mt-2 text-xs leading-6 text-ink-soft break-words">{char.note}</p>
+      </details>
+    </article>
+  );
+}
+
 export function SerialHubView() {
   const { locale } = useI18n();
   const copy = seriesHubCopy(locale);
   const [progress, setProgress] = useState<SerialReadingProgress | null>(null);
   const [paidStatus, setPaidStatus] = useState<ChapterResult | null>(null);
   const [activeArt, setActiveArt] = useState<GalleryItem | null>(null);
+  const [loadedVideos, setLoadedVideos] = useState<{ main: boolean; short: boolean }>({ main: false, short: false });
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -52,6 +87,8 @@ export function SerialHubView() {
   }, [activeArt]);
 
   const paid = paidStatus?.state === "ready";
+  const publicCharacters = copy.characters.filter((c) => !c.spoiler);
+  const spoilerCharacters = copy.characters.filter((c) => c.spoiler);
   const publicGallery = copy.galleryItems.filter((item) => !item.spoiler);
   const spoilerGallery = copy.galleryItems.filter((item) => item.spoiler);
 
@@ -124,10 +161,14 @@ export function SerialHubView() {
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.worldLead}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {copy.worldPillars.map((pillar) => (
-            <article key={pillar.id} className="serial-paper-card p-4 sm:p-5">
+            <article key={pillar.id} className="serial-paper-card min-w-0 p-4 sm:p-5" data-series-world-card={pillar.id}>
               <p className="text-xs tracking-[0.12em] text-[#954433]">{pillar.tag}</p>
-              <h3 className="serial-heading-font mt-1.5 text-lg font-semibold">{pillar.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-ink-soft">{pillar.body}</p>
+              <h3 className="serial-heading-font mt-1.5 text-lg font-semibold break-words">{pillar.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-ink break-words">{pillar.body}</p>
+              <details className="serial-card-expand mt-2.5" data-series-expand-world={pillar.id}>
+                <summary className="serial-expand-summary">{copy.expandLabel}</summary>
+                <p className="mt-2 text-xs leading-6 text-ink-soft break-words">{pillar.detail}</p>
+              </details>
             </article>
           ))}
         </div>
@@ -139,23 +180,36 @@ export function SerialHubView() {
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.charactersLead}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {copy.characters.map((char) => (
-            <article key={char.id} className="serial-paper-card p-4 sm:p-5" data-series-character={char.id}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs tracking-[0.12em] text-[#954433]">{char.role}</span>
-                <span className="text-xs text-[#2c584b]">{char.title}</span>
-              </div>
-              <h3 className="serial-heading-font mt-1.5 text-lg font-semibold">{char.name}</h3>
-              {char.portraitReserve ? (
-                <div className="serial-portrait-reserve mt-3" data-shenzhao-portrait-slot>
-                  <p className="text-xs leading-6 text-[#2c584b]">{char.portraitReserve}</p>
-                </div>
-              ) : null}
-              <p className="mt-2.5 text-sm leading-7 text-ink">{char.appearanceAndAbility}</p>
-              <p className="mt-2 text-xs leading-6 text-ink-soft">{char.note}</p>
-            </article>
+          {publicCharacters.map((char) => (
+            <CharacterCard
+              key={char.id}
+              char={char}
+              portraitSeal={copy.portraitSeal}
+              portraitBlankLabel={copy.portraitBlankLabel}
+              expandLabel={copy.expandLabel}
+            />
           ))}
         </div>
+
+        {spoilerCharacters.length > 0 ? (
+          <details className="serial-paper-card mt-5 p-4" data-series-spoiler-characters>
+            <summary className="serial-spoiler-summary">
+              {copy.spoilerCharactersSummary}
+            </summary>
+            <p className="mt-2 text-xs leading-6 text-[#954433]">{copy.spoilerCharactersWarning}</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {spoilerCharacters.map((char) => (
+                <CharacterCard
+                  key={char.id}
+                  char={char}
+                  portraitSeal={copy.portraitSeal}
+                  portraitBlankLabel={copy.portraitBlankLabel}
+                  expandLabel={copy.expandLabel}
+                />
+              ))}
+            </div>
+          </details>
+        ) : null}
       </section>
 
       <section className="mt-10" aria-labelledby="series-toc-heading" data-series-toc>
@@ -198,30 +252,78 @@ export function SerialHubView() {
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.videosLead}</p>
         <div className="mt-4 grid gap-4">
-          <div className="serial-paper-card p-3 sm:p-4">
+          <div className="serial-paper-card min-w-0 p-3 sm:p-4">
             <p className="serial-heading-font mb-2 text-sm font-medium">{copy.videoMainTitle}</p>
             <div className="serial-video-frame serial-video-wide">
-              <iframe
-                src={SERIES_VIDEOS.mainEmbed}
-                title={copy.videoMainTitle}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              {loadedVideos.main ? (
+                <iframe
+                  src={`${SERIES_VIDEOS.mainEmbed}?autoplay=1`}
+                  title={copy.videoMainTitle}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setLoadedVideos((v) => ({ ...v, main: true }))}
+                  className="serial-video-poster"
+                  aria-label={`${copy.videoMainTitle} — ${copy.loadVideoLabel}`}
+                  data-series-video-poster="main"
+                >
+                  <img
+                    src={SERIES_VIDEOS.mainCover}
+                    alt={copy.videoMainTitle}
+                    width={1280}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
+                    className="serial-video-poster-img"
+                  />
+                  <span className="serial-video-play-pill">
+                    <span className="serial-video-play-tri" aria-hidden="true">▶</span>
+                    <span>{copy.loadVideoLabel}</span>
+                  </span>
+                </button>
+              )}
             </div>
           </div>
-          <div className="serial-paper-card p-3 sm:p-4">
+          <div className="serial-paper-card min-w-0 p-3 sm:p-4">
             <p className="serial-heading-font mb-2 text-sm font-medium">{copy.videoShortTitle}</p>
             <div className="serial-video-frame serial-video-short">
-              <iframe
-                src={SERIES_VIDEOS.shortEmbed}
-                title={copy.videoShortTitle}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              {loadedVideos.short ? (
+                <iframe
+                  src={`${SERIES_VIDEOS.shortEmbed}?autoplay=1`}
+                  title={copy.videoShortTitle}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setLoadedVideos((v) => ({ ...v, short: true }))}
+                  className="serial-video-poster"
+                  aria-label={`${copy.videoShortTitle} — ${copy.loadVideoLabel}`}
+                  data-series-video-poster="short"
+                >
+                  <img
+                    src={SERIES_VIDEOS.shortCover}
+                    alt={copy.videoShortTitle}
+                    width={720}
+                    height={1280}
+                    loading="lazy"
+                    decoding="async"
+                    className="serial-video-poster-img"
+                  />
+                  <span className="serial-video-play-pill">
+                    <span className="serial-video-play-tri" aria-hidden="true">▶</span>
+                    <span>{copy.loadVideoLabel}</span>
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>

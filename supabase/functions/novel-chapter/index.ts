@@ -47,9 +47,9 @@ Deno.serve((request: Request) => serveChapter(request, {
   },
   async readChapter(chapterId = "vol1/ch04") {
     if (!admin) return null;
-    const { data, error } = await admin.from("novel_paid_chapters").select("body")
+    const { data, error } = await admin.from("novel_paid_chapters").select("body,body_en")
       .eq("chapter_id", chapterId).maybeSingle();
-    if (error) return null;
-    return data?.body ?? null;
+    if (error || !data?.body) return null;
+    return { body: data.body, bodyEn: data.body_en ?? null };
   },
 }));

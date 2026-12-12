@@ -4,8 +4,26 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 export type PaidChapterId = "vol1/ch04" | "vol1/ch05" | "vol1/ch06";
 
 export type ChapterResult =
-  | { state: "ready"; paragraphs: string[] }
+  | { state: "ready"; paragraphs: string[]; paragraphsEn?: string[] }
   | { state: "locked" | "pending" | "unavailable" };
+
+function parsePaidParagraphs(raw: string, stripBuyoutLines = false): string[] {
+  return raw
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line || line === "---") return false;
+      if (!stripBuyoutLines) return true;
+      return (
+        !line.includes("A$9.90") &&
+        !line.includes("zhao-wu.com/serial/vol1") &&
+        !line.startsWith("Buy all of Volume One") &&
+        !line.startsWith("Nine Heavens: Breaking the Illusion is an original work") &&
+        !line.startsWith("(The first three chapters are free")
+      );
+    });
+}
 
 const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
 const storageKey = "zhaowu.report-access-sessions.v1";
@@ -57,7 +75,15 @@ export async function loadNovelChapter(
             localStorage.setItem(storageKey, JSON.stringify([...new Set([...saved, current])].slice(-12)));
           } catch { /* The original checkout URL still works. */ }
         }
-        return { state: "ready", paragraphs: data.chapter.trim().split(/\r?\n/).filter((line: string) => line.trim()) };
+        const paragraphsEn =
+          typeof data.chapterEn === "string" && data.chapterEn.length <= 65536 && data.chapterEn.trim()
+            ? parsePaidParagraphs(data.chapterEn, true)
+            : undefined;
+        return {
+          state: "ready",
+          paragraphs: parsePaidParagraphs(data.chapter),
+          ...(paragraphsEn?.length ? { paragraphsEn } : {}),
+        };
       }
       const denied = response.status === 403 && data?.state === "locked";
       const returnedCheckout = "sessionId" in credential && credential.sessionId === current;

@@ -1,18 +1,56 @@
 import type { ChapterResult } from "@/lib/novel-chapter-reader";
 
-export function NovelChapterBody({ result, retry, locked, pending, unavailable, retryLabel }: {
+export type ChapterReadLang = "zh" | "en" | "bilingual";
+
+export function NovelChapterBody({
+  result,
+  retry,
+  locked,
+  pending,
+  unavailable,
+  retryLabel,
+  readLang = "zh",
+}: {
   result: ChapterResult;
   retry: () => void;
   locked: string;
   pending: string;
   unavailable: string;
   retryLabel: string;
+  readLang?: ChapterReadLang;
 }) {
-  if (result.state === "ready") return (
-    <div lang="zh-Hant" data-novel-vol1-paid-body className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
-      {result.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-    </div>
-  );
+  if (result.state === "ready") {
+    const enParagraphs = result.paragraphsEn;
+    if (readLang === "en" && enParagraphs?.length) {
+      return (
+        <div lang="en" data-novel-vol1-paid-body data-serial-prose-lang="en" className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft">
+          {enParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+        </div>
+      );
+    }
+    if (readLang === "bilingual" && enParagraphs?.length) {
+      const count = Math.max(result.paragraphs.length, enParagraphs.length);
+      return (
+        <div data-novel-vol1-paid-body data-serial-prose-lang="bilingual" className="mt-4 space-y-5 text-[15px] leading-8 text-ink-soft">
+          {Array.from({ length: count }, (_, i) => (
+            <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
+              {result.paragraphs[i] ? (
+                <p lang="zh-Hant" className="serial-bilingual-zh">{result.paragraphs[i]}</p>
+              ) : null}
+              {enParagraphs[i] ? (
+                <p lang="en" className="serial-bilingual-en">{enParagraphs[i]}</p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div lang="zh-Hant" data-novel-vol1-paid-body data-serial-prose-lang="zh" className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
+        {result.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+      </div>
+    );
+  }
   if (result.state === "locked") return <p className="mt-4 text-[15px] leading-8 text-ink-soft">{locked}</p>;
   return <div className="mt-4">
     <p role="status" className="text-[15px] leading-8 text-ink-soft">{result.state === "pending" ? pending : unavailable}</p>
