@@ -152,12 +152,10 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
               locale === 'en' ? 'Zhaowu · S Original' : locale === 'zh-Hans' ? '昭梧・S 原创' : SERIES_AUTHOR_BADGE,
               t('前三章免費試讀','前三章免费试读','Chapters 1–3 free'),
             ],
-            artwork: [['/home-tiles/guaili.webp', t('《九天破妄記》卷一插畫', '《九天破妄记》卷一插画', 'Illustrated plate for Jiu Tian Po Wang Ji Volume 1')]],
+            artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from Jiu Tian Po Wang Ji')]],
             links: [
               ['/serial/vol1/ch01', t('九天破妄記','九天破妄记','Jiu Tian Po Wang Ji'), t('天條改制，人間為薪。凡人沈昭，以一身逆九天。','天条改制，人间为薪。凡人沈昭，以一身逆九天。','Heaven alters its decree; mortal Shen Zhao defies the nine skies.'), t('開始閱讀第一章','开始阅读第一章','Read Chapter 1'), true],
-              ['/serial/vol1', t('章節目錄','章节目录','Table of contents'), serialProgress && serialProgress.chapter > 1
-                ? (locale === 'zh-Hans' ? `卷一各章回（已读至第 ${serialProgress.chapter} 章）` : locale === 'en' ? `Volume 1 chapters · resume from Ch. ${serialProgress.chapter}` : `卷一各章回（已讀至第 ${serialProgress.chapter} 章）`)
-                : t('瀏覽卷一各章回與前情提要','浏览卷一各章回与前情提要','Browse Volume 1 chapters and synopsis')],
+              ['/serial/vol1', t('章節目錄','章节目录','Table of contents'), ''],
             ],
           },
           {
@@ -167,12 +165,12 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           },
           {
             key: 'wutong-study',
-            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插畫', 'Misty green mountain ridge painting')]],
+            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
             links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
             key: 'pricing',
-            artwork: [['/home-tiles/sample-report.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插畫', 'Song-style study desk illustration for report pricing')]],
+            artwork: [['/home-tiles/sample-report.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插画', 'Song-style study desk illustration for report pricing')]],
             links: [['/pricing', t('命書價目','命书价目','Report prices'), t('先免費排盤試讀，再按需要了解完整解讀方案','先免费排盘试读，再按需要了解完整解读方案','Start with a free chart; view reading options anytime')]],
           },
         ] as Array<{
@@ -181,23 +179,40 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           kicker?: [string, string];
           artwork: [string, string][];
           links: [string, string, string, string?, boolean?][];
-        }>).map(({ key, artwork, links, kicker, serialCard }) => (
-          <div className="wl-tile" key={key} data-home-serial-card={serialCard ? '' : undefined}>
-            {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
-            {links.map(([href, title, detail, actionHint, isStart], idx) => (
-              <a href={href} key={href} data-home-serial-start={isStart ? '' : undefined}>
-                <div>
-                  {idx === 0 && kicker ? (
-                    <p className="wl-tile-kicker"><b className="wl-tile-seal">{kicker[0]}</b><em>{kicker[1]}</em></p>
-                  ) : null}
-                  <strong>{title}</strong>
-                  <span>{detail}{actionHint ? <em className="wl-tile-action-hint">{actionHint}</em> : null}</span>
+        }>).map(({ key, artwork, links, kicker, serialCard }) => {
+          const primary = links[0];
+          const secondary = links[1];
+          return (
+            <div className="wl-tile" key={key} data-home-serial-card={serialCard ? '' : undefined}>
+              {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
+              {serialCard && primary && secondary ? (
+                <div className="wl-tile-panel">
+                  <div className="wl-tile-copy">
+                    {kicker ? (
+                      <p className="wl-tile-kicker"><b className="wl-tile-seal">{kicker[0]}</b><em>{kicker[1]}</em></p>
+                    ) : null}
+                    <strong>{primary[1]}</strong>
+                    <span>{primary[2]}</span>
+                  </div>
+                  <div className="wl-tile-actions">
+                    <a href={primary[0]} className="wl-tile-cta" data-home-serial-start>{primary[3]}</a>
+                    <a href={secondary[0]} className="wl-tile-link">{secondary[1]}</a>
+                  </div>
                 </div>
-                <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
-              </a>
-            ))}
-          </div>
-        ))}
+              ) : (
+                links.map(([href, title, detail]) => (
+                  <a href={href} key={href}>
+                    <div>
+                      <strong>{title}</strong>
+                      <span>{detail}</span>
+                    </div>
+                    <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+                  </a>
+                ))
+              )}
+            </div>
+          );
+        })}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>
