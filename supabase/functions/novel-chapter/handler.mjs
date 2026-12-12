@@ -71,11 +71,16 @@ export async function serveChapter(request, deps) {
       if (state === "pending") return send("pending", 202);
       return send("unavailable", 503);
     }
-    const chapter = await deps.readChapter(chapterId);
+    const loaded = await deps.readChapter(chapterId);
+    const chapter = typeof loaded === "string" ? loaded : loaded?.body;
+    const rawChapterEn = typeof loaded === "object" && loaded !== null ? loaded.bodyEn : null;
+    const chapterEn = typeof rawChapterEn === "string" && rawChapterEn.trim() && rawChapterEn.length <= 65536
+      ? rawChapterEn
+      : undefined;
     if (typeof chapter !== "string" || !chapter.trim() || chapter.length > 65536) {
       return send("unavailable", 503);
     }
-    return send("ready", 200, { chapter });
+    return send("ready", 200, chapterEn ? { chapter, chapterEn } : { chapter });
   } catch {
     // Never log request credentials, provider responses or the author's text.
     return send("unavailable", 503);

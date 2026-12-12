@@ -35,14 +35,20 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4, 5, and 6 when entitled and rejects unknown chapterId", async () => {
-  const deps = makeDeps();
+test("novel-chapter delivers paid chapters 4, 5, and 6 (including optional bodyEn) when entitled and rejects unknown chapterId", async () => {
+  const deps = makeDeps({
+    "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
+    "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
+    "vol1/ch06": { body: "Ch6 body", bodyEn: null },
+  });
   for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.state, "ready");
     assert.ok(body.chapter.length > 0);
+    if (chapterId !== "vol1/ch06") assert.ok(body.chapterEn?.length > 0);
+    else assert.equal(body.chapterEn, undefined);
   }
   const bad = await serveChapter(post({ sessionId, chapterId: "vol1/ch99" }), deps);
   assert.equal(bad.status, 400);
@@ -121,9 +127,13 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
   assert.match(data, /https:\/\/www\.youtube-nocookie\.com\/embed\/5jEMBxxCFYA/);
   assert.match(hub, /loading="lazy"/);
   assert.match(hub, /data-series-spoiler-gallery/);
-  assert.doesNotMatch(hub, /<details[^>]*\bopen\b[^>]*data-series-spoiler-gallery/);
+  assert.match(hub, /data-series-spoiler-characters/);
+  assert.doesNotMatch(hub, /<details[^>]*\bopen\b[^>]*data-series-spoiler/);
   assert.match(hub, /data-shenzhao-portrait-slot/);
-  for (const webp of ["i1-banner.webp", "i2-worldoutline.webp", "i3-mindmap.webp", "i4-tengrotto.webp"]) {
+  assert.doesNotMatch(data, /待含右臂刺青|原含浮水印|watermarked reference/);
+  assert.match(data, /spoiler:\s*true/);
+  assert.match(hub, /data-series-video-poster/);
+  for (const webp of ["i1-banner.webp", "i2-worldoutline.webp", "i3-mindmap.webp", "i4-tengrotto.webp", "video-main-cover.webp", "video-short-cover.webp"]) {
     const filePath = new URL(`../public/serial-gallery/${webp}`, import.meta.url);
     assert.equal(existsSync(filePath), true, `missing public/serial-gallery/${webp}`);
     assert.ok(readFileSync(filePath).byteLength < 250_000, `${webp} must be <250KB`);

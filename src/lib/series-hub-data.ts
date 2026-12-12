@@ -13,6 +13,7 @@ export type WorldPillar = {
   tag: string;
   title: string;
   body: string;
+  detail: string;
 };
 
 export type CharacterEntry = {
@@ -22,7 +23,8 @@ export type CharacterEntry = {
   title: string;
   appearanceAndAbility: string;
   note: string;
-  portraitReserve?: string;
+  hasPortraitSlot?: boolean;
+  spoiler?: boolean;
 };
 
 export type GalleryItem = {
@@ -60,6 +62,11 @@ export type SeriesHubCopy = {
   charactersTitle: string;
   charactersLead: string;
   characters: readonly CharacterEntry[];
+  portraitSeal: string;
+  portraitBlankLabel: string;
+  expandLabel: string;
+  spoilerCharactersSummary: string;
+  spoilerCharactersWarning: string;
   tocTitle: string;
   tocLead: string;
   freeTag: string;
@@ -71,6 +78,7 @@ export type SeriesHubCopy = {
   videosLead: string;
   videoMainTitle: string;
   videoShortTitle: string;
+  loadVideoLabel: string;
   galleryTitle: string;
   galleryLead: string;
   galleryItems: readonly GalleryItem[];
@@ -87,6 +95,8 @@ export type SeriesHubCopy = {
 export const SERIES_VIDEOS = {
   mainEmbed: "https://www.youtube-nocookie.com/embed/xPfHJAxC0sU",
   shortEmbed: "https://www.youtube-nocookie.com/embed/5jEMBxxCFYA",
+  mainCover: "/serial-gallery/video-main-cover.webp",
+  shortCover: "/serial-gallery/video-short-cover.webp",
 } as const;
 
 const ZH_HANT_COPY: SeriesHubCopy = {
@@ -107,45 +117,49 @@ const ZH_HANT_COPY: SeriesHubCopy = {
   startReading: "開始閱讀第一章",
   vol1TocCta: "前往卷一閱讀頁",
   worldTitle: "世界觀設定",
-  worldLead: "據《設定－最終封版總綱》與前三章已揭示脈絡整理；後續卷次深層結構另收於下方預設收合之劇透區。",
+  worldLead: "依《設定－最終封版總綱》與前三章脈絡精簡呈現；細部推演與後續結構可點「展開」或見下方劇透區。",
   worldPillars: [
     {
       id: "tian-tiao",
       tag: "九天・天條改制",
       title: "香火枯竭後的靈炁收割",
-      body: "瑤池金母壽宴見三界香火見底，東皇太一頒布「天條改制」，棄香火供奉，改由鎮魔司與地司直接抽取山川地脈與活人先天靈炁維繫天庭運轉。",
+      body: "東皇太一頒布「天條改制」，棄香火供奉，改由鎮魔司直接抽取山川地脈與活人先天靈炁。",
+      detail: "瑤池金母壽宴見三界香火見底後，地司與鎮魔司將活人視作可再生靈炁礦脈，引發青溪鎮一夜成灰的禍端。",
     },
     {
       id: "huangquan",
       tag: "黃泉・輪迴卡頓",
       title: "黃泉空無一魂與轉世異常",
-      body: "陰司編冊冗漏、十殿閻羅帳目失衡，輪迴滯塞使亡魂無法正常投胎；太真夫人（楊玉環）被貶下凡時魂魄卡在陰陽交界，成為天庭體系第一道裂痕。",
+      body: "陰司編冊冗漏、十殿閻羅帳目失衡，輪迴滯塞使亡魂無法正常投胎。",
+      detail: "太真夫人（楊玉環）被貶下凡時魂魄亦卡在陰陽交界，成為揭開天庭運轉失序的第一道裂痕。",
     },
     {
       id: "darknet",
       tag: "左道・古修禁術",
       title: "走陰黑市、六翅金蟬與大孤山",
-      body: "靈氣枯竭下，凡人與左道唯有借東陵聖母走陰黑市、上清《隱景八化》或極端危險的禁忌古修「六翅金蟬」偷渡求生；大孤山則成為受貶左道與流民的五毒庇護所。",
+      body: "靈氣枯竭下，凡人與左道唯有借走陰黑市、上清《隱景八化》或古修禁術偷渡求生。",
+      detail: "極端兇險的「六翅金蟬」古修以肉身為爐重塑經脈；嶺南大孤山則成為受貶左道與流民的五毒庇護所。",
     },
     {
       id: "orthodoxy",
       tag: "核心命題",
       title: "正統不是血統，是編制",
-      body: "天庭與佛國以編制戶口劃定「正統」與「異端」，將失勢舊神、未入冊幼童與邊緣妖修逐出秩序之外，最終引發大裂隙災異反噬。",
+      body: "天庭與佛國以編制戶口劃定「正統」與「異端」，將失勢舊神與凡俗邊緣者逐出秩序之外。",
+      detail: "不被天庭造冊承認的孤魂與左道逐一聯手，從走陰夾縫反咬神明既定秩序，最終牽動大裂隙反噬。",
     },
   ],
   charactersTitle: "主要人物圖鑑",
-  charactersLead: "依《設定－最終封版總綱》與卷一已上線篇章收錄，未在總綱與正文出現之人物不予收錄。",
+  charactersLead: "卷一前三章公開人物一覽；各角色延伸背景可點擊「展開」，後續卷數劇透角色收於下方收合區。",
   characters: [
     {
       id: "shenzhao",
       role: "主角",
       name: "沈昭（Shen Zhao）",
       title: "青溪鎮遺孤・禁忌古修",
+      hasPortraitSlot: true,
       appearanceAndAbility:
-        "十七歲，青溪鎮遭天庭抽炁覆滅後的唯一倖存者。性格冷靜隱忍、信奉以牙還牙。修持《隱景八化》與六翅金蟬古修，身有反噬紋路，並藏殘血六甲兵符。",
-      note: "外觀定稿：短髮、青衫漢服、寫實骨相，右臂有彩色刺青（狐狸、灰雲、漩渦、翅膀、浪）。因早年救下太真所化白鶴，體內沾染一縷太真元氣。",
-      portraitReserve: "人物肖像保留位（待含右臂刺青之宋畫工筆乾淨重畫版補入，原含浮水印參照圖不上線）",
+        "十七歲，青溪鎮覆滅後的唯一倖存者；修持上清禁術《隱景八化》與禁忌古修「六翅金蟬」。",
+      note: "短髮、青衫漢服、寫實骨相，右臂刺青繪狐狸、灰雲、漩渦、翅膀與浪；因早年救下太真所化白鶴，體內沾染一縷太真元氣並懷殘血六甲兵符。",
     },
     {
       id: "shopkeeper",
@@ -153,17 +167,17 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       name: "大掌櫃",
       title: "走陰黑市主事",
       appearanceAndAbility:
-        "走陰黑市掌櫃，於破道觀遺下《隱景八化》殘卷與借予沈昭染血白鶴羽，並持黑鐵匣封印的六翅金蟬。",
-      note: "看中沈昭這條未上天庭戶口本的亡命之身，於第 3 章與其展開交易與試探。",
+        "走陰黑市主事，遺下《隱景八化》殘卷與染血白鶴羽，並持黑鐵匣封印的六翅金蟬。",
+      note: "看中沈昭未登天庭戶口本的亡命之身，於第 3 章以「死當換命」與其定下交易與試探。",
     },
     {
       id: "chenliu",
-      role: "核心同伴一",
+      role: "核心同伴",
       name: "陳六（Chen Liu）",
       title: "過山瑤・六甲神兵首領",
       appearanceAndAbility:
-        "過山瑤「五百伙子」之首。遭天庭雷部劈碎下肢後以靈木青銅打造義肢，背負殘破戰旗，以肉身補綴黃泉裂隙。",
-      note: "於危難中將染血「六甲兵符」託付沈昭，殘魂亦可隨兵符顯靈助陣。",
+        "過山瑤「五百伙子」之首；雙腿碎後以靈木青銅打造義肢，背負殘破戰旗補綴黃泉裂隙。",
+      note: "於危難中將染血「六甲兵符」託付沈昭，兵符之內尚存袍澤殘魂可隨呼應顯靈助陣。",
     },
     {
       id: "jinhua",
@@ -171,35 +185,17 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       name: "金花聖母",
       title: "大孤山五毒庇護所主事",
       appearanceAndAbility:
-        "原嶺南送子神，遭天庭貶為左道。逆用相柳毒理以毒攻毒，率五毒醫療隊在大孤山救治流民與殘缺孩童。",
-      note: "與血結魔君、骷髏鬼王共建反抗根據地，成為主角團抗衡瘟疫與官軍的重要後盾。",
+        "原嶺南送子神，遭貶為左道後逆用相柳毒理以毒攻毒，率五毒醫療隊於大孤山救治流民。",
+      note: "與大孤山群妖及受迫孤兒結盟建起庇護據點，成為主角團抗衡瘟疫與追兵的後方依托。",
     },
     {
       id: "zhangbanxian",
-      role: "核心同伴三",
+      role: "核心同伴",
       name: "張半仙（Zhang Banxian）",
       title: "走陰人張鬼靈親傳弟子",
       appearanceAndAbility:
-        "永遠穿著寬大道袍、隨身揣滿各類保命符籙，極度惜命卻擅長情報蒐集、引路走陰與陣法破解。",
-      note: "總在吐槽沈昭的瘋狂計畫，卻屢次於關鍵時刻算出唯一生路。",
-    },
-    {
-      id: "yaofeng",
-      role: "核心同伴二",
-      name: "妖風（Yao Feng）",
-      title: "赤紅焦明幼崽",
-      appearanceAndAbility:
-        "族群遭天庭獵殺的焦明幼崽，渾身赤紅、脾氣暴躁，動輒啄人腦門，擅引洪流沖刷遭天庭污染的毒水源。",
-      note: "自卷十八獲救後同行，兼任水火破局戰力與團隊活寶。",
-    },
-    {
-      id: "jituo",
-      role: "貫穿線反派",
-      name: "祇陀太子",
-      title: "佛國異端特遣隊最高指揮官",
-      appearanceAndAbility:
-        "生就金身佛像般面容卻殺意凜冽，麾下統領飛鈸禪師、鐵頭禪師等特工部隊，執行抹口與追殺。",
-      note: "不貪財不好色，真心信奉以清洗三界換取「極樂」的極端完美主義者。",
+        "寬大道袍內揣滿保命符籙，嘴硬惜命卻極擅走陰引路、情報蒐集與破陣算路。",
+      note: "總在吐槽沈昭以命相搏的瘋狂行徑，卻每每於險境之中為一行人算出唯一生門。",
     },
     {
       id: "taizhen",
@@ -207,10 +203,35 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       name: "太真夫人（楊玉環）與白鶴羽",
       title: "被貶仙格・系統裂痕之源",
       appearanceAndAbility:
-        "於瑤池頂撞金母後被剝離神格貶下凡間；臨貶時剝離一縷至純元氣化作白鶴，遺落雪白帶血的「白鶴羽」予沈昭護命。",
-      note: "（註：「白鶴羽」於卷一前兩章為靈禽羽翼線索物，非獨立人名。）",
+        "於瑤池遭剝神格貶入陰陽夾縫，臨貶分出一縷至純元氣化作白鶴，遺落雪白帶血的「白鶴羽」護命。",
+      note: "「白鶴羽」在卷一前兩章為靈禽所留因果信物，屢次於抽炁死局中卡死天庭法陣，非獨立人名。",
+    },
+    {
+      id: "yaofeng",
+      role: "後續同伴（劇透）",
+      name: "妖風（Yao Feng）",
+      title: "赤紅焦明幼崽",
+      spoiler: true,
+      appearanceAndAbility:
+        "族群遭天庭獵殺的焦明幼崽，渾身赤紅、脾氣暴烈，擅引洪流沖刷受毒污染的水源。",
+      note: "自卷十八獲救入隊同行，兼任水火破局戰力，與沈昭拌嘴不斷卻從不棄伴。",
+    },
+    {
+      id: "jituo",
+      role: "貫穿線反派（劇透）",
+      name: "祇陀太子",
+      title: "佛國異端特遣隊最高指揮官",
+      spoiler: true,
+      appearanceAndAbility:
+        "面容端莊如金身佛像而殺意徹骨，麾下統領飛鈸禪師、鐵頭禪師等追獵部隊執行抹口。",
+      note: "不貪財不好色，真心信奉以清洗三界換取「極樂」秩序的極端清道夫，為中後段核心宿敵。",
     },
   ],
+  portraitSeal: "沈昭",
+  portraitBlankLabel: "畫卷留白・靜候入畫",
+  expandLabel: "展開",
+  spoilerCharactersSummary: "劇透人物區（預設收合）：點擊展開後續卷數同伴與貫穿反派",
+  spoilerCharactersWarning: "內含卷十八入隊同伴「妖風」與中後段貫穿反派「祇陀太子」揭示；未讀至中後段者可暫不展開。",
   tocTitle: "卷一章節目錄",
   tocLead: "第 1–3 章開放免費試讀，第 4–6 章收錄於卷一全本（每晚 8 點更新）。",
   freeTag: "免費試讀",
@@ -219,9 +240,10 @@ const ZH_HANT_COPY: SeriesHubCopy = {
   unlockFooterNote: "試讀第 1–3 章滿意再決定：卷一全本 A$9.90，一次開通，不自動續費。",
   unlockFooterLink: "查看卷一開通說明",
   videosTitle: "影音前導",
-  videosLead: "長篇主題前導片與豎屏短片，點擊播放後再行載入（採用隱私加強模式，本站不託管原始影片檔）。",
+  videosLead: "先展示宋畫封頁，點擊後再載入 YouTube 隱私加強播放器（本站不託管原始影片檔）。",
   videoMainTitle: "《九天破妄記》長篇前導影片",
   videoShortTitle: "《九天破妄記》豎屏短片精選",
+  loadVideoLabel: "點擊載入播放",
   galleryTitle: "宣紙設定圖集",
   galleryLead: "以下為前三章及總頁可公開展示之宣紙畫幅，點擊圖片可放大檢視完整細節。",
   galleryItems: [
@@ -259,7 +281,7 @@ const ZH_HANT_COPY: SeriesHubCopy = {
       spoiler: true,
     },
   ],
-  spoilerSummary: "劇透區（預設收合）：點擊展開卷 30／38–40 核心世界觀架構圖",
+  spoilerSummary: "劇透設定圖區（預設收合）：點擊展開卷 30／38–40 核心架構圖",
   spoilerWarning: "內含後續中後段卷數（十大偽仙洞天與十二地支抽炁網格）設定揭示，建議已讀或不怕劇透之讀者再行展開；點擊縮圖可放大。",
   zoomHint: "點擊放大",
   closeLightbox: "關閉大圖",
@@ -292,45 +314,49 @@ const ZH_HANS_COPY: SeriesHubCopy = {
   startReading: "开始阅读第一章",
   vol1TocCta: "前往卷一阅读页",
   worldTitle: "世界观设定",
-  worldLead: "据《设定－最终封版总纲》与前三章已揭示脉络整理；后续卷次深层结构另收于下方默认收合之剧透区。",
+  worldLead: "依《设定－最终封版总纲》与前三章脉络精简呈现；细部推演与后续结构可点“展开”或见下方剧透区。",
   worldPillars: [
     {
       id: "tian-tiao",
       tag: "九天・天条改制",
       title: "香火枯竭后的灵炁收割",
-      body: "瑶池金母寿宴见三界香火见底，东皇太一颁布“天条改制”，弃香火供奉，改由镇魔司与地司直接抽取山川地脉与活人先天灵炁维系天庭运转。",
+      body: "东皇太一颁布“天条改制”，弃香火供奉，改由镇魔司直接抽取山川地脉与活人先天灵炁。",
+      detail: "瑶池金母寿宴见三界香火见底后，地司与镇魔司将活人视作可再生灵炁矿脉，引发青溪镇一夜成灰的祸端。",
     },
     {
       id: "huangquan",
       tag: "黄泉・轮回卡顿",
       title: "黄泉空无一魂与转世异常",
-      body: "阴司编册冗漏、十殿阎罗账目失衡，轮回滞塞使亡魂无法正常投胎；太真夫人（杨玉环）被贬下凡时魂魄卡在阴阳交界，成为天庭体系第一道裂痕。",
+      body: "阴司编册冗漏、十殿阎罗账目失衡，轮回滞塞使亡魂无法正常投胎。",
+      detail: "太真夫人（杨玉环）被贬下凡时魂魄亦卡在阴阳交界，成为揭开天庭运转失序的第一道裂痕。",
     },
     {
       id: "darknet",
       tag: "左道・古修禁术",
       title: "走阴黑市、六翅金蝉与大孤山",
-      body: "灵气枯竭下，凡人与左道唯有借东陵圣母走阴黑市、上清《隐景八化》或极端危险的禁忌古修“六翅金蝉”偷渡求生；大孤山则成为受贬左道与流民的五毒庇护所。",
+      body: "灵气枯竭下，凡人与左道唯有借走阴黑市、上清《隐景八化》或古修禁术偷渡求生。",
+      detail: "极端凶险的“六翅金蝉”古修以肉身为炉重塑经脉；岭南大孤山则成为受贬左道与流民的五毒庇护所。",
     },
     {
       id: "orthodoxy",
       tag: "核心命题",
       title: "正统不是血统，是编制",
-      body: "天庭与佛国以编制户口划定“正统”与“异端”，将失势旧神、未入册幼童与边缘妖修逐出秩序之外，最终引发大裂隙灾异反噬。",
+      body: "天庭与佛国以编制户口划定“正统”与“异端”，将失势旧神与凡俗边缘者逐出秩序之外。",
+      detail: "不被天庭造册承认的孤魂与左道逐一联手，从走阴夹缝反咬神明既定秩序，最终牵动大裂隙反噬。",
     },
   ],
   charactersTitle: "主要人物图鉴",
-  charactersLead: "依《设定－最终封版总纲》与卷一已上线篇章收录，未在总纲与正文出现之人物不予收录。",
+  charactersLead: "卷一前三章公开人物一览；各角色延伸背景可点击“展开”，后续卷数剧透角色收于下方收合区。",
   characters: [
     {
       id: "shenzhao",
       role: "主角",
       name: "沈昭（Shen Zhao）",
       title: "青溪镇遗孤・禁忌古修",
+      hasPortraitSlot: true,
       appearanceAndAbility:
-        "十七岁，青溪镇遭天庭抽炁覆灭后的唯一幸存者。性格冷静隐忍、信奉以牙还牙。修持《隐景八化》与六翅金蝉古修，身有反噬纹路，并藏残血六甲兵符。",
-      note: "外观定稿：短发、青衫汉服、写实骨相，右臂有彩色刺青（狐狸、灰云、漩涡、翅膀、浪）。因早年救下太真所化白鹤，体内沾染一缕太真元气。",
-      portraitReserve: "人物肖像保留位（待含右臂刺青之宋画工笔干净重画版补入，原含水印参照图不上线）",
+        "十七岁，青溪镇覆灭后的唯一幸存者；修持上清禁术《隐景八化》与禁忌古修“六翅金蝉”。",
+      note: "短发、青衫汉服、写实骨相，右臂刺青绘狐狸、灰云、漩涡、翅膀与浪；因早年救下太真所化白鹤，体内沾染一缕太真元气并怀残血六甲兵符。",
     },
     {
       id: "shopkeeper",
@@ -338,17 +364,17 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       name: "大掌柜",
       title: "走阴黑市主事",
       appearanceAndAbility:
-        "走阴黑市掌柜，于破道观遗下《隐景八化》残卷与借予沈昭染血白鹤羽，并持黑铁匣封印的六翅金蝉。",
-      note: "看中沈昭这条未上天庭户口本的亡命之身，于第 3 章与其展开交易与试探。",
+        "走阴黑市主事，遗下《隐景八化》残卷与染血白鹤羽，并持黑铁匣封印的六翅金蝉。",
+      note: "看中沈昭未登天庭户口本的亡命之身，于第 3 章以“死当换命”与其定下交易与试探。",
     },
     {
       id: "chenliu",
-      role: "核心同伴一",
+      role: "核心同伴",
       name: "陈六（Chen Liu）",
       title: "过山瑶・六甲神兵首领",
       appearanceAndAbility:
-        "过山瑶“五百伙子”之首。遭天庭雷部劈碎下肢后以灵木青铜打造义肢，背负残破战旗，以肉身补缀黄泉裂隙。",
-      note: "于危难中将染血“六甲兵符”托付沈昭，残魂亦可随兵符显灵助阵。",
+        "过山瑶“五百伙子”之首；双腿碎后以灵木青铜打造义肢，背负残破战旗补缀黄泉裂隙。",
+      note: "于危难中将染血“六甲兵符”托付沈昭，兵符之内存留袍泽残魂可随呼应显灵助阵。",
     },
     {
       id: "jinhua",
@@ -356,35 +382,17 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       name: "金花圣母",
       title: "大孤山五毒庇护所主事",
       appearanceAndAbility:
-        "原岭南送子神，遭天庭贬为左道。逆用相柳毒理以毒攻毒，率五毒医疗队在大孤山救治流民与残缺孩童。",
-      note: "与血结魔君、骷髅鬼王共建反抗根据地，成为主角团抗衡瘟疫与官军的重要后盾。",
+        "原岭南送子神，遭贬为左道后逆用相柳毒理以毒攻毒，率五毒医疗队于大孤山救治流民。",
+      note: "与大孤山群妖及受迫孤儿结盟建起庇护据点，成为主角团抗衡瘟疫与追兵的后方依托。",
     },
     {
       id: "zhangbanxian",
-      role: "核心同伴三",
+      role: "核心同伴",
       name: "张半仙（Zhang Banxian）",
       title: "走阴人张鬼灵亲传弟子",
       appearanceAndAbility:
-        "永远穿着宽大道袍、随身揣满各类保命符箓，极度惜命却擅长情报搜集、引路走阴与阵法破解。",
-      note: "总在吐槽沈昭的疯狂计划，却屡次于关键时刻算出唯一生路。",
-    },
-    {
-      id: "yaofeng",
-      role: "核心同伴二",
-      name: "妖风（Yao Feng）",
-      title: "赤红焦明幼崽",
-      appearanceAndAbility:
-        "族群遭天庭猎杀的焦明幼崽，浑身赤红、脾气暴躁，动辄啄人脑门，擅引洪流冲刷遭天庭污染的毒水源。",
-      note: "自卷十八获救后同行，兼任水火破局战力与团队活宝。",
-    },
-    {
-      id: "jituo",
-      role: "贯穿线反派",
-      name: "祇陀太子",
-      title: "佛国异端特遣队最高指挥官",
-      appearanceAndAbility:
-        "生就金身佛像般面容却杀意凛冽，麾下统领飞钹禅师、铁头禅师等特工部队，执行灭口与追杀。",
-      note: "不贪财不好色，真心信奉以清洗三界换取“极乐”的极端完美主义者。",
+        "宽大道袍内揣满保命符箓，嘴硬惜命却极擅走阴引路、情报搜集与破阵算路。",
+      note: "总在吐槽沈昭以命相搏的疯狂行径，却每每于险境之中为一行人算出唯一生门。",
     },
     {
       id: "taizhen",
@@ -392,10 +400,35 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       name: "太真夫人（杨玉环）与白鹤羽",
       title: "被贬仙格・系统裂痕之源",
       appearanceAndAbility:
-        "于瑶池顶撞金母后被剥离神格贬下凡间；临贬时剥离一缕至纯元气化作白鹤，遗落雪白带血的“白鹤羽”予沈昭护命。",
-      note: "（注：“白鹤羽”于卷一前两章为灵禽羽翼线索物，非独立人名。）",
+        "于瑶池遭剥神格贬入阴阳夹缝，临贬分出一缕至纯元气化作白鹤，遗落雪白带血的“白鹤羽”护命。",
+      note: "“白鹤羽”在卷一前两章为灵禽所留因果信物，屡次于抽炁死局中卡死天庭法阵，非独立人名。",
+    },
+    {
+      id: "yaofeng",
+      role: "后续同伴（剧透）",
+      name: "妖风（Yao Feng）",
+      title: "赤红焦明幼崽",
+      spoiler: true,
+      appearanceAndAbility:
+        "族群遭天庭猎杀的焦明幼崽，浑身赤红、脾气暴烈，擅引洪流冲刷受毒污染的水源。",
+      note: "自卷十八获救入队同行，兼任水火破局战力，与沈昭拌嘴不断却从不弃伴。",
+    },
+    {
+      id: "jituo",
+      role: "贯穿线反派（剧透）",
+      name: "祇陀太子",
+      title: "佛国异端特遣队最高指挥官",
+      spoiler: true,
+      appearanceAndAbility:
+        "面容端庄如金身佛像而杀意彻骨，麾下统领飞钹禅师、铁头禅师等追猎部队执行灭口。",
+      note: "不贪财不好色，真心信奉以清洗三界换取“极乐”秩序的极端清道夫，为中后段核心宿敌。",
     },
   ],
+  portraitSeal: "沈昭",
+  portraitBlankLabel: "画卷留白・静候入画",
+  expandLabel: "展开",
+  spoilerCharactersSummary: "剧透人物区（默认收合）：点击展开后续卷数同伴与贯穿反派",
+  spoilerCharactersWarning: "内含卷十八入队同伴“妖风”与中后段贯穿反派“祇陀太子”揭示；未读至中后段者可暂不展开。",
   tocTitle: "卷一章节目录",
   tocLead: "第 1–3 章开放免费试读，第 4–6 章收录于卷一全本（每晚 8 点更新）。",
   freeTag: "免费试读",
@@ -404,9 +437,10 @@ const ZH_HANS_COPY: SeriesHubCopy = {
   unlockFooterNote: "试读第 1–3 章满意再决定：卷一全本 A$9.90，一次开通，不自动续费。",
   unlockFooterLink: "查看卷一开通说明",
   videosTitle: "影音前导",
-  videosLead: "长篇主题前导片与竖屏短片，点击播放后再行加载（采用隐私加强模式，本站不托管原始视频文件）。",
+  videosLead: "先展示宋画封页，点击后再加载 YouTube 隐私加强播放器（本站不托管原始视频文件）。",
   videoMainTitle: "《九天破妄记》长篇前导视频",
   videoShortTitle: "《九天破妄记》竖屏短片精选",
+  loadVideoLabel: "点击加载播放",
   galleryTitle: "宣纸设定图集",
   galleryLead: "以下为前三章及总页可公开展示之宣纸画幅，点击图片可放大查看完整细节。",
   galleryItems: [
@@ -444,7 +478,7 @@ const ZH_HANS_COPY: SeriesHubCopy = {
       spoiler: true,
     },
   ],
-  spoilerSummary: "剧透区（默认收合）：点击展开卷 30／38–40 核心世界观架构图",
+  spoilerSummary: "剧透设定图区（默认收合）：点击展开卷 30／38–40 核心架构图",
   spoilerWarning: "内含后续中后段卷数（十大伪仙洞天与十二地支抽炁网格）设定揭示，建议已读或不怕剧透之读者再行展开；点击缩图可放大。",
   zoomHint: "点击放大",
   closeLightbox: "关闭大图",
@@ -477,45 +511,49 @@ const EN_COPY: SeriesHubCopy = {
   startReading: "Read Chapter 1",
   vol1TocCta: "Open Volume 1 Reader",
   worldTitle: "Worldbuilding Codex",
-  worldLead: "Compiled strictly from the canonical setting outline and Volumes 1–6 setup; later-arc diagrams live inside the collapsed spoiler vault below.",
+  worldLead: "Concise overview from the canonical setting outline; expand any card below or open the spoiler vault for deeper lore.",
   worldPillars: [
     {
       id: "tian-tiao",
       tag: "Nine Heavens · Law Revision",
       title: "Innate Qi Harvesting",
-      body: "Discovering incense has dried up across three realms, Donghuang Taiyi enforces the Law Revision: Celestial agents directly extract earthly ley-lines and mortal innate qi.",
+      body: "Donghuang Taiyi enforces the Celestial Law Revision, replacing incense with direct extraction of earthly ley-lines and mortal innate qi.",
+      detail: "After Jade Pool reveals incense reserves across the three realms have dried up, Earthly and Suppression bureaus treat living townsfolk as harvestable ore — turning Qingxi into ash overnight.",
     },
     {
       id: "huangquan",
       tag: "Yellow Springs · Stalled Cycle",
       title: "Empty Netherworld & Reincarnation Bug",
-      body: "Ten Courts ledgers collapse and souls back up without passage; Lady Taizhen (Yang Yuhuan) gets trapped between yin and yang during banishment — exposing Heaven's systemic rot.",
+      body: "Ten Courts ledgers fall out of balance and the cycle of rebirth stalls, leaving souls unable to reincarnate.",
+      detail: "Banished Lady Taizhen (Yang Yuhuan) likewise catches between yin and yang, exposing the first fracture inside Heaven's machinery.",
     },
     {
       id: "darknet",
       tag: "Underground · Forbidden Arts",
       title: "Yin-Walking Black Market & Five Poisons",
-      body: "With ambient qi exhausted, outcasts rely on Dongling Shengmu's underground market, Yin Jing Ba Hua, risky Six-Winged Golden Cicada refinement, and Jinhua's Dagushan sanctuary.",
+      body: "As ambient qi runs dry, outcasts rely on the Yin-Walking Black Market, Shangqing Yin Jing Ba Hua, or lethal forbidden arts to survive.",
+      detail: "The Six-Winged Golden Cicada uses the body as a furnace to reforge shattered meridians, while Mount Dagu becomes the Five-Poison sanctuary for demoted deities and refugees.",
     },
     {
       id: "orthodoxy",
       tag: "Core Thesis",
       title: "Orthodoxy Is Registry, Not Bloodline",
-      body: "Heaven and the Western Buddha Realm sort deities and mortals by bureaucratic registry rather than virtue, driving the Great Rift calamity.",
+      body: "Heaven and the Western Buddha Realm divide orthodoxy from heresy strictly by bureaucratic registry rather than virtue.",
+      detail: "Unregistered wanderers, outcast immortals, and Five-Poison spirits gradually band together from the underworld margins to challenge the celestial decree.",
     },
   ],
   charactersTitle: "Character Codex",
-  charactersLead: "Verified strictly against the canonical master outline and published Chapters 1–3; unverified names are omitted.",
+  charactersLead: "Public Volume 1 figures shown first; expand any card for details, or open the spoiler drawer for later-arc figures.",
   characters: [
     {
       id: "shenzhao",
       role: "Protagonist",
       name: "Shen Zhao",
       title: "Qingxi Survivor · Forbidden Cultivator",
+      hasPortraitSlot: true,
       appearanceAndAbility:
-        "Seventeen-year-old survivor of Qingxi Town. Calm, relentless, wielding Shangqing concealment (Yin Jing Ba Hua), Six-Winged Golden Cicada backlash marks, and Chen Liu's tally.",
-      note: "Canonical look: short tousled hair, layered celadon hanfu, realistic bone structure, colorful fox/cloud/wave tattoo strictly on his right arm. Carries pure Taizhen essence from saving a white crane.",
-      portraitReserve: "Portrait slot reserved (awaiting clean tattooed Song-gongbi redraw; no watermarked reference sheets published)",
+        "Seventeen-year-old sole survivor of Qingxi Town; practices forbidden Shangqing Yin Jing Ba Hua and the Six-Winged Golden Cicada.",
+      note: "Short tousled hair, celadon hanfu, fox-cloud-wave tattoo along his right arm; carries a strand of pure Taizhen crane qi and Chen Liu's bloodied Liujia Soldier Tally.",
     },
     {
       id: "shopkeeper",
@@ -523,17 +561,17 @@ const EN_COPY: SeriesHubCopy = {
       name: "The Grand Shopkeeper",
       title: "Underworld Black Market Master",
       appearanceAndAbility:
-        "Leaves the Yin Jing Ba Hua scroll remnant and stained White Crane Feather at the ruined shrine; guards the iron box holding the Six-Winged Golden Cicada.",
-      note: "Targets Shen Zhao precisely because his life falls outside Heaven's mortal registry.",
+        "Master of the Ghostwalker Black Market who leaves behind the Yin Jing Ba Hua remnant and bloodied White Crane Feather.",
+      note: "Targets Shen Zhao precisely because his name lies outside Heaven's mortal registry, opening a high-stakes pawn bargain in Chapter 3.",
     },
     {
       id: "chenliu",
-      role: "Companion I",
+      role: "Companion",
       name: "Chen Liu",
       title: "Liujia Spirit-Soldier Commander",
       appearanceAndAbility:
-        "After Celestial Thunder Ministry shatters his lower body, he forges spiritual wood and bronze prosthetics to plug Yellow Springs rifts with broken war banners.",
-      note: "Entrusts his bloodied Liujia Soldier Tally to Shen Zhao as both shield and vow.",
+        "After Celestial Thunder shatters his legs, he forges spiritual wood and bronze prosthetics to brace Yellow Springs rifts with battered banners.",
+      note: "Entrusts his bloodied Liujia Soldier Tally to Shen Zhao, allowing fallen brothers' spirits to answer in battle.",
     },
     {
       id: "jinhua",
@@ -541,35 +579,17 @@ const EN_COPY: SeriesHubCopy = {
       name: "Holy Mother Jinhua",
       title: "Dagushan Five-Poison Sanctuary",
       appearanceAndAbility:
-        "Demoted Lingnan deity who reverses Xiangliu venom to fight plague with poison, sheltering abandoned mortals and maimed children.",
-      note: "Leads Dagushan's medical rebels against corrupt celestial quarantine decrees.",
+        "Demoted Lingnan deity who reverses Xiangliu venom to fight plague with poison, leading Mount Dagu's medical sanctuary.",
+      note: "Shelters maimed children and refugees alongside Dagushan spirits against celestial purges.",
     },
     {
       id: "zhangbanxian",
-      role: "Companion III",
+      role: "Companion",
       name: "Zhang Banxian",
       title: "Yin-Walker Disciple",
       appearanceAndAbility:
-        "Disciple of Zhang Guiling; wears oversized Daoist robes packed with escape talismans, fiercely cautious yet unmatched at underworld navigation and wards.",
-      note: "Questions Shen Zhao's boldest gambits while consistently finding the lone escape path.",
-    },
-    {
-      id: "yaofeng",
-      role: "Companion II",
-      name: "Yao Feng",
-      title: "Crimson Jiaoming Fledgling",
-      appearanceAndAbility:
-        "Fiery-tempered crimson auspicious fledgling rescued from celestial hunters; commands floods that wash away poisoned waterways.",
-      note: "Bickers constantly with Shen Zhao while serving as purifier and mount.",
-    },
-    {
-      id: "jituo",
-      role: "Main Antagonist",
-      name: "Prince Jituo",
-      title: "Buddha-Realm Heresy Taskforce Commander",
-      appearanceAndAbility:
-        "Bears a serene golden-statue visage masking ruthless lethality, commanding Flying-Cymbal monks and mechanized enforcers.",
-      note: "Neither greedy nor vain — a chilling true believer in purging all three realms.",
+        "Wears oversized Daoist robes packed with escape talismans; fiercely cautious yet peerless at underworld paths and array breaking.",
+      note: "Protests Shen Zhao's reckless gambits at every step while reliably calculating their lone path out.",
     },
     {
       id: "taizhen",
@@ -577,10 +597,35 @@ const EN_COPY: SeriesHubCopy = {
       name: "Lady Taizhen (Yang Yuhuan) & the White Crane Feather",
       title: "Banished Essence · Origin of the Rift",
       appearanceAndAbility:
-        "Upon banishment from Jade Pool, her separated pure breath took form as a white crane whose blood-tipped feather twice saves Shen Zhao in Chapters 1–2.",
-      note: "(Note: the White Crane Feather is a relic clue in Chapters 1–2, not an individual character.)",
+        "Upon banishment from Jade Pool, her pure breath took crane form; its blood-tipped White Crane Feather shields Shen Zhao through Chapters 1–2.",
+      note: "The White Crane Feather serves as an opening relic clue jamming celestial extraction arrays rather than a separate character.",
+    },
+    {
+      id: "yaofeng",
+      role: "Later Companion (Spoiler)",
+      name: "Yao Feng",
+      title: "Crimson Jiaoming Fledgling",
+      spoiler: true,
+      appearanceAndAbility:
+        "Fiery-tempered crimson auspicious fledgling rescued from celestial hunters; summons clean floods against poisoned waterways.",
+      note: "Joins the party in Volume 18, trading barbs with Shen Zhao while serving as purifier and breaker of sieges.",
+    },
+    {
+      id: "jituo",
+      role: "Main Antagonist (Spoiler)",
+      name: "Prince Jituo",
+      title: "Buddha-Realm Heresy Taskforce Commander",
+      spoiler: true,
+      appearanceAndAbility:
+        "Bears a serene golden-statue visage masking ruthless lethality, commanding Flying-Cymbal monks to silence all witnesses.",
+      note: "Neither greedy nor vain — a chilling true believer purging all three realms for rigid 'bliss' in mid-to-late arcs.",
     },
   ],
+  portraitSeal: "Shen Zhao",
+  portraitBlankLabel: "Blank Scroll · Portrait Forthcoming",
+  expandLabel: "More",
+  spoilerCharactersSummary: "Spoiler Characters (collapsed by default): Reveal later companions & antagonist",
+  spoilerCharactersWarning: "Reveals Vol. 18 companion Yao Feng and mid-late arc antagonist Prince Jituo; keep collapsed if avoiding spoilers.",
   tocTitle: "Volume 1 Chapters",
   tocLead: "Chapters 1–3 are free to read; Chapters 4–6 belong to Volume 1 Complete (updated nightly at 20:00).",
   freeTag: "Free read",
@@ -589,9 +634,10 @@ const EN_COPY: SeriesHubCopy = {
   unlockFooterNote: "Read Chapters 1–3 free first. Volume 1 Complete is a one-time A$9.90 unlock with no auto-renewal.",
   unlockFooterLink: "Volume 1 unlock details",
   videosTitle: "Trailers & Shorts",
-  videosLead: "Privacy-enhanced YouTube embeds loaded lazily on demand (no video files hosted in repository).",
+  videosLead: "Song-painted covers shown upfront; privacy-enhanced YouTube players load only after you click play.",
   videoMainTitle: "Jiu Tian Po Wang Ji — Feature Trailer",
   videoShortTitle: "Jiu Tian Po Wang Ji — Vertical Short",
+  loadVideoLabel: "Click to play video",
   galleryTitle: "Rice-Paper Visual Archive",
   galleryLead: "Early non-spoiler spreads and outlines curated for Volume 1 readers; click any artwork to inspect full size.",
   galleryItems: [
@@ -629,7 +675,7 @@ const EN_COPY: SeriesHubCopy = {
       spoiler: true,
     },
   ],
-  spoilerSummary: "Spoiler Vault (collapsed by default): Reveal Vol. 30 / 38–40 world machinery diagram",
+  spoilerSummary: "Spoiler Diagrams (collapsed by default): Reveal Vol. 30 / 38–40 world machinery diagram",
   spoilerWarning: "Contains mid-series worldbuilding spoilers (Ten False Immortal Caves & Twelve Branch Extraction Grid). Expand only if caught up or spoiler-safe.",
   zoomHint: "Click to enlarge",
   closeLightbox: "Close lightbox",
