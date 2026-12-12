@@ -13,6 +13,7 @@ import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { startBundleCheckout } from '@/lib/report-access';
 import { readSerialProgress, SERIES_AUTHOR_BADGE, type SerialReadingProgress } from '@/lib/novel-vol1';
+import { dailyWatchOneLiner, LOCAL_DAILY_WATCH_EVENT, readLocalDailyWatch, type LocalDailyWatchProfile } from '@/lib/local-daily-watch';
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
@@ -55,8 +56,17 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
   const [serialProgress, setSerialProgress] = useState<SerialReadingProgress | null>(null);
+  const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
   useEffect(() => {
     setSerialProgress(readSerialProgress());
+    setDailyWatch(readLocalDailyWatch());
+    const syncWatch = () => setDailyWatch(readLocalDailyWatch());
+    window.addEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
+    window.addEventListener('storage', syncWatch);
+    return () => {
+      window.removeEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
+      window.removeEventListener('storage', syncWatch);
+    };
   }, []);
   useEffect(() => {
     if (!koiScene) return;
@@ -161,7 +171,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           {
             key: 'sky-events',
             artwork: [['/theme-skins/moon-lotus-boat-art.webp', t('明月照夜舟山水插畫', '明月照夜舟山水插画', 'Song-style ink painting of moonlit peaks and a lotus boat')]],
-            links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
+            links: [['/sky-events', t('今日星象','今日星象','Today’s sky'), dailyWatch ? dailyWatchOneLiner(dailyWatch, locale) : t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
           },
           {
             key: 'wutong-study',

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolveSeriesVideoEmbedUrl, SERIES_VIDEOS } from "../src/lib/series-hub-data.ts";
+import { resolveSeriesVideoCoverUrl, resolveSeriesVideoEmbedUrl, SERIES_VIDEOS } from "../src/lib/series-hub-data.ts";
 
 test("resolveSeriesVideoEmbedUrl handles zh, en with custom ID, and en fallback when youtubeIdEn is empty", () => {
   const withEn = { youtubeId: "zhOrig123", youtubeIdEn: "enCustom999" };
@@ -23,4 +23,9 @@ test("resolveSeriesVideoEmbedUrl handles zh, en with custom ID, and en fallback 
   assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, "zh-Hans"), "https://www.youtube-nocookie.com/embed/5jEMBxxCFYA");
   assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, "en"), "https://www.youtube-nocookie.com/embed/M74NicajuUU");
   assert.equal(resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, "en"), "https://www.youtube-nocookie.com/embed/AQpjhvH6mKc");
+
+  // English short has a dedicated Song-style cover without affecting Chinese cover
+  assert.equal(resolveSeriesVideoCoverUrl(SERIES_VIDEOS.short, "zh-Hant"), "/serial-gallery/video-short-cover.webp");
+  assert.equal(resolveSeriesVideoCoverUrl(SERIES_VIDEOS.short, "zh-Hans"), "/serial-gallery/video-short-cover.webp");
+  assert.equal(resolveSeriesVideoCoverUrl(SERIES_VIDEOS.short, "en"), "/serial-gallery/video-short-cover-en.webp");
 });

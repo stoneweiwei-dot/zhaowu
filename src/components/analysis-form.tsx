@@ -33,6 +33,14 @@ import { chartTerm, pillarName, ganzhiLabel, UNKNOWN_TIME_COPY } from "@/lib/baz
 import { UnifiedBirthReport } from "@/components/unified-birth-report";
 import { ChartTrustPanel, copyPlainText } from "@/components/chart-trust-panel";
 import { buildPlainChartSummary } from "@/lib/bazi/plain-summary";
+import {
+  clearLocalDailyWatch,
+  dailyWatchOneLiner,
+  LOCAL_DAILY_WATCH_EVENT,
+  readLocalDailyWatch,
+  writeLocalDailyWatch,
+  type LocalDailyWatchProfile,
+} from "@/lib/local-daily-watch";
 
 const EN_STRENGTH: Record<string, string> = {
   "偏旺": "Relatively strong",
@@ -88,6 +96,18 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [actionStatus, setActionStatus] = useState("");
   const [questionOpen, setQuestionOpen] = useState(false);
+  const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
+
+  useEffect(() => {
+    setDailyWatch(readLocalDailyWatch());
+    const sync = () => setDailyWatch(readLocalDailyWatch());
+    window.addEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const copy = locale === "en"
     ? {
@@ -907,6 +927,62 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 <div><dt>{copy.dayMaster}</dt><dd data-element={previewChart.dayMasterElement}>{foundationValues?.dayMaster ?? chartTerm(previewChart.dayMaster, locale)}</dd></div>
                 <div><dt>{copy.monthOrder}</dt><dd data-element={previewChart.pillars.find(pillar => pillar.key === "month")?.zhiElement}>{chartTerm(previewChart.monthBranch, locale)}</dd></div>
               </dl>
+              <div className="zw-daily-watch-optin" data-local-daily-watch>
+                <label className="zw-daily-watch-label">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(dailyWatch)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        const pad = (v: number) => String(v).padStart(2, "0");
+                        const birthLabel = `${rememberedRecord.year}-${pad(rememberedRecord.month)}-${pad(rememberedRecord.day)}`;
+                        const saved = writeLocalDailyWatch({
+                          dayMaster: previewChart.dayMaster,
+                          dayMasterElement: previewChart.dayMasterElement,
+                          birthLabel,
+                        });
+                        setDailyWatch(saved);
+                      } else {
+                        clearLocalDailyWatch();
+                        setDailyWatch(null);
+                      }
+                    }}
+                    data-daily-watch-checkbox
+                  />
+                  <span>
+                    {locale === "en"
+                      ? "Keep on this device for daily reading"
+                      : locale === "zh-Hans"
+                      ? "留在这台装置，每天看"
+                      : "留在這台裝置，每天看"}
+                  </span>
+                </label>
+                <p className="zw-daily-watch-note">
+                  {locale === "en"
+                    ? "Saved locally in this browser only (never uploaded). When checked, the Today’s sky tile on Home displays one tailored daily line."
+                    : locale === "zh-Hans"
+                    ? "仅存本机浏览器、不上传；勾选后首页「今日星象」小方格每日显示此命盘今日一句。"
+                    : "僅存本機瀏覽器、不上傳；勾選後首頁「今日星象」小方格每日顯示此命盤今日一句。"}
+                </p>
+                {dailyWatch ? (
+                  <div className="zw-daily-watch-active">
+                    <p className="zw-daily-watch-preview" data-daily-watch-preview>
+                      {dailyWatchOneLiner(dailyWatch, locale)}
+                    </p>
+                    <button
+                      type="button"
+                      className="zw-daily-watch-delete"
+                      onClick={() => {
+                        clearLocalDailyWatch();
+                        setDailyWatch(null);
+                      }}
+                      data-daily-watch-delete
+                    >
+                      {locale === "en" ? "Delete local save" : locale === "zh-Hans" ? "一键删除" : "一鍵刪除"}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </section>
             <section data-result-section="02" data-home-bazi-explanation data-plain-summary aria-labelledby="bazi-title-02">
               <h2 id="bazi-title-02"><span className="zw-result-number">02</span>{copy.core}</h2>

@@ -131,7 +131,74 @@
   color: var(--result-ink) !important;
 }
 #birth-form #bazi.zw-result-v2 .zw-result-paper .zhaowu-chart-trust { background: transparent; }
-#bazi.zw-result-v2 [data-free-summary-email] input { width: 100%; min-width: 0; }
+#birth-form #bazi.zw-result-v2 [data-free-summary-email] input { width: 100%; min-width: 0; }
+
+.zw-result-v2 .zw-daily-watch-optin {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgba(44, 88, 75, 0.24);
+  border-radius: 0.5rem;
+  background: #faf5ea;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.zw-result-v2 .zw-daily-watch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1c2d27;
+  cursor: pointer;
+}
+
+.zw-result-v2 .zw-daily-watch-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #2c584b;
+  flex-shrink: 0;
+}
+
+.zw-result-v2 .zw-daily-watch-note {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #4f5d57;
+}
+
+.zw-result-v2 .zw-daily-watch-active {
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(44, 88, 75, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.zw-result-v2 .zw-daily-watch-preview {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #2c584b;
+  font-weight: 500;
+}
+
+#birth-form #bazi.zw-result-v2 .zw-daily-watch-delete {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgba(149, 68, 51, 0.42);
+  border-radius: 999px;
+  background: #fffaf0 !important;
+  color: #954433 !important;
+  -webkit-text-fill-color: #954433 !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
 
 #result.zw-result-v2 .zhaowu-result-card .zhaowu-answer-step {
   background: transparent !important;

@@ -145,6 +145,7 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
     "i4-tengrotto.webp",
     "video-main-cover.webp",
     "video-short-cover.webp",
+    "video-short-cover-en.webp",
     "shenzhao-portrait.webp",
     "shenzhao-card-bg.webp",
     "lingzhi-herbal.webp",

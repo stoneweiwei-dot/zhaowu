@@ -11,7 +11,7 @@ import {
   type SerialReadingProgress,
 } from "@/lib/novel-vol1";
 import type { CharacterEntry, GalleryItem, ShenzhaoCardOverlay } from "@/lib/series-hub-data";
-import { resolveSeriesVideoEmbedUrl, seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
+import { resolveSeriesVideoCoverUrl, resolveSeriesVideoEmbedUrl, seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
 import "@/serial-reader.css";
 
 function localizedChapterTitle(item: { title: string; titleEn?: string }, locale: Locale) {
@@ -349,11 +349,10 @@ export function SerialHubView() {
                   data-series-video-poster="main"
                 >
                   <img
-                    src={SERIES_VIDEOS.main.cover}
+                    src={resolveSeriesVideoCoverUrl(SERIES_VIDEOS.main, locale)}
                     alt={copy.videoMainTitle}
                     width={SERIES_VIDEOS.main.width}
                     height={SERIES_VIDEOS.main.height}
-                    loading="lazy"
                     decoding="async"
                     className="serial-video-poster-img"
                   />
@@ -386,11 +385,10 @@ export function SerialHubView() {
                   data-series-video-poster="short"
                 >
                   <img
-                    src={SERIES_VIDEOS.short.cover}
+                    src={resolveSeriesVideoCoverUrl(SERIES_VIDEOS.short, locale)}
                     alt={copy.videoShortTitle}
                     width={SERIES_VIDEOS.short.width}
                     height={SERIES_VIDEOS.short.height}
-                    loading="lazy"
                     decoding="async"
                     className="serial-video-poster-img"
                   />
