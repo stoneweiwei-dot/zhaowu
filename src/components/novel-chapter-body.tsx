@@ -28,7 +28,7 @@ export function NovelChapterBody({
     if (readLang === "en" && enParagraphs?.length) {
       return (
         <div lang="en" data-novel-vol1-paid-body data-serial-prose-lang="en" className="mt-4 space-y-3 text-[15px] leading-8 text-ink-soft">
-          <SerialChapterIllustrations chapter={chapterSlug}>
+          <SerialChapterIllustrations chapter={chapterSlug} lines={enParagraphs} language="en">
             {enParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
           </SerialChapterIllustrations>
         </div>
@@ -38,7 +38,7 @@ export function NovelChapterBody({
       const count = Math.max(result.paragraphs.length, enParagraphs.length);
       return (
         <div data-novel-vol1-paid-body data-serial-prose-lang="bilingual" className="mt-4 space-y-5 text-[15px] leading-8 text-ink-soft">
-          <SerialChapterIllustrations chapter={chapterSlug}>
+          <SerialChapterIllustrations chapter={chapterSlug} lines={result.paragraphs}>
             {Array.from({ length: count }, (_, i) => (
               <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
                 {result.paragraphs[i] ? (
@@ -55,7 +55,7 @@ export function NovelChapterBody({
     }
     return (
       <div lang="zh-Hant" data-novel-vol1-paid-body data-serial-prose-lang="zh" className="mt-4 space-y-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
-        <SerialChapterIllustrations chapter={chapterSlug}>
+        <SerialChapterIllustrations chapter={chapterSlug} lines={result.paragraphs}>
           {result.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
         </SerialChapterIllustrations>
       </div>

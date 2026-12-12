@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SERIAL_IMAGES } from "../src/lib/serial-images";
 
 test.use({ viewport: { width: 375, height: 812 }, serviceWorkers: "block" });
 
@@ -46,55 +47,65 @@ test("home and both serial readerships work with an empty illustration manifest"
 });
 
 test("configured images appear between paragraphs only when the chapter can be read", async ({ page }) => {
-  const src = "/serial/img/test-illustration.webp";
-  const fixture = { src, alt: { "zh-Hant": "測試插畫", en: "Test illustration" }, caption: { "zh-Hant": "圖說", en: "Caption" } };
-  const chapterSlots = Object.fromEntries(
-    ["ch01", "ch04", "ch05", "ch06"].flatMap((chapter) =>
-      [1, 2, 3, 4, 5].map((index) => [`${chapter}-${index}`, fixture]),
-    ),
-  );
-  await useIllustrationManifest(page, {
-    intro: fixture,
-    toc: fixture,
-    "worldview-tian-tiao": fixture,
-    "characters-shenzhao": fixture,
-    ...chapterSlots,
-  });
-  await page.route(`**${src}`, async (route) => {
-    const file = await page.request.get("/serial-gallery/shenzhao-portrait.webp");
-    await route.fulfill({ response: file });
-  });
-
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
-    const image = intro.getByRole("img", { name: prefix ? "Test illustration" : "測試插畫" });
-    await expect(image).toHaveAttribute("src", src);
+    const image = intro.getByRole("img", { name: "九重天雲海層疊，少年獨立崖邊仰望星辰" });
+    await expect(image).toHaveAttribute("src", "/serial/img/intro.webp");
     await expect(image).toHaveAttribute("loading", "lazy");
-    await expect(intro.locator("figcaption")).toHaveText(prefix ? "Caption" : "圖說");
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
     expect((await intro.boundingBox())!.width).toBeLessThanOrEqual(375);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-prose-lang] > p + figure + p")).toHaveCount(5);
+    await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i + 1}`).join("\n");
   for (const chapter of ["ch04", "ch05", "ch06"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
-  await page.route("**/functions/v1/novel-chapter", (route) =>
-    route.fulfill({ json: { state: "ready", chapter: paragraphs, chapterEn: paragraphs } }),
-  );
+  await page.route("**/functions/v1/novel-chapter", (route) => {
+    const { chapterId } = route.request().postDataJSON() as { chapterId: string };
+    const chapter = chapterId.split("/").at(-1);
+    const placements = Object.entries(SERIAL_IMAGES).flatMap(([key, image]) =>
+      key.startsWith(`${chapter}-`) && "placement" in image ? [image.placement] : [],
+    );
+    return route.fulfill({
+      json: {
+        state: "ready",
+        chapter: placements.map(({ zh }) => zh).join("\n"),
+        chapterEn: placements.map(({ en }) => en).join("\n"),
+      },
+    });
+  });
   for (const chapter of ["ch04", "ch05", "ch06"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure + p")).toHaveCount(5);
+    await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
+  }
+});
+
+test("published chapter images follow the scene in each language", async ({ page }) => {
+  for (const chapter of ["ch01", "ch02", "ch03"] as const) {
+    for (const language of ["zh", "en"] as const) {
+      const prefix = language === "en" ? "/en" : "";
+      await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
+      const prose = page.locator(`[data-serial-prose-lang="${language}"]`);
+      await expect(prose.locator("[data-serial-image]")).toHaveCount(5);
+      for (const place of [1, 2, 3, 4, 5] as const) {
+        const slot = `${chapter}-${place}` as const;
+        const figure = prose.locator(`[data-serial-image="${slot}"]`);
+        const image = SERIAL_IMAGES[slot];
+        await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(image.placement[language]);
+        await expect(figure.locator("img")).toHaveAttribute("width", String(image.width));
+        await expect(figure.locator("img")).toHaveAttribute("height", String(image.height));
+      }
+      await expectNoOverflow(page);
+    }
   }
 });
