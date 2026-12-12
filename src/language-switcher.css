@@ -192,4 +192,8 @@ html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-header .zw-langpic
   right:max(12px,env(safe-area-inset-right));
 }
 html body #root .zw-langpick .zw-langpick__toggle span,
-html body #root .zw-langpick .zw-langpick__toggle svg { color:#fffaf0 !important; }
+html body #root .zw-langpick .zw-langpick__toggle svg {
+  color: #fffaf0 !important;
+  --zw-icon-pine: #fffaf0;
+  --zw-icon-gold: rgba(255, 250, 240, 0.72);
+}

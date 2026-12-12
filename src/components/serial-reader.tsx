@@ -12,8 +12,8 @@ import {
   chapterBySlug,
   readSerialProgress,
   saveSerialProgress,
+  serialCopyrightNotice,
   SERIES_AUTHOR_BADGE,
-  SERIES_COPYRIGHT,
   SERIES_PRICE_LABEL,
   SERIES_SHORT_TITLE,
   SERIES_TITLE,
@@ -168,16 +168,22 @@ function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
   };
 }
 
+function serialAuthorBadge(locale: Locale) {
+  if (locale === "zh-Hans") return "昭梧・S 原创";
+  if (locale === "en") return "ZHAOWU · S Original";
+  return SERIES_AUTHOR_BADGE;
+}
+
 function SerialAttributionAndCopyright({ locale }: { locale: Locale }) {
   const copy = uiCopy(locale);
   return (
     <footer className="serial-copyright-box" data-serial-copyright>
-      <p lang="zh-Hant" className="font-medium text-ink">
+      <p lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="font-medium text-ink">
         <span className="serial-seal-dot mr-2" aria-hidden="true" />
-        {SERIES_AUTHOR_BADGE}
+        {serialAuthorBadge(locale)}
       </p>
       {copy.originalNote ? <p className="mt-1 text-xs">{copy.originalNote}</p> : null}
-      <p lang="zh-Hant" className="mt-2">{SERIES_COPYRIGHT}</p>
+      <p className="mt-2" data-novel-vol1-copyright>{serialCopyrightNotice(locale)}</p>
     </footer>
   );
 }
@@ -292,8 +298,8 @@ export function SerialLandingView() {
     <main className="serial-reader-shell" data-serial-index>
       <p className="text-xs tracking-[0.24em] text-[#954433]">{copy.eyebrow}</p>
       <div className="serial-paper-card mt-4 p-6 sm:p-8">
-        <p lang="zh-Hant" className="serial-author-badge">
-          <span className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+        <p lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-badge">
+          <span className="serial-author-seal">{serialAuthorBadge(locale)}</span>
         </p>
         <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
           {SERIES_SHORT_TITLE}
@@ -333,7 +339,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
     <main className="serial-reader-shell" data-novel-vol1-page>
       <p className="text-xs tracking-[0.24em] text-[#954433]">{copy.eyebrow}</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <span lang="zh-Hant" className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+        <span lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-seal">{serialAuthorBadge(locale)}</span>
       </div>
       <h1 lang="zh-Hant" className="serial-heading-font mt-4 text-3xl leading-tight sm:text-4xl">
         {SERIES_TITLE}
@@ -481,7 +487,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
 
       <header className="mt-4 border-b border-[rgba(44,88,75,0.2)] pb-5">
         <div className="flex flex-wrap items-center gap-3">
-          <span lang="zh-Hant" className="serial-author-seal">{SERIES_AUTHOR_BADGE}</span>
+          <span lang={locale === "zh-Hant" ? "zh-Hant" : undefined} className="serial-author-seal">{serialAuthorBadge(locale)}</span>
           <span className={`text-xs tracking-[0.16em] ${meta.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
             {meta.free ? copy.freeBadge : paid ? copy.unlockedBadge : copy.paidBadge}
           </span>

@@ -188,6 +188,13 @@
   text-align: left;
 }
 .zhaowu-data-notice a {
+  display: inline !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: var(--zw-jade, #294b3f);
   text-decoration: underline;
   text-underline-offset: 3px;

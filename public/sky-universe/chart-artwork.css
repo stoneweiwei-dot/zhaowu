@@ -1562,6 +1562,9 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .chart-zoom span { width: 34px; flex-shrink: 0; }
 footer { min-height: 36px; }
 footer p { font-size: 11px; line-height: 1.4; letter-spacing: 0; }
+@media (max-width: 639px) {
+  .top-\[64px\].whitespace-nowrap { top: 102px; }
+}
 @media (max-width: 500px) {
   header { max-width: calc(100vw - 145px); }
   header .serif-title { font-size: 20px; letter-spacing: 3px; }

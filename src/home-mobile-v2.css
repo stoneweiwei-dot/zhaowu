@@ -864,7 +864,7 @@ html body #root .zhaowu-site-utility-buttons > button.is-active svg {
   stroke-width: 2.5;
 }
 html body #root .zhaowu-site-utility-dock[data-site-utility-dock] .zhaowu-site-utility-buttons > button.is-active {
-  background: transparent !important;
+  background: #e1ebe2 !important;
   border-color: #1f5a4a !important;
 }
 html body #root .zhaowu-site-footer {
