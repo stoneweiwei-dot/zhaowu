@@ -139,7 +139,10 @@
       .zw-static-noscript-cta:focus-visible { outline: 3px solid #a16c40; outline-offset: 3px; }
       .zw-static-noscript-langs { font-size: .82rem; margin: .9rem 0 0; }
       .zw-static-noscript-langs a { display: inline-block; min-height: 36px; padding: .2rem 0; }
-      .zw-static-intro { font-size: .9rem; line-height: 1.7; margin: 1.5rem 0 .5rem; color: #5a554c; }
+      .zw-static-intro { font-size: .88rem; line-height: 1.55; margin: 1.15rem 0 .45rem; color: #5a554c; }
+      .zw-static-shell:has(.zw-static-noscript-title) > h1 { font-size: 1.15rem; letter-spacing: .08em; margin: 1.15rem 0 .35rem; }
+      .zw-static-more { margin: .85rem 0 0; border: 1px solid #d8c7a4; border-radius: 6px; background: #fffdf7; padding: .15rem .8rem .6rem; }
+      .zw-static-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .9rem; font-weight: 600; color: #27241f; }
       .zw-static-faq details { border: 1px solid #d8c7a4; border-radius: 6px; margin: .5rem 0; background: #fffdf7; }
       .zw-static-faq summary { cursor: pointer; padding: .5rem .8rem; font-size: .9rem; font-weight: 600; color: #27241f; min-height: 44px; display: flex; align-items: center; }
       .zw-static-faq summary:focus-visible { outline: 3px solid #a16c40; outline-offset: 2px; }
@@ -229,46 +232,41 @@
           </p>
         </noscript>
         <h1>昭梧｜昭於未見，梧於有歸</h1>
-        <p class="zw-static-intro">免登入免費八字排盤：依子平八字與<a href="/knowledge/true-solar-time">真太陽時</a>校正，整理五行旺衰、大運與流年運勢、今日提示。宋式畫卷美學、二十四節氣與七十二候依悉尼日曆自動換景；南半球出生只按當地季節與作息理解，不反轉四柱，詳見<a href="/knowledge/southern-hemisphere-bazi">南半球八字說明</a>。</p>
-        <nav class="zw-static-entry" aria-label="ZHAOWU entry">
-          <a class="zw-static-entry-primary" href="/?zw_entry=home" data-static-home-link>
-            <span lang="zh-Hant">進入昭梧首頁</span><span lang="zh-Hans">进入昭梧首页</span><span lang="en">Enter ZHAOWU</span>
-          </a>
-          <a class="zw-static-entry-secondary" href="/?zw_entry=chart#birth-form" data-static-chart-link>
-            <span lang="zh-Hant">免費八字排盤</span><span lang="zh-Hans">免费八字排盘</span><span lang="en">Free birth chart</span>
-          </a>
-        </nav>
-        <h2>常見問題</h2>
-        <div class="zw-static-faq">
-          <details>
-            <summary>昭梧的八字排盤需要註冊登入嗎？</summary>
-            <p>不需要。輸入出生年月日、時間與出生地即可排盤並閱讀免費的三段式核心直斷；更深入的大運、流年與流月內容為單次解鎖，不設自動續費。</p>
-          </details>
-          <details>
-            <summary>什麼是真太陽時？為什麼八字要用它校正？</summary>
-            <p>真太陽時是依出生地經度與時區，把時鐘時間換算成當地太陽時間。出生時辰接近兩個時辰交界時，校正可能改變時柱，因此昭梧提供是否採用真太陽時的選項。計算公式與實例見<a href="/knowledge/true-solar-time">真太陽時計算說明</a>。</p>
-          </details>
-          <details>
-            <summary>子平八字是依據什麼來判斷的？</summary>
-            <p>以出生年、月、日、時四柱干支為基礎，看日主、月令、五行旺衰與十神關係；年柱以立春為界，月柱以節氣為界。</p>
-          </details>
-          <details>
-            <summary>流年運勢是怎麼產生的？是在預測事件嗎？</summary>
-            <p>依流年、流月干支與日主的十神關係，再結合用神與洩耗方向，以固定規則整理行動節奏提示。它是時機參考，不是事件預測，也不取代醫療、法律或投資的專業意見。</p>
-          </details>
-        </div>
-        <h2>頁面</h2>
-        <ul>
-          <li><a href="/about">認識昭梧</a></li>
-          <li><a href="/knowledge">知識頁</a></li>
-          <li><a href="/updates">最新更新</a></li>
-          <li><a href="/daily-colors">每日色彩</a></li>
-          <li><a href="/privacy">隱私政策</a></li>
-          <li><a href="/terms">服務條款</a></li>
-          <li><a href="/copyright">版權聲明</a></li>
-        </ul>
-        <p class="zw-static-note">完整排盤介面需要載入應用程式。若長時間停留在此頁，請稍後重試，或改用較穩定網路。</p>
-        <p>完整機器可讀摘要見 <a href="/llms.txt">/llms.txt</a>。</p>
+        <p class="zw-static-intro">免登入子平八字排盤：依<a href="/knowledge/true-solar-time">真太陽時</a>校正整理五行、大運與流年。<br>南半球只按當地季節理解、不反轉四柱（<a href="/knowledge/southern-hemisphere-bazi">南半球說明</a>）。</p>
+        <details class="zw-static-more">
+          <summary>常見問題與更多頁面</summary>
+          <nav class="zw-static-entry" aria-label="ZHAOWU entry">
+            <a class="zw-static-entry-primary" href="/?zw_entry=home" data-static-home-link>
+              <span lang="zh-Hant">進入昭梧首頁</span><span lang="zh-Hans">进入昭梧首页</span><span lang="en">Enter ZHAOWU</span>
+            </a>
+            <a class="zw-static-entry-secondary" href="/?zw_entry=chart#birth-form" data-static-chart-link>
+              <span lang="zh-Hant">免費八字排盤</span><span lang="zh-Hans">免费八字排盘</span><span lang="en">Free birth chart</span>
+            </a>
+          </nav>
+          <h2>常見問題</h2>
+          <div class="zw-static-faq">
+            <details>
+              <summary>昭梧的八字排盤需要註冊登入嗎？</summary>
+              <p>不需要。輸入出生年月日、時間與出生地即可排盤並閱讀免費的核心解讀；進階內容為單次解鎖，不設自動續費。</p>
+            </details>
+            <details>
+              <summary>什麼是真太陽時？為什麼八字要用它校正？</summary>
+              <p>真太陽時依出生地經度與時區換算當地太陽時間，接近時辰交界時可避免時柱誤差；詳見<a href="/knowledge/true-solar-time">真太陽時計算說明</a>。</p>
+            </details>
+          </div>
+          <h2>頁面</h2>
+          <ul>
+            <li><a href="/about">認識昭梧</a></li>
+            <li><a href="/knowledge">知識頁</a></li>
+            <li><a href="/updates">最新更新</a></li>
+            <li><a href="/daily-colors">每日色彩</a></li>
+            <li><a href="/privacy">隱私政策</a></li>
+            <li><a href="/terms">服務條款</a></li>
+            <li><a href="/copyright">版權聲明</a></li>
+          </ul>
+          <p class="zw-static-note">完整排盤介面需要載入應用程式。若長時間停留在此頁，請稍後重試或改用較穩定網路。</p>
+          <p>完整機器可讀摘要見 <a href="/llms.txt">/llms.txt</a>。</p>
+        </details>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

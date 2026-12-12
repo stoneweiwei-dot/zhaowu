@@ -253,6 +253,22 @@ test('resolvePentadArt implements a 3-layer fallback: pentad → term hero → g
     for (let i = 0; i < 3; i++) {
       const art = resolvePentadArt(term.skinId, i, '');
       assert.ok(art && art.length > 0, `Pentad art for ${term.zh} #${i} must never be empty`);
+      assert.ok(existsSync(`public${art}`), `Missing pentad asset on disk: ${art}`);
     }
   }
+});
+
+test('all 72 pentad images across 24 solar terms are distinct existing WebPs and quiz-share-card uses resolvePentadArt', async () => {
+  const { readFileSync } = await import('node:fs');
+  const quizShareSrc = readFileSync(new URL('../src/lib/quiz-share-card.ts', import.meta.url), 'utf8');
+  assert.match(quizShareSrc, /resolvePentadArt\(/, 'quiz-share-card must delegate fallback to resolvePentadArt');
+  const seen = new Set();
+  for (const term of SOLAR_TERMS_24) {
+    for (let i = 0; i < 3; i++) {
+      const art = resolvePentadArt(term.skinId, i, '');
+      assert.ok(existsSync(`public${art}`), `Missing asset for ${term.zh} #${i}: ${art}`);
+      seen.add(art);
+    }
+  }
+  assert.equal(seen.size, 72, 'Expected 72 distinct pentad image paths across 24 solar terms');
 });
