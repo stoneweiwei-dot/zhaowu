@@ -71,10 +71,24 @@ const CHAPTER_NINE_PREVIEW = {
   ],
 };
 
+const CHAPTER_TEN_PREVIEW = {
+  zh: [
+    "暮色像一匹浸了冷水的深青色麻布，順著東陵外圍層層疊疊的山巒往下壓，轉眼便將四十里山道吞沒了大半。",
+    "青石古道蜿蜒在半山腰上，兩旁盡是枝幹虯曲的老松與齊腰深的荒草。山風掠過林梢，捲起幾片枯黃的落葉，在石階上打著旋兒滾遠。走在前頭的沈昭步履極穩，新換上的深青色粗布短打在暮風裡微微貼著身形，每一步踩在青石板上都幾乎沒有聲響。",
+    "他舌尖底下正含著一粒盤三妹早上給的「清心避瘴丹」。藥丸只有綠豆大小，入口便沁出一縷極清極涼的雪蓮甘露，順著咽喉緩緩往下滲，與昨夜在藥鼎裡泡出的「寒髓定魂湯」藥力遙遙相應，將心脈深處那隻六翅金蟬死死按在蟄伏之中。",
+  ],
+  en: [
+    "Dusk pressed down over ridge after ridge beyond Dongling like a bolt of dark blue hemp cloth soaked in cold water. In moments it had swallowed most of the forty li of mountain road.",
+    "The old bluestone road wound along the mountainside between gnarled pines and waist-high grass. Wind skimmed the treetops and sent a few withered yellow leaves spinning down the stone steps. Shen Zhao led the way, his stride steady. The evening breeze pressed his freshly donned dark blue jacket and trousers against him, tracing his outline through the coarse cloth. His footfalls on the bluestone were almost soundless.",
+    "Under his tongue was a Heart-Cleansing Miasma-Warding Pill that Pan Sanmei had given him that morning. It was no bigger than a mung bean. The moment it touched his tongue, it released a trickle of sweet snow lotus nectar, pure and cool. It seeped slowly down his throat, reinforcing the lingering effects of the Cold Marrow Soul-Steadying Decoction he'd absorbed in the medicine cauldron the night before. Together they kept the Six-Winged Golden Cicada dormant deep in his heart meridians.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
   ch09: CHAPTER_NINE_PREVIEW,
+  ch10: CHAPTER_TEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {

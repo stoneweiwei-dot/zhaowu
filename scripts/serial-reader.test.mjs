@@ -35,7 +35,7 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4–9 (including optional bodyEn) and existing future rows when entitled", async () => {
+test("novel-chapter delivers paid chapters 4–10 (including optional bodyEn) and existing future rows when entitled", async () => {
   const deps = makeDeps({
     "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
     "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
@@ -43,9 +43,10 @@ test("novel-chapter delivers paid chapters 4–9 (including optional bodyEn) and
     "vol1/ch07": { body: "Ch7 body", bodyEn: "Ch7 English body" },
     "vol1/ch08": { body: "Ch8 body", bodyEn: "Ch8 English body" },
     "vol1/ch09": { body: "Ch9 body", bodyEn: "Ch9 English body" },
+    "vol1/ch10": { body: "Ch10 body", bodyEn: "Ch10 English body" },
     "vol1/ch99": { body: "Future body", bodyEn: "Future English body" },
   });
-  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch99"]) {
+  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch10", "vol1/ch99"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
@@ -54,7 +55,7 @@ test("novel-chapter delivers paid chapters 4–9 (including optional bodyEn) and
     if (chapterId !== "vol1/ch06") assert.ok(body.chapterEn?.length > 0);
     else assert.equal(body.chapterEn, undefined);
   }
-  for (const chapterId of ["vol1/ch00", "vol1/ch10"]) {
+  for (const chapterId of ["vol1/ch00", "vol1/ch11"]) {
     const missing = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(missing.status, 503);
     assert.equal((await missing.json()).state, "unavailable");
@@ -66,8 +67,8 @@ test("novel-chapter delivers paid chapters 4–9 (including optional bodyEn) and
   }
 });
 
-test("paid chapters 4–9 manuscripts are never committed in src/content/serial-vol1", () => {
-  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"]) {
+test("paid chapters 4–10 manuscripts are never committed in src/content/serial-vol1", () => {
+  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]) {
     assert.equal(existsSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url)), false);
   }
   const migration = readFileSync(new URL("../supabase/migrations/20261213100000_novel_paid_chapters_chapter_id_pattern.sql", import.meta.url), "utf8");
