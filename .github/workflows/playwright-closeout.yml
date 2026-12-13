@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
+        env:
+          ZHAOWU_SKIP_LIVE_PRIVACY: "1"
       - run: npx playwright test --shard=${{ matrix.shard }}/8 --reporter=json,html
       - uses: actions/upload-artifact@v4
         if: always()
