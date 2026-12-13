@@ -658,6 +658,41 @@ export const SERIAL_IMAGES = {
     height: 675,
     placement: { zh: "數十名手持長劍的三一教精英護法弟子頓時拔劍出鞘，如潮水般朝著沈昭圍殺過來！", en: "like a tide." },
   },
+  "ch17-1": {
+    src: "/serial/img/ch17-1.webp",
+    alt: { "zh-Hant": "遠天雲隙與古拙宮闕輪廓，戈壁沙丘上沈昭立於高坡西望，同伴並肩", en: "遠天雲隙與古拙宮闕輪廓，戈壁沙丘上沈昭立於高坡西望，同伴並肩" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "帶弟兄們往西北方那道赤紅色砂岩地溝撤，那裡地勢低窪，能擋住天隙吹下來的罡風。」", en: "through the rift.”" },
+  },
+  "ch17-2": {
+    src: "/serial/img/ch17-2.webp",
+    alt: { "zh-Hant": "赤紅砂岩峽谷中，肩蹲黑貓的靛青勁裝男子奉上暗紅獸皮玉簡，沈昭與紅娘子凝視", en: "赤紅砂岩峽谷中，肩蹲黑貓的靛青勁裝男子奉上暗紅獸皮玉簡，沈昭與紅娘子凝視" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "隨後交由東陵聖母破譯保管的那卷《瘟部血契玉簡》！", en: "and safeguard." },
+  },
+  "ch17-3": {
+    src: "/serial/img/ch17-3.webp",
+    alt: { "zh-Hant": "岩谷石臺上陳列青玉簡冊、赤銅令牌、白玉小瓶與金錠，眾人圍立神情肅穆", en: "岩谷石臺上陳列青玉簡冊、赤銅令牌、白玉小瓶與金錠，眾人圍立神情肅穆" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "最後卻要讓全天下的凡人用命去填！」", en: "their lives!”" },
+  },
+  "ch17-4": {
+    src: "/serial/img/ch17-4.webp",
+    alt: { "zh-Hant": "沈昭凌空躍下迎戰兩尊暗紅泥石巨獸，紅娘子執杖破開囚籠", en: "沈昭凌空躍下迎戰兩尊暗紅泥石巨獸，紅娘子執杖破開囚籠" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "尖利的鬼爪直接從陰影裡探出，撕裂了幾名天兵的腳筋！", en: "men’s ankles!" },
+  },
+  "ch17-5": {
+    src: "/serial/img/ch17-5.webp",
+    alt: { "zh-Hant": "高天雲氣撕開細長裂隙，眾人迎風立於谷口前望", en: "高天雲氣撕開細長裂隙，眾人迎風立於谷口前望" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "隱隱透出一股源自洪荒太古的蒼茫與神秘氣息。", en: "primordial chaos." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
