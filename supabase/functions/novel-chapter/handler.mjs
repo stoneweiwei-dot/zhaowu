@@ -1,6 +1,6 @@
 const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
 const keyPattern = /^[A-Za-z0-9-]{20,100}$/;
-const ALLOWED_CHAPTERS = new Set(["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07"]);
+const ALLOWED_CHAPTERS = new Set(["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08"]);
 const DEFAULT_CHAPTER_ID = "vol1/ch04";
 
 function reply(body, status, origin) {

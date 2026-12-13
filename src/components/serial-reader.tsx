@@ -43,6 +43,24 @@ const CHAPTER_SEVEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_EIGHT_PREVIEW = {
+  zh: [
+    "刺骨的陰河水一漫過頭頂，地底峽谷裡那陣轟隆隆的落石悶響便瞬間被隔絕在了水幕之外。",
+    "水底極暗，卻並非伸手不見五指的死黑。水面之下三尺處，每隔十幾丈便漂浮著一盞巴掌大小的慘白紙燈籠，燈籠裡沒有蠟燭，只幽幽燃著一豆綠瑩瑩的冷火，順著湍急的水流無聲無息地往東北方向漂去，像一條在漆黑地脈裡蜿蜒遊走的鬼火長蛇。",
+    "沈昭左手死死扣住紅娘子的手腕，右手將懷裡那塊剛從陳六手中接過的六甲兵符往衣襟深處按了按，雙腿在水下猛地一蹬，借著暗流的推力順水疾馳。",
+  ],
+  en: [
+    "The moment the bone-chilling water of the yin river closed over Shen Zhao's head, it shut out the muffled thunder of falling rock in the underground gorge.",
+    "It was dark underwater, though he could still make out his hand in front of his face. Three feet beneath the surface, deathly white paper lanterns no bigger than his palm drifted a hundred feet or more apart. There wasn't a candle in any of them. A pinprick of cold green fire burned in each. The swift current swept them silently northeast, a long serpent of ghostfire winding through the black earth veins.",
+    "Shen Zhao held the Lady in Red fast by the wrist with his left hand. With his right he pressed the Six Armors Military Tally Chen Liu had just given him deeper inside his robe. Then he kicked hard and let the undercurrent carry them swiftly downstream.",
+  ],
+};
+
+const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
+  ch07: CHAPTER_SEVEN_PREVIEW,
+  ch08: CHAPTER_EIGHT_PREVIEW,
+};
+
 function parseFreeChapter(raw: string) {
   const [title, ...lines] = raw.trim().split(/\r?\n|\x0b/);
   const cleaned = lines
@@ -549,6 +567,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const { locale } = useI18n();
   const copy = uiCopy(locale);
   const meta = chapterBySlug(chapterSlug);
+  const preview = meta ? PAID_CHAPTER_PREVIEWS[meta.slug] : undefined;
   const targetPaidId: PaidChapterId = meta?.paidChapterId ?? "vol1/ch04";
   const { chapter, retry } = useVol1Entitlement(targetPaidId);
   const [readLang, setReadLang] = useState<"zh" | "en" | "bilingual">(locale === "en" ? "en" : "zh");
@@ -663,9 +682,9 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
           )
         ) : (
           <div className="serial-reader-prose">
-            {meta.slug === "ch07" && !paid ? (
+            {preview && !paid ? (
               <div lang={locale === "en" ? "en" : "zh-Hant"} data-serial-preview>
-                {CHAPTER_SEVEN_PREVIEW[locale === "en" ? "en" : "zh"].map((paragraph, index) => (
+                {preview[locale === "en" ? "en" : "zh"].map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>

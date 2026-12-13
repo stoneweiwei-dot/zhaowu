@@ -343,6 +343,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "哪怕爬，我也帶著剩下的兄弟爬過去替你擋刀！」", en: "even if we have to crawl the whole way." },
   },
+  "ch08-1": {
+    src: "/serial/img/ch08-1.webp",
+    alt: { "zh-Hant": "沈昭扶著紅衣女子登上陰河中一葉黑木渡船，白紙燈籠順流漂浮", en: "Shen Zhao helps a woman in red onto a black wooden ferry as white paper lanterns drift down the Yin River." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "紛紛鬆開手掌，抱頭鼠竄般沉回了漆黑的河底，連水花都不敢多濺起半點。", en: "black riverbed, scarcely daring to raise a splash." },
+  },
+  "ch08-2": {
+    src: "/serial/img/ch08-2.webp",
+    alt: { "zh-Hant": "張半仙抱銅鏡立於舊符籙鋪子門階，與沈昭、紅娘子對立", en: "Zhang the fortune-teller holds a bronze mirror on the steps of an old talisman shop, facing Shen Zhao and the Lady in Red." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "我可還是個沒成親的道士，死不得！」", en: "I'm an unmarried Daoist. I can't die yet!\"" },
+  },
+  "ch08-3": {
+    src: "/serial/img/ch08-3.webp",
+    alt: { "zh-Hant": "沈昭閉目靜坐青銅藥鼎中，玉綠輕煙升起，左臂隱現金紋", en: "Shen Zhao sits with eyes closed in a bronze medicine cauldron, with pale green smoke rising and gold markings visible on his left arm." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "就連肉身的筋骨強度，也比在鬼哭渡時強橫了何止一倍！", en: "as strong as they'd been at Ghostcry Ferry." },
+  },
+  "ch08-4": {
+    src: "/serial/img/ch08-4.webp",
+    alt: { "zh-Hant": "沈昭自山道石牌坊躍下石階，指尖點出朱紅符火，灰青身影蹣跚逼近", en: "Shen Zhao leaps down the stone steps beneath a mountain archway, kindling vermilion talisman fire as ashen figures stagger closer." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "一名領頭的東陵弟子急得滿頭大汗，連連後退。", en: "corpses now, driven by nothing but savage instinct!\"" },
+  },
+  "ch08-5": {
+    src: "/serial/img/ch08-5.webp",
+    alt: { "zh-Hant": "沈昭伏於岩後，俯視山坳裡的青銅鼎爐與白袍身影", en: "Shen Zhao hides behind a rock overlooking a bronze cauldron and white-robed figures in a mountain hollow." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "咱們瘟部收血氣交差，兩全其美！」", en: "the blood qi to meet quota. Everybody wins.\"" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
