@@ -308,6 +308,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "大地彷彿被一柄無形的巨斧劈出了一道深不見底的陰陽裂隙。", en: "an invisible axe had cleaved the earth" },
   },
+  "ch07-1": {
+    src: "/serial/img/ch07-1.webp",
+    alt: { "zh-Hant": "沈昭與紅娘子立於斷崖邊，順鐵鏈俯瞰灰霧瀰漫的地縫", en: "Shen Zhao and the Lady in Red look down a hanging chain into the mist-filled chasm." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "雙手死死攥住另一根垂落的鐵鏈，跟著縱身躍入了那片冰冷刺骨的灰白濃霧之中！", en: "so cold it cut to the bone." },
+  },
+  "ch07-2": {
+    src: "/serial/img/ch07-2.webp",
+    alt: { "zh-Hant": "陳六背負殘旗、手執山刀，立於朱紅符紋石壁前守住缺口", en: "Chen Liu holds the breach before a stone wall marked in vermilion, with a tattered banner and a saber." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "將左翼缺口死死封住，把幾十隻正要趁虛而入的陰煞燒得吱吱慘叫、化作青煙！", en: "burned to wisps of blue smoke." },
+  },
+  "ch07-3": {
+    src: "/serial/img/ch07-3.webp",
+    alt: { "zh-Hant": "數十道金色細線自高空垂落，直指谷底一桿殘破玄旗", en: "Dozens of golden lines descend toward a torn dark banner on the valley floor." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "布『九霄誅邪雷網』，將這群山野叛逆連同這道裂縫一併轟塌，一個不留！」", en: "Leave none alive!" },
+  },
+  "ch07-4": {
+    src: "/serial/img/ch07-4.webp",
+    alt: { "zh-Hant": "沈昭雙臂浮現蟬翼金紋，舉掌迎向俯衝而下的金絲氣脈", en: "Golden cicada-wing markings spread across Shen Zhao’s arms as he raises his palms toward the descending golden threads." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "他體內積蓄的狂暴能量已經多到了隨時要撐爆經脈的地步，急需一個宣洩的出口！", en: "He had to let it out." },
+  },
+  "ch07-5": {
+    src: "/serial/img/ch07-5.webp",
+    alt: { "zh-Hant": "纏著粗布的手托起半塊染血的青銅兵符", en: "A cloth-wrapped hand holds up half of a bloodstained bronze military tally." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "哪怕爬，我也帶著剩下的兄弟爬過去替你擋刀！」", en: "even if we have to crawl the whole way." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

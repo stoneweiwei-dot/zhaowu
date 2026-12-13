@@ -36,7 +36,7 @@ test("home and both serial readerships work with an empty illustration manifest"
     await expectNoOverflow(page);
 
     await page.goto(`${prefix}/serial/vol1/`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(6);
+    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(7);
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
@@ -49,6 +49,7 @@ test("home and both serial readerships work with an empty illustration manifest"
 test("configured images appear between paragraphs only when the chapter can be read", async ({ page }) => {
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("a[href$='/serial/vol1/ch07']")).toContainText(prefix ? "Chapter 7: Lament of the Six Armors" : "第七章　六甲悲歌，血築幽關");
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
@@ -63,10 +64,23 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch04", "ch05", "ch06"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
+  }
+
+  for (const prefix of ["", "/en"]) {
+    await page.goto(`${prefix}/serial/vol1/ch07`, { waitUntil: "domcontentloaded" });
+    const preview = page.locator("[data-serial-preview]");
+    await expect(preview).toHaveAttribute("lang", prefix ? "en" : "zh-Hant");
+    await expect(preview.locator("p")).toHaveCount(3);
+    await expect(page.locator("header a, header button").filter({ hasText: /A\$|unlock|開通/i })).toHaveCount(0);
+    await expect(page.locator("#buy")).toBeVisible();
+    expect(await preview.evaluate((element) =>
+      Boolean(element.compareDocumentPosition(document.getElementById("buy")!) & Node.DOCUMENT_POSITION_FOLLOWING),
+    )).toBe(true);
+    await expectNoOverflow(page);
   }
 
   await page.route("**/functions/v1/novel-chapter", (route) => {
@@ -83,10 +97,27 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
+  }
+
+  for (const language of ["zh", "en"] as const) {
+    const prefix = language === "en" ? "/en" : "";
+    await page.goto(`${prefix}/serial/vol1/ch07?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
+    const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
+    for (const place of [1, 2, 3, 4, 5] as const) {
+      const slot = `ch07-${place}` as const;
+      const figure = prose.locator(`[data-serial-image="${slot}"]`);
+      const image = figure.locator("img");
+      await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
+      await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(1200);
+    }
+    await expectNoOverflow(page);
   }
 });
 
