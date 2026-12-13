@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -37,6 +37,7 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 8, slug: "ch08", title: "第八章　陰河渡燈，東陵問卜", titleEn: "Chapter 8: Lanterns on the Yin River, Seeking an Oracle in Dongling", free: false, paidChapterId: "vol1/ch08" },
   { number: 9, slug: "ch09", title: "第九章　夜焚血池，東陵立契", titleEn: "Chapter 9: Burning the Blood Pool by Night, Sealing a Pact in Dongling", free: false, paidChapterId: "vol1/ch09" },
   { number: 10, slug: "ch10", title: "第十章　極樂妖壇，舌血破夢", titleEn: "Chapter 10: The Unholy Altar of Bliss, a Dream Shattered by Tongue Blood", free: false, paidChapterId: "vol1/ch10" },
+  { number: 11, slug: "ch11", title: "第十一章　彩羽吞災，金蟬誅偽", titleEn: "Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor", free: false, paidChapterId: "vol1/ch11" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {
