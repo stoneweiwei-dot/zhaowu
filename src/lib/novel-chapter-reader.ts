@@ -69,7 +69,7 @@ export async function loadNovelChapter(
       });
       const data = await response.json();
       if (response.status === 200 && data?.state === "ready" && typeof data.chapter === "string"
-          && data.chapter.length <= 65536 && data.chapter.trim()) {
+          && data.chapter.length <= 131072 && data.chapter.trim()) {
         if ("sessionId" in credential && credential.sessionId === current) {
           try {
             const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -78,7 +78,7 @@ export async function loadNovelChapter(
           } catch { /* The original checkout URL still works. */ }
         }
         const paragraphsEn =
-          typeof data.chapterEn === "string" && data.chapterEn.length <= 65536 && data.chapterEn.trim()
+          typeof data.chapterEn === "string" && data.chapterEn.length <= 131072 && data.chapterEn.trim()
             ? parsePaidParagraphs(data.chapterEn, true)
             : undefined;
         return {
