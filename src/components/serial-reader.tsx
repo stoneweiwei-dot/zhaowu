@@ -149,6 +149,19 @@ const CHAPTER_FIFTEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_SIXTEEN_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "晨曦從秦嶺餘脈的重巒疊嶂間滲出來時，荒原上的夜霧還未散盡，草葉上凝著一層細碎的白霜，踩上去發出輕微的「沙沙」聲。",
+    "一行十五道身影沿著一條早已被荒草掩去大半的黃土古道，頂著清冷的山風一路向西。",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "When the first light of dawn seeped through the layered ridges of the Qinling foothills, the night mist over the wasteland had not yet fully dispersed. A fine layer of white frost clung to the blades of grass, and every step sent up a faint, crisp rustling.",
+    "A line of fifteen figures followed an old loess road, more than half swallowed by wild grass, pressing steadily westward against the cold mountain wind.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -159,6 +172,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch13: CHAPTER_THIRTEEN_PREVIEW,
   ch14: CHAPTER_FOURTEEN_PREVIEW,
   ch15: CHAPTER_FIFTEEN_PREVIEW,
+  ch16: CHAPTER_SIXTEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {

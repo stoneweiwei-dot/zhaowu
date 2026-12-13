@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12" | "ch13" | "ch14" | "ch15";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12" | "ch13" | "ch14" | "ch15" | "ch16";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | "vol1/ch15" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | "vol1/ch15" | "vol1/ch16" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -42,6 +42,7 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 13, slug: "ch13", title: "第十三章　怒蛟翻江，水府奪簡", titleEn: "Chapter 13: A Flood Dragon Churns the River, and the Water Palace Yields Its Jade", free: false, paidChapterId: "vol1/ch13" },
   { number: 14, slug: "ch14", title: "第十四章　黑風劫金，太歲落魂", titleEn: "Chapter 14: Black Wind Robs the Gold, and the Grand Duke Snatches Souls", free: false, paidChapterId: "vol1/ch14" },
   { number: 15, slug: "ch15", title: "第十五章　焚骨破網，戾火噬心", titleEn: "Chapter 15: Bone-Fire Burns the Net, Baleful Flame Devours the Heart", free: false, paidChapterId: "vol1/ch15" },
+  { number: 16, slug: "ch16", title: "第十六章　西岐偽道，鼎爐煉生", titleEn: "Chapter 16: The False Dao of Xiqi, the Furnace Refining Lives", free: false, paidChapterId: "vol1/ch16" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {

@@ -623,6 +623,41 @@ export const SERIAL_IMAGES = {
     height: 675,
     placement: { zh: "而且，西岐地處西北門戶，距離大江與西南十萬大山足夠遠，正好能甩開歲君太歲殷郊的追兵。」", en: "Year, Yin Jiao.”" },
   },
+  "ch16-1": {
+    src: "/serial/img/ch16-1.webp",
+    alt: { "zh-Hant": "沈昭立於山梁界碑旁西望，遠方平疇沃野間水渠與村落，紅娘子、張半仙與過山瑤山民並肩", en: "沈昭立於山梁界碑旁西望，遠方平疇沃野間水渠與村落，紅娘子、張半仙與過山瑤山民並肩" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "話音剛落，一行人剛好翻過那道高聳的黃土山梁，踏上了界碑斑駁的西岐地界。", en: "boundary stone." },
+  },
+  "ch16-2": {
+    src: "/serial/img/ch16-2.webp",
+    alt: { "zh-Hant": "三一教主教林兆恩拱手而立，沈昭垂眸回禮，同伴靜立廣場", en: "三一教主教林兆恩拱手而立，沈昭垂眸回禮，同伴靜立廣場" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "便隨我入總壇西廂客院歇息，本教立刻派最好的大夫替諸位療傷抓藥，一應花銷全免。」", en: "will be waived.\"" },
+  },
+  "ch16-3": {
+    src: "/serial/img/ch16-3.webp",
+    alt: { "zh-Hant": "沈昭與紅娘子隱於簾後，案臺後白袍執事在卷冊上點染朱紅", en: "沈昭與紅娘子隱於簾後，案臺後白袍執事在卷冊上點染朱紅" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "祖孫倆激動得連連作揖，被兩名白衫弟子客客氣氣地領進了義診棚後方的偏院歇息。", en: "tent to rest." },
+  },
+  "ch16-4": {
+    src: "/serial/img/ch16-4.webp",
+    alt: { "zh-Hant": "山腹石窟中央矗立刻滿符文的青銅巨鼎，沈昭隱於石柱後冷眼俯視", en: "山腹石窟中央矗立刻滿符文的青銅巨鼎，沈昭隱於石柱後冷眼俯視" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "走過最後一道轉角，眼前豁然開朗，出現了一座開鑿在山腹深處、足有數十丈寬廣的巨大地下石窟！", en: "zhang across." },
+  },
+  "ch16-5": {
+    src: "/serial/img/ch16-5.webp",
+    alt: { "zh-Hant": "月夜廣場上沈昭與同伴迎風突圍，遠處天際微露細長裂痕", en: "月夜廣場上沈昭與同伴迎風突圍，遠處天際微露細長裂痕" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "數十名手持長劍的三一教精英護法弟子頓時拔劍出鞘，如潮水般朝著沈昭圍殺過來！", en: "like a tide." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
