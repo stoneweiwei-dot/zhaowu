@@ -123,6 +123,7 @@ test("homepage serial card and /serial/vol1/ TOC omit pricing while ch03 end and
 
 test("series hub route, data, gallery assets, and YouTube CSP rules follow series-brief", () => {
   const hub = readFileSync(new URL("../src/components/series-hub-view.tsx", import.meta.url), "utf8");
+  const player = readFileSync(new URL("../src/components/serial-video-player.tsx", import.meta.url), "utf8");
   const data = readFileSync(new URL("../src/lib/series-hub-data.ts", import.meta.url), "utf8");
   const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8");
   const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
@@ -148,7 +149,9 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
   assert.match(hub, /data-shenzhao-card/);
   assert.doesNotMatch(data, /待含右臂刺青|原含浮水印|watermarked reference|畫卷留白/);
   assert.match(data, /spoiler:\s*true/);
-  assert.match(hub, /data-series-video-poster/);
+  assert.match(hub, /<SerialVideoPlayer/);
+  assert.match(player, /data-series-video-poster/);
+  assert.match(player, /loading="lazy"/);
   for (const webp of [
     "i1-banner.webp",
     "i2-worldoutline.webp",

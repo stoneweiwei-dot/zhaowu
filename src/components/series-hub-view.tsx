@@ -1,4 +1,6 @@
 import { SerialImageFrame } from "@/components/serial-image-frame";
+import { SerialEnglishChapterVideo, SerialVideoPlayer } from "@/components/serial-video-player";
+import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -12,7 +14,7 @@ import {
   type SerialReadingProgress,
 } from "@/lib/novel-vol1";
 import type { CharacterEntry, GalleryItem, ShenzhaoCardOverlay } from "@/lib/series-hub-data";
-import { resolveSeriesVideoCoverUrl, resolveSeriesVideoEmbedUrl, seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
+import { seriesHubCopy, SERIES_VIDEOS } from "@/lib/series-hub-data";
 import "@/serial-reader.css";
 
 function localizedChapterTitle(item: { title: string; titleEn?: string }, locale: Locale) {
@@ -142,7 +144,6 @@ export function SerialHubView() {
   const [progress, setProgress] = useState<SerialReadingProgress | null>(null);
   const [paidStatus, setPaidStatus] = useState<ChapterResult | null>(null);
   const [activeArt, setActiveArt] = useState<GalleryItem | null>(null);
-  const [loadedVideos, setLoadedVideos] = useState<{ main: boolean; short: boolean }>({ main: false, short: false });
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -335,76 +336,38 @@ export function SerialHubView() {
         <div className="mt-4 grid gap-4">
           <div className="serial-paper-card min-w-0 p-3 sm:p-4">
             <p className="serial-heading-font mb-2 text-sm font-medium">{copy.videoMainTitle}</p>
-            <div className="serial-video-frame serial-video-wide">
-              {loadedVideos.main ? (
-                <iframe
-                  src={`${resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.main, locale)}?autoplay=1`}
-                  title={copy.videoMainTitle}
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setLoadedVideos((v) => ({ ...v, main: true }))}
-                  className="serial-video-poster"
-                  aria-label={`${copy.videoMainTitle} — ${copy.loadVideoLabel}`}
-                  data-series-video-poster="main"
-                >
-                  <img
-                    src={resolveSeriesVideoCoverUrl(SERIES_VIDEOS.main, locale)}
-                    alt={copy.videoMainTitle}
-                    width={SERIES_VIDEOS.main.width}
-                    height={SERIES_VIDEOS.main.height}
-                    decoding="async"
-                    className="serial-video-poster-img"
-                  />
-                  <span className="serial-video-play-pill">
-                    <span className="serial-video-play-tri" aria-hidden="true">▶</span>
-                    <span>{copy.loadVideoLabel}</span>
-                  </span>
-                </button>
-              )}
-            </div>
+            <SerialVideoPlayer
+              video={SERIES_VIDEOS.main}
+              locale={locale}
+              title={copy.videoMainTitle}
+              loadLabel={copy.loadVideoLabel}
+              posterId="main"
+              format="wide"
+            />
           </div>
           <div className="serial-paper-card min-w-0 p-3 sm:p-4">
             <p className="serial-heading-font mb-2 text-sm font-medium">{copy.videoShortTitle}</p>
-            <div className="serial-video-frame serial-video-short">
-              {loadedVideos.short ? (
-                <iframe
-                  src={`${resolveSeriesVideoEmbedUrl(SERIES_VIDEOS.short, locale)}?autoplay=1`}
-                  title={copy.videoShortTitle}
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setLoadedVideos((v) => ({ ...v, short: true }))}
-                  className="serial-video-poster"
-                  aria-label={`${copy.videoShortTitle} — ${copy.loadVideoLabel}`}
-                  data-series-video-poster="short"
-                >
-                  <img
-                    src={resolveSeriesVideoCoverUrl(SERIES_VIDEOS.short, locale)}
-                    alt={copy.videoShortTitle}
-                    width={SERIES_VIDEOS.short.width}
-                    height={SERIES_VIDEOS.short.height}
-                    decoding="async"
-                    className="serial-video-poster-img"
-                  />
-                  <span className="serial-video-play-pill">
-                    <span className="serial-video-play-tri" aria-hidden="true">▶</span>
-                    <span>{copy.loadVideoLabel}</span>
-                  </span>
-                </button>
-              )}
-            </div>
+            <SerialVideoPlayer
+              video={SERIES_VIDEOS.short}
+              locale={locale}
+              title={copy.videoShortTitle}
+              loadLabel={copy.loadVideoLabel}
+              posterId="short"
+              format="short"
+            />
           </div>
+          {locale === "en" ? VOL1_CHAPTERS.map((item) => {
+            const youtubeId = SERIAL_EN_VIDEOS[item.slug];
+            if (!youtubeId) return null;
+            return (
+              <div key={item.slug} className="serial-paper-card min-w-0 p-3 sm:p-4" data-serial-chapter-video={item.slug}>
+                <h3 className="mb-2">
+                  <HubChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
+                </h3>
+                <SerialEnglishChapterVideo chapter={item.slug} title={item.titleEn} youtubeId={youtubeId} />
+              </div>
+            );
+          }) : null}
         </div>
       </section>
 

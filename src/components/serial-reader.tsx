@@ -1,4 +1,6 @@
 import { SerialChapterIllustrations, SerialImageFrame } from "@/components/serial-image-frame";
+import { SerialEnglishChapterVideo } from "@/components/serial-video-player";
+import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -604,6 +606,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
     );
   }
 
+  const youtubeId = locale === "en" ? SERIAL_EN_VIDEOS[meta.slug] : undefined;
   const index = VOL1_CHAPTERS.findIndex((item) => item.slug === meta.slug);
   const prev = index > 0 ? VOL1_CHAPTERS[index - 1] : null;
   const next = index < VOL1_CHAPTERS.length - 1 ? VOL1_CHAPTERS[index + 1] : null;
@@ -665,6 +668,12 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
           )}
         </h1>
       </header>
+
+      {youtubeId ? (
+        <div className="serial-paper-card mt-7 min-w-0 p-3 sm:p-4" data-serial-chapter-video={meta.slug}>
+          <SerialEnglishChapterVideo chapter={meta.slug} title={meta.titleEn} youtubeId={youtubeId} />
+        </div>
+      ) : null}
 
       <article className="mt-7" data-novel-vol1-chapter={meta.number} data-locked={meta.free || paid ? "false" : "true"}>
         {meta.free && freeContent ? (
