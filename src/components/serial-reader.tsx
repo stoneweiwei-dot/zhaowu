@@ -201,6 +201,19 @@ const CHAPTER_NINETEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_TWENTY_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "「無籍生魂……候補入冊……」那道沙啞而木然的聲音，依舊順著灰白色石階緩緩飄蕩上來。",
+    "沈昭沿著石階往下走了約莫百餘步，身後靈幽魔宮偏殿透出的玉綠色光芒便已徹底消失。四周沒有風，唯有一股極其潮濕的陰冷氣息，順著眾人的衣襟與袖口不斷往血肉深處鑽去。奇怪的是，越往石階深處走，那陣沉悶而富有規律的響聲反而變得越發清晰。",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "\"Unregistered living soul... awaiting supplementary enrollment...\" That hoarse, mechanical voice continued drifting slowly upward along the gray-white stone staircase.",
+    "Shen Zhao descended the stone steps for a hundred-odd paces before the jade-green radiance emanating from the side hall of the Numinous Dark Demon Palace vanished completely behind him. There was no wind, only an intensely damp and chilling aura that continuously seeped through everyone's lapels and sleeves, penetrating deep into their flesh. Strangely enough, the farther they descended, the clearer that muffled, rhythmic sound became.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -215,6 +228,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch17: CHAPTER_SEVENTEEN_PREVIEW,
   ch18: CHAPTER_EIGHTEEN_PREVIEW,
   ch19: CHAPTER_NINETEEN_PREVIEW,
+  ch20: CHAPTER_TWENTY_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
