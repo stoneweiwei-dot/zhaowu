@@ -141,3 +141,50 @@ export function parseNovelVol1ClientReference(value: string): string | null {
   if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey)) return null;
   return accessKey;
 }
+
+export type SplitChapterTitle = {
+  label: string;
+  clauses: string[];
+};
+
+/** Splits a Chinese chapter title (`第N章　...`) into a kicker label and comma-bounded phrases. */
+export function splitZhChapterTitle(fullTitle: string): SplitChapterTitle {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(第[一二三四五六七八九十百零\d]+章)[\s\u3000]+(.+)$/);
+  if (!match) {
+    return {
+      label: "",
+      clauses: trimmed.split(/(?<=，)/).filter(Boolean),
+    };
+  }
+  return {
+    label: match[1],
+    clauses: match[2].split(/(?<=，)/).filter(Boolean),
+  };
+}
+
+/** Splits an English chapter title (`Chapter N: ...`) into a kicker label and comma/colon clauses. */
+export function splitEnChapterTitle(fullTitle: string): SplitChapterTitle {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(Chapter\s+\d+)\s*:\s*(.+)$/i);
+  if (!match) {
+    return {
+      label: "",
+      clauses: trimmed.split(/(?<=[,:])\s+/).filter(Boolean),
+    };
+  }
+  return {
+    label: match[1],
+    clauses: match[2].split(/(?<=[,:])\s+/).filter(Boolean),
+  };
+}
+
+/** Splits a bilingual Chinese subtitle so line breaks never cut inside phrases. */
+export function splitZhSubtitlePhrases(fullTitle: string): string[] {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(第[一二三四五六七八九十百零\d]+章[\s\u3000]+)(.+)$/);
+  if (!match) return trimmed.split(/(?<=，)/).filter(Boolean);
+  const bodyPhrases = match[2].split(/(?<=，)/).filter(Boolean);
+  if (bodyPhrases.length === 0) return [match[1]];
+  return [`${match[1]}${bodyPhrases[0]}`, ...bodyPhrases.slice(1)];
+}

@@ -10,6 +10,9 @@ import {
   readSerialProgress,
   serialCopyrightNotice,
   SERIES_PRICE_LABEL,
+  splitEnChapterTitle,
+  splitZhChapterTitle,
+  splitZhSubtitlePhrases,
   VOL1_CHAPTERS,
   type SerialReadingProgress,
 } from "@/lib/novel-vol1";
@@ -44,6 +47,40 @@ function HubChapterTitle({ title, titleEn, locale }: { title: string; titleEn?: 
   return (
     <span className="serial-heading-font text-base font-medium">
       {localizedChapterTitle({ title, titleEn }, locale)}
+    </span>
+  );
+}
+
+function TocChapterTitle({ title, titleEn, locale }: { title: string; titleEn?: string; locale: Locale }) {
+  if (locale === "en" && titleEn) {
+    const enParts = splitEnChapterTitle(titleEn);
+    const zhSubPhrases = splitZhSubtitlePhrases(title);
+    return (
+      <span className="serial-toc-heading" data-serial-toc-title="en">
+        {enParts.label ? <span lang="en" className="serial-toc-kicker" data-serial-toc-kicker>{enParts.label}</span> : null}
+        <span lang="en" className="serial-toc-title serial-toc-title--en" data-serial-toc-name>
+          {enParts.clauses.map((clause, idx) => (
+            <span key={idx} className="serial-toc-clause">{idx > 0 ? " " : ""}{clause}</span>
+          ))}
+        </span>
+        <span lang="zh-Hant" className="serial-bilingual-sub">
+          {zhSubPhrases.map((phrase, idx) => (
+            <span key={idx} className="serial-toc-phrase">{phrase}</span>
+          ))}
+        </span>
+      </span>
+    );
+  }
+  const localizedZh = localizedChapterTitle({ title, titleEn }, locale);
+  const zhParts = splitZhChapterTitle(localizedZh);
+  return (
+    <span className="serial-toc-heading" data-serial-toc-title={locale}>
+      {zhParts.label ? <span className="serial-toc-kicker" data-serial-toc-kicker>{zhParts.label}</span> : null}
+      <span className="serial-toc-title serial-toc-title--zh" data-serial-toc-name>
+        {zhParts.clauses.map((phrase, idx) => (
+          <span key={idx} className="serial-toc-phrase">{phrase}</span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -307,11 +344,11 @@ export function SerialHubView() {
               key={item.slug}
               to="/serial/vol1/$chapter"
               params={{ chapter: item.slug }}
-              className="serial-toc-item [&>span:first-child]:min-w-0 [&>span:first-child]:text-balance"
+              className="serial-toc-item"
               data-current={progress?.slug === item.slug ? "true" : "false"}
               data-serial-toc-item={item.slug}
             >
-              <HubChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
+              <TocChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
               <span className={`shrink-0 whitespace-nowrap text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
                 {item.free ? copy.freeTag : paid ? copy.unlockedTag : copy.vol1Tag}
               </span>

@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { serveChapter } from "../supabase/functions/novel-chapter/handler.mjs";
+import {
+  splitEnChapterTitle,
+  splitZhChapterTitle,
+  splitZhSubtitlePhrases,
+  VOL1_CHAPTERS,
+} from "../src/lib/novel-vol1.ts";
 
 const origin = "https://zhao-wu.com";
 const sessionId = "cs_live_ExampleFixture00001";
@@ -201,4 +207,38 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
     const enParas = filterEn(enRaw);
     assert.equal(enParas.length, zhParas.length, `${slug}-en.md paragraph count (${enParas.length}) must match ${slug}.md (${zhParas.length})`);
   }
+});
+
+test("serial index chapter titles split into chapter-number kicker and comma/colon-bounded phrases", () => {
+  for (const ch of VOL1_CHAPTERS) {
+    const zh = splitZhChapterTitle(ch.title);
+    assert.match(zh.label, /^第[一二三四五六七八九十百零\d]+章$/);
+    assert.ok(zh.clauses.length >= 1, `${ch.slug} missing zh title clauses`);
+    assert.equal(zh.clauses.join(""), ch.title.replace(/^第[一二三四五六七八九十百零\d]+章[\s\u3000]+/, ""));
+
+    const en = splitEnChapterTitle(ch.titleEn);
+    assert.equal(en.label, `Chapter ${ch.number}`);
+    assert.ok(en.clauses.length >= 1, `${ch.slug} missing en title clauses`);
+    assert.equal(en.clauses.join(" "), ch.titleEn.replace(/^Chapter\s+\d+\s*:\s*/i, ""));
+
+    const sub = splitZhSubtitlePhrases(ch.title);
+    assert.equal(sub.join(""), ch.title);
+  }
+
+  const ch11Zh = splitZhChapterTitle("第十一章　彩羽吞災，金蟬誅偽");
+  assert.deepEqual(ch11Zh, { label: "第十一章", clauses: ["彩羽吞災，", "金蟬誅偽"] });
+
+  const ch11En = splitEnChapterTitle("Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor");
+  assert.deepEqual(ch11En, {
+    label: "Chapter 11",
+    clauses: ["Bright Feathers Swallow Calamity,", "and the Golden Cicada Slays the Impostor"],
+  });
+
+  const hub = readFileSync(new URL("../src/components/series-hub-view.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/serial-reader.css", import.meta.url), "utf8");
+  assert.match(hub, /function TocChapterTitle/);
+  assert.match(hub, /data-serial-toc-kicker/);
+  assert.match(hub, /data-serial-toc-name/);
+  assert.match(css, /\.serial-toc-phrase\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css, /\.serial-toc-title--en\s*\{[^}]*word-break:\s*normal/);
 });
