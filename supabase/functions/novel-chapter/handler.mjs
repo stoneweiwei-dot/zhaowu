@@ -60,9 +60,10 @@ export async function serveChapter(request, deps) {
     }
     if (purchase.status === "pending") return send("pending", 202);
     if (purchase.status !== "paid") return send("locked", 403);
-    if (purchase.amount_cents !== 990 || purchase.currency !== "aud" ||
+    const freeOrder = purchase.amount_cents === 0;
+    if ((!freeOrder && purchase.amount_cents !== 990) || purchase.currency !== "aud" ||
         !/^evt_[A-Za-z0-9_]+$/.test(purchase.stripe_event_id ?? "") ||
-        !/^pi_[A-Za-z0-9]{10,200}$/.test(purchase.payment_intent_id ?? "")) return send("unavailable", 503);
+        (!freeOrder && !/^pi_[A-Za-z0-9]{10,200}$/.test(purchase.payment_intent_id ?? ""))) return send("unavailable", 503);
     const sessionId = purchase.checkout_session_id;
     if (typeof sessionId !== "string" || !sessionPattern.test(sessionId)) return send("unavailable", 503);
     const state = await deps.checkPayment(sessionId);
@@ -90,6 +91,8 @@ export async function serveChapter(request, deps) {
 export function paymentState(checkout, expectedSession) {
   if (checkout?.id !== expectedSession || checkout.mode !== "payment") return "unavailable";
   if (checkout.payment_status === "unpaid") return "pending";
+  if (checkout.amount_total === 0 && checkout.payment_intent == null
+      && (checkout.payment_status === "paid" || checkout.payment_status === "no_payment_required")) return "paid";
   if (checkout.payment_status !== "paid") return "locked";
   const charge = checkout.payment_intent?.latest_charge;
   if (charge?.refunded === true || charge?.disputed === true || charge?.amount_refunded > 0) return "locked";

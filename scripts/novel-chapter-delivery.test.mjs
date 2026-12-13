@@ -7,6 +7,7 @@ const accessKey = "synthetic-access-key-00001";
 const origin = "https://zhao-wu.com";
 const paidRow = { product_id: "novel-vol1", status: "paid", checkout_session_id: sessionId,
   amount_cents: 990, currency: "aud", stripe_event_id: "evt_Synthetic", payment_intent_id: "pi_SyntheticContent01" };
+const promoRow = { ...paidRow, amount_cents: 0, payment_intent_id: null };
 const fakeChapter = "測試段落甲。\n\n測試段落乙。";
 function setup({ row = paidRow, stripe = "paid", body = fakeChapter, published = true } = {}) {
   const calls = [];
@@ -32,11 +33,24 @@ for (const credential of [{ sessionId }, { accessKey }]) test(`valid paid purcha
   assert.deepEqual(await r.json(), { state: "ready", chapter: fakeChapter });
   assert.deepEqual(calls, [credential, sessionId, "read"]);
 });
+for (const payment_status of ["paid", "no_payment_required"]) {
+  test(`fully discounted purchase unlocks without a PaymentIntent (${payment_status})`, async () => {
+    const checkout = { id: sessionId, mode: "payment", amount_total: 0, payment_status, payment_intent: null };
+    const { deps, calls } = setup({ row: promoRow, stripe: paymentState(checkout, sessionId) });
+    const response = await serveChapter(post({ sessionId }), deps);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { state: "ready", chapter: fakeChapter });
+    assert.deepEqual(calls, [{ sessionId }, sessionId, "read"]);
+  });
+}
+
 for (const [name, opts, status, count] of [
   ["unknown purchase", { row: null }, 403, 1],
   ["purchases must stay paused when the chapter has not been loaded", { row: null, published: false }, 503, 1],
   ["other product", { row: { product_id: "bazi", status: "paid" } }, 403, 1],
   ["pending", { row: { product_id: "novel-vol1", status: "pending" } }, 202, 1],
+  ["refunded promo row", { row: { ...promoRow, status: "refunded" } }, 403, 1],
+  ["promo row with wrong currency", { row: { ...promoRow, currency: "usd" } }, 503, 1],
   ["refunded row", { row: { product_id: "novel-vol1", status: "refunded" } }, 403, 1],
   ["paid state without aud amount cannot read", { row: { ...paidRow, amount_cents: 1 } }, 503, 1],
   ["paid state without refund-trackable intent cannot read", { row: { ...paidRow, payment_intent_id: null } }, 503, 1],
@@ -70,6 +84,8 @@ test("Stripe requires a paid, non-refunded and undisputed expanded charge for th
   const checkout = { id: sessionId, mode: "payment", payment_status: "paid",
     payment_intent: { latest_charge: { paid: true, refunded: false, disputed: false, amount_refunded: 0 } } };
   assert.equal(paymentState(checkout, sessionId), "paid");
+  assert.equal(paymentState({ ...checkout, amount_total: 990, payment_intent: null }, sessionId), "unavailable");
+  assert.equal(paymentState({ ...checkout, amount_total: 0, payment_intent: null, payment_status: "unpaid" }, sessionId), "pending");
   assert.equal(paymentState({ ...checkout, payment_status: "unpaid" }, sessionId), "pending");
   assert.equal(paymentState({ ...checkout, id: "mismatch" }, sessionId), "unavailable");
   assert.equal(paymentState({ ...checkout, payment_intent: "pi_id" }, sessionId), "unavailable");

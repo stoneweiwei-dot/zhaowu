@@ -61,8 +61,33 @@ test("authorizes a paid novel-vol1 session at 990 aud", async () => {
   assert.equal(lastUpsert.currency, "aud");
 });
 
+const promoSession = {
+  amount_total: 0,
+  amount_subtotal: 990,
+  total_details: { amount_discount: 990 },
+  payment_intent: null,
+};
+
+for (const payment_status of ["paid", "no_payment_required"]) {
+  test(`records a fully discounted novel-vol1 session as paid (${payment_status})`, async () => {
+    status = null;
+    const response = await novel({ ...promoSession, payment_status });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, "paid");
+    assert.equal(lastUpsert.product_id, "novel-vol1");
+    assert.equal(lastUpsert.amount_cents, 0);
+    assert.equal(lastUpsert.currency, "aud");
+    assert.equal(lastUpsert.status, "paid");
+    assert.equal(lastUpsert.payment_intent_id, undefined);
+  });
+}
+
 for (const [name, input] of Object.entries({
   amount: { amount_total: 3990 },
+  missingDiscount: { ...promoSession, total_details: undefined },
+  partialDiscount: { ...promoSession, total_details: { amount_discount: 989 } },
+  wrongSubtotal: { ...promoSession, amount_subtotal: 989 },
+  missingTotal: { ...promoSession, amount_total: null },
   currency: { currency: "usd" },
   mode: { mode: "subscription" },
   liveSession: { livemode: false },
@@ -82,10 +107,13 @@ test("does not grant a second time for an already paid novel-vol1 session", asyn
   assert.equal(body.ignored, "ALREADY_PAID");
 });
 
-test("keeps an already refunded novel-vol1 session refunded", async () => {
+test("keeps already refunded standard and promo novel-vol1 sessions refunded", async () => {
   status = "refunded";
-  const body = await (await novel()).json();
-  assert.equal(body.ignored, "ALREADY_REFUNDED");
+  for (const session of [{}, promoSession]) {
+    const body = await (await novel(session)).json();
+    assert.equal(body.ignored, "ALREADY_REFUNDED");
+    assert.equal(lastUpsert, null);
+  }
 });
 
 test("source files use one title constant and no candidate book titles", async () => {

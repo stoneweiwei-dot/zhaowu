@@ -118,6 +118,7 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
       if (stripeResponse.ok) {
         const stripeSession = await stripeResponse.json() as {
           payment_status?: string;
+          amount_total?: number;
           payment_intent?: { latest_charge?: { amount_refunded?: number; refunded?: boolean; disputed?: boolean } | string | null } | string | null;
         };
         const intent = typeof stripeSession.payment_intent === "object" ? stripeSession.payment_intent : null;
@@ -125,7 +126,10 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
         if (charge?.refunded || (charge?.amount_refunded ?? 0) > 0 || charge?.disputed) {
           return json(req, env, { ok: true, paid: false, revoked: true, reason: charge.disputed ? "disputed" : "refunded", createdAt: data.created_at, updatedAt: data.updated_at });
         }
-        if (stripeSession.payment_status !== "paid") return json(req, env, { ok: true, paid: false, pending: true });
+        const freeNovelOrder = data.product_id === "novel-vol1"
+          && stripeSession.amount_total === 0 && stripeSession.payment_intent == null
+          && stripeSession.payment_status === "no_payment_required";
+        if (stripeSession.payment_status !== "paid" && !freeNovelOrder) return json(req, env, { ok: true, paid: false, pending: true });
         return json(req, env, { ok: true, paid: true, pending: false, product: data.product_id, system: data.system_id, createdAt: data.created_at, updatedAt: data.updated_at, live: true });
       }
     } catch {
