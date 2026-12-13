@@ -110,6 +110,32 @@ const CHAPTER_TWELVE_PREVIEW = {
   ],
 };
 
+const CHAPTER_THIRTEEN_PREVIEW = {
+  zh: [
+    "江風如刀，捲著濃重的水腥氣與碎草葉，狠狠刮過青石高崖的邊緣。",
+    "一行人自石鼓渡沿清河下游東行至此，暮色已徹底沉了下來，西天最後一抹橘紅被厚重的鉛灰色雲層吞沒，天地間只剩下一片蒼茫而壓抑的暗青色。懸崖下方百丈處，奔流萬里的大江正像一頭被鐵鏈勒斷了咽喉的巨獸，在寬闊的河谷裡瘋狂翻滾、咆哮。數丈高的渾濁黃浪一排接著一排狠狠砸在兩岸的青石堤壩上，轟鳴聲震得腳底下的山岩都在微微發顫。",
+    "江心深處，水霧迷濛，隱約有赤金色的電光與墨綠色的水柱在波濤底下猛烈對撞，激起一道道沖天而起的水幕。",
+  ],
+  en: [
+    "The river wind cut like a blade, whipping up the heavy stench of water and shredded grass as it scraped savagely over the edge of the blue-stone cliff.",
+    "The company had traveled east from Stone Drum Ferry along the lower Qinghe River, and now dusk had fully settled over the land. The last smear of orange-red in the western sky was swallowed by heavy lead-gray clouds, leaving the whole of heaven and earth drowned in a vast, oppressive blue-black gloom. A hundred zhang below the cliff, the Great River, after running ten thousand li, thrashed and roared through its broad valley like some gigantic beast with an iron chain torn through its throat. Rows of turbid yellow waves, each several zhang high, slammed again and again against the blue-stone embankments on both banks. The thunder of it made the mountain rock beneath their feet tremble.",
+    "Deep at the center of the river, amid the churning mist, red-gold lightning and ink-green columns of water collided savagely beneath the waves, hurling up curtain after curtain of water that shot skyward.",
+  ],
+};
+
+const CHAPTER_FOURTEEN_PREVIEW = {
+  zh: [
+    "大江北岸的支流暗汊窄得像一條被蘆葦縫合起來的墨綠色裂口，兩岸齊人高的枯葦在夜風裡沙沙低語，將兩葉沒有懸掛半盞燈火的狹長快船嚴嚴實實地掩進了濃重的夜色之中。",
+    "船頭破開幽深如墨的河水，只發出極輕微的「嘩啦」水聲。兩名頭生青色鱗角、身披水草短褐的大江水族暗哨分立船尾，手中烏木長槳每次入水都悄無聲息，藉著水府暗流的推力，載著沈昭一行二十二人朝著西北方北嶺官道的方向疾馳而去。",
+    "四更天剛過，夜露最寒。",
+  ],
+  en: [
+    "A tributary inlet on the north bank of the Great River lay as narrow as an ink-green gash stitched shut by river reeds. On both banks, man-high withered reeds whispered in the night wind, completely veiling two long, narrow skiffs that flew not a single lamp in the heavy darkness.",
+    "The prows cut through the deeply dark, inky river water with only the faintest \"huala\" sound of water. Two water-kin sentries of the Great River stood at the sterns, green scaled horns on their heads and short brown water-grass garments on their bodies. Their long oars of black wood entered the water without a sound each time, and using the thrust of the water palace's hidden currents, carried Shen Zhao's party of twenty-two swiftly toward the North Ridge official road in the northwest.",
+    "The fourth watch had just passed, and the night dew was at its coldest.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -117,6 +143,8 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch10: CHAPTER_TEN_PREVIEW,
   ch11: CHAPTER_ELEVEN_PREVIEW,
   ch12: CHAPTER_TWELVE_PREVIEW,
+  ch13: CHAPTER_THIRTEEN_PREVIEW,
+  ch14: CHAPTER_FOURTEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {

@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12" | "ch13" | "ch14";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -39,6 +39,8 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 10, slug: "ch10", title: "第十章　極樂妖壇，舌血破夢", titleEn: "Chapter 10: The Unholy Altar of Bliss, a Dream Shattered by Tongue Blood", free: false, paidChapterId: "vol1/ch10" },
   { number: 11, slug: "ch11", title: "第十一章　彩羽吞災，金蟬誅偽", titleEn: "Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor", free: false, paidChapterId: "vol1/ch11" },
   { number: 12, slug: "ch12", title: "第十二章　天羅絕殺，青銅踏血", titleEn: "Chapter 12: Heaven Casts Its Killing Net, and Bronze Wades Through Blood", free: false, paidChapterId: "vol1/ch12" },
+  { number: 13, slug: "ch13", title: "第十三章　怒蛟翻江，水府奪簡", titleEn: "Chapter 13: A Flood Dragon Churns the River, and the Water Palace Yields Its Jade", free: false, paidChapterId: "vol1/ch13" },
+  { number: 14, slug: "ch14", title: "第十四章　黑風劫金，太歲落魂", titleEn: "Chapter 14: Black Wind Robs the Gold, and the Grand Duke Snatches Souls", free: false, paidChapterId: "vol1/ch14" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {
@@ -140,4 +142,51 @@ export function parseNovelVol1ClientReference(value: string): string | null {
   const accessKey = raw.slice(SERIES_CLIENT_REF_PREFIX.length);
   if (!/^[A-Za-z0-9-]{20,100}$/.test(accessKey)) return null;
   return accessKey;
+}
+
+export type SplitChapterTitle = {
+  label: string;
+  clauses: string[];
+};
+
+/** Splits a Chinese chapter title (`第N章　...`) into a kicker label and comma-bounded phrases. */
+export function splitZhChapterTitle(fullTitle: string): SplitChapterTitle {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(第[一二三四五六七八九十百零\d]+章)[\s\u3000]+(.+)$/);
+  if (!match) {
+    return {
+      label: "",
+      clauses: trimmed.split(/(?<=，)/).filter(Boolean),
+    };
+  }
+  return {
+    label: match[1],
+    clauses: match[2].split(/(?<=，)/).filter(Boolean),
+  };
+}
+
+/** Splits an English chapter title (`Chapter N: ...`) into a kicker label and comma/colon clauses. */
+export function splitEnChapterTitle(fullTitle: string): SplitChapterTitle {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(Chapter\s+\d+)\s*:\s*(.+)$/i);
+  if (!match) {
+    return {
+      label: "",
+      clauses: trimmed.split(/(?<=[,:])\s+/).filter(Boolean),
+    };
+  }
+  return {
+    label: match[1],
+    clauses: match[2].split(/(?<=[,:])\s+/).filter(Boolean),
+  };
+}
+
+/** Splits a bilingual Chinese subtitle so line breaks never cut inside phrases. */
+export function splitZhSubtitlePhrases(fullTitle: string): string[] {
+  const trimmed = String(fullTitle || "").trim();
+  const match = trimmed.match(/^(第[一二三四五六七八九十百零\d]+章[\s\u3000]+)(.+)$/);
+  if (!match) return trimmed.split(/(?<=，)/).filter(Boolean);
+  const bodyPhrases = match[2].split(/(?<=，)/).filter(Boolean);
+  if (bodyPhrases.length === 0) return [match[1]];
+  return [`${match[1]}${bodyPhrases[0]}`, ...bodyPhrases.slice(1)];
 }

@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { serveChapter } from "../supabase/functions/novel-chapter/handler.mjs";
+import {
+  splitEnChapterTitle,
+  splitZhChapterTitle,
+  splitZhSubtitlePhrases,
+  VOL1_CHAPTERS,
+} from "../src/lib/novel-vol1.ts";
 
 const origin = "https://zhao-wu.com";
 const sessionId = "cs_live_ExampleFixture00001";
@@ -35,7 +41,7 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4–12 (including optional bodyEn) and existing future rows when entitled", async () => {
+test("novel-chapter delivers paid chapters 4–14 (including optional bodyEn) and existing future rows when entitled", async () => {
   const deps = makeDeps({
     "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
     "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
@@ -46,9 +52,11 @@ test("novel-chapter delivers paid chapters 4–12 (including optional bodyEn) an
     "vol1/ch10": { body: "Ch10 body", bodyEn: "Ch10 English body" },
     "vol1/ch11": { body: "Ch11 body", bodyEn: "Ch11 English body" },
     "vol1/ch12": { body: "Ch12 body", bodyEn: "Ch12 English body" },
+    "vol1/ch13": { body: "Ch13 body", bodyEn: "Ch13 English body" },
+    "vol1/ch14": { body: "Ch14 body", bodyEn: "Ch14 English body" },
     "vol1/ch99": { body: "Future body", bodyEn: "Future English body" },
   });
-  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch10", "vol1/ch11", "vol1/ch12", "vol1/ch99"]) {
+  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch10", "vol1/ch11", "vol1/ch12", "vol1/ch13", "vol1/ch14", "vol1/ch99"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
@@ -57,7 +65,7 @@ test("novel-chapter delivers paid chapters 4–12 (including optional bodyEn) an
     if (chapterId !== "vol1/ch06") assert.ok(body.chapterEn?.length > 0);
     else assert.equal(body.chapterEn, undefined);
   }
-  for (const chapterId of ["vol1/ch00", "vol1/ch13"]) {
+  for (const chapterId of ["vol1/ch00", "vol1/ch15"]) {
     const missing = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(missing.status, 503);
     assert.equal((await missing.json()).state, "unavailable");
@@ -69,8 +77,8 @@ test("novel-chapter delivers paid chapters 4–12 (including optional bodyEn) an
   }
 });
 
-test("paid chapters 4–12 manuscripts are never committed in src/content/serial-vol1", () => {
-  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"]) {
+test("paid chapters 4–14 manuscripts are never committed in src/content/serial-vol1", () => {
+  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]) {
     assert.equal(existsSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url)), false);
   }
   const migration = readFileSync(new URL("../supabase/migrations/20261213100000_novel_paid_chapters_chapter_id_pattern.sql", import.meta.url), "utf8");
@@ -201,4 +209,38 @@ test("series hub route, data, gallery assets, and YouTube CSP rules follow serie
     const enParas = filterEn(enRaw);
     assert.equal(enParas.length, zhParas.length, `${slug}-en.md paragraph count (${enParas.length}) must match ${slug}.md (${zhParas.length})`);
   }
+});
+
+test("serial index chapter titles split into chapter-number kicker and comma/colon-bounded phrases", () => {
+  for (const ch of VOL1_CHAPTERS) {
+    const zh = splitZhChapterTitle(ch.title);
+    assert.match(zh.label, /^第[一二三四五六七八九十百零\d]+章$/);
+    assert.ok(zh.clauses.length >= 1, `${ch.slug} missing zh title clauses`);
+    assert.equal(zh.clauses.join(""), ch.title.replace(/^第[一二三四五六七八九十百零\d]+章[\s\u3000]+/, ""));
+
+    const en = splitEnChapterTitle(ch.titleEn);
+    assert.equal(en.label, `Chapter ${ch.number}`);
+    assert.ok(en.clauses.length >= 1, `${ch.slug} missing en title clauses`);
+    assert.equal(en.clauses.join(" "), ch.titleEn.replace(/^Chapter\s+\d+\s*:\s*/i, ""));
+
+    const sub = splitZhSubtitlePhrases(ch.title);
+    assert.equal(sub.join(""), ch.title);
+  }
+
+  const ch11Zh = splitZhChapterTitle("第十一章　彩羽吞災，金蟬誅偽");
+  assert.deepEqual(ch11Zh, { label: "第十一章", clauses: ["彩羽吞災，", "金蟬誅偽"] });
+
+  const ch11En = splitEnChapterTitle("Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor");
+  assert.deepEqual(ch11En, {
+    label: "Chapter 11",
+    clauses: ["Bright Feathers Swallow Calamity,", "and the Golden Cicada Slays the Impostor"],
+  });
+
+  const hub = readFileSync(new URL("../src/components/series-hub-view.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/serial-reader.css", import.meta.url), "utf8");
+  assert.match(hub, /function TocChapterTitle/);
+  assert.match(hub, /data-serial-toc-kicker/);
+  assert.match(hub, /data-serial-toc-name/);
+  assert.match(css, /\.serial-toc-phrase\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css, /\.serial-toc-title--en\s*\{[^}]*word-break:\s*normal/);
 });
