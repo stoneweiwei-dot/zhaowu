@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
 import { NovelChapterBody } from "@/components/novel-chapter-body";
+import { SerialListenPlayer } from "@/components/serial-listen";
 import { loadNovelChapter, type ChapterResult, type PaidChapterId } from "@/lib/novel-chapter-reader";
 import { startNovelVol1Checkout } from "@/lib/report-access";
 import chapterOne from "@/content/serial-vol1/ch01.md?raw";
@@ -784,6 +785,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const freeContentEn = meta.free ? FREE_CHAPTER_BODIES_EN[meta.slug] : null;
   const paidHasEnglish = paid && Boolean(chapter.paragraphsEn?.length);
   const canToggleLang = Boolean((meta.free && freeContentEn) || paidHasEnglish);
+  const listenLang: "zh" | "en" = readLang === "en" ? "en" : readLang === "zh" ? "zh" : locale === "en" ? "en" : "zh";
   const showBilingualHeading = locale === "en" || (canToggleLang && (readLang === "en" || readLang === "bilingual"));
 
   return (
@@ -835,6 +837,9 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
             meta.title
           )}
         </h1>
+        {meta.free || paid || preview ? (
+          <SerialListenPlayer lang={listenLang} resetKey={meta.slug + ":" + readLang + ":" + (paid ? "paid" : "open")} />
+        ) : null}
       </header>
 
       {youtubeId ? (
@@ -843,7 +848,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
         </div>
       ) : null}
 
-      <article className="mt-7" data-novel-vol1-chapter={meta.number} data-locked={meta.free || paid ? "false" : "true"}>
+      <article lang={readLang === "bilingual" ? undefined : readLang === "en" ? "en" : "zh-Hant"} className="mt-7" data-novel-vol1-chapter={meta.number} data-locked={meta.free || paid ? "false" : "true"}>
         {meta.free && freeContent ? (
           readLang === "en" && freeContentEn ? (
             <div lang="en" className="serial-reader-prose" data-serial-prose-lang="en">
