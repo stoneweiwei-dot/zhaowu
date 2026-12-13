@@ -1,3 +1,13 @@
+## 2026-12-14｜GPT‑6.3 Astra 省額度工作規則
+
+- **適用範圍：** 昭梧的模型選擇、任務上下文與交付。沿用既有任務／檔案鎖、單一負責人與授權門檻；不得藉此升級、充值、啟用付費 API 或另接新服務。此節不修改網站功能或使用者帳戶設定。
+- **模型路由：** 只有在介面已確認可選時才指定模型。抄錄、分類、短改用 Luna／Low；一般文件或單點改動用最低足夠的 Terra／Sol；疑難修碼、跨來源稽核用 GPT‑6.3 Astra／Medium／Standard。先補缺檔、重現步驟或權限，不用提高推理強度代替；有具體證據顯示推理不足才升 High。Standard 預設；Persistent 不常開，Fast 只在急件且已核對方案費率時考慮，不開 Ultrafast。
+- **任務與驗收：** 一次定義成品、來源、不可改範圍及成功證據。先核對既有成果與鎖，只讀相關檔案或指令節。用窄查詢、可重現腳本或最小相關測試；完整日誌留檔，只回傳差異、失敗與證據。安全授權內執行到驗收；已驗收即停，沒有新證據路徑則標 BLOCKED，不原樣重跑。未授權不推送、不合併、不部署、不發布。
+- **Codex 續作：** 單點任務用一般指令。支援 `/goal` 時，只用在有明確完成條件但需反覆驗證的長鏈任務；目標寫「成品＋驗收＋不可改範圍＋停損條件」。同一任務留同串，換題只交接「已核實／已改／未驗／下一步」與必要證據。不得把 `/goal` 等同 Persistent。
+- **量測：** Work 與 Codex 共用方案額度；用 Settings → Usage 記錄額度窗、開始／結束、首次是否驗收與返工。有其他工作或額度重置就標不可歸因；不同任務僅比較觀察，不當同任務 A/B。未量測不報節省百分比，不為跑分增加輪次。
+- **回覆與交付：** Caveman 僅壓縮對話，不能當作壓縮推理或額度的證據；程式、指令、路徑、數字、報錯保持原樣，安全警告與不可逆操作確認用完整句；交付物本身不縮水。有證據才標完成。
+- **來源：** [6.3 官方發布](https://openai.com/index/introducing-gpt-6-3-astra/) · [Work／Codex 額度](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex) · [精簡技能與 AGENTS.md](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) · [Codex Goals](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)。
+
 ## 2026-11-30｜Cloudflare Pages 正式站單一平台契約（#1180）
 
 - **ACTIVE（單一平台契約）：** `docs/CLOUDFLARE-PAGES.md`（版本 `ZW-CF-2026.11.29-v1.0`）為唯一平台契約。正式平台為 Cloudflare Pages、指定正式專案為 `zhaowu-prod`、canonical 網域為 `https://zhao-wu.com/`、程式唯一真值為 GitHub `main`、唯一交接板為 [Issue #1](https://github.com/stoneweiwei-dot/zhaowu/issues/1)。
