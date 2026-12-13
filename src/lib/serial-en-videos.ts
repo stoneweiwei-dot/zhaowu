@@ -7,4 +7,5 @@ export const SERIAL_EN_VIDEOS: Partial<Record<Vol1ChapterMeta["slug"], string>> 
   ch04: "l-izai14GFU",
   ch05: "6agA-slWVLo",
   ch06: "qUfyNimvXkk",
+  ch07: "N-fRPz2jK1g",
 };
