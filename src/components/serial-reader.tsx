@@ -162,6 +162,19 @@ const CHAPTER_SIXTEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_SEVENTEEN_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "黎明前的戈壁荒原冷得像一塊剛從九幽寒潭裡撈出來的生鐵，呼嘯的朔風捲著細碎砂礫，狠狠抽打在砂石高坡的背風處。",
+    "東方天際已然滲出一抹魚肚白，十餘里外那座曾號稱大同福地的岐山鎮，此刻正被滾滾濃煙與沖天火光吞沒，隱約傳來三一教弟子驚慌失措的鐘鳴與流民四散奔逃的喧嘩。然而，高坡之上卻沒有一個人回頭多看一眼——所有人的目光，都被西方蒼穹深處那道突如其來的恐怖異象死死攫住了。",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "The Gobi wilderness before dawn was as cold as raw iron freshly dredged from the depths of the Ninefold Abyss. The howling north wind swept up fine grit and sand, lashing it savagely against the lee side of the sandy heights.",
+    "A pale, fish-belly-white glow had already begun to seep into the eastern horizon. More than ten li away, Qishan Town—once famed as the Datong Blessed Land—was being swallowed by billowing smoke and fire that shot toward the heavens. The panicked ringing of bells by disciples of the Three-in-One Teaching and the uproar of refugees scattering in every direction drifted faintly through the air. Yet not one person on the high ridge looked back. Every gaze had been seized by the terrifying apparition that had suddenly appeared in the depths of the western heavens.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -173,6 +186,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch14: CHAPTER_FOURTEEN_PREVIEW,
   ch15: CHAPTER_FIFTEEN_PREVIEW,
   ch16: CHAPTER_SIXTEEN_PREVIEW,
+  ch17: CHAPTER_SEVENTEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
