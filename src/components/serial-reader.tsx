@@ -56,9 +56,23 @@ const CHAPTER_EIGHT_PREVIEW = {
   ],
 };
 
+const CHAPTER_NINE_PREVIEW = {
+  zh: [
+    "夜風穿過北嶺亂石間的松林，發出陣陣嗚咽般的低鳴，將山坳底下那股濃稠得化不開的血腥與硫磺氣息一陣陣往高處推湧。",
+    "沈昭伏在生滿青苔的巨岩後方，半個身子幾乎與冰冷的岩面融為一體。在《隱景八化》第一重「斂景」的催動下，他周身毛孔緊閉，心跳慢得像一口將涸的古井，就連剛剛在藥鼎裡淬鍊過的金蟬道骨，也將那抹暗金色的微光死死鎖進了脊柱最深處。",
+    "他微微偏過頭，目光穿過低垂的松枝縫隙，將山坳底下的情形一寸寸收進眼底。",
+  ],
+  en: [
+    "The night wind gave a low, mournful whine as it threaded through the pines and jumbled rocks of North Ridge. Gust after gust drove the reek of blood and sulfur up from the hollow, thick enough to hang in the air.",
+    "Shen Zhao lay behind a moss-covered boulder, half his body all but one with the cold rock. He drew on Vista-Sheathing, the first stage of the Eight Transformations of the Hidden Vista. Every pore closed, and his heartbeat dwindled like the last trickle of water in an old well. Even his Golden Cicada Dao Bones, freshly tempered in the medicinal cauldron, held their faint dark gold gleam locked deep in his spine.",
+    "He tilted his head a fraction and took in the hollow below, inch by inch, through the gaps in the low pine boughs.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
+  ch09: CHAPTER_NINE_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {

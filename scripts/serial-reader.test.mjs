@@ -35,15 +35,17 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4–8 (including optional bodyEn) when entitled and rejects unknown chapterId", async () => {
+test("novel-chapter delivers paid chapters 4–9 (including optional bodyEn) and existing future rows when entitled", async () => {
   const deps = makeDeps({
     "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
     "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
     "vol1/ch06": { body: "Ch6 body", bodyEn: null },
     "vol1/ch07": { body: "Ch7 body", bodyEn: "Ch7 English body" },
     "vol1/ch08": { body: "Ch8 body", bodyEn: "Ch8 English body" },
+    "vol1/ch09": { body: "Ch9 body", bodyEn: "Ch9 English body" },
+    "vol1/ch99": { body: "Future body", bodyEn: "Future English body" },
   });
-  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08"]) {
+  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch99"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
@@ -52,17 +54,24 @@ test("novel-chapter delivers paid chapters 4–8 (including optional bodyEn) whe
     if (chapterId !== "vol1/ch06") assert.ok(body.chapterEn?.length > 0);
     else assert.equal(body.chapterEn, undefined);
   }
-  const bad = await serveChapter(post({ sessionId, chapterId: "vol1/ch99" }), deps);
-  assert.equal(bad.status, 400);
-  assert.equal((await bad.json()).state, "locked");
+  for (const chapterId of ["vol1/ch00", "vol1/ch10"]) {
+    const missing = await serveChapter(post({ sessionId, chapterId }), deps);
+    assert.equal(missing.status, 503);
+    assert.equal((await missing.json()).state, "unavailable");
+  }
+  for (const chapterId of ["vol2/ch09", "vol1/ch9", "vol1/ch009", "vol1/ch09\n", ["vol1/ch09"], null]) {
+    const bad = await serveChapter(post({ sessionId, chapterId }), deps);
+    assert.equal(bad.status, 400);
+    assert.equal((await bad.json()).state, "locked");
+  }
 });
 
-test("paid chapters 4–8 manuscripts are never committed in src/content/serial-vol1", () => {
-  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08"]) {
+test("paid chapters 4–9 manuscripts are never committed in src/content/serial-vol1", () => {
+  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"]) {
     assert.equal(existsSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url)), false);
   }
-  const migration = readFileSync(new URL("../supabase/migrations/20261213090000_allow_novel_chapter_7.sql", import.meta.url), "utf8");
-  assert.match(migration, /'vol1\/ch04', 'vol1\/ch05', 'vol1\/ch06', 'vol1\/ch07'/);
+  const migration = readFileSync(new URL("../supabase/migrations/20261213100000_novel_paid_chapters_chapter_id_pattern.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("CHECK (chapter_id ~ '^vol1/ch[0-9]{2}$')"));
 });
 
 test("serial reader CSS enforces 18-19px body, 1.9 line-height, ~34em width, rice paper, and Song/Kai headings", () => {

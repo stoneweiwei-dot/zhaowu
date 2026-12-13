@@ -378,6 +378,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "咱們瘟部收血氣交差，兩全其美！」", en: "the blood qi to meet quota. Everybody wins.\"" },
   },
+  "ch09-1": {
+    src: "/serial/img/ch09-1.webp",
+    alt: { "zh-Hant": "沈昭貼著山壁如輕煙滑下，山坳裡隱現古銅鼎爐與幽綠燈火", en: "Shen Zhao slides down a cliff like smoke, with a bronze cauldron and green lanterns in the hollow below." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "如一片沒有重量的落葉，悄無聲息地翻過巨岩，順著山坳東側陡峭的藤蔓岩壁直滑而下！", en: "steep, vine-covered eastern wall of the hollow." },
+  },
+  "ch09-2": {
+    src: "/serial/img/ch09-2.webp",
+    alt: { "zh-Hant": "沈昭雙臂浮現金色蟬翼紋，單手扣住烏黑鐵杵，兩名黑袍人退避", en: "Golden cicada-wing markings appear on Shen Zhao’s arms as he catches a black iron pestle and two black-robed figures retreat." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "整個人以肉眼可見的速度乾癟下去，不過兩息工夫，便化作一具皮包骨頭的乾屍軟軟倒地！", en: "a desiccated corpse with nothing left but skin and bones." },
+  },
+  "ch09-3": {
+    src: "/serial/img/ch09-3.webp",
+    alt: { "zh-Hant": "天亮後山坳霧散，崩塌石台與破銅鼎靜臥草間，一縷殘煙升向天際", en: "Morning mist clears over the hollow, revealing a collapsed stone platform and a broken bronze cauldron beneath a wisp of smoke." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "熊熊烈火沖天而起，在徹骨的寒風中將所有毒粉燒成了無害的灰燼。", en: "burning every last grain of poison to harmless ash." },
+  },
+  "ch09-4": {
+    src: "/serial/img/ch09-4.webp",
+    alt: { "zh-Hant": "東陵聖母端坐靈幡之間，盤三妹遞青玉小葫蘆給沈昭", en: "Between the spirit banners, the Holy Mother of Dongling sits as Pan Sanmei hands Shen Zhao a small green jade gourd." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "每天含一粒，能幫你多拖延幾日，順便還能防住外頭的亥月彘瘟毒氣。」", en: "protect you from the Boar-Month Swine Plague miasma out there." },
+  },
+  "ch09-5": {
+    src: "/serial/img/ch09-5.webp",
+    alt: { "zh-Hant": "暮色山道上，沈昭背行囊，紅娘子與張半仙隨行", en: "Shen Zhao carries a pack along a mountain path at dusk with the Lady in Red and Zhang the fortune-teller." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "白鶴羽以及陳六託付的六甲兵符，目光穿過重重山霧，望向四十里外清河鎮的方向。", en: "toward Qinghe Town, forty li away." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
