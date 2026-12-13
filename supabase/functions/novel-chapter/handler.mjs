@@ -1,6 +1,6 @@
 const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
 const keyPattern = /^[A-Za-z0-9-]{20,100}$/;
-const ALLOWED_CHAPTERS = new Set(["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08"]);
+const chapterIdPattern = /^vol1\/ch\d{2}$/;
 const DEFAULT_CHAPTER_ID = "vol1/ch04";
 
 function reply(body, status, origin) {
@@ -34,8 +34,8 @@ async function readCredentials(request) {
       raw += decoder.decode(value, { stream: true });
     }
     const { sessionId, accessKey, chapterId: rawChapterId } = JSON.parse(raw + decoder.decode());
-    const chapterId = rawChapterId === undefined ? DEFAULT_CHAPTER_ID : String(rawChapterId);
-    if (!ALLOWED_CHAPTERS.has(chapterId)) return null;
+    const chapterId = rawChapterId === undefined ? DEFAULT_CHAPTER_ID : rawChapterId;
+    if (typeof chapterId !== "string" || !chapterIdPattern.test(chapterId)) return null;
     if (typeof sessionId === "string" && sessionPattern.test(sessionId)) return { sessionId, chapterId };
     if (typeof accessKey === "string" && keyPattern.test(accessKey)) return { accessKey, chapterId };
     return null;
