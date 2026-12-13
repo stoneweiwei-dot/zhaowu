@@ -75,10 +75,10 @@ export async function serveChapter(request, deps) {
     const loaded = await deps.readChapter(chapterId);
     const chapter = typeof loaded === "string" ? loaded : loaded?.body;
     const rawChapterEn = typeof loaded === "object" && loaded !== null ? loaded.bodyEn : null;
-    const chapterEn = typeof rawChapterEn === "string" && rawChapterEn.trim() && rawChapterEn.length <= 65536
+    const chapterEn = typeof rawChapterEn === "string" && rawChapterEn.trim() && rawChapterEn.length <= 131072
       ? rawChapterEn
       : undefined;
-    if (typeof chapter !== "string" || !chapter.trim() || chapter.length > 65536) {
+    if (typeof chapter !== "string" || !chapter.trim() || chapter.length > 131072) {
       return send("unavailable", 503);
     }
     return send("ready", 200, chapterEn ? { chapter, chapterEn } : { chapter });
