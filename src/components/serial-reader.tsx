@@ -214,6 +214,19 @@ const CHAPTER_TWENTY_PREVIEW = {
   ],
 };
 
+const CHAPTER_21_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "黃泉下游那片終年不散的灰黑色濃霧，彷彿被一柄無形的巨鐮從中緩緩剖開。數百盞慘白色燈籠懸於陰雲深處，將那座高聳入雲的巨大古城映照得愈發森嚴而冰冷。方圓數里之內，竟連一株枯草、一棵死樹都尋不見，唯有那些從乾涸河床深處延伸而來的暗金色青銅管道，如同一條條盤踞於地下的巨蛇，最終盡數沒入古城之中。",
+    "與人間那些歷經數百年風雨的古老城郭不同，這座古城沒有尋常的磚瓦城牆，而是由整塊整塊泛著死灰色光澤的玄鐵與青銅壘砌而成。每一塊玄鐵之上皆刻有密密麻麻的陰司篆文，彼此之間以暗金色符線相連。那些符線每隔數息便會微微亮起一次，隨之而來的，則是一陣從城牆深處傳出的沉悶震響。",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "The dense gray-black mist that lingered perpetually over the lower reaches of the Yellow Springs seemed to part slowly beneath the blade of an invisible, gigantic scythe. Hundreds of deathly white lanterns hung deep within the yin clouds, illuminating an enormous ancient city that towered into the heavens, lending its imposing silhouette an even more forbidding and chilling appearance. Within several li of the city, not so much as a blade of withered grass or a single dead tree could be found. There were only dark-gold bronze pipes extending from the depths of the desiccated riverbed, resembling enormous serpents coiled beneath the earth, all ultimately disappearing into the ancient city.",
+    "Unlike the ancient cities of the mortal realm that had weathered centuries of wind and rain, this city possessed no ordinary walls of brick and tile. Instead, its walls had been constructed from enormous blocks of profound iron and bronze, each gleaming with a deathly gray luster. Every block of profound iron was densely engraved with the seal script of the Underworld, interconnected by dark-gold runic lines. Once every few breaths, those lines faintly illuminated, accompanied by a muffled reverberation emanating from deep within the city walls.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -229,6 +242,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch18: CHAPTER_EIGHTEEN_PREVIEW,
   ch19: CHAPTER_NINETEEN_PREVIEW,
   ch20: CHAPTER_TWENTY_PREVIEW,
+  ch21: CHAPTER_21_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
