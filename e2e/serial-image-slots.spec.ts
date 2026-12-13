@@ -36,7 +36,7 @@ test("home and both serial readerships work with an empty illustration manifest"
     await expectNoOverflow(page);
 
     await page.goto(`${prefix}/serial/vol1/`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(12);
+    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(14);
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
@@ -56,6 +56,9 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("a[href$='/serial/vol1/ch10']")).toContainText(prefix ? "Chapter 10: The Unholy Altar of Bliss, a Dream Shattered by Tongue Blood" : "第十章　極樂妖壇，舌血破夢");
     await expect(page.locator("a[href$='/serial/vol1/ch11']")).toContainText(prefix ? "Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor" : "第十一章　彩羽吞災，金蟬誅偽");
     await expect(page.locator("a[href$='/serial/vol1/ch12']")).toContainText(prefix ? "Chapter 12: Heaven Casts Its Killing Net, and Bronze Wades Through Blood" : "第十二章　天羅絕殺，青銅踏血");
+    await expect(page.locator("a[href$='/serial/vol1/ch13']")).toContainText(prefix ? "Chapter 13: A Flood Dragon Churns the River, and the Water Palace Yields Its Jade" : "第十三章　怒蛟翻江，水府奪簡");
+    await expect(page.locator("a[href$='/serial/vol1/ch13']")).toContainText(prefix ? "Chapter 13: A Flood Dragon Churns the River, and the Water Palace Yields Its Jade" : "第十三章　怒蛟翻江，水府奪簡");
+    await expect(page.locator("a[href$='/serial/vol1/ch14']")).toContainText(prefix ? "Chapter 14: Black Wind Robs the Gold, and the Grand Duke Snatches Souls" : "第十四章　黑風劫金，太歲落魂");
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
@@ -70,13 +73,13 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"] as const) {
     for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
       const preview = page.locator("[data-serial-preview]");
@@ -105,13 +108,13 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
       await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
@@ -124,7 +127,7 @@ test("configured images appear between paragraphs only when the chapter can be r
         await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
         await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
         await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(1200);
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
       }
       await expectNoOverflow(page);
     }
