@@ -136,6 +136,19 @@ const CHAPTER_FOURTEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_FIFTEEN_PREVIEW = {
+  zh: [
+    "晨曦前的荒原冷得像一塊剛從冰窖裡撈出來的生鐵，高空那張遮天蔽日的金色天網大陣正發出令人牙酸的「嗡嗡」震鳴，無數道星宿符文交織成網，將方圓十里內的草木、泥土與流動的風都死死鎖在其中。",
+    "東側岩溝邊緣，兩名身形壯碩的過山瑤戰士阿山與鐵牛正紅著眼眶，一左一右死死架住沈昭的胳膊，借著岩壁陰影往柳樹灣水口的方向狂奔。在他們身前幾步，另外幾名瑤族漢子背著昏迷不醒的張半仙，護著左腕滲血的紅娘子，正拼命朝著溝底那片茂密的蘆葦暗汊衝去。",
+    "身後荒原中央，歲君太歲殷郊那三顆猙獰神首同時俯瞰下來，額頭豎眼吞吐著森然寒芒，上方兩隻巨手再度高高舉起了那口鑄滿冤魂浮雕的暗青銅落魂鐘。陳六用雙腿靈木青銅義肢與血肉之軀硬生生扛出的那三息生機，眼看就要徹底耗盡。",
+  ],
+  en: [
+    "The wasteland before dawn was cold as raw iron just hauled from an ice cellar. High above, the golden sky-net formation that blotted out the heavens gave off a teeth-grating, buzzing tremor. Countless stellar runes wove together into a net that locked down every blade of grass, every clod of earth, and even the flowing wind within ten li.",
+    "At the edge of the eastern rock gully, two broad-shouldered Guoshan Yao warriors, Ashan and Tieniu, their eyes red-rimmed, held Shen Zhao's arms in a death grip on either side. Using the shadow of the cliff wall, they sprinted toward the mouth of Willow Bay. A few paces ahead, several other Yao men carried the unconscious Zhang Banxian on their backs and shielded the Lady in Red, whose left wrist was seeping blood, as they all fought their way toward the dense reed-choked inlet at the bottom of the gully.",
+    "Behind them in the center of the wasteland, the Grand Duke of the Year, Yin Jiao, glared down with all three of his hideous divine heads at once. The vertical eye on his forehead pulsed with a frigid, piercing light. Above him, his two giant hands raised the dark bronze Soul-Falling Bell once more, its surface carved with writhing reliefs of vengeful souls. The three breaths of life that Chen Liu had fought to buy with his flesh-and-blood body and his two dark spiritwood-and-bronze prosthetic legs were about to run out.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -145,6 +158,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch12: CHAPTER_TWELVE_PREVIEW,
   ch13: CHAPTER_THIRTEEN_PREVIEW,
   ch14: CHAPTER_FOURTEEN_PREVIEW,
+  ch15: CHAPTER_FIFTEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
