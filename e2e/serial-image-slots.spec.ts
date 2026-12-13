@@ -36,7 +36,7 @@ test("home and both serial readerships work with an empty illustration manifest"
     await expectNoOverflow(page);
 
     await page.goto(`${prefix}/serial/vol1/`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(11);
+    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(12);
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
@@ -47,7 +47,7 @@ test("home and both serial readerships work with an empty illustration manifest"
 });
 
 test("configured images appear between paragraphs only when the chapter can be read", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("a[href$='/serial/vol1/ch07']")).toContainText(prefix ? "Chapter 7: Lament of the Six Armors" : "第七章　六甲悲歌，血築幽關");
@@ -55,6 +55,7 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("a[href$='/serial/vol1/ch09']")).toContainText(prefix ? "Chapter 9: Burning the Blood Pool by Night" : "第九章　夜焚血池，東陵立契");
     await expect(page.locator("a[href$='/serial/vol1/ch10']")).toContainText(prefix ? "Chapter 10: The Unholy Altar of Bliss, a Dream Shattered by Tongue Blood" : "第十章　極樂妖壇，舌血破夢");
     await expect(page.locator("a[href$='/serial/vol1/ch11']")).toContainText(prefix ? "Chapter 11: Bright Feathers Swallow Calamity, and the Golden Cicada Slays the Impostor" : "第十一章　彩羽吞災，金蟬誅偽");
+    await expect(page.locator("a[href$='/serial/vol1/ch12']")).toContainText(prefix ? "Chapter 12: Heaven Casts Its Killing Net, and Bronze Wades Through Blood" : "第十二章　天羅絕殺，青銅踏血");
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
@@ -69,13 +70,13 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12"] as const) {
     for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
       const preview = page.locator("[data-serial-preview]");
@@ -104,13 +105,13 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
       await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
