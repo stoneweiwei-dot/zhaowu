@@ -175,6 +175,19 @@ const CHAPTER_SEVENTEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_EIGHTEEN_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "大荒原上的風，從來不帶半點人間煙火的暖意。",
+    "朔風貼著乾裂的黃土與暗褐色礫石地面橫掃過去，捲起一道道灰黃色的沙霧，打在粗布衣衫上發出「噼啪」的脆響。眾人自風蝕赤砂谷西口踏出之後，已頂著這股狂暴的罡風往荒原深處行進了近兩個時辰。",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "The wind over the Great Wilderness had never carried the slightest warmth of the mortal world.",
+    "The bitter north wind swept low across the cracked yellow earth and dark-brown gravel, raising sheets of gray-yellow sand-mist that struck their coarse clothes with sharp, cracking snaps. Since emerging from the western entrance of the Wind-Eroded Red Sand Valley, the group had already spent nearly four hours pressing into the depths of the wasteland beneath this raging gale.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -187,6 +200,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch15: CHAPTER_FIFTEEN_PREVIEW,
   ch16: CHAPTER_SIXTEEN_PREVIEW,
   ch17: CHAPTER_SEVENTEEN_PREVIEW,
+  ch18: CHAPTER_EIGHTEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {

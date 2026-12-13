@@ -693,6 +693,41 @@ export const SERIAL_IMAGES = {
     height: 675,
     placement: { zh: "隱隱透出一股源自洪荒太古的蒼茫與神秘氣息。", en: "primordial chaos." },
   },
+  "ch18-1": {
+    src: "/serial/img/ch18-1.webp",
+    alt: { "zh-Hant": "沈昭率紅娘子、獨孤陀、張半仙與過山瑤山民迎風走在荒原，遠天一線雲隙", en: "沈昭率紅娘子、獨孤陀、張半仙與過山瑤山民迎風走在荒原，遠天一線雲隙" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "鐵牛雖然內腑震傷尚未痊癒，手裡那桿精鋼長矛卻依舊握得穩如磐石。", en: "as a boulder." },
+  },
+  "ch18-2": {
+    src: "/serial/img/ch18-2.webp",
+    alt: { "zh-Hant": "金黃細線織成的網中，一隻羽翼赤紅的幼鳥昂首振翅", en: "金黃細線織成的網中，一隻羽翼赤紅的幼鳥昂首振翅" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "再由佛國的兩位師兄用白玉淨瓶抽取它的本源精血，保證能縫出三頭以假亂真的新偽鳳！」", en: "genuine article!\"" },
+  },
+  "ch18-3": {
+    src: "/serial/img/ch18-3.webp",
+    alt: { "zh-Hant": "沈昭單膝立於青石旁，單手扯斷金黃網索，網下赤紅幼鳥振翅欲飛", en: "沈昭單膝立於青石旁，單手扯斷金黃網索，網下赤紅幼鳥振翅欲飛" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "短短半柱香工夫，斷脈焦谷裡便重新恢復了寂靜，只剩下濃重的血腥氣與焦糊味在冷風裡瀰漫。", en: "the cold wind." },
+  },
+  "ch18-4": {
+    src: "/serial/img/ch18-4.webp",
+    alt: { "zh-Hant": "沈昭立於岩畔，肩頭赤紅靈禽輕啄他的額角，紅娘子與張半仙微笑相視", en: "沈昭立於岩畔，肩頭赤紅靈禽輕啄他的額角，紅娘子與張半仙微笑相視" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "一副「本大爺勉強認下你這個跟班了」的傲嬌模樣！", en: "my attendant!\"" },
+  },
+  "ch18-5": {
+    src: "/serial/img/ch18-5.webp",
+    alt: { "zh-Hant": "墨玉石階盡頭，沈昭肩立赤紅靈禽，率同伴靜立仰望雲霧中的古拙宮闕", en: "墨玉石階盡頭，沈昭肩立赤紅靈禽，率同伴靜立仰望雲霧中的古拙宮闕" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "上面用古老的太古神篆刻著四個蒼勁有力的大字——「靈幽魔宮」。", en: "Demon Palace.\"" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
