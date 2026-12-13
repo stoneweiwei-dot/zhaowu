@@ -36,7 +36,7 @@ test("home and both serial readerships work with an empty illustration manifest"
     await expectNoOverflow(page);
 
     await page.goto(`${prefix}/serial/vol1/`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(9);
+    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(10);
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
@@ -52,6 +52,7 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("a[href$='/serial/vol1/ch07']")).toContainText(prefix ? "Chapter 7: Lament of the Six Armors" : "第七章　六甲悲歌，血築幽關");
     await expect(page.locator("a[href$='/serial/vol1/ch08']")).toContainText(prefix ? "Chapter 8: Lanterns on the Yin River" : "第八章　陰河渡燈，東陵問卜");
     await expect(page.locator("a[href$='/serial/vol1/ch09']")).toContainText(prefix ? "Chapter 9: Burning the Blood Pool by Night" : "第九章　夜焚血池，東陵立契");
+    await expect(page.locator("a[href$='/serial/vol1/ch10']")).toContainText(prefix ? "Chapter 10: The Unholy Altar of Bliss, a Dream Shattered by Tongue Blood" : "第十章　極樂妖壇，舌血破夢");
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
@@ -66,13 +67,13 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10"] as const) {
     for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
       const preview = page.locator("[data-serial-preview]");
@@ -101,13 +102,13 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
       await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });

@@ -413,6 +413,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "白鶴羽以及陳六託付的六甲兵符，目光穿過重重山霧，望向四十里外清河鎮的方向。", en: "toward Qinghe Town, forty li away." },
   },
+  "ch10-1": {
+    src: "/serial/img/ch10-1.webp",
+    alt: { "zh-Hant": "暮色山道石階前，沈昭遠眺山下靜謐河谷鎮子，紅娘子與張半仙相隨", en: "Shen Zhao looks down from dusk-lit stone steps toward a quiet river valley town, with the Lady in Red and Zhang the fortune-teller." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "越是安靜得反常，越說明鎮子裡的人全被趕進同一個圈套裡了。」", en: "am they've herded the whole town into one trap.\"" },
+  },
+  "ch10-2": {
+    src: "/serial/img/ch10-2.webp",
+    alt: { "zh-Hant": "清河鎮廣場高臺上端坐慈眉金像，跪坐百姓頭頂飄起金色細絲，沈昭伏於簷後靜觀", en: "Townspeople kneel before a smiling golden statue as golden threads rise from their heads. Shen Zhao watches from behind the eaves." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "被高臺上那尊六臂金像張開的嘴與雙眼貪婪地吞吸進去！", en: "greedily in through its open mouth and both eyes." },
+  },
+  "ch10-3": {
+    src: "/serial/img/ch10-3.webp",
+    alt: { "zh-Hant": "沈昭立於玉綠香霧中，唇角帶血，抬掌按向眉心，周圍幻影如碎冰消散", en: "In jade-green incense mist, blood on his lips, Shen Zhao raises his palm to his brow as the illusions shatter around him." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "猛地將那口舌尖血噴在右手掌心，反手一掌狠狠拍在自己的眉心之上！", en: "the hand back and slammed it between his brows." },
+  },
+  "ch10-4": {
+    src: "/serial/img/ch10-4.webp",
+    alt: { "zh-Hant": "沈昭持銅杵硬撼赤袍法王禪杖，三尾白衣狐女廣袖掃來", en: "Shen Zhao meets the red-robed Dharma King’s staff with a bronze pestle as a three-tailed fox woman sweeps her white sleeve toward him." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "化作三道雪亮的白練，帶著刺骨的陰寒妖風，從側後方悄無聲息地捲向沈昭的咽喉與心口！", en: "his throat and heart on a bone-chilling demonic wind." },
+  },
+  "ch10-5": {
+    src: "/serial/img/ch10-5.webp",
+    alt: { "zh-Hant": "沈昭立於殘垣旁細看點綴朱紅印記的白玉小瓶，紅娘子與張半仙在旁", en: "Beside a ruined wall, Shen Zhao examines a white jade vial with a vermilion mark. The Lady in Red and Zhang stand nearby." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "供新降之『祥瑞偽鳳』吸食病氣、凝練百草丹，不得有誤。」", en: "refine Hundred Herbs Pills. No errors will be tolerated.\"" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;
