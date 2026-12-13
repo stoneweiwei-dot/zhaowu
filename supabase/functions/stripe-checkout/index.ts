@@ -126,10 +126,9 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
         if (charge?.refunded || (charge?.amount_refunded ?? 0) > 0 || charge?.disputed) {
           return json(req, env, { ok: true, paid: false, revoked: true, reason: charge.disputed ? "disputed" : "refunded", createdAt: data.created_at, updatedAt: data.updated_at });
         }
-        const freeNovelOrder = data.product_id === "novel-vol1"
-          && stripeSession.amount_total === 0 && stripeSession.payment_intent == null
+        const freeOrder = stripeSession.amount_total === 0 && stripeSession.payment_intent == null
           && stripeSession.payment_status === "no_payment_required";
-        if (stripeSession.payment_status !== "paid" && !freeNovelOrder) return json(req, env, { ok: true, paid: false, pending: true });
+        if (stripeSession.payment_status !== "paid" && !freeOrder) return json(req, env, { ok: true, paid: false, pending: true });
         return json(req, env, { ok: true, paid: true, pending: false, product: data.product_id, system: data.system_id, createdAt: data.created_at, updatedAt: data.updated_at, live: true });
       }
     } catch {

@@ -172,7 +172,7 @@ test("paid webhook entitlement unlocks if the live Stripe lookup is non-OK or th
   }
 });
 
-test("live Stripe verification accepts intent-free novel promos and preserves other product rules", async () => {
+test("live Stripe verification accepts intent-free novel promos for every product and preserves unpaid rules", async () => {
   for (const payment_status of ["paid", "no_payment_required"]) {
     const checkout = { amount_total: 0, payment_intent: null, payment_status };
     const promo = await verifyEntitlement("paid", "sk_test_mock_only", checkout, "novel-vol1");
@@ -180,7 +180,9 @@ test("live Stripe verification accepts intent-free novel promos and preserves ot
   }
   const checkout = { amount_total: 0, payment_intent: null, payment_status: "no_payment_required" };
   const otherProduct = await verifyEntitlement("paid", "sk_test_mock_only", checkout);
-  assert.deepEqual(otherProduct.body, { ok: true, paid: false, pending: true });
+  assert.deepEqual(otherProduct.body, { ok: true, paid: true, pending: false, product: "system", system: "bazi", live: true });
+  const stillUnpaid = await verifyEntitlement("paid", "sk_test_mock_only", { ...checkout, payment_status: "unpaid" });
+  assert.deepEqual(stillUnpaid.body, { ok: true, paid: false, pending: true });
   const refunded = await verifyEntitlement("refunded", "sk_test_mock_only", checkout, "novel-vol1");
   assert.equal(refunded.body.revoked, true);
   assert.equal(refunded.count, 0);
