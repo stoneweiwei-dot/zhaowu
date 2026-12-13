@@ -46,7 +46,7 @@ test("home and both serial readerships work with an empty illustration manifest"
   }
 });
 
-test("configured images appear between paragraphs only when the chapter can be read", async ({ page }) => {
+test("the series hub and first chapter show their configured images", async ({ page }) => {
   test.setTimeout(90_000);
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
@@ -79,28 +79,15 @@ test("configured images appear between paragraphs only when the chapter can be r
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
+});
 
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
-    await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
-    await expect(page.locator("[data-serial-image]")).toHaveCount(0);
-  }
+const chapterGroups = [
+  ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"],
+  ["ch10", "ch11", "ch12", "ch13", "ch14", "ch15"],
+  ["ch16", "ch17", "ch18", "ch19", "ch20", "ch21"],
+] as const;
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
-    for (const prefix of ["", "/en"]) {
-      await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
-      const preview = page.locator("[data-serial-preview]");
-      await expect(preview).toHaveAttribute("lang", prefix ? "en" : "zh-Hant");
-      await expect(preview.locator("p")).toHaveCount(3);
-      await expect(page.locator("header a, header button").filter({ hasText: /A\$|unlock|開通/i })).toHaveCount(0);
-      await expect(page.locator("#buy")).toBeVisible();
-      expect(await preview.evaluate((element) =>
-        Boolean(element.compareDocumentPosition(document.getElementById("buy")!) & Node.DOCUMENT_POSITION_FOLLOWING),
-      )).toBe(true);
-      await expectNoOverflow(page);
-    }
-  }
-
+async function mockPaidChapters(page: Page) {
   await page.route("**/functions/v1/novel-chapter", (route) => {
     const { chapterId } = route.request().postDataJSON() as { chapterId: string };
     const chapter = chapterId.split("/").at(-1);
@@ -115,30 +102,69 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
-    await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
-    await expect(page.locator("[data-serial-image]")).toHaveCount(5);
-  }
+}
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
-    for (const language of ["zh", "en"] as const) {
-      const prefix = language === "en" ? "/en" : "";
-      await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
-      const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
-      for (const place of [1, 2, 3, 4, 5] as const) {
-        const slot = `${chapter}-${place}` as const;
-        const figure = prose.locator(`[data-serial-image="${slot}"]`);
-        const image = figure.locator("img");
-        await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
-        await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
-      }
-      await expectNoOverflow(page);
+for (const chapters of chapterGroups) {
+  const range = chapters.join(", ");
+
+  test(`locked chapters show only the permitted previews (${range})`, async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const chapter of chapters) {
+      await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
+      await expect(page.locator("[data-serial-image]")).toHaveCount(0);
     }
-  }
+
+    for (const chapter of chapters.filter((chapter) => chapter >= "ch07")) {
+      for (const prefix of ["", "/en"]) {
+        await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
+        const preview = page.locator("[data-serial-preview]");
+        await expect(preview).toHaveAttribute("lang", prefix ? "en" : "zh-Hant");
+        await expect(preview.locator("p")).toHaveCount(3);
+        await expect(page.locator("header a, header button").filter({ hasText: /A\$|unlock|開通/i })).toHaveCount(0);
+        await expect(page.locator("#buy")).toBeVisible();
+        expect(await preview.evaluate((element) =>
+          Boolean(element.compareDocumentPosition(document.getElementById("buy")!) & Node.DOCUMENT_POSITION_FOLLOWING),
+        )).toBe(true);
+        await expectNoOverflow(page);
+      }
+    }
+  });
+
+  test(`unlocked chapters load images after their matching paragraphs (${range})`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await mockPaidChapters(page);
+    for (const chapter of chapters) {
+      await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
+      await expect(page.locator("[data-serial-image]")).toHaveCount(5);
+    }
+
+    for (const chapter of chapters.filter((chapter) => chapter >= "ch07")) {
+      for (const language of ["zh", "en"] as const) {
+        const prefix = language === "en" ? "/en" : "";
+        await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+        await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
+        const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
+        for (const place of [1, 2, 3, 4, 5] as const) {
+          const slot = `${chapter}-${place}` as const;
+          const figure = prose.locator(`[data-serial-image="${slot}"]`);
+          const image = figure.locator("img");
+          await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
+          await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
+          await image.scrollIntoViewIfNeeded();
+          await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
+        }
+        await expectNoOverflow(page);
+      }
+    }
+  });
+}
+
+test("unlocked bilingual paragraphs show English and Traditional Chinese", async ({ page }) => {
+  await mockPaidChapters(page);
+  await page.goto("/en/serial/vol1/ch21?session_id=cs_live_testfixture1234", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-novel-vol1-paid-body]")).toBeVisible();
   await page.locator("[data-serial-lang-mode='bilingual']").click();
   const firstPair = page.locator("[data-novel-vol1-paid-body] [data-paragraph-index='0'] > p");
   await expect(firstPair.nth(0)).toHaveAttribute("lang", "en");
