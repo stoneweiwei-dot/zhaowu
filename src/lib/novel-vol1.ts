@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -34,6 +34,7 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 5, slug: "ch05", title: "第五章　瘴林問藥", titleEn: "Chapter 5: What Cure the Mists Conceal", free: false, paidChapterId: "vol1/ch05" },
   { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", titleEn: "Chapter 6: The Mirror Reflects Karmic Fire, and Blood Breaks the Ring", free: false, paidChapterId: "vol1/ch06" },
   { number: 7, slug: "ch07", title: "第七章　六甲悲歌，血築幽關", titleEn: "Chapter 7: Lament of the Six Armors, a Nether Gate Built with Blood", free: false, paidChapterId: "vol1/ch07" },
+  { number: 8, slug: "ch08", title: "第八章　陰河渡燈，東陵問卜", titleEn: "Chapter 8: Lanterns on the Yin River, Seeking an Oracle in Dongling", free: false, paidChapterId: "vol1/ch08" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {
