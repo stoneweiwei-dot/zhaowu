@@ -15,6 +15,7 @@ export function SerialVideoPlayer({
   loadLabel,
   posterId,
   format,
+  chapterCover,
 }: {
   video: SeriesVideoEntry;
   locale: Locale;
@@ -22,8 +23,12 @@ export function SerialVideoPlayer({
   loadLabel: string;
   posterId: string;
   format: "wide" | "short";
+  chapterCover?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [failedCover, setFailedCover] = useState<string>();
+  const defaultCover = resolveSeriesVideoCoverUrl(video, locale);
+  const useChapterCover = chapterCover && chapterCover !== failedCover;
 
   return (
     <div className={`serial-video-frame serial-video-${format}`}>
@@ -45,7 +50,8 @@ export function SerialVideoPlayer({
           data-series-video-poster={posterId}
         >
           <img
-            src={resolveSeriesVideoCoverUrl(video, locale)}
+            src={useChapterCover ? chapterCover : defaultCover}
+            onError={useChapterCover ? () => setFailedCover(chapterCover) : undefined}
             alt={title}
             width={video.width}
             height={video.height}
@@ -67,10 +73,12 @@ export function SerialEnglishChapterVideo({
   chapter,
   title,
   youtubeId,
+  chapterCover,
 }: {
   chapter: string;
   title: string;
   youtubeId: string;
+  chapterCover?: string;
 }) {
   return (
     <SerialVideoPlayer
@@ -80,6 +88,7 @@ export function SerialEnglishChapterVideo({
       title={title}
       loadLabel={seriesHubCopy("en").loadVideoLabel}
       posterId={chapter}
+      chapterCover={chapterCover}
       format="wide"
     />
   );

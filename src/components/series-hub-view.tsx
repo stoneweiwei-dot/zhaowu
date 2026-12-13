@@ -307,12 +307,12 @@ export function SerialHubView() {
               key={item.slug}
               to="/serial/vol1/$chapter"
               params={{ chapter: item.slug }}
-              className="serial-toc-item"
+              className="serial-toc-item [&>span:first-child]:min-w-0 [&>span:first-child]:text-balance"
               data-current={progress?.slug === item.slug ? "true" : "false"}
               data-serial-toc-item={item.slug}
             >
               <HubChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
-              <span className={`shrink-0 text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
+              <span className={`shrink-0 whitespace-nowrap text-xs tracking-[0.12em] ${item.free || paid ? "text-[#2c584b]" : "text-[#954433]"}`}>
                 {item.free ? copy.freeTag : paid ? copy.unlockedTag : copy.vol1Tag}
               </span>
             </Link>
@@ -364,7 +364,12 @@ export function SerialHubView() {
                 <h3 className="mb-2">
                   <HubChapterTitle title={item.title} titleEn={item.titleEn} locale={locale} />
                 </h3>
-                <SerialEnglishChapterVideo chapter={item.slug} title={item.titleEn} youtubeId={youtubeId} />
+                <SerialEnglishChapterVideo
+                  chapter={item.slug}
+                  title={item.titleEn}
+                  youtubeId={youtubeId}
+                  chapterCover={`/serial/img/${item.slug}-1.webp`}
+                />
               </div>
             );
           }) : null}
