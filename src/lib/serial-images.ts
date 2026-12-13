@@ -728,6 +728,41 @@ export const SERIAL_IMAGES = {
     height: 675,
     placement: { zh: "上面用古老的太古神篆刻著四個蒼勁有力的大字——「靈幽魔宮」。", en: "Demon Palace.\"" },
   },
+  "ch19-1": {
+    src: "/serial/img/ch19-1.webp",
+    alt: { "zh-Hant": "天狐聖姑引路，眾人穿過簷下懸掛無舌青銅風鈴的古殿長廊", en: "天狐聖姑引路，眾人穿過簷下懸掛無舌青銅風鈴的古殿長廊" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "隨我來吧。」", en: "Revelation. Follow me.\"" },
+  },
+  "ch19-2": {
+    src: "/serial/img/ch19-2.webp",
+    alt: { "zh-Hant": "照骨殿中沈昭從照骨鏡上收回右手，低頭望著自己的雙手", en: "照骨殿中沈昭從照骨鏡上收回右手，低頭望著自己的雙手" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "至於那些由天條強行附加在你身上的罪印……天地何時需要九重天替它開口了？」", en: "speak for them?\"" },
+  },
+  "ch19-3": {
+    src: "/serial/img/ch19-3.webp",
+    alt: { "zh-Hant": "光幕中暗紅色光線匯入中央黑色篆文，沈昭凝視，獨孤陀面露驚疑", en: "光幕中暗紅色光線匯入中央黑色篆文，沈昭凝視，獨孤陀面露驚疑" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "轉生司！", en: "Rebirth Bureau!" },
+  },
+  "ch19-4": {
+    src: "/serial/img/ch19-4.webp",
+    alt: { "zh-Hant": "地下石窟裂縫閉合，沈昭掌心托著妖風微笑，張半仙自柱後爬起", en: "地下石窟裂縫閉合，沈昭掌心托著妖風微笑，張半仙自柱後爬起" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "沈昭無奈地搖了搖頭，嘴角勾起一抹極淡的笑意。", en: "at the corner of his mouth." },
+  },
+  "ch19-5": {
+    src: "/serial/img/ch19-5.webp",
+    alt: { "zh-Hant": "沈昭睜開雙眼，抱起熟睡的妖風，左手按住胸口六甲兵符", en: "沈昭睜開雙眼，抱起熟睡的妖風，左手按住胸口六甲兵符" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「找到轉生司。」", en: "Rebirth Bureau.\"" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

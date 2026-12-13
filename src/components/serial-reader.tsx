@@ -188,6 +188,19 @@ const CHAPTER_EIGHTEEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_NINETEEN_PREVIEW = {
+  zh: [
+    "昭梧・S 原創",
+    "「青溪鎮……」那道自靈幽魔宮深處傳來的蒼老聲音，在聽見這三個字的瞬間，竟罕見地沉寂了下去。整座青石平臺上，只剩下從空間深淵底部翻湧上來的蒼茫罡風，吹得眾人衣袂獵獵作響。兩扇高達十丈的厚重青銅宮門之間，那片清冷如水的玉綠色霧氣緩緩流轉，隱約映照出無數道古老而繁複的太古神篆。",
+    "約莫過了十餘息工夫，那道聲音才重新響起。「天庭所謂的三界無籍之人……呵呵，好大的口氣。」蒼老的聲音裡透出幾分說不清道不明的冷意。「進來吧。讓本座看看，究竟是怎樣一個人間少年，能讓九重天上的那群東西如此坐立不安。」",
+  ],
+  en: [
+    "Zhaowu · S Original",
+    "\"Qingxi Town...\" The aged voice emanating from the depths of the Numinous Dark Demon Palace fell into an uncharacteristic silence the instant it heard those words. Across the vast bluestone platform, only the desolate gales surging from the depths of the spatial abyss remained, whipping everyone's garments into a furious flutter. Between the two heavy bronze palace gates, each ten zhang high, the cold, waterlike jade-green mist slowly circulated, faintly revealing countless intricate inscriptions of primeval divine script.",
+    "After a dozen or so breaths, the voice sounded once more. \"Those whom the Celestial Court calls persons of no registry in the Three Realms... Heh, what a bold claim.\" An indefinable coldness tinged the aged voice. \"Come inside. Let this sovereign see what manner of mortal youth could make those creatures in the Nine Heavens so thoroughly uneasy.\"",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
@@ -201,6 +214,7 @@ const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAP
   ch16: CHAPTER_SIXTEEN_PREVIEW,
   ch17: CHAPTER_SEVENTEEN_PREVIEW,
   ch18: CHAPTER_EIGHTEEN_PREVIEW,
+  ch19: CHAPTER_NINETEEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
