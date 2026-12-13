@@ -483,6 +483,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "幾十粒沾滿黑泥的丹胚滾得滿地都是，被逃難的百姓踩成了齏粉！", en: "where the fleeing people trampled them to powder." },
   },
+  "ch12-1": {
+    src: "/serial/img/ch12-1.webp",
+    alt: { "zh-Hant": "沈昭涉過暗澗水波，回首扣住三縷細如遊絲的金色針影", en: "Shen Zhao wades across a shadowy ravine stream and looks back as he catches three thread-fine golden needles." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "口中急念咒訣，在河水中攪起一團渾濁的泥霧，徹底遮斷了水脈氣機。", en: "a cloud of muddy silt that completely broke the current of qi through the waterway." },
+  },
+  "ch12-2": {
+    src: "/serial/img/ch12-2.webp",
+    alt: { "zh-Hant": "石鼓渡畔蘆葦荒亭前，沈昭與紅娘子並肩低語，青銅碑牌上一抹朱紅符文", en: "Among the reeds by the abandoned pavilion at Shigu Ferry, Shen Zhao and the Lady in Red speak quietly beside a bronze tablet marked with a vermilion rune." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "沈昭從懷裡摸出一小塊碎銀子塞進老船夫手裡，轉身大步走回蘆葦叢深處。", en: "pressed it into the old man's hand, and strode back into the thick of the reeds." },
+  },
+  "ch12-3": {
+    src: "/serial/img/ch12-3.webp",
+    alt: { "zh-Hant": "沈昭側身急避兩道烏黑圓鈸，紅娘子持杖與黑袍人交鋒", en: "Shen Zhao twists aside to dodge two black cymbals as the Lady in Red confronts a black-robed figure with her staff." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "無視了空間距離，一左一右貼著沈昭的咽喉與心口狠狠絞殺過來！", en: "one at Shen Zhao's throat and the other at his heart." },
+  },
+  "ch12-4": {
+    src: "/serial/img/ch12-4.webp",
+    alt: { "zh-Hant": "陳六踏靈木青銅義肢立於泥水，揮豁口重刀與黑衣僧人硬撼", en: "Standing in the muddy water on spiritwood-and-bronze prostheses, Chen Liu swings his heavy, chipped saber against a monk in black." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "逼得半空中剛剛穩住身形的日遊神手忙腳亂地揮舞照影日輪格擋，再也顧不上往下偷襲！", en: "He had no time left for another attack from above." },
+  },
+  "ch12-5": {
+    src: "/serial/img/ch12-5.webp",
+    alt: { "zh-Hant": "四人立於高崖畔，遠眺波濤起伏的闊大江水", en: "Four figures stand at the edge of a high cliff, looking out over the broad, surging river." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "彷彿有千軍萬馬正在那片波濤洶湧的水底展開一場驚天動地的廝殺！", en: "beneath the roiling water fierce enough to shake heaven and earth." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

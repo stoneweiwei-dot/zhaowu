@@ -48,7 +48,7 @@ export function NovelChapterBody({
               ) : null;
               return (
                 <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
-                  {chapterSlug === "ch11" ? [english, chinese] : [chinese, english]}
+                  {chapterSlug === "ch11" || chapterSlug === "ch12" ? [english, chinese] : [chinese, english]}
                 </div>
               );
             })}

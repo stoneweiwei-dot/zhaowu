@@ -97,12 +97,26 @@ const CHAPTER_ELEVEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_TWELVE_PREVIEW = {
+  zh: [
+    "冰冷刺骨的暗澗河水漫過腰際，迅速吞沒了三人躍入水潭時濺起的最後一圈漣漪。",
+    "頭頂上方，那道橫掃過西側懸崖的淡金色巡天監察神光僅隔著數丈厚的石灰岩層掠過，帶起一陣沉悶如雷的空氣震顫。岩頂積蓄了數百年的鐘乳石尖端簌簌落下幾粒細碎的石粉，掉進幽暗的水面裡，連半點聲響都沒能傳出去。",
+    "地下暗澗極窄，最寬處不過丈餘，兩側皆是常年被流水沖刷得光滑如鏡的青灰岩壁。河水幽深，在幾乎不見天光的地底呈現出一種近乎墨玉般的深青色，水流湍急卻異常平穩，帶著一股從十萬大山腹地滲出來的凜冽寒氣，順著地勢朝東南方向奔湧而去。",
+  ],
+  en: [
+    "The icy water of the underground stream rose to their waists, swallowing the last ring of ripples from their plunge into the pool.",
+    "Overhead, the pale gold beam of Sky-Patrolling Divine Light that had swept the western cliff swept past, only a few dozen feet of limestone between it and them. The air shuddered with a sound like muffled thunder. A dusting of grit shook loose from the tips of stalactites centuries in the making and fell into the dark water without a sound.",
+    "The underground ravine was scarcely more than ten feet across at its widest. Years of running water had polished the blue-gray walls on either side smooth as mirrors. The water was deep, and where almost no daylight reached it, it was the deep green of ink-dark jade. The current ran swift and remarkably even, carrying a biting chill that seeped out of the heart of the Hundred Thousand Mountains as it rushed downhill to the southeast.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
   ch09: CHAPTER_NINE_PREVIEW,
   ch10: CHAPTER_TEN_PREVIEW,
   ch11: CHAPTER_ELEVEN_PREVIEW,
+  ch12: CHAPTER_TWELVE_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
