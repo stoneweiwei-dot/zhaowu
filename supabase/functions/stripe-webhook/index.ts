@@ -168,18 +168,21 @@ export async function handle(req: Request) {
 
   const novelAccessKey = novelVol1AccessKey(session, linkId);
   if (novelAccessKey) {
-    const amount = Number(session.amount_total);
+    const amount = session.amount_total;
+    const fullyDiscounted = amount === 0 && session.amount_subtotal === 990
+      && session.total_details?.amount_discount === 990;
     if (
       !/^cs_live_[A-Za-z0-9]{10,200}$/.test(sessionId)
       || session.livemode !== true
       || session.mode !== "payment"
       || currency !== "aud"
-      || amount !== 990
+      || (amount !== 990 && !fullyDiscounted)
     ) {
       return response({ ok: false, error: "INVALID_CHECKOUT_SESSION" }, 400);
     }
     const paid = eventType === "checkout.session.async_payment_succeeded"
-      || (eventType === "checkout.session.completed" && session.payment_status === "paid");
+      || (eventType === "checkout.session.completed"
+        && (session.payment_status === "paid" || session.payment_status === "no_payment_required"));
     const failed = eventType === "checkout.session.async_payment_failed";
     const nextStatus = paid ? "paid" : failed ? "failed" : "pending";
     const admin = createClient(supabaseUrl, supabaseSecret, { auth: { persistSession: false, autoRefreshToken: false } });

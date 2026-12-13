@@ -21,20 +21,20 @@ globalThis.fetch = async () => {
 };
 test.after(() => { globalThis.fetch = originalFetch; });
 
-function mockAdmin(status) {
+function mockAdmin(status, productId) {
   return {
     from(table) {
       assert.equal(table, "report_purchase_entitlements");
       return {
         select() { return this; },
         eq() { return this; },
-        async maybeSingle() { return { data: { product_id: "system", system_id: "bazi", status }, error: null }; },
+        async maybeSingle() { return { data: { product_id: productId, system_id: productId === "system" ? "bazi" : null, status }, error: null }; },
       };
     },
   };
 }
 
-async function verifyEntitlement(status, stripeSecretKey, stripeMock) {
+async function verifyEntitlement(status, stripeSecretKey, stripeMock, productId = "system") {
   stripeFetchCount = 0;
   activeStripeMock = stripeMock;
   const req = new Request("https://zhao-wu.com/functions/v1/stripe-checkout?session_id=cs_test_mockpaid1234567890");
@@ -42,7 +42,7 @@ async function verifyEntitlement(status, stripeSecretKey, stripeMock) {
     supabaseUrl: "https://mock.supabase.co",
     supabaseSecretKey: "service_role_mock_only",
     stripeSecretKey,
-  }, mockAdmin(status));
+  }, mockAdmin(status, productId));
   return { status: response.status, body: await response.json(), count: stripeFetchCount };
 }
 
@@ -170,6 +170,20 @@ test("paid webhook entitlement unlocks if the live Stripe lookup is non-OK or th
       assert.equal(result.count, 1);
     });
   }
+});
+
+test("live Stripe verification accepts intent-free novel promos and preserves other product rules", async () => {
+  for (const payment_status of ["paid", "no_payment_required"]) {
+    const checkout = { amount_total: 0, payment_intent: null, payment_status };
+    const promo = await verifyEntitlement("paid", "sk_test_mock_only", checkout, "novel-vol1");
+    assert.deepEqual(promo.body, { ok: true, paid: true, pending: false, product: "novel-vol1", system: null, live: true });
+  }
+  const checkout = { amount_total: 0, payment_intent: null, payment_status: "no_payment_required" };
+  const otherProduct = await verifyEntitlement("paid", "sk_test_mock_only", checkout);
+  assert.deepEqual(otherProduct.body, { ok: true, paid: false, pending: true });
+  const refunded = await verifyEntitlement("refunded", "sk_test_mock_only", checkout, "novel-vol1");
+  assert.equal(refunded.body.revoked, true);
+  assert.equal(refunded.count, 0);
 });
 
 test("successful live Stripe lookup still revokes refunded and disputed charges", async (t) => {
