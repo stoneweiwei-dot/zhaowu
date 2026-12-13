@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useDisplayLanguage } from '@/lib/display-language';
 import { languagePath, parseLanguagePath } from '@/lib/language-routing.js';
+import { isNovelHost } from '@/lib/novel-site';
 import { ROUTE_META_PATHS } from '@/lib/route-meta';
 
 /** Legacy native anchors share the router's language policy, including open-in-new-tab.
@@ -12,11 +13,14 @@ export function LanguageAnchorBridge() {
   const { language } = useDisplayLanguage();
   useEffect(() => {
     const localize = (anchor: HTMLAnchorElement) => {
+      if (anchor.hasAttribute('hreflang') || anchor.closest('[data-novel-lang-toggle], [data-language-switcher]')) return;
       const href = anchor.getAttribute('href');
       if (!href || href.startsWith('#') || anchor.hasAttribute('download')) return;
       let url: URL;
       try { url = new URL(href, window.location.href); } catch { return; }
-      if (url.origin !== window.location.origin || !DOCUMENT_ROUTES.has(parseLanguagePath(url.pathname).rest)) return;
+      if (url.origin !== window.location.origin) return;
+      if (isNovelHost(window.location.hostname)) return;
+      if (!DOCUMENT_ROUTES.has(parseLanguagePath(url.pathname).rest)) return;
       // Explicitly localized links (including language controls) must remain explicit.
       if (parseLanguagePath(url.pathname).language !== 'zh-Hant') return;
       url.pathname = languagePath(url.pathname, language);

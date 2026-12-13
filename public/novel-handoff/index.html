@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>前往《九天破妄記》· The Ninefold Empyrean</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 1.25rem;
+        background: #f7f3ea;
+        color: #1c2d27;
+        font-family: "Noto Serif TC", "PingFang TC", Georgia, serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 32rem;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #faf6ec;
+        border: 1px solid rgba(44, 88, 75, 0.2);
+        border-radius: 6px;
+      }
+      a {
+        color: #954433;
+      }
+    </style>
+    <script>
+      (function () {
+        var NOVEL = "https://novel.zhao-wu.com";
+        var to = "/";
+        try {
+          var rawTo = new URLSearchParams(window.location.search).get("to") || "/";
+          if (
+            typeof rawTo === "string" &&
+            rawTo.charAt(0) === "/" &&
+            rawTo.indexOf("//") !== 0 &&
+            rawTo.indexOf("/\\") !== 0 &&
+            rawTo.indexOf("#") === -1 &&
+            !/[\r\n]/.test(rawTo)
+          ) {
+            to = rawTo;
+          }
+        } catch (e) {}
+
+        var hash = "";
+        try {
+          var keyRe = /^[A-Za-z0-9-]{20,100}$/;
+          var sessRe = /^cs_live_[A-Za-z0-9]{10,200}$/;
+          var rawKey = (window.localStorage.getItem("zhaowu.report-access-key.v1") || "").trim();
+          var key = keyRe.test(rawKey) ? rawKey : "";
+
+          var rawSessions = [];
+          try {
+            var parsed = JSON.parse(window.localStorage.getItem("zhaowu.report-access-sessions.v1") || "[]");
+            if (Array.isArray(parsed)) rawSessions = parsed;
+          } catch (e2) {}
+
+          var seen = Object.create(null);
+          var sessions = [];
+          for (var i = 0; i < rawSessions.length; i++) {
+            var item = rawSessions[i];
+            if (typeof item === "string" && sessRe.test(item) && !seen[item]) {
+              seen[item] = true;
+              sessions.push(item);
+            }
+          }
+          if (sessions.length > 12) sessions = sessions.slice(sessions.length - 12);
+
+          if (key || sessions.length > 0) {
+            var payload = {};
+            if (key) payload.k = key;
+            if (sessions.length > 0) payload.s = sessions;
+            var encoded = window.btoa(JSON.stringify(payload))
+              .replace(/\+/g, "-")
+              .replace(/\//g, "_")
+              .replace(/=+$/, "");
+            hash = "#zw-restore=" + encoded;
+          }
+        } catch (e3) {}
+
+        window.location.replace(NOVEL + to + hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <p>正在前往《九天破妄記》閱讀頁… / Redirecting to The Ninefold Empyrean…</p>
+      <noscript>
+        <p>
+          <a href="https://novel.zhao-wu.com/">前往《九天破妄記》· Continue to The Ninefold Empyrean</a>
+        </p>
+      </noscript>
+    </main>
+  </body>
+</html>

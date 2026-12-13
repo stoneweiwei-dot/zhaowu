@@ -59,7 +59,8 @@ for (const [label, path, zh] of [
     await page.addInitScript("Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });");
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("article[data-novel-vol1-chapter] p").first()).toBeVisible();
-    await expect(page.locator("[data-serial-listen]")).toHaveCount(0);
+    await expect(page.locator("[data-serial-listen-play]")).toHaveCount(0);
+    await expect(page.locator("audio[data-serial-listen-audio][controls]")).toBeVisible();
   });
 }
 

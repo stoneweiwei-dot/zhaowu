@@ -1,7 +1,8 @@
 import { SerialChapterIllustrations, SerialImageFrame } from "@/components/serial-image-frame";
 import { SerialEnglishChapterVideo } from "@/components/serial-video-player";
 import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { toPublic, ZHAOWU_ORIGIN } from "@/lib/novel-site";
 import { useEffect, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
@@ -454,6 +455,15 @@ function SerialBuyoutCard({
   const consent = usePurchaseConsent();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const routerPath = useRouterState({ select: (s) => s.location.pathname });
+  const currentPublicPath = toPublic(typeof window !== "undefined" ? window.location.pathname : routerPath);
+  const restoreHref = `${ZHAOWU_ORIGIN}/novel-handoff/?to=${encodeURIComponent(currentPublicPath)}`;
+  const restoreLabel =
+    locale === "en"
+      ? "Bought on zhao-wu.com? Restore purchase"
+      : locale === "zh-Hans"
+      ? "在 zhao-wu.com 买过？恢复购买"
+      : "在 zhao-wu.com 買過？恢復購買";
 
   async function buy() {
     if (!canBuy || busy || !consent.require()) return;
@@ -500,9 +510,29 @@ function SerialBuyoutCard({
             {busy ? "…" : copy.buyButton}
           </button>
           {error ? <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p> : null}
+          <p className="mt-3 text-xs text-ink-soft">
+            <a
+              href={restoreHref}
+              className="inline-flex min-h-11 items-center text-[#2c584b] underline underline-offset-4"
+              data-novel-restore-link
+            >
+              {restoreLabel}
+            </a>
+          </p>
         </div>
       ) : (
-        <p role="status" className="mt-3 text-sm text-ink-soft">{copy.checking}</p>
+        <>
+          <p role="status" className="mt-3 text-sm text-ink-soft">{copy.checking}</p>
+          <p className="mt-2 text-xs text-ink-soft">
+            <a
+              href={restoreHref}
+              className="inline-flex min-h-11 items-center text-[#2c584b] underline underline-offset-4"
+              data-novel-restore-link
+            >
+              {restoreLabel}
+            </a>
+          </p>
+        </>
       )}
     </section>
   );

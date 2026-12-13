@@ -105,19 +105,17 @@ test("serial reader CSS enforces 18-19px body, 1.9 line-height, ~34em width, ric
   assert.match(css, /Songti TC/);
 });
 
-test("homepage portal and main navigation include serial entries and required copyright", () => {
+test("homepage portal uses single ordinary novel handoff tile and main navigation omits serial", () => {
   const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../src/components/journey-navigation.tsx", import.meta.url), "utf8");
   const novelLib = readFileSync(new URL("../src/lib/novel-vol1.ts", import.meta.url), "utf8");
-  assert.match(painted, /data-home-serial-card/);
+  assert.doesNotMatch(painted, /data-home-serial-card/);
   assert.doesNotMatch(painted, /wl-serial-hero-card/);
-  assert.match(painted, /開始閱讀第一章/);
-  assert.match(painted, /章節目錄/);
-  assert.doesNotMatch(painted, /米白宣紙閱讀頁/);
-  assert.match(painted, /\/serial\/vol1\/ch01/);
-  assert.match(painted, /"\/serial"/);
-  assert.match(nav, /href:\s*"\/serial"/);
-  assert.match(nav, /data-serial-nav-fold/);
+  assert.doesNotMatch(painted, /to="\/serial"/);
+  assert.match(painted, /\/home-tiles\/serial-jiutian\.webp/);
+  assert.match(painted, /https:\/\/zhao-wu\.com\/novel-handoff\/\?to=\//);
+  assert.match(painted, /https:\/\/zhao-wu\.com\/novel-handoff\/\?to=\/en\//);
+  assert.doesNotMatch(nav, /href:\s*"\/serial"/);
   assert.match(novelLib, /昭梧・S 原創/);
   assert.match(novelLib, /《九天破妄記》為 S（昭梧）原創作品。© 2026 昭梧 ZHAOWU 版權所有，未經授權禁止轉載、改編或商業使用。/);
 });

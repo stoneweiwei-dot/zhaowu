@@ -79,6 +79,15 @@ export function buildListenQueue(paragraphs: readonly string[], max: number = LI
     .filter((entry) => entry.chunks.length > 0);
 }
 
+export const FREE_AUDIO_CHAPTERS = new Set(["ch01", "ch02", "ch03"]);
+
+/** Returns the public MP3 path for free chapters 1–3 only; ch04+ always return "". */
+export function serialChapterAudioSrc(slug: string | undefined, lang: ListenLang): string {
+  const normalized = String(slug || "").trim().toLowerCase();
+  if (!FREE_AUDIO_CHAPTERS.has(normalized)) return "";
+  return `/audio/${normalized}-${lang}.mp3`;
+}
+
 export function isListenSupported(win: { speechSynthesis?: unknown; SpeechSynthesisUtterance?: unknown } | undefined): boolean {
   return Boolean(win && win.speechSynthesis && win.SpeechSynthesisUtterance);
 }

@@ -89,7 +89,8 @@ test('sitemap method B covers all public URLs with reciprocal alternates and sta
   assert.equal(blocks.length, canonicalPaths.length * 10);
   const urls = blocks.map(b => b[1].match(/<loc>([^<]+)<\/loc>/)[1]);
   assert.ok(urls.includes(meta.origin + '/'));
-  assert.ok(urls.includes(meta.origin + '/serial/vol1/'));
+  assert.ok(!urls.includes(meta.origin + '/serial/'));
+  assert.ok(!urls.includes(meta.origin + '/serial/vol1/'));
   for (const alias of SITEMAP_REDIRECT_ALIASES) {
     for (const language of LANGUAGES) assert.ok(!urls.includes(`${meta.origin}${directory(languagePath(alias, language))}`), `301 alias must not be in sitemap: ${alias} (${language})`);
   }

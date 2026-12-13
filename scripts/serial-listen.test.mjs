@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import {
   buildListenQueue,
@@ -7,7 +8,9 @@ import {
   listenBcp47,
   LISTEN_MAX_CHUNK,
   pickListenVoice,
+  serialChapterAudioSrc,
 } from "../src/lib/serial-listen.ts";
+import { VOL1_CHAPTERS } from "../src/lib/novel-vol1.ts";
 
 test("every chunk of a long Chinese paragraph stays under 200 characters and loses no text", () => {
   const sentence = "他在黃泉渡口停下腳步，回頭望了一眼來時的路，風吹過空蕩蕩的河面，沒有半點舟影。";
@@ -56,4 +59,25 @@ test("unsupported browsers are detected", () => {
   assert.equal(isListenSupported({}), false);
   assert.equal(isListenSupported({ speechSynthesis: {} }), false);
   assert.equal(isListenSupported({ speechSynthesis: {}, SpeechSynthesisUtterance: function () {} }), true);
+});
+
+test("MP3 audio is offered only for ch01-ch03 and never referenced for ch04+", () => {
+  for (const slug of ["ch01", "ch02", "ch03"]) {
+    for (const lang of ["zh", "en"]) {
+      const src = serialChapterAudioSrc(slug, lang);
+      assert.equal(src, `/audio/${slug}-${lang}.mp3`);
+      const fileUrl = new URL(`../public${src}`, import.meta.url);
+      assert.equal(existsSync(fileUrl), true, `missing public${src}`);
+      assert.ok(statSync(fileUrl).size < 25 * 1024 * 1024, `${src} exceeds 25 MiB`);
+    }
+  }
+  for (const ch of VOL1_CHAPTERS) {
+    if (!ch.free) {
+      assert.equal(serialChapterAudioSrc(ch.slug, "zh"), "");
+      assert.equal(serialChapterAudioSrc(ch.slug, "en"), "");
+    }
+  }
+  assert.equal(serialChapterAudioSrc(undefined, "zh"), "");
+  const reader = readFileSync(new URL("../src/components/serial-reader.tsx", import.meta.url), "utf8");
+  assert.match(reader, /audioSlug=\{meta\.free \? meta\.slug : undefined\}/);
 });

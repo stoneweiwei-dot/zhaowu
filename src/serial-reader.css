@@ -706,3 +706,140 @@ html[lang="en"] .serial-card-b4 {
   height: 44px;
   accent-color: var(--sr-jade);
 }
+
+/* Dedicated novel shell (宋徽宗美學：米白宣紙、青綠、朱紅一點) */
+.novel-shell {
+  background-color: #f7f3ea;
+  color: #1c2d27;
+  font-family: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", Georgia, serif;
+}
+
+.novel-shell-header {
+  border-bottom: 1px solid rgba(44, 88, 75, 0.2);
+  background-color: #faf6ec;
+}
+
+.novel-shell-header-inner {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 0.5rem 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.novel-shell-title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: "Songti TC", "Songti SC", "STSong", "Noto Serif TC", "KaiTi", "STKaiti", serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #1c2d27;
+  text-decoration: none;
+}
+
+.novel-shell-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  max-width: 100%;
+}
+
+.novel-shell-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+}
+
+.novel-shell-lang-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.35rem;
+  color: #3d4d47;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.novel-shell-lang-link.is-active {
+  color: #2c584b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #954433;
+  text-underline-offset: 4px;
+}
+
+.novel-shell-lang-sep {
+  color: rgba(44, 88, 75, 0.35);
+}
+
+.novel-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: #3d4d47;
+  text-decoration: none;
+}
+
+.novel-shell-brand:hover {
+  color: #954433;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.novel-shell-footer {
+  border-top: 1px solid rgba(44, 88, 75, 0.2);
+  background-color: #faf6ec;
+  color: #3d4d47;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+
+.novel-shell-footer-inner {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1.5rem 22px 2.5rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.novel-shell-footer-author {
+  font-weight: 500;
+  color: #1c2d27;
+}
+
+.novel-shell-footer-link {
+  color: #954433;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.novel-shell-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.novel-shell-footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .novel-shell-header-inner,
+  .novel-shell-footer-inner {
+    padding-inline: 1.75rem;
+  }
+}

@@ -95,6 +95,9 @@
 /auth/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store, max-age=0
+/novel-handoff*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, max-age=0
 /api/*
   Cache-Control: no-store, max-age=0
 /social*

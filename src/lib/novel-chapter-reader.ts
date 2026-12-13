@@ -28,13 +28,102 @@ function parsePaidParagraphs(raw: string, stripBuyoutLines = false): string[] {
 }
 
 const sessionPattern = /^cs_live_[A-Za-z0-9]{10,200}$/;
+const accessKeyPattern = /^[A-Za-z0-9-]{20,100}$/;
 const storageKey = "zhaowu.report-access-sessions.v1";
+const restoredKeysStorageKey = "zhaowu.novel-restored-access-keys.v1";
+const MAX_SESSIONS = 12;
+const MAX_RESTORED_KEYS = 5;
+
+export type RestoredCredentials = { key: string | null; sessions: string[] };
+
+export function parseRestoreHash(hash: string): RestoredCredentials | null {
+  if (typeof hash !== "string" || !hash.startsWith("#zw-restore=")) return null;
+  const token = hash.slice("#zw-restore=".length);
+  if (!/^[A-Za-z0-9_-]{1,4096}$/.test(token)) return null;
+  try {
+    const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const jsonText = typeof atob === "function"
+      ? atob(b64 + pad)
+      : Buffer.from(b64 + pad, "base64").toString("utf8");
+    const parsed = JSON.parse(jsonText) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const obj = parsed as { k?: unknown; s?: unknown };
+    const key = typeof obj.k === "string" && accessKeyPattern.test(obj.k) ? obj.k : null;
+    const rawSessions = Array.isArray(obj.s) ? obj.s : [];
+    const sessions = [...new Set(rawSessions.filter((s): s is string => typeof s === "string" && sessionPattern.test(s)))].slice(-MAX_SESSIONS);
+    if (!key && sessions.length === 0) return null;
+    return { key, sessions };
+  } catch {
+    return null;
+  }
+}
+
+export function mergeRestoredCredentials(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  restored: RestoredCredentials,
+): void {
+  if (restored.sessions.length > 0) {
+    let existing: string[] = [];
+    try {
+      const parsed = JSON.parse(storage.getItem(storageKey) || "[]");
+      if (Array.isArray(parsed)) {
+        existing = parsed.filter((s): s is string => typeof s === "string" && sessionPattern.test(s));
+      }
+    } catch { /* ignore corrupted storage */ }
+    const merged = [...new Set([...existing, ...restored.sessions])].slice(-MAX_SESSIONS);
+    storage.setItem(storageKey, JSON.stringify(merged));
+  }
+  if (restored.key && accessKeyPattern.test(restored.key)) {
+    let existingKeys: string[] = [];
+    try {
+      const parsed = JSON.parse(storage.getItem(restoredKeysStorageKey) || "[]");
+      if (Array.isArray(parsed)) {
+        existingKeys = parsed.filter((k): k is string => typeof k === "string" && accessKeyPattern.test(k));
+      }
+    } catch { /* ignore corrupted storage */ }
+    const next = existingKeys.filter((k) => k !== restored.key);
+    next.push(restored.key);
+    storage.setItem(restoredKeysStorageKey, JSON.stringify(next.slice(-MAX_RESTORED_KEYS)));
+  }
+}
+
+export function readRestoredAccessKeys(storage?: Pick<Storage, "getItem"> | null): string[] {
+  const store = storage ?? (typeof window !== "undefined" ? window.localStorage : null);
+  if (!store) return [];
+  try {
+    const parsed = JSON.parse(store.getItem(restoredKeysStorageKey) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((k): k is string => typeof k === "string" && accessKeyPattern.test(k)))]
+      .slice(-MAX_RESTORED_KEYS)
+      .reverse();
+  } catch {
+    return [];
+  }
+}
+
+export function consumeNovelRestoreHash(): boolean {
+  if (typeof window === "undefined") return false;
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#zw-restore=")) return false;
+  const parsed = parseRestoreHash(hash);
+  try {
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+  } catch { /* history replaceState is best effort */ }
+  if (!parsed) return false;
+  try {
+    mergeRestoredCredentials(window.localStorage, parsed);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function sessionIds() {
   const current = new URLSearchParams(window.location.search).get("session_id");
   let saved: unknown = [];
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); } catch { /* unavailable */ }
-  return [...new Set([current, ...(Array.isArray(saved) ? saved.slice(-12).reverse() : [])])]
+  return [...new Set([current, ...(Array.isArray(saved) ? saved.slice(-MAX_SESSIONS).reverse() : [])])]
     .filter((s): s is string => typeof s === "string" && sessionPattern.test(s));
 }
 
@@ -45,14 +134,24 @@ export async function loadNovelChapter(
   const chapterId: PaidChapterId = typeof chapterIdOrSignal === "string" ? chapterIdOrSignal : "vol1/ch04";
   const signal = typeof chapterIdOrSignal === "string" ? maybeSignal : chapterIdOrSignal;
   if (typeof window === "undefined") return { state: "locked" };
+  consumeNovelRestoreHash();
   const sessions = sessionIds();
   const accessKey = reportAccessKey();
-  // Prefer the checkout just completed, then the browser key, then older receipts.
+  const restoredKeys = readRestoredAccessKeys();
+  // Prefer the checkout just completed, then the browser key, then restored keys, then older receipts.
   const current = new URLSearchParams(window.location.search).get("session_id");
   const primary = current && sessions.includes(current) ? [{ sessionId: current }] : [];
+  const seenKeys = new Set<string>();
+  const keyCandidates: Array<{ accessKey: string }> = [];
+  for (const key of [accessKey, ...restoredKeys]) {
+    if (key && !seenKeys.has(key)) {
+      seenKeys.add(key);
+      keyCandidates.push({ accessKey: key });
+    }
+  }
   const candidates = [
     ...primary,
-    ...(accessKey ? [{ accessKey }] : []),
+    ...keyCandidates,
     ...sessions.filter((id) => id !== current).map((sessionId) => ({ sessionId })),
   ];
   let fallback: ChapterResult = { state: "locked" };

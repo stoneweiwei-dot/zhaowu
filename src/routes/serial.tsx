@@ -30,20 +30,6 @@ function SerialIndexPage() {
             title: vol1Title,
             note: locale === "en" ? "Chapters 1–3 free · Chapter 4 onward in Volume 1" : locale === "zh-Hans" ? "前三章免费 · 第四章起收录于卷一全本" : "前三章免費 · 第四章起收錄於卷一全本",
           }}
-          related={[
-            {
-              to: "/knowledge/xiuxian-cultivation",
-              title: locale === "en" ? "Cultivation: holding your destiny in your own hands" : locale === "zh-Hans" ? "修仙：把命运修在自己手里" : "修仙：把命運修在自己手裡",
-            },
-            {
-              to: "/knowledge/nine-heavens-lamps",
-              title: locale === "en" ? "Beyond Nine Heavens · Four lamps" : locale === "zh-Hans" ? "九重天外，无人掌灯 · 缘起四境" : "九重天外，無人掌燈 · 緣起四境",
-            },
-            {
-              to: "/sky-events",
-              title: locale === "en" ? "The Sky Now" : locale === "zh-Hans" ? "此时天象" : "此時天象",
-            },
-          ]}
         />
       </div>
     </>

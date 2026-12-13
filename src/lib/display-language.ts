@@ -1,4 +1,5 @@
 import { LANGUAGES, parseLanguagePath, languagePath } from "./language-routing.js";
+import { isNovelHost, toInternal, toPublic } from "./novel-site";
 import { create } from "zustand";
 import { applyManifestLocale } from "@/lib/manifest-locale";
 import { detectBrowserLanguage, useI18n, type CopyKey, type Locale } from "@/lib/i18n";
@@ -674,7 +675,9 @@ export const useDisplayLanguage = create<DisplayLanguageState>((set) => ({
     // Full navigation keeps the static document and the URL in the same language.
     // URL mutators preserve the exact query string and hash (including anchors).
     const url = new URL(window.location.href);
-    url.pathname = languagePath(url.pathname, language);
+    url.pathname = isNovelHost(url.hostname)
+      ? toPublic(languagePath(toInternal(url.pathname), language))
+      : languagePath(url.pathname, language);
     if (url.href !== window.location.href) { window.location.assign(url.href); return; }
     applyLanguage(language);
     set({ language });
