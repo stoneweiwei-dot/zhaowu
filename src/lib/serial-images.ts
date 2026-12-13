@@ -763,6 +763,41 @@ export const SERIAL_IMAGES = {
     height: 675,
     placement: { zh: "「找到轉生司。」", en: "Rebirth Bureau.\"" },
   },
+  "ch20-1": {
+    src: "/serial/img/ch20-1.webp",
+    alt: { "zh-Hant": "幽深灰白色石階之上，沈昭肩立赤紅幼鳥妖風，與身後同伴貼壁而立，一列神情木然的灰白色亡魂正緩緩走向黑暗深處", en: "幽深灰白色石階之上，沈昭肩立赤紅幼鳥妖風，與身後同伴貼壁而立，一列神情木然的灰白色亡魂正緩緩走向黑暗深處" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「是下面有東西在叫他們。」", en: "calling them.\"" },
+  },
+  "ch20-2": {
+    src: "/serial/img/ch20-2.webp",
+    alt: { "zh-Hant": "乾涸而蒼茫的黃泉古河旁，一名頭戴破舊竹笠的蓑衣老渡人手持斷槳站在無名渡口，沈昭與妖風靜靜望向遠方灰黑色霧海", en: "乾涸而蒼茫的黃泉古河旁，一名頭戴破舊竹笠的蓑衣老渡人手持斷槳站在無名渡口，沈昭與妖風靜靜望向遠方灰黑色霧海" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「可他們的渠裡，卻始終有水。」", en: "their channels.\"" },
+  },
+  "ch20-3": {
+    src: "/serial/img/ch20-3.webp",
+    alt: { "zh-Hant": "巨大的暗金色青銅水閘橫亙乾涸河床，懸空石輪緩緩轉動，無數灰白色亡魂在慘白燈柱下排隊前行，細密石渠中流淌著被抽離的魂氣", en: "巨大的暗金色青銅水閘橫亙乾涸河床，懸空石輪緩緩轉動，無數灰白色亡魂在慘白燈柱下排隊前行，細密石渠中流淌著被抽離的魂氣" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「這流的全都是魂啊！」", en: "through there!\"" },
+  },
+  "ch20-4": {
+    src: "/serial/img/ch20-4.webp",
+    alt: { "zh-Hant": "陰冷地下石室中排列著數百隻古拙青銅圓甕，虛淡亡魂蜷縮於暗金色光幕之下，沈昭凝視著鑲滿黑色籍牌的巨大石壁", en: "陰冷地下石室中排列著數百隻古拙青銅圓甕，虛淡亡魂蜷縮於暗金色光幕之下，沈昭凝視著鑲滿黑色籍牌的巨大石壁" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「把人的名字、親人、家鄉全弄沒了，倒是好一個乾乾淨淨！」", en: "perfectly clean!\"" },
+  },
+  "ch20-5": {
+    src: "/serial/img/ch20-5.webp",
+    alt: { "zh-Hant": "高大的四目灰袍陰司傀儡揮動暗紅長筆，沈昭以青銅渡魂符抵擋籍印，紅娘子與獨孤陀從兩側掩護，赤紅幼鳥妖風盤旋於青銅圓甕上空", en: "高大的四目灰袍陰司傀儡揮動暗紅長筆，沈昭以青銅渡魂符抵擋籍印，紅娘子與獨孤陀從兩側掩護，赤紅幼鳥妖風盤旋於青銅圓甕上空" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "「俺這條命還沒給他們收走呢！」", en: "of mine yet!\"" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

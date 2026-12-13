@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12" | "ch13" | "ch14" | "ch15" | "ch16" | "ch17" | "ch18" | "ch19";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07" | "ch08" | "ch09" | "ch10" | "ch11" | "ch12" | "ch13" | "ch14" | "ch15" | "ch16" | "ch17" | "ch18" | "ch19" | "ch20";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | "vol1/ch15" | "vol1/ch16" | "vol1/ch17" | "vol1/ch18" | "vol1/ch19" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | "vol1/ch15" | "vol1/ch16" | "vol1/ch17" | "vol1/ch18" | "vol1/ch19" | "vol1/ch20" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -46,6 +46,7 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 17, slug: "ch17", title: "第十七章　天裂西荒，逆鋒尋真", titleEn: "Chapter 17: The Sky Cracks Over the Western Wastes, and a Defiant Edge Seeks the Truth", free: false, paidChapterId: "vol1/ch17" },
   { number: 18, slug: "ch18", title: "第十八章　裂隙火雛，焦明認主", titleEn: "Chapter 18: A Firestorm in the Rift, and Scorched Brilliance Recognizes Its Master", free: false, paidChapterId: "vol1/ch18" },
   { number: 19, slug: "ch19", title: "第十九章　魔宮照骨，黃泉斷流", titleEn: "Chapter 19: The Demon Palace Reveals the Bones, and the Flow of the Yellow Springs Is Severed", free: false, paidChapterId: "vol1/ch19" },
+  { number: 20, slug: "ch20", title: "第二十章　古渡無舟，陰籍鎖魂", titleEn: "Chapter 20: The Ancient Ferry Has No Boat, and the Yin Registry Binds the Souls", free: false, paidChapterId: "vol1/ch20" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {

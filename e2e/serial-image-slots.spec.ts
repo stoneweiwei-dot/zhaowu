@@ -36,7 +36,7 @@ test("home and both serial readerships work with an empty illustration manifest"
     await expectNoOverflow(page);
 
     await page.goto(`${prefix}/serial/vol1/`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(19);
+    await expect(page.locator("[data-serial-toc] [data-serial-toc-item]")).toHaveCount(20);
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
@@ -64,6 +64,7 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("a[href$='/serial/vol1/ch17']")).toContainText(prefix ? "Chapter 17: The Sky Cracks Over the Western Wastes, and a Defiant Edge Seeks the Truth" : "第十七章　天裂西荒，逆鋒尋真");
     await expect(page.locator("a[href$='/serial/vol1/ch18']")).toContainText(prefix ? "Chapter 18: A Firestorm in the Rift, and Scorched Brilliance Recognizes Its Master" : "第十八章　裂隙火雛，焦明認主");
     await expect(page.locator("a[href$='/serial/vol1/ch19']")).toContainText(prefix ? "Chapter 19: The Demon Palace Reveals the Bones, and the Flow of the Yellow Springs Is Severed" : "第十九章　魔宮照骨，黃泉斷流");
+    await expect(page.locator("a[href$='/serial/vol1/ch20']")).toContainText(prefix ? "Chapter 20: The Ancient Ferry Has No Boat, and the Yin Registry Binds the Souls" : "第二十章　古渡無舟，陰籍鎖魂");
     await expect(page.locator("[data-series-world-card='tian-tiao'] [data-serial-image]")).toHaveCount(1);
     await expect(page.locator("[data-series-character='shenzhao'] [data-serial-image]")).toHaveCount(1);
     const intro = page.locator("[data-serial-image='intro']");
@@ -78,13 +79,13 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20"] as const) {
     for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
       const preview = page.locator("[data-serial-preview]");
@@ -113,13 +114,13 @@ test("configured images appear between paragraphs only when the chapter can be r
       },
     });
   });
-  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19"]) {
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
 
-  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19"] as const) {
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
       await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
