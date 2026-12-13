@@ -448,6 +448,41 @@ export const SERIAL_IMAGES = {
     height: 800,
     placement: { zh: "供新降之『祥瑞偽鳳』吸食病氣、凝練百草丹，不得有誤。」", en: "refine Hundred Herbs Pills. No errors will be tolerated.\"" },
   },
+  "ch11-1": {
+    src: "/serial/img/ch11-1.webp",
+    alt: { "zh-Hant": "晨霧山道旁竹林，沈昭靜觀遠行山民", en: "Beside a misty mountain path and a bamboo grove, Shen Zhao quietly watches villagers walking away." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "明明是拿人命當藥渣的魔窟，到了這群災民嘴裡，倒成了下凡救苦救難的祥瑞聖地。」", en: "a holy shrine had come down from Heaven to deliver them from suffering.\"" },
+  },
+  "ch11-2": {
+    src: "/serial/img/ch11-2.webp",
+    alt: { "zh-Hant": "空青天幕下五彩巨鳥懸停，灰綠細煙自跪拜人群升起匯入鳥喙", en: "A giant five-colored bird hovers against a blue sky, drawing wisps of gray-green smoke from the kneeling crowd into its beak." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "沈昭憑藉著金蟬道骨重塑後遠超常人的目力，早已將半空中那隻巨鳥的底細看得一清二楚！", en: "he could already see exactly what the giant bird was." },
+  },
+  "ch11-3": {
+    src: "/serial/img/ch11-3.webp",
+    alt: { "zh-Hant": "沈昭立於岩台挽弓如滿月，左臂與長弓箭矢流轉金色細線，紅娘子執杖戒備", en: "On a rock ledge, Shen Zhao draws his bow to a full arc. Golden lines run along his left arm, bow and arrow as the Lady in Red stands guard with her staff." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "彷彿連周遭的空氣都被這股霸道絕倫的兇煞之氣撕開了細小的裂口！", en: "Such vicious, baleful power seemed to tear little rents in the very air." },
+  },
+  "ch11-4": {
+    src: "/serial/img/ch11-4.webp",
+    alt: { "zh-Hant": "金色箭影貫穿五彩巨鳥胸膛，彩羽與朱紅丹丸紛飛", en: "A golden arrow pierces the giant five-colored bird’s breast, scattering bright feathers and vermilion pills." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "狠狠刺進了它胸腔正中央那具赤紅色的青銅八卦爐芯之中！", en: "the red-hot bronze Eight Trigrams furnace core at the very center of its chest." },
+  },
+  "ch11-5": {
+    src: "/serial/img/ch11-5.webp",
+    alt: { "zh-Hant": "崩塌石台與水畔五彩殘羽，三道身影隱入崖後山澗", en: "Beside a collapsed stone platform, multicolored feathers lie by the water as three figures disappear into a ravine behind the cliff." },
+    width: 1200,
+    height: 800,
+    placement: { zh: "幾十粒沾滿黑泥的丹胚滾得滿地都是，被逃難的百姓踩成了齏粉！", en: "where the fleeing people trampled them to powder." },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

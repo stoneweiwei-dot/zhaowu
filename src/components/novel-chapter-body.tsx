@@ -39,16 +39,19 @@ export function NovelChapterBody({
       return (
         <div data-novel-vol1-paid-body data-serial-prose-lang="bilingual" className="mt-4 space-y-5 text-[15px] leading-8 text-ink-soft">
           <SerialChapterIllustrations chapter={chapterSlug} lines={result.paragraphs}>
-            {Array.from({ length: count }, (_, i) => (
-              <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
-                {result.paragraphs[i] ? (
-                  <p lang="zh-Hant" className="serial-bilingual-zh">{result.paragraphs[i]}</p>
-                ) : null}
-                {enParagraphs[i] ? (
-                  <p lang="en" className="serial-bilingual-en">{enParagraphs[i]}</p>
-                ) : null}
-              </div>
-            ))}
+            {Array.from({ length: count }, (_, i) => {
+              const chinese = result.paragraphs[i] ? (
+                <p key="zh" lang="zh-Hant" className="serial-bilingual-zh">{result.paragraphs[i]}</p>
+              ) : null;
+              const english = enParagraphs[i] ? (
+                <p key="en" lang="en" className="serial-bilingual-en">{enParagraphs[i]}</p>
+              ) : null;
+              return (
+                <div key={i} className="serial-bilingual-pair" data-paragraph-index={i}>
+                  {chapterSlug === "ch11" ? [english, chinese] : [chinese, english]}
+                </div>
+              );
+            })}
           </SerialChapterIllustrations>
         </div>
       );

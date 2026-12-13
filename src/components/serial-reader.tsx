@@ -84,11 +84,25 @@ const CHAPTER_TEN_PREVIEW = {
   ],
 };
 
+const CHAPTER_ELEVEN_PREVIEW = {
+  zh: [
+    "晨霧順著清河寬闊的水面緩緩鋪開，將整座石拱橋裹進了一片朦朧的玉綠色水汽裡。",
+    "天剛破曉，東方山脊線上才滲出一抹極淡的魚肚白，清河鎮方向卻已經隱隱傳來了人聲鼎沸的喧嘩——那是三千多名劫後餘生的百姓陸續從迷神香的昏睡中醒來，正驚疑不定地湧向鎮中央那口撒了「清穢鎮瘟散」的青石大井。",
+    "橋頭風冷，露水打濕了石欄上的青苔。沈昭站在橋拱最高處，並未回頭多看那座逐漸恢復煙火氣的小鎮，而是攤開右手掌心，借著微弱的晨光，仔細審視著剛從彌勒金像內部拆下來的那塊赤銅調令牌。",
+  ],
+  en: [
+    "Morning mist spread slowly across the broad surface of the Qinghe River, wrapping the whole stone arch bridge in a haze of jade-green vapor.",
+    "Dawn had barely broken. A sliver of pale light was just seeping over the eastern ridge, yet a low hubbub already carried from Qinghe Town. More than three thousand survivors were waking one by one from the stupor of the Bewitching Incense. Frightened and bewildered, they streamed toward the great bluestone well in the center of town. Its water had been treated with Impurity-Cleansing Plague-Suppressing Powder.",
+    "The wind at the bridgehead was cold, and dew wet the moss on the stone railing. Shen Zhao stood at the crown of the arch. Leaving the town to stir back to life behind him, he opened his right hand and, in the faint morning light, studied the red copper dispatch tablet he'd just pried from inside the gilded statue of Maitreya.",
+  ],
+};
+
 const PAID_CHAPTER_PREVIEWS: Partial<Record<Vol1ChapterMeta["slug"], typeof CHAPTER_SEVEN_PREVIEW>> = {
   ch07: CHAPTER_SEVEN_PREVIEW,
   ch08: CHAPTER_EIGHT_PREVIEW,
   ch09: CHAPTER_NINE_PREVIEW,
   ch10: CHAPTER_TEN_PREVIEW,
+  ch11: CHAPTER_ELEVEN_PREVIEW,
 };
 
 function parseFreeChapter(raw: string) {
