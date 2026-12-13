@@ -213,19 +213,24 @@ export async function handle(req: Request) {
 
   const allowedAmounts = expectedAmounts(definition, currency);
   const amount = Number(session.amount_total);
+  // Owner 2026-12-13: a 100%-off promo (ZHAOWU2026) unlocks every product; the list price must still match.
+  const fullyDiscounted = amount === 0
+    && allowedAmounts.includes(Number(session.amount_subtotal))
+    && Number(session.total_details?.amount_discount) === Number(session.amount_subtotal);
 
   if (
     !/^cs_live_[A-Za-z0-9]{10,200}$/.test(sessionId)
     || !definition
     || !/^[A-Za-z0-9-]{20,100}$/.test(accessKey)
     || !Number.isInteger(amount)
-    || !allowedAmounts.includes(amount)
+    || (!allowedAmounts.includes(amount) && !fullyDiscounted)
   ) {
     return response({ ok: false, error: "INVALID_CHECKOUT_SESSION" }, 400);
   }
 
   const paid = eventType === "checkout.session.async_payment_succeeded"
-    || (eventType === "checkout.session.completed" && session.payment_status === "paid");
+    || (eventType === "checkout.session.completed"
+      && (session.payment_status === "paid" || (fullyDiscounted && session.payment_status === "no_payment_required")));
   const failed = eventType === "checkout.session.async_payment_failed";
   const nextStatus = paid ? "paid" : failed ? "failed" : "pending";
 
