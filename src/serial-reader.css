@@ -637,3 +637,72 @@ html[lang="en"] .serial-card-b4 {
     padding-right: 0.75rem;
   }
 }
+
+/* 聽書 / Listen player (Web Speech API) — 米白 base, 青綠 primary, 朱紅 accent; no glow. */
+.serial-listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  max-width: 100%;
+}
+
+.serial-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.4rem 1.05rem;
+  border: 1px solid var(--sr-hairline);
+  border-radius: 999px;
+  background-color: var(--sr-card);
+  color: var(--sr-ink);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.serial-listen-btn.is-primary {
+  border-color: var(--sr-jade);
+  background-color: var(--sr-jade);
+  color: #fffaf0;
+}
+
+.serial-listen-btn.is-primary [aria-hidden="true"] {
+  color: #f3d9c9;
+}
+
+.serial-listen-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  color: var(--sr-ink-soft);
+}
+
+.serial-listen-speed select {
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--sr-hairline);
+  border-radius: 999px;
+  background-color: var(--sr-card);
+  color: var(--sr-ink);
+  font-size: 0.8125rem;
+}
+
+[data-listening="true"] {
+  background-color: rgba(44, 88, 75, 0.09);
+  box-shadow: inset 3px 0 0 var(--sr-vermilion);
+  border-radius: 2px;
+}
+
+.serial-listen-audio {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  height: 44px;
+  accent-color: var(--sr-jade);
+}
