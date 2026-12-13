@@ -369,6 +369,18 @@ export function SerialHubView() {
             );
           }) : null}
         </div>
+        {locale === "en" ? (
+          <p className="mt-4 text-sm">
+            <a
+              href="https://www.youtube.com/playlist?list=PLOdkPK-y7j6w"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#954433] underline underline-offset-4"
+            >
+              Watch the full playlist
+            </a>
+          </p>
+        ) : null}
       </section>
 
       <section className="mt-10" aria-labelledby="series-gallery-heading" data-series-gallery>
