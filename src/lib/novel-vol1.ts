@@ -19,11 +19,11 @@ export const SERIAL_PROGRESS_STORAGE_KEY = "zhaowu.serial.vol1.progress.v1";
 
 export type Vol1ChapterMeta = {
   number: number;
-  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06";
+  slug: "ch01" | "ch02" | "ch03" | "ch04" | "ch05" | "ch06" | "ch07";
   title: string;
   titleEn: string;
   free: boolean;
-  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | null;
+  paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | null;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -33,6 +33,7 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 4, slug: "ch04", title: "第四章　以骨為爐", titleEn: "Chapter 4: Let These Bones Be the Furnace", free: false, paidChapterId: "vol1/ch04" },
   { number: 5, slug: "ch05", title: "第五章　瘴林問藥", titleEn: "Chapter 5: What Cure the Mists Conceal", free: false, paidChapterId: "vol1/ch05" },
   { number: 6, slug: "ch06", title: "第六章　鏡照業火，血破重圍", titleEn: "Chapter 6: The Mirror Reflects Karmic Fire, and Blood Breaks the Ring", free: false, paidChapterId: "vol1/ch06" },
+  { number: 7, slug: "ch07", title: "第七章　六甲悲歌，血築幽關", titleEn: "Chapter 7: Lament of the Six Armors, a Nether Gate Built with Blood", free: false, paidChapterId: "vol1/ch07" },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {

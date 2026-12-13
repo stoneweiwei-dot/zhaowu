@@ -15,7 +15,7 @@ const paidRow = {
   payment_intent_id: "pi_SyntheticContent01",
 };
 
-function makeDeps(chapters = { "vol1/ch04": "Ch4 body", "vol1/ch05": "Ch5 body", "vol1/ch06": "Ch6 body" }) {
+function makeDeps(chapters = { "vol1/ch04": "Ch4 body", "vol1/ch05": "Ch5 body", "vol1/ch06": "Ch6 body", "vol1/ch07": "Ch7 body" }) {
   return {
     origins: new Set([origin]),
     clientKey: "publishable-test",
@@ -35,13 +35,14 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4, 5, and 6 (including optional bodyEn) when entitled and rejects unknown chapterId", async () => {
+test("novel-chapter delivers paid chapters 4–7 (including optional bodyEn) when entitled and rejects unknown chapterId", async () => {
   const deps = makeDeps({
     "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
     "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
     "vol1/ch06": { body: "Ch6 body", bodyEn: null },
+    "vol1/ch07": { body: "Ch7 body", bodyEn: "Ch7 English body" },
   });
-  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06"]) {
+  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
@@ -55,12 +56,12 @@ test("novel-chapter delivers paid chapters 4, 5, and 6 (including optional bodyE
   assert.equal((await bad.json()).state, "locked");
 });
 
-test("paid chapters 4-6 manuscripts are never committed in src/content/serial-vol1", () => {
-  for (const slug of ["ch04", "ch05", "ch06"]) {
+test("paid chapters 4–7 manuscripts are never committed in src/content/serial-vol1", () => {
+  for (const slug of ["ch04", "ch05", "ch06", "ch07"]) {
     assert.equal(existsSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url)), false);
   }
-  const migration = readFileSync(new URL("../supabase/migrations/20261212000000_expand_novel_paid_chapters.sql", import.meta.url), "utf8");
-  assert.match(migration, /'vol1\/ch04', 'vol1\/ch05', 'vol1\/ch06'/);
+  const migration = readFileSync(new URL("../supabase/migrations/20261213090000_allow_novel_chapter_7.sql", import.meta.url), "utf8");
+  assert.match(migration, /'vol1\/ch04', 'vol1\/ch05', 'vol1\/ch06', 'vol1\/ch07'/);
 });
 
 test("serial reader CSS enforces 18-19px body, 1.9 line-height, ~34em width, rice paper, and Song/Kai headings", () => {

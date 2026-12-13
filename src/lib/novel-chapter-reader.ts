@@ -1,7 +1,7 @@
 import { reportAccessKey } from "@/lib/report-access";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
-export type PaidChapterId = "vol1/ch04" | "vol1/ch05" | "vol1/ch06";
+export type PaidChapterId = "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07";
 
 export type ChapterResult =
   | { state: "ready"; paragraphs: string[]; paragraphsEn?: string[] }

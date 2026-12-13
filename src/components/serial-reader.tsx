@@ -30,6 +30,19 @@ import {
 } from "@/lib/novel-vol1";
 import "@/serial-reader.css";
 
+const CHAPTER_SEVEN_PREVIEW = {
+  zh: [
+    "指尖觸到那半塊黑色皮甲的剎那，一股混合著陳年老血、硫磺與枯草灰的粗糲氣息，順著沈昭的指腹直往鼻腔裡鑽。",
+    "皮甲極厚，顯然是用某種深山老獸的背皮揉製而成，邊緣處卻不是被刀劍劈斷的，而是像被一柄燒紅的巨斧硬生生撕扯開來，焦黑的斷口上還沾著幾粒細碎的青銅渣。甲面上刻著的殘缺「甲」字，已被暗紅色的血水浸透，卻依舊透著一股寧折不彎的凶悍之氣。",
+    "「別看了，這不是天庭那群老爺們穿的貨色。」",
+  ],
+  en: [
+    "The instant Shen Zhao's fingertips touched the broken piece of black leather armor, a raw reek of old blood, sulfur, and the ash of dry grass seemed to travel straight from the pads of his fingers to his nostrils.",
+    "The leather was extraordinarily thick, plainly worked from the back hide of some old beast from deep in the mountains. No sword or saber had cut that edge. It looked as though a huge red-hot axe had torn it apart by brute force. Flecks of bronze still clung to the blackened break. The leather was soaked in dark red blood where the incomplete character \"jia,\" meaning \"armor,\" had been carved. Even now the mark had the ferocity of something that would sooner break than bend.",
+    "\"Enough staring. That's nothing the fine gentlemen of the Celestial Court would wear.\"",
+  ],
+};
+
 function parseFreeChapter(raw: string) {
   const [title, ...lines] = raw.trim().split(/\r?\n|\x0b/);
   const cleaned = lines
@@ -119,7 +132,7 @@ function uiCopy(locale: Locale) {
       ch3HookTitle: "End of free chapters (1–3)",
       ch3HookBody: "Volume 1 complete · A$9.90, one-time access with no auto-renewal. Continues with Chapters 4, 5, and 6.",
       ch3BuyLink: "Continue Volume 1",
-      unlockedStatus: "Volume 1 is unlocked. Chapters 4–6 are ready to read.",
+      unlockedStatus: "Volume 1 is unlocked. All published chapters are ready to read.",
       notReady: "Access is not open yet. Please try again later.",
       storage: "This browser cannot save your reading pass for recovery. Allow site storage or try another browser before continuing.",
       fail: "Checkout could not open. Please try again.",
@@ -650,6 +663,13 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
           )
         ) : (
           <div className="serial-reader-prose">
+            {meta.slug === "ch07" && !paid ? (
+              <div lang={locale === "en" ? "en" : "zh-Hant"} data-serial-preview>
+                {CHAPTER_SEVEN_PREVIEW[locale === "en" ? "en" : "zh"].map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            ) : null}
             {chapter ? (
               <NovelChapterBody
                 result={chapter}
