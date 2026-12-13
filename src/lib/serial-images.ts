@@ -588,6 +588,41 @@ export const SERIAL_IMAGES = {
     height: 768,
     placement: { zh: "化作了漫天飛散的血灰與金光！", en: "scattering into a sky of blood ash and golden motes!" },
   },
+  "ch15-1": {
+    src: "/serial/img/ch15-1.webp",
+    alt: { "zh-Hant": "沈昭孤身逆風立於荒原，面頰與雙臂爬滿金色樹狀紋路，遙望雲層中三首六臂神將虛影", en: "沈昭孤身逆風立於荒原，面頰與雙臂爬滿金色樹狀紋路，遙望雲層中三首六臂神將虛影" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "每一次輕微震動，都讓方圓十丈內的荒草齊齊崩斷成灰！", en: "crumble into ash." },
+  },
+  "ch15-2": {
+    src: "/serial/img/ch15-2.webp",
+    alt: { "zh-Hant": "沈昭凌空躍起，雙臂流轉金黃蟬翼紋路，一掌擊碎黑袍神官身前青玉簡冊", en: "沈昭凌空躍起，雙臂流轉金黃蟬翼紋路，一掌擊碎黑袍神官身前青玉簡冊" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "重重砸進了荒原泥沼裡，抽搐了兩下便徹底氣絕身亡！", en: "utterly still." },
+  },
+  "ch15-3": {
+    src: "/serial/img/ch15-3.webp",
+    alt: { "zh-Hant": "晨霧蘆葦水澤間兩葉無篷扁舟悄然前行，沈昭垂首靜坐船頭，同伴相伴", en: "晨霧蘆葦水澤間兩葉無篷扁舟悄然前行，沈昭垂首靜坐船頭，同伴相伴" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "大陣的金色光網與歲君太歲殷郊憤怒的咆哮聲很快被重重蘆葦與水霧隔絕在了數十里之外。", en: "li behind them." },
+  },
+  "ch15-4": {
+    src: "/serial/img/ch15-4.webp",
+    alt: { "zh-Hant": "廢棄磚窯拱門內，沈昭抬手前探逼近相擁顫抖的母子，紅娘子執杖急奔相攔", en: "廢棄磚窯拱門內，沈昭抬手前探逼近相擁顫抖的母子，紅娘子執杖急奔相攔" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "這對無辜的母子瞬間就會被他抽乾精血、撕成碎片！", en: "ripped to shreds." },
+  },
+  "ch15-5": {
+    src: "/serial/img/ch15-5.webp",
+    alt: { "zh-Hant": "沈昭立於岸畔高坡，手持白鶴羽與青銅兵符西望，紅娘子、張半仙與過山瑤山民並肩", en: "沈昭立於岸畔高坡，手持白鶴羽與青銅兵符西望，紅娘子、張半仙與過山瑤山民並肩" },
+    width: 1200,
+    height: 675,
+    placement: { zh: "而且，西岐地處西北門戶，距離大江與西南十萬大山足夠遠，正好能甩開歲君太歲殷郊的追兵。」", en: "Year, Yin Jiao.”" },
+  },
 } satisfies Record<string, SerialImage | null> & Record<`${SerialChapterSlug}-${Place}`, SerialImage | null>;
 
 export type SerialImageKey = keyof typeof SERIAL_IMAGES;

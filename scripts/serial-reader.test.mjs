@@ -41,7 +41,7 @@ function post(payload) {
   });
 }
 
-test("novel-chapter delivers paid chapters 4–14 (including optional bodyEn) and existing future rows when entitled", async () => {
+test("novel-chapter delivers paid chapters 4–15 (including optional bodyEn) and existing future rows when entitled", async () => {
   const deps = makeDeps({
     "vol1/ch04": { body: "Ch4 body", bodyEn: "Ch4 English body" },
     "vol1/ch05": { body: "Ch5 body", bodyEn: "Ch5 English body" },
@@ -54,9 +54,10 @@ test("novel-chapter delivers paid chapters 4–14 (including optional bodyEn) an
     "vol1/ch12": { body: "Ch12 body", bodyEn: "Ch12 English body" },
     "vol1/ch13": { body: "Ch13 body", bodyEn: "Ch13 English body" },
     "vol1/ch14": { body: "Ch14 body", bodyEn: "Ch14 English body" },
+    "vol1/ch15": { body: "Ch15 body", bodyEn: "Ch15 English body" },
     "vol1/ch99": { body: "Future body", bodyEn: "Future English body" },
   });
-  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch10", "vol1/ch11", "vol1/ch12", "vol1/ch13", "vol1/ch14", "vol1/ch99"]) {
+  for (const chapterId of ["vol1/ch04", "vol1/ch05", "vol1/ch06", "vol1/ch07", "vol1/ch08", "vol1/ch09", "vol1/ch10", "vol1/ch11", "vol1/ch12", "vol1/ch13", "vol1/ch14", "vol1/ch15", "vol1/ch99"]) {
     const res = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(res.status, 200);
     const body = await res.json();
@@ -65,7 +66,7 @@ test("novel-chapter delivers paid chapters 4–14 (including optional bodyEn) an
     if (chapterId !== "vol1/ch06") assert.ok(body.chapterEn?.length > 0);
     else assert.equal(body.chapterEn, undefined);
   }
-  for (const chapterId of ["vol1/ch00", "vol1/ch15"]) {
+  for (const chapterId of ["vol1/ch00", "vol1/ch16"]) {
     const missing = await serveChapter(post({ sessionId, chapterId }), deps);
     assert.equal(missing.status, 503);
     assert.equal((await missing.json()).state, "unavailable");
@@ -77,8 +78,8 @@ test("novel-chapter delivers paid chapters 4–14 (including optional bodyEn) an
   }
 });
 
-test("paid chapters 4–14 manuscripts are never committed in src/content/serial-vol1", () => {
-  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]) {
+test("paid chapters 4–15 manuscripts are never committed in src/content/serial-vol1", () => {
+  for (const slug of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15"]) {
     assert.equal(existsSync(new URL(`../src/content/serial-vol1/${slug}.md`, import.meta.url)), false);
   }
   const migration = readFileSync(new URL("../supabase/migrations/20261213100000_novel_paid_chapters_chapter_id_pattern.sql", import.meta.url), "utf8");
