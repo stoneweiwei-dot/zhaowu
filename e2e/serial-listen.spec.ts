@@ -79,3 +79,24 @@ test("locked chapter: ch07 reads only the free preview paragraphs, ch04 (paywall
   await expect(page.locator("article[data-novel-vol1-chapter]")).toBeVisible();
   await expect(page.locator("[data-serial-listen]")).toHaveCount(0);
 });
+
+test("MP3 fallback: shown on free chapters only when the file exists; never requested for paid chapters", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
+  await page.addInitScript("Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });");
+  const requested: string[] = [];
+  await page.route(/\/audio\/ch\d+-(zh|en)\.mp3$/, (route) => {
+    requested.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ status: 200, contentType: "audio/mpeg", body: "" });
+  });
+  await page.goto("/serial/vol1/ch01", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("audio[data-serial-listen-audio][controls]")).toHaveAttribute("src", "/audio/ch01-zh.mp3");
+  await expect(page.locator("audio[data-serial-listen-audio]")).toHaveAttribute("preload", "none");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto("/en/serial/vol1/ch02", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("audio[data-serial-listen-audio]")).toHaveAttribute("src", "/audio/ch02-en.mp3");
+  await page.goto("/serial/vol1/ch07", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-serial-preview] p").first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator("audio[data-serial-listen-audio]")).toHaveCount(0);
+  expect(requested.some((p) => /ch(0[4-9]|[12]\d)-/.test(p))).toBe(false);
+});

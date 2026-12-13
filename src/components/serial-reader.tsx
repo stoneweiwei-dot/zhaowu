@@ -838,7 +838,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
           )}
         </h1>
         {meta.free || paid || preview ? (
-          <SerialListenPlayer lang={listenLang} resetKey={meta.slug + ":" + readLang + ":" + (paid ? "paid" : "open")} />
+          <SerialListenPlayer lang={listenLang} audioSlug={meta.free ? meta.slug : undefined} resetKey={meta.slug + ":" + readLang + ":" + (paid ? "paid" : "open")} />
         ) : null}
       </header>
 

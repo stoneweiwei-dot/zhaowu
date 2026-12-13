@@ -32,11 +32,28 @@ function collectParagraphs(articleSelector: string, lang: ListenLang): HTMLEleme
   });
 }
 
-export function SerialListenPlayer({ lang, resetKey }: { lang: ListenLang; resetKey: string }) {
+export function SerialListenPlayer({ lang, resetKey, audioSlug }: { lang: ListenLang; resetKey: string; audioSlug?: string }) {
   const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [rate, setRate] = useState<number>(1);
   const labels = LABELS[lang];
+  // MP3 fallback (in-app browsers / phones without voices). Only ever requested for FREE chapters:
+  // the caller passes audioSlug only when chapter.free, so paid chapters never reference public audio.
+  const audioSrc = audioSlug ? `/audio/${audioSlug}-${lang}.mp3` : "";
+  const [audioReady, setAudioReady] = useState(false);
+  useEffect(() => {
+    setAudioReady(false);
+    if (!audioSrc) return;
+    let alive = true;
+    fetch(audioSrc, { method: "HEAD" })
+      .then((res) => {
+        if (alive && res.ok && (res.headers.get("content-type") ?? "").toLowerCase().startsWith("audio/")) setAudioReady(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [audioSrc]);
 
   const runRef = useRef(0);
   const rateRef = useRef(1);
@@ -173,15 +190,15 @@ export function SerialListenPlayer({ lang, resetKey }: { lang: ListenLang; reset
     if (stateRef.current.queue.length) halt("idle");
   }, [resetKey, halt]);
 
-  if (!supported) return null;
+  if (!supported && !audioReady) return null;
 
   return (
     <div className="serial-listen" role="group" aria-label={labels.group} data-serial-listen data-listen-status={status} data-serial-listen-skip>
-      {status === "idle" ? (
+      {supported && status === "idle" ? (
         <button type="button" className="serial-listen-btn is-primary" onClick={start} data-serial-listen-play>
           <span aria-hidden="true">▶</span> {labels.listen}
         </button>
-      ) : (
+      ) : supported ? (
         <>
           <button type="button" className="serial-listen-btn is-primary" onClick={status === "playing" ? pause : resume} data-serial-listen-toggle>
             <span aria-hidden="true">{status === "playing" ? "❚❚" : "▶"}</span> {status === "playing" ? labels.pause : labels.resume}
@@ -190,8 +207,8 @@ export function SerialListenPlayer({ lang, resetKey }: { lang: ListenLang; reset
             <span aria-hidden="true">■</span> {labels.stop}
           </button>
         </>
-      )}
-      <label className="serial-listen-speed">
+      ) : null}
+      {supported ? <label className="serial-listen-speed">
         <span>{labels.speed}</span>
         <select value={rate} onChange={(event) => changeRate(Number(event.target.value))} data-serial-listen-rate>
           {LISTEN_RATES.map((value) => (
@@ -200,7 +217,10 @@ export function SerialListenPlayer({ lang, resetKey }: { lang: ListenLang; reset
             </option>
           ))}
         </select>
-      </label>
+      </label> : null}
+      {audioReady ? (
+        <audio className="serial-listen-audio" controls preload="none" src={audioSrc} data-serial-listen-audio aria-label={labels.group} onPlay={() => halt("idle")} />
+      ) : null}
     </div>
   );
 }
