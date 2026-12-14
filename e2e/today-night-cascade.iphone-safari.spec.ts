@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * override the canonical layer: section headings, colour swatches and the Jade
  * Dragon assistant have to keep their intended computed styles at every width.
  */
+test.use({ serviceWorkers: "block" });
 const WIDTHS = [390, 820, 1440];
 
 function luminance(rgb: string) {
@@ -28,9 +29,12 @@ async function openNight(page: Page, width: number) {
   await page.route(/ipwho\.is|open-meteo\.com/, (route) => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem("zhaowu.display-language", "zh-Hant");
-    localStorage.setItem("zhaowu.theme.v1", "night");
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  // The site-wide toggle was retired. Exercise the published night skin in isolation.
+  await page.route("**/api/owner-data?view=site-skin*", route =>
+    route.fulfill({ json: { configured: true, skin: "night-flute" } }),
+  );
+  await page.goto("/#today", { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-zw-theme", "night");
   await expect(page.locator("#daily-almanac")).toBeVisible();
 }
@@ -51,7 +55,7 @@ for (const width of WIDTHS) {
       }
     });
 
-    test("wardrobe swatches keep real colours and the list is a vertical, non-scrolling column", async ({ page }) => {
+    test("wardrobe swatches keep real colours and the list is a responsive grid without horizontal scrolling", async ({ page }) => {
       await openNight(page, width);
       const wardrobe = page.locator("#daily-almanac #five-element-wardrobe");
       const swatches = wardrobe.locator("[data-daily-color-swatch] i");
@@ -67,10 +71,13 @@ for (const width of WIDTHS) {
       const metrics = await list.evaluate((n) => ({ sw: n.scrollWidth, cw: n.clientWidth, flow: getComputedStyle(n).gridAutoFlow, cols: getComputedStyle(n).gridTemplateColumns.split(" ").length }));
       expect(metrics.sw).toBeLessThanOrEqual(metrics.cw + 1);
       expect(metrics.flow).toContain("row");
-      expect(metrics.cols).toBe(1);
+      const columns = width <= 580 ? 2 : 5;
+      expect(metrics.cols).toBe(columns);
       const ys = await wardrobe.locator("[data-daily-colors-choices] button").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
       expect([...ys].sort((a, b) => a - b)).toEqual(ys);
-      expect(new Set(ys).size).toBe(ys.length);
+      expect(ys.length).toBeGreaterThan(0);
+      expect(new Set(ys).size).toBe(Math.ceil(ys.length / columns));
+      ys.forEach((y, index) => expect(y).toBe(ys[Math.floor(index / columns) * columns]));
 
       for (const selector of ["[data-daily-colors-featured-head] strong", "[data-daily-colors-choices] button strong", "[data-daily-colors-choices] button small"]) {
         const el = wardrobe.locator(selector).first();

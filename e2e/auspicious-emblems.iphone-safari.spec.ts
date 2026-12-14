@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 const PAPER_ROUTES = ["/", "/ziwei", "/qizheng"] as const;
 async function makeAppOfflineSafe(page: Page) { await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" })); }
 function alphaOf(value: string) {
@@ -21,7 +23,7 @@ test.describe("iPhone Safari parchment application shell", () => {
         }));
       }
       await page.goto(route, { waitUntil: "domcontentloaded" });
-      expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
       await expect(page.locator(".zhaowu-home-sheet-shell")).toBeVisible();
       await expect(page.locator(".zhaowu-site-wallpaper")).toHaveCount(0);
       await expect(page.getByTestId("auspicious-emblem-scatter")).toHaveCount(0);

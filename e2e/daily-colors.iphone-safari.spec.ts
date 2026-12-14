@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 test.beforeEach(async ({ page }) => {
   await page.route(/ipwho\.is|open-meteo\.com|nominatim|geocoding/, route => route.abort());
 });
 
 async function openHomeToday(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "指引", exact: true }).click();
+  await page.locator(".wl-menu summary").click();
+  await page.locator('.wl-menu a[href="#today"]').click();
   await expect(page.locator("#daily-almanac")).toBeVisible();
 }
 
@@ -63,7 +66,7 @@ test("home almanac and standalone dress page use the same device date when IP ti
   await openHomeToday(page);
   const embeddedDate = await page.locator("#daily-almanac [data-daily-colors-date]").textContent();
   const almanacDate = await page.locator("#daily-almanac .zw-ink-datecard strong").textContent();
-  expect(almanacDate).toBe("09/30");
+  expect(almanacDate).toBe("09-30");
   await page.goto("/daily-colors", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#five-element-wardrobe [data-daily-colors-date]")).toHaveText(embeddedDate ?? "");
 });

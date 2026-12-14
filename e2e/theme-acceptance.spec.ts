@@ -5,6 +5,9 @@ import { SKINS } from '../src/lib/theme-skins';
 import { analyzeLife } from '../src/lib/actions';
 import type { AnalyzeInput } from '../src/lib/bazi/types';
 
+// Match playwright.themes.config.ts: service workers must not bypass the per-skin API fixtures.
+test.use({ serviceWorkers: "block", reducedMotion: "reduce" });
+
 // Synthetic data only; every service request is intercepted. No live owner
 // setting, customer record, payment, cloud upload or AI request is touched.
 const birth = {
@@ -113,8 +116,9 @@ async function healthy(page: Page, label: string) {
   return { secondary, headings, actions, contrasts };
 }
 
-for (const skin of SKINS) {
-  test(`${skin.ref}. ${skin.id} — actual pages and states`, async ({ page, context }, info) => {
+// Keep the existing per-test time limit while isolating public and restored-reader state.
+for (const skin of SKINS) for (const phase of ["public", "report"] as const) {
+  test(`${skin.ref}. ${skin.id} — actual pages and states: ${phase}`, async ({ page, context }, info) => {
     const language = info.project.name.endsWith('-en') ? 'en' : 'zh-Hant';
     const evidence = `theme-results/screens/${info.project.name}/${skin.id}`;
     await mkdir(evidence, { recursive: true });
@@ -172,74 +176,86 @@ for (const skin of SKINS) {
       await page.screenshot({ path: `${evidence}/${name}.jpg`, type: 'jpeg', quality: 78, animations: 'disabled' });
     }
 
-    await open('/', '.zw-painted-home');
-    await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toHaveCount(0);
-    await shot('home');
-    await open('/#birth-form', '#birth-form');
-    const steps = page.locator('.zw-flow-progress button');
-    await expect(steps).toHaveCount(3);
-    await expect(steps.nth(1)).toBeDisabled();
-    await steps.first().focus();
-    expect(await steps.first().evaluate(el => getComputedStyle(el).outlineStyle), 'keyboard focus is visible').not.toBe('none');
-    await shot('birth-form', '#birth-form');
-    await page.locator('.zw-journey-help').click();
-    await expect(page.locator('[data-utility-panel="guide"]')).toBeVisible();
-    await shot('guide');
-    await page.locator('[data-utility-panel="guide"]').getByRole('button', { name: language === 'en' ? 'Close' : '關閉', exact: true }).click();
-    await open('/history', '.history-empty');
-    await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toHaveCount(0);
-    await shot('history-empty');
+    if (phase === "public") {
+      await open('/', '.zw-painted-home');
+      await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toHaveCount(0);
+      await shot('home');
+      await open('/#birth-form', '#birth-form');
+      const steps = page.locator('.zw-flow-progress button');
+      await expect(steps).toHaveCount(3);
+      await expect(steps.nth(1)).toBeDisabled();
+      await steps.first().focus();
+      expect(await steps.first().evaluate(el => getComputedStyle(el).outlineStyle), 'keyboard focus is visible').not.toBe('none');
+      await shot('birth-form', '#birth-form');
+      await page.locator('.zw-journey-help').click();
+      await expect(page.locator('[data-utility-panel="guide"]')).toBeVisible();
+      await shot('guide');
+      await page.locator('[data-utility-panel="guide"]').getByRole('button', { name: language === 'en' ? 'Close' : '關閉', exact: true }).click();
+      await open('/history', '.history-empty');
+      await expect(page.locator('[data-footer-status-strip] [data-owner-login-entry]')).toHaveCount(0);
+      await shot('history-empty');
 
-    // Restored chart and question stage: keep the guest paid boundary intact.
-    await page.evaluate(birth => localStorage.setItem('zhaowu.birth-record.v1', JSON.stringify(birth)), birth);
-    await open('/#birth-form', '#bazi');
-    await expect(page.locator('[data-bazi-reading-locked]')).toBeVisible();
-    await expect(page.locator('[data-unified-birth-report]')).toHaveCount(0);
-    await page.locator('.zw-flow-next').click();
-    await expect(page.locator('#analysis-question')).toBeVisible();
-    await healthy(page, 'question stage');
-    await shot('question', '#question-stage');
+      await open('/#today', '#daily-almanac');
+      await shot('today', '#daily-almanac');
+      await open('/#quiz', '.zw-subview-title');
+      await shot('quiz');
+      await open('/login', '#zhaowu-main-content main');
+      await expect(page.locator('[data-owner-login-entry]')).toHaveCount(0);
+      await shot('login');
+    } else {
+      // Restored chart and question stage: keep the guest paid boundary intact.
+      await page.addInitScript(birth => localStorage.setItem('zhaowu.birth-record.v1', JSON.stringify(birth)), birth);
+      await open('/#birth-form', '#bazi');
+      await expect(page.locator('[data-bazi-reading-locked]')).toBeVisible();
+      await expect(page.locator('[data-unified-birth-report]')).toHaveCount(0);
+      await page.locator('.zw-flow-next').click();
+      await expect(page.locator('#analysis-question')).toBeVisible();
+      await healthy(page, 'question stage');
+      await shot('question', '#question-stage');
 
-    // Render the actual paid report using a mock verified entitlement, without
-    // buying anything or changing the application's access implementation.
-    const question = language === 'en' ? 'How can I improve my work habits?' : '我如何改善工作習慣？';
-    const result = await analyzeLife({ data: { ...birth, question, locale: language } as AnalyzeInput });
-    paid = true;
-    await page.evaluate(({ birth, result }) => {
-      localStorage.setItem('zhaowu.report-history.v1', JSON.stringify([{ result, birth, savedAt: result.createdAt }]));
-      localStorage.setItem('zhaowu.report-access-sessions.v1', JSON.stringify(['cs_test_themeacceptance1234567890']));
-    }, { birth, result });
-    await open(`/?report=${result.id}#report`, '#report');
-    const paidGate = page.locator('[data-destiny-unlock-gate]');
-    await expect(paidGate.getByText(language === 'en' ? '✓ Unlocked' : '✓ 已解鎖', { exact: true })).toBeVisible();
-    await expect(paidGate.getByRole('button', { name: /^(Unlock|解鎖|解锁)\s/ })).toHaveCount(0);
-    await expect(paidGate.getByRole('checkbox')).toHaveCount(0);
-    await page.getByRole('button', { name: language === 'en' ? 'View full reading' : '查看完整深批', exact: true }).click();
-    await expect(page.locator('.zhaowu-report-continuous-sheet')).toBeVisible();
-    // The floating contents nav can cover the summary after Playwright centres it; a DOM click still toggles the details.
-    await page.locator('[data-professional-report] > summary').evaluate(el => (el as HTMLElement).click());
-    await expect(page.locator('#focused-report-title')).toBeVisible();
-    await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).toBeVisible();
-    if (language === 'zh-Hant') {
-      await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).toContainText('改善工作習慣');
-      await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).not.toContainText('工作合不合適');
+      // Render the actual paid report using a mock verified entitlement, without
+      // buying anything or changing the application's access implementation.
+      const question = language === 'en' ? 'How can I improve my work habits?' : '我如何改善工作習慣？';
+      const result = await analyzeLife({ data: { ...birth, question, locale: language } as AnalyzeInput });
+      paid = true;
+      await page.evaluate(({ birth, result }) => {
+        localStorage.setItem('zhaowu.report-history.v1', JSON.stringify([{ result, birth, savedAt: result.createdAt }]));
+        localStorage.setItem('zhaowu.report-access-sessions.v1', JSON.stringify(['cs_test_themeacceptance1234567890']));
+      }, { birth, result });
+      await open(`/?report=${result.id}#report`, '#report');
+      const paidGate = page.locator('[data-destiny-unlock-gate]');
+      await expect(paidGate.getByText(language === 'en' ? '✓ Unlocked' : '✓ 已解鎖', { exact: true })).toBeVisible();
+      await expect(paidGate.getByRole('button', { name: /^(Unlock|解鎖|解锁)\s/ })).toHaveCount(0);
+      await expect(paidGate.getByRole('checkbox')).toHaveCount(0);
+      await page.getByRole('button', { name: language === 'en' ? 'View full reading' : '查看完整深批', exact: true }).click();
+      await expect(page.locator('.zhaowu-report-continuous-sheet')).toBeVisible();
+      // The floating contents nav can cover the summary after Playwright centres it; a DOM click still toggles the details.
+      await page.locator('[data-professional-report] > summary').evaluate(el => (el as HTMLElement).click());
+      await expect(page.locator('#focused-report-title')).toBeVisible();
+      await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).toBeVisible();
+      if (language === 'zh-Hant') {
+        await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).toContainText('改善工作習慣');
+        await expect(page.locator('.zhaowu-report-summary-block .zhaowu-report-copy p').first()).not.toContainText('工作合不合適');
+      }
+      // WebKit reports geometry for summaries inside closed details. Open the
+      // enclosing section first so its children can receive real pointer events.
+      const views = page.locator('.zhaowu-report-continuous-sheet details[data-report-stage="four-views"]');
+      await views.locator(':scope > summary').click();
+      await expect(views).toHaveJSProperty('open', true);
+      for (const fold of await page.locator('.zhaowu-report-continuous-sheet details[data-report-fold] > summary').all()) {
+        if (await fold.isVisible()) {
+          // Center each control after the previous disclosure changes the layout.
+          await fold.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+          await fold.click();
+        }
+      }
+      await shot('report', '#focused-report-title');
+      await healthy(page, 'paid report');
+
+      await open('/history', '.zw-saved-report-card');
+      await shot('history', '.zw-saved-report-card');
+      if (language === 'zh-Hant') await expect(page.locator('.zw-saved-report-card').filter({ hasText: question }).locator('p').first()).toContainText('改善工作習慣');
     }
-    for (const fold of await page.locator('.zhaowu-report-continuous-sheet details[data-report-fold] > summary').all()) {
-      if (await fold.isVisible()) await fold.click();
-    }
-    await shot('report', '#focused-report-title');
-    await healthy(page, 'paid report');
-
-    await open('/#today', '#daily-almanac');
-    await shot('today', '#daily-almanac');
-    await open('/#quiz', '.zw-subview-title');
-    await shot('quiz');
-    await open('/history', '.zw-saved-report-card');
-    await shot('history', '.zw-saved-report-card');
-    if (language === 'zh-Hant') await expect(page.locator('.zw-saved-report-card').filter({ hasText: question }).locator('p').first()).toContainText('改善工作習慣');
-    await open('/login', '#zhaowu-main-content main');
-    await expect(page.locator('[data-owner-login-entry]')).toHaveCount(0);
-    await shot('login');
     expect(errors, 'runtime exceptions').toEqual([]);
     expect(themeWrites, 'theme preview must never publish a live setting').toBe(0);
     // All writes were intercepted locally. Assert the public theme publisher

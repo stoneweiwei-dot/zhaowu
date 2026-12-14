@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
+
 // Isolated API fixtures exercise the actual route/components without writing owner data.
 async function isolate(page: Page, owner = false) {
   await page.addInitScript(() => {
@@ -20,7 +22,8 @@ test("flow: birth, single book, answer and restored birth remain usable", async 
   await page.addInitScript(() => localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify(["cs_test_mobilecomic123456789"])));
   await page.route("**/functions/v1/stripe-checkout?**", route => route.fulfill({ json: { ok: true, paid: true, pending: false, product: "system", system: "bazi" } }));
   await page.goto("/#birth-form");
-  await page.locator("#birth-gender").selectOption("male");
+  await page.locator("#birth-gender-first").click();
+  await expect(page.locator("#birth-gender")).toHaveValue("male");
   for (const [field, value] of Object.entries({ year: "1988", month: "10", day: "4", hour: "4", minute: "40" })) {
     await page.locator(`#birth-${field}`).fill(value);
   }
@@ -97,7 +100,8 @@ test("owner: the existing gallery wallpaper action updates the shared homepage b
   expect(actions.filter(a => a.startsWith("background."))).toEqual(["background.prepareUpload", "background.finalizeUpload", "background.setWallpaper"]);
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "今日", exact: true }).click();
+  await page.locator(".wl-menu summary").click();
+  await page.locator('.wl-menu a[href="#today"]').click();
   await expect(page.locator(".zhaowu-today-section.is-almanac")).toBeVisible();
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
   await noOverflow(page);
@@ -109,7 +113,8 @@ for (const width of [320, 390, 412, 820, 1440]) {
     await isolate(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await noOverflow(page);
-    await page.getByRole("button", { name: "今日", exact: true }).click();
+    await page.locator(".wl-menu summary").click();
+    await page.locator('.wl-menu a[href="#today"]').click();
     for (const section of ["almanac", "wardrobe", "spirit"]) {
       await expect(page.locator(`.zhaowu-today-section.is-${section}`)).toBeVisible();
     }
@@ -125,7 +130,8 @@ for (const width of [320, 390, 412, 820, 1440]) {
     await noOverflow(page);
     await dialog.getByRole("button", { name: "收起", exact: true }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole("button", { name: "命書", exact: true }).click();
+    await page.getByRole("button", { name: "返回主頁", exact: true }).click();
+    await expect(page.locator("[data-home-birth-entry]")).toBeVisible();
     await expect(page.locator("#birth-year")).toBeVisible();
   });
 }

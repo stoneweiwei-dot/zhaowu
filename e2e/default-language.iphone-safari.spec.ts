@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Exercise the page in a fresh context without background release navigations.
+test.use({ serviceWorkers: "block", locale: "zh-TW" });
+
 async function makeAppOfflineSafe(page: Page) {
   await page.route("**/rest/v1/**", (route) =>
     route.fulfill({ status: 503, body: "offline-test" }),
@@ -14,15 +17,22 @@ async function expectNoHorizontalOverflow(page: Page) {
   ).toBe(true);
 }
 
-const LANGUAGE_ORDER = ["English", "繁體", "简体"];
+const LANGUAGE_ORDER = ["繁體", "简体", "English"];
 const LANGUAGE_SWITCHES = [
   { aria: "English", lang: "en" },
   { aria: "繁體中文", lang: "zh-Hant" },
   { aria: "简体中文", lang: "zh-Hans" },
 ] as const;
 
+async function openLanguages(page: Page) {
+  const toggle = page.locator("[data-language-switcher] .zw-langpick__toggle");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("radiogroup").filter({ has: page.locator(".zw-langpick__opt") })).toBeVisible();
+}
+
 test.describe("iPhone Safari display-language contract", () => {
-  test("fresh visit defaults to Traditional Chinese, keeps approved languages and exposes only the owner login entry", async ({ page }) => {
+  test("fresh visit from Taiwan defaults to Traditional Chinese, keeps approved languages and keeps owner login off the public shell", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.addInitScript(() => {
       localStorage.removeItem("zhaowu.display-language");
@@ -31,13 +41,14 @@ test.describe("iPhone Safari display-language contract", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#birth-form")).toBeVisible();
-    await expect(page.getByRole("button", { name: "繁體中文", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("button", { name: "简体中文", exact: true })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "日本語", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "한국어", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "हिन्दी", exact: true })).toHaveCount(0);
-    await expect(page.locator('[data-owner-login-entry="true"]')).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "站主登入", exact: true })).toHaveAttribute("href", "/login");
+    await openLanguages(page);
+    await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("radio", { name: "日本語", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "한국어", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "हिन्दी", exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-owner-login-entry="true"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "站主登入", exact: true })).toHaveCount(0);
     await expect(page.locator(".zhaowu-header-login")).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hant");
 
@@ -53,33 +64,45 @@ test.describe("iPhone Safari display-language contract", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     for (const { aria, lang } of LANGUAGE_SWITCHES) {
-      const button = page.getByRole("button", { name: aria, exact: true });
+      await openLanguages(page);
+      const button = page.getByRole("radio", { name: aria, exact: true });
       await button.click();
-      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator('.zw-langpick__opt[data-lang="' + lang + '"]')).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator(".zw-langpick__toggle")).toHaveAttribute("aria-expanded", "false");
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang);
       await expect(page.locator("#birth-form")).toBeVisible();
       await expectNoHorizontalOverflow(page);
     }
   });
 
-  test("saved retired language preferences (ja/ko/hi) fold to Traditional Chinese", async ({ page }) => {
-    await makeAppOfflineSafe(page);
-    for (const retired of ["ko", "hi", "ja"] as const) {
-      await page.addInitScript((value) => {
-        localStorage.setItem("zhaowu.display-language", value);
-      }, retired);
+  for (const saved of ["ko", "hi", "ja"] as const) {
+    test(`saved language ${saved} is preserved outside the public picker`, async ({ page }) => {
+      await makeAppOfflineSafe(page);
+      await page.addInitScript((value) => localStorage.setItem("zhaowu.display-language", value), saved);
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("button", { name: "繁體中文", exact: true })).toHaveAttribute("aria-pressed", "true");
-      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hant");
-      await page.evaluate(() => localStorage.removeItem("zhaowu.display-language"));
-    }
+      await openLanguages(page);
+      await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator("html")).toHaveAttribute("lang", saved);
+    });
+  }
+
+  test.describe("English browser", () => {
+    test.use({ locale: "en-US", storageState: { cookies: [], origins: [] } });
+    test("fresh visit selects English", async ({ page }) => {
+      await makeAppOfflineSafe(page);
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await openLanguages(page);
+      await expect(page.getByRole("radio", { name: "English", exact: true })).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    });
   });
 
   test("a saved Simplified Chinese preference is honoured before hydration", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hans"));
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("button", { name: "简体中文", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await openLanguages(page);
+    await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toHaveAttribute("aria-checked", "true");
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hans");
   });
 
