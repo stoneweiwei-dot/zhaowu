@@ -54,6 +54,20 @@ test("voice preference is zh-TW, then zh-CN, then zh-HK; English is en-US", () =
   assert.equal(listenBcp47("en"), "en-US");
 });
 
+test("known male narration is preferred without mistaking other languages or names", () => {
+  const zhFemale = { lang: "zh-TW", name: "Microsoft HsiaoChen Online (Natural)" };
+  const zhMale = { lang: "zh-TW", name: "Microsoft Yunjhe Online (Natural)" };
+  const zhAlternative = { lang: "zh-CN", name: "Microsoft Yunxi Online (Natural)" };
+  const enFemale = { lang: "en-US", name: "Samantha" };
+  const enMale = { lang: "en-US", name: "Alex" };
+  assert.equal(pickListenVoice([zhFemale, zhAlternative, zhMale, enMale], "zh"), zhMale);
+  assert.equal(pickListenVoice([zhFemale, zhAlternative], "zh"), zhAlternative);
+  assert.equal(pickListenVoice([enFemale, enMale, zhMale], "en"), enMale);
+  assert.equal(pickListenVoice([zhFemale, enMale], "zh"), zhFemale);
+  assert.equal(pickListenVoice([enFemale, { lang: "fr-FR", name: "Daniel" }, { lang: "en-US", name: "Alexandra" }], "en"), enFemale);
+  assert.equal(pickListenVoice([{ lang: "enx", name: "Alex" }], "en"), null);
+});
+
 test("unsupported browsers are detected", () => {
   assert.equal(isListenSupported(undefined), false);
   assert.equal(isListenSupported({}), false);

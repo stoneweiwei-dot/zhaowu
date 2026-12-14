@@ -119,3 +119,49 @@ test("router rewrite maps novel host URLs <-> internal /serial routes without lo
   assert.equal(zhaowuRewrite.output({ url: u }).pathname, "/en/pricing");
   assert.equal(parseLanguagePath(u.pathname).language, "en");
 });
+
+
+test("legacy chapter cutover is opt-in, preserves checkout queries, and can be rolled back", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const next = () => new Response("old reader");
+  for (const [legacy, target] of [
+    ["/serial/vol1/", "/vol1/"],
+    ["/en/serial/vol1/ch05", "/en/vol1/ch05"],
+  ]) {
+    const query = "?session_id=example%2Bfixture&utm_source=old";
+    const request = new Request("https://zhao-wu.com" + legacy + query);
+    const before = await onRequest({ request, env: {}, next });
+    assert.equal(await before.text(), "old reader");
+    const cutover = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next });
+    assert.equal(cutover.status, 307);
+    assert.equal(cutover.headers.get("location"), NOVEL_ORIGIN + target + query);
+    assert.equal(cutover.headers.get("cache-control"), "no-store");
+    const rollback = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "0" }, next });
+    assert.equal(await rollback.text(), "old reader");
+  }
+  const request = new Request("https://zhao-wu.com/serial/img/ch01-1.webp");
+  assert.equal(await (await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next })).text(), "old reader");
+});
+
+test("novel host serves the matching Chinese and English internal route", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  for (const [publicPath, assetPath] of [
+    ["/vol1/", "/serial/vol1/"],
+    ["/en/vol1/", "/en/serial/vol1/"],
+    ["/vol1/ch01", "/serial/vol1/ch01"],
+    ["/en/vol1/ch01", "/en/serial/vol1/ch01"],
+  ]) {
+    const seen = [];
+    const response = await onRequest({
+      request: new Request(NOVEL_ORIGIN + publicPath + "?session_id=example"),
+      env: { ASSETS: { fetch(request) {
+        seen.push(new URL(request.url).pathname);
+        return new Response("fixture: " + assetPath);
+      } } },
+      next() { throw new Error("unexpected passthrough"); },
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(seen, [assetPath]);
+    assert.equal(await response.text(), "fixture: " + assetPath);
+  }
+});

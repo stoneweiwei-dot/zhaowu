@@ -286,8 +286,15 @@ export async function onRequest(context) {
   const host = rawHost.split(":")[0].toLowerCase();
 
   if (isZhaowuHost(host)) {
-    if (isInternalSerialPath(pathname)) {
-      return Response.redirect(`${NOVEL_ORIGIN}${toPublic(pathname)}${url.search}`, 301);
+    // Keep the current reader reachable until the new host and paid return flow are verified.
+    if (env?.NOVEL_LEGACY_REDIRECT === "1" && isInternalSerialPath(pathname)) {
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: `${NOVEL_ORIGIN}${toPublic(pathname)}${url.search}`,
+          "Cache-Control": "no-store",
+        },
+      });
     }
     return context.next();
   }
