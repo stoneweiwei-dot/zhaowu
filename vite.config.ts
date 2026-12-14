@@ -108,6 +108,9 @@ export default defineConfig({
     : undefined,
   build: {
     outDir: "dist",
+    rollupOptions: {
+      input: { index: "index.html", readingPreview: "ming-shi-xuan/index.html" },
+    },
     sourcemap: false,
   },
 });
