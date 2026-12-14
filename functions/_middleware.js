@@ -286,6 +286,24 @@ export async function onRequest(context) {
   const host = rawHost.split(":")[0].toLowerCase();
 
   if (isZhaowuHost(host)) {
+    if (request.method !== "GET" && request.method !== "HEAD") return context.next();
+
+    // The homepage tile goes through the handoff even before cutover. Keep it
+    // on the old reader by default, but allow explicit volume purchase restores.
+    if (pathname === "/novel-handoff" || pathname === "/novel-handoff/" || pathname === "/novel-handoff/index.html") {
+      const target = url.searchParams.get("to") || "/";
+      if (!target.startsWith("/") || target.startsWith("//") || /[#\r\n]/.test(target) || !isNovelPublicPath(target)) {
+        return new Response("Unknown novel page", { status: 404, headers: { "Cache-Control": "no-store" } });
+      }
+      const legacy = toInternal(target);
+      if (env?.NOVEL_LEGACY_REDIRECT !== "1" && parseLanguagePath(legacy.split("?")[0]).rest === "/serial") {
+        return new Response(null, {
+          status: 307,
+          headers: { Location: legacy, "Cache-Control": "no-store" },
+        });
+      }
+      return context.next();
+    }
     // Keep the current reader reachable until the new host and paid return flow are verified.
     if (env?.NOVEL_LEGACY_REDIRECT === "1" && isInternalSerialPath(pathname)) {
       return new Response(null, {

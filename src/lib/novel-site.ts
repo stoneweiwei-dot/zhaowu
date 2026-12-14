@@ -1,3 +1,4 @@
+import { VOL1_CHAPTERS } from "./novel-vol1";
 import {
   createLanguageRewrite,
   LANGUAGE_PREFIXES,
@@ -32,18 +33,21 @@ function trimTrailingSlash(pathname: string): string {
   return pathname.replace(/\/+$/, "") || "/";
 }
 
+// The same catalog drives the reader, sitemap and redirect allowlist.
+const volumePaths = new Set(["/vol1", ...VOL1_CHAPTERS.map(({ slug }) => `/vol1/${slug}`)]);
+
 /** True for internal serial page routes (`/serial`, `/serial/vol1`, `/serial/vol1/chNN`), excluding static assets like `/serial/img/*`. */
 export function isInternalSerialPath(pathname: string): boolean {
   const { pathname: rawPath } = splitPath(pathname);
   const rest = trimTrailingSlash(parseLanguagePath(rawPath).rest);
-  return rest === "/serial" || rest === "/serial/vol1" || rest.startsWith("/serial/vol1/");
+  return rest === "/serial" || (rest.startsWith("/serial/") && volumePaths.has(rest.slice("/serial".length)));
 }
 
 /** True for public novel page paths (`/`, `/vol1`, `/vol1/chNN`) with optional language prefix. */
 export function isNovelPublicPath(pathname: string): boolean {
   const { pathname: rawPath } = splitPath(pathname);
   const rest = trimTrailingSlash(parseLanguagePath(rawPath).rest);
-  return rest === "/" || rest === "/vol1" || rest.startsWith("/vol1/");
+  return rest === "/" || volumePaths.has(rest);
 }
 
 /** True for any path that belongs to the novel SPA (either public form or internal `/serial` form). */
@@ -59,10 +63,10 @@ export function toInternal(path: string): string {
   if (trimmed === "/") {
     return `${languagePath("/serial", language)}${suffix}`;
   }
-  if (trimmed === "/vol1" || trimmed.startsWith("/vol1/")) {
+  if (volumePaths.has(trimmed)) {
     return `${languagePath(`/serial${trimmed}`, language)}${suffix}`;
   }
-  if (trimmed === "/serial" || trimmed === "/serial/vol1" || trimmed.startsWith("/serial/vol1/")) {
+  if (isInternalSerialPath(pathname)) {
     return `${languagePath(trimmed, language)}${suffix}`;
   }
   return `${pathname}${suffix}`;
@@ -80,10 +84,10 @@ export function toPublic(path: string): string {
   if (trimmed === "/serial/vol1" || trimmed === "/vol1") {
     return `${prefix}/vol1/${suffix}`;
   }
-  if (trimmed.startsWith("/serial/vol1/")) {
+  if (isInternalSerialPath(pathname)) {
     return `${prefix}${trimmed.slice("/serial".length)}${suffix}`;
   }
-  if (trimmed.startsWith("/vol1/")) {
+  if (volumePaths.has(trimmed)) {
     return `${prefix}${trimmed}${suffix}`;
   }
   return `${pathname}${suffix}`;

@@ -165,3 +165,84 @@ test("novel host serves the matching Chinese and English internal route", async 
     assert.equal(await response.text(), "fixture: " + assetPath);
   }
 });
+
+test("only catalogued reader routes switch, including every bilingual chapter", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const { VOL1_CHAPTERS } = await import("../src/lib/novel-vol1.ts");
+  const query = "?src=old%20link&tag=a&tag=b&empty=&plus=%2B";
+  const next = () => new Response("unchanged");
+  for (const prefix of ["", "/en"]) {
+    for (const suffix of ["", "/vol1", ...VOL1_CHAPTERS.map(({ slug }) => "/vol1/" + slug)]) {
+      const legacy = prefix + "/serial" + suffix;
+      const request = new Request(ZHAOWU_ORIGIN + legacy + "/" + query);
+      for (const mode of [undefined, "1", "0"]) {
+        const response = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: mode }, next });
+        if (mode !== "1") {
+          assert.equal(await response.text(), "unchanged");
+          continue;
+        }
+        assert.equal(response.status, 307);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        const canonical = prefix + suffix + (suffix.includes("/ch") ? "" : "/");
+        assert.equal(response.headers.get("location"), NOVEL_ORIGIN + canonical + query);
+        assert.equal(toInternal(canonical), legacy);
+      }
+    }
+  }
+  for (const path of ["/", "/pricing", "/en/sky-events", "/wutong-study", "/api/owner-session", "/sb/functions/v1/novel-chapter",
+    "/assets/app.js", "/serial/img/ch01-1.webp", "/audio/ch01-zh.mp3", "/serial-gallery/i1-banner.webp",
+    "/serial/vol1/ch00", "/en/serial/vol1/ch99", "/serial/vol1/ch01/extra", "/serial/vol1/file.pdf", "/serial/vol1/notes"]) {
+    const request = new Request(ZHAOWU_ORIGIN + path + query);
+    const response = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next });
+    assert.equal(await response.text(), "unchanged", path);
+    assert.equal(toPublic(path), path);
+  }
+  const request = new Request(ZHAOWU_ORIGIN + "/serial/vol1/ch01", { method: "POST" });
+  assert.equal(await (await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next })).text(), "unchanged");
+});
+
+test("the homepage handoff obeys rollback and does not intercept a purchase restore", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const { readFileSync } = await import("node:fs");
+  const routes = JSON.parse(readFileSync(new URL("../public/_routes.json", import.meta.url), "utf8"));
+  assert.ok(routes.include.includes("/novel-handoff/*"));
+  const handoff = (to, mode) => onRequest({
+    request: new Request(ZHAOWU_ORIGIN + "/novel-handoff/?to=" + encodeURIComponent(to)),
+    env: { NOVEL_LEGACY_REDIRECT: mode }, next: () => new Response("handoff"),
+  });
+  for (const prefix of ["", "/en"]) {
+    for (const mode of [undefined, "0"]) {
+      const response = await handoff(prefix + "/?x=1&x=2", mode);
+      assert.equal(response.status, 307);
+      assert.equal(response.headers.get("location"), prefix + "/serial?x=1&x=2");
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    }
+    assert.equal(await (await handoff(prefix + "/", "1")).text(), "handoff");
+    assert.equal(await (await handoff(prefix + "/vol1/ch04")).text(), "handoff");
+  }
+  for (const invalid of ["//", "/tools", "/vol1/ch99", "/vol1/ch01/more"]) {
+    assert.equal((await handoff(invalid, "1")).status, 404);
+  }
+});
+
+test("reader canonicalization retains duplicate query keys without copying them to other links", async () => {
+  const { createNovelRouterRewrite } = await import("../src/lib/novel-router.ts");
+  const { defaultParseSearch, defaultStringifySearch } = await import("@tanstack/react-router");
+  const query = "?src=old%20link&x=1&x=2&blank=&plus=%2B";
+  const normalized = defaultStringifySearch(defaultParseSearch(query));
+  for (const origin of [NOVEL_ORIGIN, ZHAOWU_ORIGIN]) {
+    for (const prefix of ["", "/en"]) {
+      const publicPath = prefix + (origin === NOVEL_ORIGIN ? "" : "/serial") + "/vol1/ch01";
+      const current = new URL(origin + publicPath + query);
+      const router = createNovelRouterRewrite(() => prefix ? "en" : "zh-Hant", () => current);
+      const output = path => router.output({ url: new URL(origin + path) });
+      assert.equal(output("/serial/vol1/ch01" + normalized + "#read").href, current.href + "#read");
+      assert.equal(output("/serial/vol1/ch02").search, "");
+      assert.equal(output("/serial/vol1/ch01?x=changed").search, "?x=changed");
+      assert.equal(output("/serial/vol1/ch02" + normalized).search, normalized);
+    }
+  }
+  const current = new URL(ZHAOWU_ORIGIN + "/pricing" + query);
+  const router = createNovelRouterRewrite(() => "zh-Hant", () => current);
+  assert.equal(router.output({ url: new URL(ZHAOWU_ORIGIN + "/pricing" + normalized) }).search, normalized);
+});

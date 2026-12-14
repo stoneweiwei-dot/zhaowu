@@ -4,6 +4,8 @@
     "/",
     "/vol1",
     "/vol1/*",
+    "/novel-handoff",
+    "/novel-handoff/*",
     "/serial",
     "/serial/*",
     "/robots.txt",
