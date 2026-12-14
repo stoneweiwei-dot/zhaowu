@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "zh-TW" });
+
 function isKnownSupabaseQuotaNoise(message: string) {
   return /zhaowu_record_visit|exceed_cached_egress|access control checks/.test(message);
 }

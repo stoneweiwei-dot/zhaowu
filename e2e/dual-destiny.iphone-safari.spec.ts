@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "zh-TW" });
+
 const SHARED_BIRTH = {
   year: 1988,
   month: 10,

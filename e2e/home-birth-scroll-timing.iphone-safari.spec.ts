@@ -11,6 +11,7 @@ async function dismissInstallPromptIfVisible(page: Page) {
 
 test.describe("iPhone Safari 390px smooth scroll and keyboard focus timing", () => {
   test.use({
+    serviceWorkers: "block",
     viewport: { width: 390, height: 844 },
   });
 
@@ -19,16 +20,14 @@ test.describe("iPhone Safari 390px smooth scroll and keyboard focus timing", () 
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await dismissInstallPromptIfVisible(page);
 
-    // Initial state: form is not yet visible in DOM
+    // The form is also embedded below the hero. Enter through its actual CTA.
     const birthForm = page.locator("#birth-form");
-    await expect(birthForm).toHaveCount(0);
-
-    // Find and click the hero CTA ticket
-    const entryButton = page.locator("[data-home-birth-entry]");
+    await expect(page.locator("[data-home-birth-entry]")).toBeVisible();
+    const entryButton = page.locator(".wl-explore");
     await expect(entryButton).toBeVisible();
     await entryButton.click();
 
-    // After click: Form mounts in DOM
+    await expect(page).toHaveURL(/#birth-form$/);
     await expect(birthForm).toBeVisible({ timeout: 5000 });
 
     // The year input field should become visible
