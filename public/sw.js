@@ -108,6 +108,13 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+// The standalone reading has its own HTML and cannot boot the main router.
+function navigationKey(url) {
+  return /^\/ming-shi-xuan(?:\/(?:index\.html)?)?$/.test(url.pathname)
+    ? "/ming-shi-xuan/"
+    : "/";
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -126,11 +133,12 @@ self.addEventListener("fetch", (event) => {
         .then(async (response) => {
           if (response.ok) {
             const cache = await caches.open(CACHE);
-            await cache.put("/", response.clone());
+            const destination = response.url ? new URL(response.url) : url;
+            await cache.put(navigationKey(destination), response.clone());
           }
           return response;
         })
-        .catch(async () => (await caches.match("/")) || Response.error()),
+        .catch(async () => (await caches.match(navigationKey(url))) || Response.error()),
     );
     return;
   }
