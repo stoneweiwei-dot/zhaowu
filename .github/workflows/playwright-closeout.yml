@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 45
     env:
       CI: 'true'
-      VITE_SUPABASE_URL: http://127.0.0.1:9
+      VITE_SUPABASE_URL: http://127.0.0.1:19999 # Offline fixture; WebKit blocks port 9 before routing.
       VITE_SUPABASE_PUBLISHABLE_KEY: offline-placeholder
       PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
       PLAYWRIGHT_HTML_OPEN: never
