@@ -1,10 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
+
+// Serial chapter pages are heavy (full prose + illustrations) and this
+// file walks ~100 of them; the 5s default expect timeout expired while
+// pages were still rendering under load. Assertions are unchanged.
+const expect = baseExpect.configure({ timeout: 15_000 });
 import { SERIAL_IMAGES } from "../src/lib/serial-images";
 
 test.use({ viewport: { width: 375, height: 812 }, serviceWorkers: "block" });
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
+test.beforeEach(async ({ context }) => {
+  // Context-level so fresh pages (below) inherit it.
+  await context.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
 });
 
 async function useIllustrationManifest(page: Page, images: object) {
@@ -22,6 +28,7 @@ async function expectNoOverflow(page: Page) {
 }
 
 test("home and both serial readerships work with an empty illustration manifest", async ({ page }) => {
+  test.setTimeout(90_000);
   await useIllustrationManifest(page, {});
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-home-serial-card]")).toBeVisible();
@@ -46,8 +53,18 @@ test("home and both serial readerships work with an empty illustration manifest"
   }
 });
 
-test("configured images appear between paragraphs only when the chapter can be read", async ({ page }) => {
-  test.setTimeout(90_000);
+test("configured images appear between paragraphs only when the chapter can be read", async ({ page: initialPage }) => {
+  test.setTimeout(180_000);
+  // This walk loads ~100 heavy chapter pages in one renderer; under
+  // memory pressure the renderer crashes mid-walk (seen locally and as
+  // CI timeouts at the en pass). Rotate to a fresh page between segments
+  // to release decoded images; every assertion stays the same.
+  let page = initialPage;
+  const freshPage = async () => {
+    const next = await page.context().newPage();
+    await page.close().catch(() => undefined);
+    page = next;
+  };
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("a[href$='/serial/vol1/ch07']")).toContainText(prefix ? "Chapter 7: Lament of the Six Armors" : "第七章　六甲悲歌，血築幽關");
@@ -78,14 +95,21 @@ test("configured images appear between paragraphs only when the chapter can be r
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
+    await freshPage();
   }
 
+  // Locked/preview segments assert illustrations are absent from the DOM;
+  // aborting the image bytes there keeps ~50 page loads from decoding
+  // artwork nobody checks, which was crashing the renderer.
+  const abortSerialImages = (route: import("@playwright/test").Route) => route.abort();
+  await page.context().route("**/serial/img/**", abortSerialImages);
   for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
     await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
     await expect(page.locator("[data-serial-image]")).toHaveCount(0);
   }
 
+  await freshPage();
   for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
     for (const prefix of ["", "/en"]) {
       await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
@@ -101,7 +125,20 @@ test("configured images appear between paragraphs only when the chapter can be r
     }
   }
 
-  await page.route("**/functions/v1/novel-chapter", (route) => {
+  await page.context().unroute("**/serial/img/**", abortSerialImages);
+});
+
+// Split from the test above: together they walk ~100 heavy pages and
+// exceeded any single-test budget under load, masking real failures.
+test("paid chapters place configured images after their paragraphs", async ({ page: initialPage }) => {
+  test.setTimeout(180_000);
+  let page = initialPage;
+  const freshPage = async () => {
+    const next = await page.context().newPage();
+    await page.close().catch(() => undefined);
+    page = next;
+  };
+  await page.context().route("**/functions/v1/novel-chapter", (route) => {
     const { chapterId } = route.request().postDataJSON() as { chapterId: string };
     const chapter = chapterId.split("/").at(-1);
     const placements = Object.entries(SERIAL_IMAGES).flatMap(([key, image]) =>
@@ -121,6 +158,7 @@ test("configured images appear between paragraphs only when the chapter can be r
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
 
+  await freshPage();
   for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
@@ -146,6 +184,9 @@ test("configured images appear between paragraphs only when the chapter can be r
 });
 
 test("published chapter images follow the scene in each language", async ({ page }) => {
+  // Six chapter loads with five illustrations each; the 30s default cut
+  // this off under load (page crash / timeout in the en pass).
+  test.setTimeout(90_000);
   for (const chapter of ["ch01", "ch02", "ch03"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";
