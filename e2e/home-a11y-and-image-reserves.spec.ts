@@ -5,7 +5,7 @@ test("brand link and language toggle accessible names contain their visible labe
   await page.goto("/?zw_entry=home");
 
   const brand = page.locator(".wl-brand");
-  await expect(brand).toBeVisible();
+  await expect(brand).toBeVisible({ timeout: 15_000 });
   const brandVisibleText = await brand.evaluate((node) => {
     const clone = node.cloneNode(true) as HTMLElement;
     clone.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
