@@ -40,7 +40,7 @@ function SerialIndexPage() {
               title: locale === "en" ? "Beyond Nine Heavens · Four lamps" : locale === "zh-Hans" ? "九重天外，无人掌灯 · 缘起四境" : "九重天外，無人掌燈 · 緣起四境",
             },
             {
-              to: "/sky-events",
+              to: "/#sky-events",
               title: locale === "en" ? "The Sky Now" : locale === "zh-Hans" ? "此时天象" : "此時天象",
             },
           ]}

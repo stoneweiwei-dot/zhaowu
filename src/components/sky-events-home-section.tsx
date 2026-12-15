@@ -21,13 +21,13 @@ export function SkyEventsHomeSection() {
     .join(" → ");
 
   return (
-    <section className="sky-events-home" aria-label={title}>
+    <section id="sky-events" className="sky-events-home" aria-label={title}>
       <header>
         <span className="sky-events-kicker">ASTRONOMY × ASTROLOGY</span>
         <h2>{title}</h2>
         <p>{lead}</p>
       </header>
-      <Link to="/sky-events" className="sky-events-feature">
+      <Link to="/" hash="sky-events" className="sky-events-feature">
         <div className={`sky-events-feature-mark ${isSaturn ? "is-saturn" : ""}`} aria-hidden="true">{glyph}</div>
         <div className="sky-events-feature-copy">
           <div className="sky-events-badges">
