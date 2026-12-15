@@ -1,9 +1,7 @@
 import {
   calculate,
   translate,
-  supporting,
   practice,
-  patternNotes,
   cities,
   currentPrice,
   bundle,
@@ -77,6 +75,12 @@ const intro = () =>
     "一份生辰，三种深度",
     "One birth chart, three readings",
   );
+const diffNote = () =>
+  t(
+    "試讀僅含核心兩段與象徵故事；消耗與助力、內在習慣、這十年與專業詳解，在正式命書解鎖。",
+    "试读仅含核心两段与象征故事；消耗与助力、内在习惯、这十年与专业详解，在正式命书解锁。",
+    "This trial shows the two core sections and the symbolic story. Drains & support, inner habits, this decade and the professional breakdown unlock in the full report.",
+  );
 const foot = () =>
   `<footer>昭梧 ZHAOWU　·　STONE ${t("原創", "原创", "Original")}<br>${t("命書試讀 · 免費體驗", "命书试读 · 免费体验", "Free reading preview")}</footer>`;
 function header() {
@@ -139,10 +143,11 @@ function trio() {
 function free() {
   return `<div class="pad"><div class="cap"><small>${labels()[0]}　/　${t("免費", "免费", "Free")}</small>${btn("birth", t("重填", "重填", "Reset"), "reset")}</div>
   <h1>${r.verse}</h1>${warning()}<small>${inference()}</small>${trio()}
-  <details><summary>${t("核對生辰與四柱", "核对生辰与四柱", "Check input & pillars")}</summary>${facts()}<p>${r.basis} ${r.exposure}</p></details>
+  <details><summary>${t("核對生辰與四柱", "核对生辰与四柱", "Check input & pillars")}</summary>${facts()}</details>
   <aside class="portrait">${picture("lake")}${picture("boy", r.name, "mini")}<div><small>${symbolic()}</small><h2>${r.name}</h2></div></aside>
   <p class="note">${t("命辭與人物是象徵。請以自己的經歷核對解讀。", "命辞与人物是象征。请以自己的经历核对解读。", "The verse and figure are symbols. Check the reading against your own experience.")}</p>
-  ${btn("compare", t("比較三種命書", "比较三种命书", "Compare the three editions") + "　→", "primary")}</div>`;
+  <p class="note">${diffNote()}</p>
+  ${btn("compare", t("比較三種呈現", "比较三种呈现", "Compare the three presentations") + "　→", "primary")}</div>`;
 }
 function toy() {
   return `<div class="toy variant${r.theme}">${picture(r.theme === 4 ? "celadon" : "series", r.name)}</div>`;
@@ -150,19 +155,19 @@ function toy() {
 function compare() {
   const desc = t(
     [
-      "走三站，讀性情與行動，帶走像素角色卡。",
-      "加讀相處習慣、消耗與助力，收藏公仔故事卡。",
-      "展讀人生三境、格局與大運，附紫微、靈數旁證，可保存全卷。",
+      "三站讀性情、能量與一個練習，帶走像素角色卡。",
+      "開箱公仔與故事卡；試讀範圍與其他呈現相同。",
+      "展卷讀核心兩段，可保存試讀卷。",
     ],
     [
-      "走三站，读性情与行动，带走像素角色卡。",
-      "加读相处习惯、消耗与助力，收藏公仔故事卡。",
-      "展读人生三境、格局与大运，附紫微、灵数旁证，可保存全卷。",
+      "三站读性情、能量与一个练习，带走像素角色卡。",
+      "开箱公仔与故事卡；试读范围与其他呈现相同。",
+      "展卷读核心两段，可保存试读卷。",
     ],
     [
-      "Explore three stops, try a small task and keep your pixel card.",
-      "Add relationships, drains and support. Reveal a figurine and keep its story.",
-      "Read three life chapters, structure, cycles and supporting notes. Save the whole book.",
+      "Three stops: nature, energy and one practice. Keep the pixel card.",
+      "Unbox the figurine and its story card; same trial scope as the others.",
+      "Unroll the two core sections and save the trial scroll.",
     ],
   );
   const art = [
@@ -171,7 +176,7 @@ function compare() {
     picture("silk"),
   ];
   return `<div class="pad"><small>${intro()}</small><h1>${t("選一種讀法", "选一种读法", "Choose an edition")}</h1>
-  <p class="note">${t("同一份子平八字。以下均為人民幣提案價，尚未開售，澳幣未定。", "同一份子平八字。以下均为人民币提案价，尚未开售，澳元未定。", "One BaZi chart. Proposed CNY prices only. No sales or AUD tiers yet.")}</p>
+  <p class="note">${t("同一份子平八字，三種呈現試讀範圍相同。以下均為人民幣提案價，尚未開售，澳幣未定。", "同一份子平八字，三种呈现试读范围相同。以下均为人民币提案价，尚未开售，澳元未定。", "One BaZi chart; all three presentations share the same trial scope. Proposed CNY prices only. No sales or AUD tiers yet.")}</p>
   ${plans()
     .map((name, i) =>
       btn(
@@ -238,8 +243,7 @@ function box() {
       ? `<small>${t("青瓷 · 玉佩 · 紙盒", "青瓷 · 玉佩 · 纸盒", "Celadon · Jade · Paper")}　/　0${r.theme + 1}</small>
   <p class="story">${r.story}</p>${saveControls()}
   <div class="left"><small>${inference()}</small>${trio()}
-  <h3>${t("相處的節奏", "相处的节奏", "Rhythm in relationships")}</h3><p>${r.plain.decade ? r.plain.energy : practice(result, t)}</p>
-  <h3>${t("消耗與助力", "消耗与助力", "Drains & support")}</h3><p>${r.plain.drains || ""} ${r.plain.helps || ""}</p><small>${check()}</small><p>${t("回想最近一次答應幫忙，說好要做的事和最後做的事相差多少？", "回想最近一次答应帮忙，说好要做的事和最后做的事相差多少？", "Think of the last favour you did. How much did you agree to, and how much did you end up doing?")}</p></div>
+  <h3>${t("完整版才有的章節", "完整版才有的章节", "In the full report")}</h3><p>${t("消耗與助力、內在習慣與親密關係、你現在這十年，都在正式命書裡，不在試讀範圍。", "消耗与助力、内在习惯与亲密关系、你现在这十年，都在正式命书里，不在试读范围。", "Drains & support, inner habits and this decade live in the full report, outside this trial.")}</p><p><a href="${sitePath()}pricing/" target="_blank" rel="noopener noreferrer">${t("看正式價目與權益", "看正式价目与权益", "See live prices and entitlements")} ↗</a></p></div>
   ${btn("close", t("重新合盒", "重新合盒", "Close the box"))}`
       : `<p class="note">${t("依日主配對，重開仍是同一位。沒有付費抽獎。", "依日主配对，重开仍是同一位。没有付费抽奖。", "Your Day Master fixes the figure. No paid draws.")}</p>${btn("open", t("揭開藏盒", "揭开藏盒", "Open the box"), "primary")}`
   }</div>`;
@@ -271,24 +275,10 @@ function book() {
       "Who would you spend an extra half day with each week? Give them ten minutes this week.",
     ],
   );
-  const secondary = supporting(result, languages[lang], t);
-  const time = r.cycles.length
-    ? `<h3>${t("大運年表", "大运年表", "Ten-year cycles")}</h3><div class="cycles">${r.cycles.map(([span, label, current]) => `<div>${span}　${label} ${current ? " · " + t("當前", "当前", "Now") : ""}</div>`).join("")}</div>`
-    : "";
-  const { visible, pairs } = patternNotes(result, languages[lang], t);
-  const notes = `<h3>${t("天干十神", "天干十神", "Stem relationships")}</h3><p>${visible.join("<br>")}</p>
-  ${
-    pairs.length
-      ? `<h3>${t("原局地支", "原局地支", "Branch relationships")}</h3><p>${pairs.join("<br>")}</p>
-  <p class="note">${t("合沖只標記結構條件，不能據此斷定某件事會發生。", "合冲只标记结构条件，不能据此断定某件事会发生。", "These patterns alone cannot establish that a particular event will happen.")}</p>`
-      : ""
-  }`;
   const extra = [
-    `<h3>${t("月令與格局", "月令与格局", "Month & pattern")}</h3><p>${r.basis} ${r.exposure}</p>${facts()}${notes}`,
-    `<h3>${t("日常節奏", "日常节奏", "Pace of life")}</h3><p>${r.plain.decade ? r.plain.energy : ""} ${r.plain.drains || ""}</p>${time}<h3>${t("工作中的選擇", "工作中的选择", "Choices at work")}</h3><p>${practice(result, t)}</p>`,
-    `<h3>${t("可以借的力", "可以借的力", "Finding support")}</h3><p>${r.plain.helps || r.plain.energy}</p>
-    <h3>${t("旁證札記", "旁证札记", "Supporting notes")}</h3><p>${secondary.join("<br>")}</p>
-    <p class="note">${t("紫微依出生地民用時間，靈數取公曆生日。兩者僅供對讀，不改子平主判。", "紫微依出生地民用时间，灵数取公历生日。两者仅供对读，不改子平主判。", "Zi Wei uses civil time and numerology uses the calendar date. Both are secondary to the BaZi reading.")}</p>`,
+    `<h3>${t("試讀範圍", "试读范围", "Trial scope")}</h3><p>${diffNote()}</p>`,
+    `<h3>${t("工作中的選擇", "工作中的选择", "Choices at work")}</h3><p>${practice(result, t)}</p>`,
+    `<h3>${t("完整版才有的章節", "完整版才有的章节", "In the full report")}</h3><p>${t("大運年表、天干十神、合沖結構、紫微與靈數旁證，收在正式命書的專業詳解。", "大运年表、天干十神、合冲结构、紫微与灵数旁证，收在正式命书的专业详解。", "Ten-year cycles, stem relationships, branch patterns and Zi Wei / numerology notes sit in the full report\u2019s professional breakdown.")}</p><p><a href="${sitePath()}pricing/" target="_blank" rel="noopener noreferrer">${t("看正式價目與權益", "看正式价目与权益", "See live prices and entitlements")} \u2197</a></p>`,
   ];
   return `<div class="cover"><small>${plans()[2]}　/　${symbolic()}</small><h1>${r.name} ${t("小卷", "小卷", "· A life in ink")}</h1><p>${r.verse}</p></div>
   <div class="pan" tabindex="0" aria-label="${plans()[2]}">${picture("silk", titles.join(" / "))}<div class="anchors"><i></i><i></i><i></i></div></div>
@@ -304,7 +294,7 @@ function book() {
     )
     .join("")}</article>
   <p class="note">${t("畫面借人生階段起興。保存檔含生辰，請私下保管。", "画面借人生阶段起兴。保存文件含生辰，请私下保管。", "Scenes are metaphors. The file includes birth details. Keep it private.")}</p>
-  ${btn("saveBook", t("保存完整命書", "保存完整命书", "Save the full book"), "line")}<div id="saved" role="status"></div></div>`;
+  ${btn("saveBook", t("保存我的試讀卷", "保存我的试读卷", "Save my trial scroll"), "line")}<div id="saved" role="status"></div></div>`;
 }
 function hydrate() {
   root.querySelectorAll("[data-art]").forEach((img) => {

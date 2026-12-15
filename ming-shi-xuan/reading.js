@@ -7,14 +7,6 @@ import {
   ganzhiLabel,
   pillarName,
 } from "../src/lib/bazi/presentation";
-import { normalizeZiweiCalendarBirth } from "../src/lib/ziwei/calendar-normalization";
-import { buildZiweiCoreChart } from "../src/lib/ziwei/core";
-import { ZHAOWU_ZIWEI_CALCULATION_PROFILE as profile } from "../src/lib/ziwei/profiles";
-import {
-  calculateLifeNumber,
-  NUMEROLOGY_PROFILES,
-  tx,
-} from "../src/lib/numerology";
 import prices from "../src/lib/public-report-prices.json";
 
 export const currentPrice = prices.systems.find((s) => s.path === "/").amount;
@@ -116,8 +108,13 @@ export function translate(result, locale, t) {
     礦: "矿",
     廣: "广",
   };
+  // Trial boundary (2026-12-16 dedup 1A): only the two free core sections
+  // (nature, energy) leave this module. helps/drains/inner/decade stay
+  // behind the formal report paywall and are never rendered here.
   const plain = Object.fromEntries(
-    buildPlainChartSummary(c, locale).map((item) => [
+    buildPlainChartSummary(c, locale)
+      .filter((item) => item.key === "nature" || item.key === "energy")
+      .map((item) => [
       item.key,
       locale === "zh-Hans"
         ? [...item.body].map((x) => hans[x] || x).join("")
@@ -146,7 +143,7 @@ export function translate(result, locale, t) {
         "主气未透出其余天干，只先看格局方向。",
         "The main stem does not appear among the other visible stems. Treat this pattern as tentative.",
       );
-  const steps = [plain.nature, plain.decade || plain.energy, plain.inner];
+  const steps = [plain.nature, plain.energy, practice(result, t)];
   return {
     theme,
     name: t(...motif.slice(0, 3)),
@@ -159,41 +156,9 @@ export function translate(result, locale, t) {
     steps,
     day: term(c.dayMaster),
     relation,
-    cycles: c.dayun.map((d) => [
-      d.startYear + "–" + d.endYear,
-      ganzhiLabel(d.ganZhi, locale),
-      d.current,
-    ]),
   };
 }
 
-// Requested only when the reader opens a deeper preview. Secondary sources never gate the free text.
-export function supporting({ civilDate }, locale, t) {
-  const { year, month, day } = civilDate;
-  const n = calculateLifeNumber(year, month, day).number;
-  const profileName = tx(locale, NUMEROLOGY_PROFILES[n].name);
-  let palace = t("無法核對，暫留白", "无法核对，暂留白", "Unavailable");
-  try {
-    const norm = normalizeZiweiCalendarBirth({
-      civilDate,
-      timeConfidence: "certain",
-      profile: { ...profile.calendar, id: profile.id },
-    });
-    if (norm.coreInput) {
-      const zi = buildZiweiCoreChart(norm.coreInput, {
-        mutagenProfile: profile.mutagen,
-        kuiYueProfile: profile.kuiYue,
-      });
-      palace = chartTerm(zi.soulPalace, locale);
-    }
-  } catch {
-    /* No inferred palace. */
-  }
-  return [
-    t("紫微命宮", "紫微命宫", "Zi Wei life palace") + " · " + palace,
-    t("生命靈數", "生命灵数", "Life path") + " · " + n + " / " + profileName,
-  ];
-}
 // Pair a practical question with a relationship already identified by the core.
 export function practice(result, t) {
   const god = result.structure.monthTenGod;
@@ -226,34 +191,4 @@ export function practice(result, t) {
     "最近一次赶期限，哪些要求来自别人，哪些是自己加上的？找对方核实一项。",
     "Recall your last deadline. Which requirements came from others, and which did you add yourself? Verify one with a colleague.",
   );
-}
-export function patternNotes({ chart, structure }, locale, t) {
-  const terms = t(
-    ["六合", "六沖", "六害", "相破", "相刑", "自刑", "三合", "三會"],
-    ["六合", "六冲", "六害", "相破", "相刑", "自刑", "三合", "三会"],
-    [
-      "Pairing",
-      "Clash",
-      "Harm",
-      "Break",
-      "Penalty",
-      "Self-penalty",
-      "Trine",
-      "Seasonal meeting",
-    ],
-  );
-  const kind = ["六合", "六沖", "六害", "相破", "相刑", "自刑", "三合", "三會"];
-  const pairs = structure.branchRelations.map(
-    (rel) =>
-      terms[kind.indexOf(rel.kind)] +
-      " · " +
-      rel.branches.map((x) => chartTerm(x, locale).split(" · ")[0]).join(" / "),
-  );
-  const visible = chart.pillars
-    .filter((p) => p.key !== "day")
-    .map(
-      (p) =>
-        pillarName(p.key, locale) + " · " + chartTerm(p.shiShenGan, locale),
-    );
-  return { visible, pairs };
 }
