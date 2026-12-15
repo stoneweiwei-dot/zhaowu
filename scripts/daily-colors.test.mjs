@@ -43,7 +43,7 @@ test("home folds the compact colour guide into today's almanac and keeps the ful
   assert.match(route, /DailyColorsModule variant="page"/);
   assert.doesNotMatch(home, /DailyColorsModule variant="home"/);
   assert.match(almanac, /DailyColorsModule variant="embed"/);
-  assert.match(moduleSource, /to="\/daily-colors"/);
+  assert.match(moduleSource, /to="\/" hash="daily-almanac"/);
   assert.match(moduleSource, /data-daily-color-swatch/);
   assert.match(moduleSource, /state\.swatches/);
   assert.match(source, /dailyColorAlmanacRef/);
