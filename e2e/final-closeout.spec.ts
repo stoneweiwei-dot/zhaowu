@@ -20,7 +20,7 @@ test("flow: birth, single book, answer and restored birth remain usable", async 
   await page.addInitScript(() => localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify(["cs_test_mobilecomic123456789"])));
   await page.route("**/functions/v1/stripe-checkout?**", route => route.fulfill({ json: { ok: true, paid: true, pending: false, product: "system", system: "bazi" } }));
   await page.goto("/#birth-form");
-  await page.locator("#birth-gender").selectOption("male");
+  await page.locator("#birth-gender-first").click();
   for (const [field, value] of Object.entries({ year: "1988", month: "10", day: "4", hour: "4", minute: "40" })) {
     await page.locator(`#birth-${field}`).fill(value);
   }
@@ -41,12 +41,13 @@ test("flow: birth, single book, answer and restored birth remain usable", async 
   await page.reload();
   await expect(page.locator('#bazi [data-pillar="year"] strong')).toHaveText(pillar!);
   await expect(page.locator("[data-specialist-hub]")).toHaveCount(0);
-  await page.getByRole("button", { name: "六大系統", exact: true }).click();
+  await page.getByRole("button", { name: /專業詳解/ }).click();
   await expect(page.locator("[data-specialist-node]")).toHaveCount(6);
   await page.locator('[data-specialist-node="western"] a').click();
   await expect(page.locator('[data-report-paywall="western"]')).toBeVisible();
-  await expect(page.locator("[data-report-access]")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "解鎖 $4.99", exact: true })).toBeVisible();
+  await expect(page.locator('[data-report-access="system"]')).toHaveCount(0);
+  await expect(page.locator('[data-report-access="quick"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "解鎖 US$9.90", exact: true })).toBeVisible();
   await noOverflow(page);
 });
 
@@ -96,8 +97,7 @@ test("owner: the existing gallery wallpaper action updates the shared homepage b
   await expect(page.getByText("已設為首頁背景。", { exact: true })).toBeVisible();
   expect(actions.filter(a => a.startsWith("background."))).toEqual(["background.prepareUpload", "background.finalizeUpload", "background.setWallpaper"]);
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "今日", exact: true }).click();
+  await page.goto("/#today", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".zhaowu-today-section.is-almanac")).toBeVisible();
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
   await noOverflow(page);
@@ -107,9 +107,8 @@ for (const width of [320, 390, 412, 820, 1440]) {
   test(`mobile: Today independent sections and slip dialog at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await isolate(page);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/#today", { waitUntil: "domcontentloaded" });
     await noOverflow(page);
-    await page.getByRole("button", { name: "今日", exact: true }).click();
     for (const section of ["almanac", "wardrobe", "spirit"]) {
       await expect(page.locator(`.zhaowu-today-section.is-${section}`)).toBeVisible();
     }
@@ -125,7 +124,7 @@ for (const width of [320, 390, 412, 820, 1440]) {
     await noOverflow(page);
     await dialog.getByRole("button", { name: "收起", exact: true }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole("button", { name: "命書", exact: true }).click();
+    await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#birth-year")).toBeVisible();
   });
 }

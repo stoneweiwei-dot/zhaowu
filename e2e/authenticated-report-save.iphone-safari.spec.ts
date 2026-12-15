@@ -58,7 +58,7 @@ async function mockAuthenticatedCloud(page: Page, reportStatus = 200) {
   });
 }
 async function fillKnownBirthData(page: Page) {
-  await page.locator("#birth-gender").selectOption("male");
+  await page.locator("#birth-gender-first").click();
   await page.locator("#birth-year").fill("1988");
   await page.locator("#birth-month").fill("10");
   await page.locator("#birth-day").fill("4");

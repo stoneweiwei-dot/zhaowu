@@ -25,7 +25,7 @@ async function expectNoOverlap(page: Page, upperSelector: string, lowerSelector:
 }
 
 async function fillKnownBirthData(page: Page) {
-  await page.locator("#birth-gender").selectOption("unspecified");
+  await page.locator("#birth-gender-unspecified").click();
   await page.locator("#birth-year").fill("1988");
   await page.locator("#birth-month").fill("10");
   await page.locator("#birth-day").fill("4");

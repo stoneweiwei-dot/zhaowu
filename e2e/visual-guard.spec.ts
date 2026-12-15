@@ -147,7 +147,7 @@ async function openFreeChartResult(page: Page) {
   await page.locator("#birth-year").fill("1990");
   await page.locator("#birth-month").fill("5");
   await page.locator("#birth-day").fill("15");
-  await page.locator("#birth-gender").selectOption("male");
+  await page.locator("#birth-gender-first").click();
   await page.locator("#birth-hour").fill("10");
   await page.locator("#birth-minute").fill("30");
   await page.locator("#birth-city").fill("Sydney");
