@@ -17,7 +17,7 @@ async function openBirthForm(page: Page) {
     await page.locator(`#birth-${field}`).fill(value);
   }
   await page.locator("#time-unknown").check();
-  await page.locator("#birth-gender").selectOption("unspecified");
+  await page.locator("#birth-gender-unspecified").click();
 }
 
 test("390px guest chart shows four columns, both free items and the existing unlock", async ({ page }) => {
