@@ -4,11 +4,11 @@ import celadon from "../../ming-shi-xuan/celadon-thumb.webp";
 import silk from "../../ming-shi-xuan/silk-thumb.webp";
 
 const labels = {
-  "zh-Hant": ["命・勢・選", "像素山水、青瓷公仔、宋式長卷", "免費試讀"],
-  "zh-Hans": ["命・势・选", "像素山水、青瓷公仔、宋式长卷", "免费试读"],
+  "zh-Hant": ["命・勢・選", "真生辰試讀核心兩段，三種呈現可選", "免費試讀"],
+  "zh-Hans": ["命・势・选", "真生辰试读核心两段，三种呈现可选", "免费试读"],
   en: [
     "Nature, timing & choice",
-    "A pixel quest, a porcelain figure and a Song handscroll",
+    "Your own birth data, two core sections, three presentations",
     "Try for free",
   ],
 };

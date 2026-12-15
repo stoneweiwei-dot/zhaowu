@@ -44,7 +44,7 @@ export const SITE_LOCALIZATION: Record<DisplayLanguage, SiteLocalizedCopy> = {
       "palm": "一掌經",
       "numerology": "生命靈數",
       "hepan": "合盤",
-      "knowledge": "文化知識",
+      "knowledge": "命理知識",
       "atlas": "吉象圖鑑"
     },
     "journey": {

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { homeTree } from "@/components/home-tree";
 import { customerChrome as t } from "@/lib/customer-chrome";
-import { useDisplayLanguage } from "@/lib/display-language";
+import { useDisplayLanguage, engineLocaleFor } from "@/lib/display-language";
 import { languagePath } from "@/lib/language-routing";
 import { pageHead } from "@/lib/route-meta";
 
@@ -18,7 +18,7 @@ function WutongStudy() {
       </p>
     </header>
     <div className="grid gap-5 md:grid-cols-2">
-      {homeTree(t).map(node => <section key={node.id} className="seal-border rounded-2xl bg-paper/90 p-5 sm:p-6">
+      {homeTree(t, engineLocaleFor(language)).map(node => <section key={node.id} className="seal-border rounded-2xl bg-paper/90 p-5 sm:p-6">
         <h2 className="border-b border-line pb-2.5 font-display text-2xl text-ink">{node.title}</h2>
         <p className="mt-2 text-xs leading-5 text-ink-mute">{node.hint}</p>
         {node.groups.map(group => <div key={group.id} className="mt-4">
