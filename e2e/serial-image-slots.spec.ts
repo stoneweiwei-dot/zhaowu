@@ -54,7 +54,9 @@ test("home and both serial readerships work with an empty illustration manifest"
 });
 
 test("configured images appear between paragraphs only when the chapter can be read", async ({ page: initialPage }) => {
-  test.setTimeout(180_000);
+  // Android local run took ~174s of the old 180s budget; CI runners are
+  // slower. Budget only, assertions unchanged.
+  test.setTimeout(300_000);
   // This walk loads ~100 heavy chapter pages in one renderer; under
   // memory pressure the renderer crashes mid-walk (seen locally and as
   // CI timeouts at the en pass). Rotate to a fresh page between segments
@@ -130,7 +132,7 @@ test("configured images appear between paragraphs only when the chapter can be r
 
 // Split from the test above: together they walk ~100 heavy pages and
 // exceeded any single-test budget under load, masking real failures.
-test("paid chapters place configured images after their paragraphs", async ({ page: initialPage }) => {
+test("paid chapters place configured images after their paragraphs (count and zh placement)", async ({ page: initialPage }) => {
   test.setTimeout(180_000);
   let page = initialPage;
   const freshPage = async () => {
@@ -152,15 +154,59 @@ test("paid chapters place configured images after their paragraphs", async ({ pa
       },
     });
   });
+  // Count-only segment: abort image bytes so 18 heavy pages do not
+  // decode artwork nobody checks here (placement/naturalWidth below).
+  const abortSerialImages = (route: import("@playwright/test").Route) => route.abort();
+  await page.context().route("**/serial/img/**", abortSerialImages);
   for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
     await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
     await expect(page.locator("[data-serial-image]")).toHaveCount(5);
   }
+  await page.context().unroute("**/serial/img/**", abortSerialImages);
 
   await freshPage();
   for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
-    for (const language of ["zh", "en"] as const) {
+    for (const language of ["zh"] as const) {
+      const prefix = "";
+      await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
+      const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
+      for (const place of [1, 2, 3, 4, 5] as const) {
+        const slot = `${chapter}-${place}` as const;
+        const figure = prose.locator(`[data-serial-image="${slot}"]`);
+        const image = figure.locator("img");
+        await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
+        await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
+      }
+      await expectNoOverflow(page);
+    }
+  }
+});
+
+// Split from the zh placement test above: together the paid walk
+// exceeded the 180s budget under load (timed out at ch20 zh locally),
+// masking real failures. Every assertion is unchanged.
+test("paid chapters place configured images after their paragraphs (en placement and bilingual)", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.context().route("**/functions/v1/novel-chapter", (route) => {
+    const { chapterId } = route.request().postDataJSON() as { chapterId: string };
+    const chapter = chapterId.split("/").at(-1);
+    const placements = Object.entries(SERIAL_IMAGES).flatMap(([key, image]) =>
+      key.startsWith(`${chapter}-`) && "placement" in image ? [image.placement] : [],
+    );
+    return route.fulfill({
+      json: {
+        state: "ready",
+        chapter: placements.map(({ zh }) => zh).join("\n"),
+        chapterEn: placements.map(({ en }) => en).join("\n"),
+      },
+    });
+  });
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
+    for (const language of ["en"] as const) {
       const prefix = language === "en" ? "/en" : "";
       await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
       await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
