@@ -14,7 +14,23 @@ async function expectNoHorizontalOverflow(page: Page) {
   ).toBe(true);
 }
 
-const LANGUAGE_ORDER = ["English", "繁體", "简体"];
+// Current order in src/components/site-shell.tsx languageOptions.
+const LANGUAGE_ORDER = ["繁體", "简体", "English"];
+
+// Collapsed switcher (src/components/language-switcher.tsx): a toggle button
+// (aria-expanded) reveals a radiogroup of role=radio options (aria-checked);
+// choosing one collapses it again.
+async function openLanguageSwitcher(page: Page) {
+  const toggle = page.locator(".zw-langpick__toggle");
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".zw-langpick__track")).toBeVisible();
+}
+async function expectLanguageChecked(page: Page, aria: string) {
+  await openLanguageSwitcher(page);
+  await expect(page.getByRole("radio", { name: aria, exact: true })).toHaveAttribute("aria-checked", "true");
+}
 const LANGUAGE_SWITCHES = [
   { aria: "English", lang: "en" },
   { aria: "繁體中文", lang: "zh-Hant" },
@@ -30,14 +46,23 @@ test.describe("iPhone Safari display-language contract", () => {
     });
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
+    await expect(page.locator(".zw-painted-home")).toBeVisible();
     await expect(page.locator("#birth-form")).toBeVisible();
-    await expect(page.getByRole("button", { name: "繁體中文", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("button", { name: "简体中文", exact: true })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "日本語", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "한국어", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "हिन्दी", exact: true })).toHaveCount(0);
-    await expect(page.locator('[data-owner-login-entry="true"]')).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "站主登入", exact: true })).toHaveAttribute("href", "/login");
+    // Collapsed by default: options hidden until the toggle opens them.
+    await expect(page.locator(".zw-langpick__toggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".zw-langpick__track")).toBeHidden();
+    await openLanguageSwitcher(page);
+    await expect(page.getByRole("radio", { name: "繁體中文", exact: true })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("radio", { name: "日本語", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "한국어", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "हिन्दी", exact: true })).toHaveCount(0);
+    // No owner-login entry on the public home; the footer member entry is
+    // the only login link, owner console entry renders only for the owner.
+    await expect(page.locator('[data-owner-login-entry="true"]')).toHaveCount(0);
+    await expect(page.locator("[data-owner-console-entry]")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "站主登入", exact: true })).toHaveCount(0);
+    await expect(page.locator("[data-member-entry]")).toHaveAttribute("href", "/member");
     await expect(page.locator(".zhaowu-header-login")).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hant");
 
@@ -53,10 +78,13 @@ test.describe("iPhone Safari display-language contract", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     for (const { aria, lang } of LANGUAGE_SWITCHES) {
-      const button = page.getByRole("button", { name: aria, exact: true });
-      await button.click();
-      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await openLanguageSwitcher(page);
+      await page.getByRole("radio", { name: aria, exact: true }).click();
+      // Choosing collapses the switcher; reopen to verify the checked radio.
+      await expect(page.locator(".zw-langpick__toggle")).toHaveAttribute("aria-expanded", "false");
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang);
+      await expectLanguageChecked(page, aria);
+      await page.locator(".zw-langpick__toggle").click();
       await expect(page.locator("#birth-form")).toBeVisible();
       await expectNoHorizontalOverflow(page);
     }
@@ -69,7 +97,7 @@ test.describe("iPhone Safari display-language contract", () => {
         localStorage.setItem("zhaowu.display-language", value);
       }, retired);
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("button", { name: "繁體中文", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expectLanguageChecked(page, "繁體中文");
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hant");
       await page.evaluate(() => localStorage.removeItem("zhaowu.display-language"));
     }
@@ -79,7 +107,7 @@ test.describe("iPhone Safari display-language contract", () => {
     await makeAppOfflineSafe(page);
     await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hans"));
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("button", { name: "简体中文", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expectLanguageChecked(page, "简体中文");
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hans");
   });
 
@@ -95,7 +123,9 @@ test.describe("iPhone Safari display-language contract", () => {
       await makeAppOfflineSafe(page);
       await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hans"));
       const report: string[] = [];
-      for (const route of ["/", "/knowledge", "/numerology", "/fun-tests", "/sky-events"]) {
+      // Knowledge is unified as 命理知識 (/wutong-study); /sky-events now
+      // 301s home (duplicate of "/"), so /pricing keeps five distinct routes.
+      for (const route of ["/", "/wutong-study", "/numerology", "/fun-tests", "/pricing"]) {
         try {
           await page.goto(route, { waitUntil: "domcontentloaded", timeout: 25_000 });
           await page.waitForTimeout(1200);

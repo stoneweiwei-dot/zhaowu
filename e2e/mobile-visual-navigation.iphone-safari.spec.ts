@@ -102,10 +102,12 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     await makeAppOfflineSafe(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    const traditional = page.getByRole("button", { name: "繁體中文", exact: true });
-    await expect(traditional).toHaveText("繁體");
-    await expect(traditional).toHaveAttribute("aria-pressed", "true");
-    const metrics = await traditional.evaluate((element) => {
+    // Collapsed switcher: toggle shows the current language's short name.
+    const toggle = page.locator(".zw-langpick__toggle");
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveText("繁體");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const metrics = await toggle.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         height: element.getBoundingClientRect().height,
@@ -116,29 +118,48 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     });
     expect(metrics.height).toBeGreaterThanOrEqual(44);
     expect(metrics.fontSize).toBeGreaterThanOrEqual(13);
-    expect(metrics.color).toBe("rgb(49, 93, 80)");
-    expect(metrics.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(metrics.color).toBe("rgb(255, 250, 240)");
+    expect(metrics.backgroundColor).toBe("rgb(32, 91, 80)");
 
-    await expect(page.getByRole("button", { name: "简体中文", exact: true })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "日本語", exact: true })).toHaveCount(0);
+    // Open the switcher: options are radios, current one aria-checked.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const traditional = page.getByRole("radio", { name: "繁體中文", exact: true });
+    await expect(traditional).toBeVisible();
+    await expect(traditional).toHaveText("繁體");
+    await expect(traditional).toHaveAttribute("aria-checked", "true");
+    await expect(traditional).toHaveCSS("color", "rgb(255, 250, 240)");
+    await expect(traditional).toHaveCSS("background-color", "rgb(48, 93, 81)");
+    await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("radio", { name: "日本語", exact: true })).toHaveCount(0);
 
-    const english = page.getByRole("button", { name: "English", exact: true });
+    const english = page.getByRole("radio", { name: "English", exact: true });
     await english.click();
+    // Choosing collapses the switcher; the toggle now shows the English short name.
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveText("EN");
+    await toggle.click();
     await expect(english).toHaveText("English");
-    await expect(english).toHaveAttribute("aria-pressed", "true");
-    await expect(english).toHaveCSS("color", "rgb(49, 93, 80)");
-    await expect(english).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(english).toHaveAttribute("aria-checked", "true");
+    await expect(traditional).toHaveAttribute("aria-checked", "false");
+    await expect(english).toHaveCSS("color", "rgb(255, 250, 240)");
+    await expect(english).toHaveCSS("background-color", "rgb(48, 93, 81)");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-    const latestBox = await page.getByRole("link", { name: /Latest update/ }).boundingBox();
+    // Latest update now lives in the footer, below the header nav.
+    const latest = page.locator("footer.zhaowu-site-footer").getByRole("link", { name: /Latest update/ });
+    await expect(latest).toHaveCount(1);
+    const latestBox = await latest.boundingBox();
     const navBox = await page.locator(".zhaowu-header-nav").boundingBox();
     expect(latestBox).not.toBeNull();
     expect(navBox).not.toBeNull();
-    expect(latestBox!.y + latestBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
-    const englishHeroFamily = await page.locator(".zhaowu-home-lead h1").evaluate((node) => getComputedStyle(node).fontFamily);
-    expect(englishHeroFamily).toContain("Iowan Old Style");
+    expect(latestBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height);
+    const englishHeroFamily = await page.locator("#zw-v2-title").evaluate((node) => getComputedStyle(node).fontFamily);
+    expect(englishHeroFamily).toContain("Georgia");
 
-    await expect(page.getByRole("button", { name: "한국어", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "हिन्दी", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "한국어", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "हिन्दी", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
@@ -155,7 +176,9 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     await expect(page.getByRole("heading", { name: "最新版本更新內容" })).toBeVisible();
     await expect(page.locator("[data-updates-page]")).not.toContainText(/[a-f0-9]{40}/i);
 
-    await page.getByRole("button", { name: "English", exact: true }).click();
+    // Collapsed switcher: open the toggle first, then choose the English radio.
+    await page.locator(".zw-langpick__toggle").click();
+    await page.getByRole("radio", { name: "English", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Latest release" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
