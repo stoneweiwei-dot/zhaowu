@@ -205,9 +205,38 @@ export const fourTombsInstructionRule: InstructionRule = {
 };
 
 /** Highest-priority human guidance first, then all technical analysis modules. */
+// R6.4 governs interpretation. The deterministic chart contracts remain independent.
+export const unifiedAnalysisInstructionRule: InstructionRule = {
+  "id": "ZW-MASTER-R6.4",
+  "title": "昭梧全術數統合總指令 R6.4",
+  "status": "production",
+  "layer": "core",
+  "priority": 0,
+  "purpose": "統一新分析的裁決與輸出，保留 R6.2.2 治理、R6.2.1、P2、P3 與六項補丁。",
+  "rules": [
+    "先隔離個案，核對出生地、時區、夏令、節氣、真太陽時與換日口徑。跨界列候選盤，時辰不明不推時柱；南半球不翻本盤。",
+    "子平主判。特殊格先篩後證，查月令、調候、根透，再以 GF-13 反證、PK-6 病藥、ODL→FC→CAPACITY→現實落地。刑沖墓庫改變結構須回查。",
+    "六經分辨正文、注本與現代解讀。五鏡分列格局、調候、病藥、扶抑承載、流通通關，不固定用神排序，不強造病，不按票數定結論。盲派象法僅供對讀。",
+    "原局、大運、流年、流月分權。LBX 分結構、時間、領域、現實四軸，各六親與事件分鏈；同源去重，回溯不算盲測。",
+    "紫微古典、三合、中州、飛星、四化、欽天、北派、河洛各標傳承與四化表，獨立核對年界、閏月、命身宮、星曜、限運，不混表。七政四餘核星曆、宮度、四餘算法與限法。",
+    "西占分古典及現代，吠陀另核歲差與分盤；生命靈數標記化簡階段與大師數，三元數缺時留空。一掌經、宿曜、人類圖、風水各守本法。",
+    "奇門、六爻、梅花、大六壬、太乙、塔羅、占星骰子各核題意、起局或抽取資料。分歧先核時間尺度與前提，禁機械互參、補造卦牌或改寫本命。",
+    "TG50 依目標干，META-APT、外貌六段只作詮釋。合盤先各自判再比較，不預設性向或伴侶分工。九頁命書按指定交付，命・勢・選分本命條件、時勢與行動。",
+    "ZW-CONTENT-01 僅用於昭梧觀象編輯。標明傳統、詮釋、反例與適用邊界，文案不得改寫主判。"
+  ],
+  "guards": [
+    "缺算法、來源或輸入則標未接入或不可判。旁證不升格，不按缺項補五行，不作顏值、命格、疾病評分或替代專業決策。",
+    "不使用私人額度，不跨客戶引用，保留價格、權益、既有排盤與故障降級。"
+  ],
+  "outputContract": [
+    "先直答，再分盤面可確認、條件推論、不可判，列依據、反證、時間窗與可行行動。未驗證內容不得標為已驗證。"
+  ]
+};
+
 export const zhaowuInstructionDatabase: InstructionRule[] = [
   humanCenteredGuidanceInstructionRule,
   sixMinimumPatchesInstructionRule,
+  unifiedAnalysisInstructionRule,
   ...baseInstructionDatabase,
   methodLayeringInstructionRule,
   pathologyRemedyInstructionRule,
@@ -264,4 +293,4 @@ export function getInstructionRule(id: string): InstructionRule | undefined {
   return zhaowuInstructionDatabase.find((rule) => rule.id === id);
 }
 
-export const zhaowuInstructionDatabaseUpdatedAt = '2026-09-27T20:30:00+10:00';
+export const zhaowuInstructionDatabaseUpdatedAt = '2026-12-17T10:00:00+11:00';
