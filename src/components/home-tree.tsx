@@ -124,6 +124,7 @@ export function homeTree(t: T, locale: Locale = 'zh-Hant'): TreeNode[] {
           hint: t('命理入門與連載故事', '命理入门与连载故事', 'Chart explainers and serial fiction'),
           children: [
             { kind: 'link', href: '/knowledge', title: t('命理知識', '命理知识', 'BaZi knowledge'), hint: t('查方法、術語與判讀規則', '查方法、术语与判读规则', 'Look up methods, terms and reading rules'), thumb: '/home-tiles/knowledge-basics.webp' },
+            { kind: 'link', href: '/knowledge/benming-gua', title: t('本命卦：靈魂出廠設定', '本命卦：灵魂出厂设置', 'Natal Gua: soul factory settings'), hint: t('八卦優勢、盲點與此生功課', '八卦优势、盲点与此生功课', 'Eight trigrams: strengths, blind spots, lessons') },
             { kind: 'link', href: '/guaili-luanshen', marker: 'data-home-guaili-collection', title: t('三界異聞錄', '三界异闻录', 'Tales of the Three Realms'), hint: t('二十七卷故事、提要與插畫', '二十七卷故事、提要与插画', 'Read 27 illustrated volumes with summaries'), thumb: '/home-tiles/guaili.webp' },
           ],
         },

@@ -103,6 +103,7 @@ function KnowledgePage() {
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/shushu-boundary">{tr(locale,"術數的邊界","术数的边界","The boundary of the divination arts")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/system-map">{tr(locale,"昭梧命理系統能力地圖","昭梧命理系统能力地图","Zhaowu system capability map")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/xiuxian-cultivation">{tr(locale,"修仙：把命運修在自己手裡","修仙：把命运修在自己手里","Cultivation: holding your destiny in your own hands")}</Link></li>
+          <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/benming-gua">{tr(locale,"本命卦：靈魂出廠設定","本命卦：灵魂出厂设置","Natal Gua: your soul factory settings")}</Link></li>
         </ul>
       </nav>
 
