@@ -121,6 +121,7 @@ export async function analyzeLife({ data: raw }: { data: AnalyzeInput }): Promis
     });
     const kind = inferQuestionKind(data.question, classifyQuestion(data.question));
     const methodProtocol = routeMethods(kind, {
+      timeUnknown: chart.timeUnknown,
       palmReady: palm.ready,
       palmMissing: palm.missing,
     });
@@ -179,9 +180,10 @@ export async function followUpLife({
   const question = String(data.question ?? "").trim().slice(0, 400);
   try {
     if (!question) throw new Error("請先寫下你想繼續問的問題。");
-    const palm = data.base.palm ?? null;
+    const palm = data.base.chart.timeUnknown ? null : data.base.palm ?? null;
     const kind = inferQuestionKind(question, classifyQuestion(question));
     const methodProtocol = routeMethods(kind, {
+      timeUnknown: data.base.chart.timeUnknown,
       palmReady: Boolean(palm?.ready),
       palmMissing: palm?.missing ?? [],
     });
@@ -250,8 +252,9 @@ export async function writeFullReport({
       data.locale,
     );
     const reading = finishReading(data.question, data.chart, policyReading, data.locale);
-    const palm = data.palm ?? null;
+    const palm = data.chart.timeUnknown ? null : data.palm ?? null;
     const methodProtocol = routeMethods(reading.kind, {
+      timeUnknown: data.chart.timeUnknown,
       palmReady: Boolean(palm?.ready),
       palmMissing: palm?.missing ?? [],
     });
