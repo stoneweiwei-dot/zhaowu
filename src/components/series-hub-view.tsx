@@ -1,3 +1,4 @@
+import { RoyalRoadFictions } from "./royal-road-fictions";
 import { SerialImageFrame } from "@/components/serial-image-frame";
 import { SerialEnglishChapterVideo, SerialVideoPlayer } from "@/components/serial-video-player";
 import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
@@ -227,6 +228,7 @@ export function SerialHubView() {
 
         <p className="mt-4 font-medium leading-7 text-ink">{copy.synopsisLead}</p>
         <p className="mt-2 text-[15px] leading-7 text-ink-soft sm:text-base">{copy.synopsisBody}</p>
+        <RoyalRoadFictions locale={locale} />
 
         <div className="mt-4 border-t border-[rgba(44,88,75,0.16)] pt-4">
           <p className="text-xs font-medium tracking-[0.14em] text-[#2c584b]">{copy.sellingPointsTitle}</p>

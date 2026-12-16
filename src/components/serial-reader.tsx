@@ -1,3 +1,4 @@
+import { RoyalRoadFictions } from "./royal-road-fictions";
 import { SerialChapterIllustrations, SerialImageFrame } from "@/components/serial-image-frame";
 import { SerialEnglishChapterVideo } from "@/components/serial-video-player";
 import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
@@ -686,6 +687,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         </h1>
       )}
       <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
+      <RoyalRoadFictions locale={locale} />
 
       {chapter?.state === "ready" && chapter.temporaryAccess ? <TemporaryAccessNotice locale={locale} /> : null}
       <ResumeBanner progress={progress} locale={locale} />
