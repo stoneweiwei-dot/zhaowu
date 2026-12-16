@@ -43,6 +43,9 @@ async function openToday(page: Page, theme: (typeof THEMES)[number], viewport: (
     `,
   });
   await page.evaluate(() => document.fonts.ready);
+  // Overview width shifts while late assets settle; wait for network idle
+  // so baselines capture the settled layout.
+  await page.waitForLoadState("networkidle").catch(() => {});
 }
 
 for (const viewport of VIEWPORTS) {
@@ -89,7 +92,6 @@ for (const viewport of VIEWPORTS) {
         await openToday(page, theme, viewport, { hideDragon: false });
         await expect(page.locator(".zhaowu-dragon-guide")).toHaveCount(0);
       });
-    });
     });
   }
 }
