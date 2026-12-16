@@ -3,6 +3,7 @@ import { baziReportViews } from "@/lib/bazi-report-copy";
 import { useI18n } from "@/lib/i18n";
 import priceList from "@/lib/public-report-prices.json";
 import { pageHead } from "@/lib/route-meta";
+import { MingShiXuanLink } from "@/components/ming-shi-xuan-link";
 
 export const Route = createFileRoute("/pricing")({ head: pageHead, component: PricingPage });
 
@@ -26,6 +27,7 @@ function PricingPage() {
       <Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center justify-center rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition hover:opacity-90" data-pricing-primary-cta>{t("先免費排盤", "先免费排盘", "Create a free chart")}</Link>
       <Link to="/sample-report" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-cream/90 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-pine/50" data-pricing-secondary-cta>{t("先看公開命書示例", "先看公开命书示例", "Read a sample report")}</Link>
     </nav>
+    <MingShiXuanLink locale={locale} />
     <section aria-labelledby="pricing-systems-heading" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
         <h2 id="pricing-systems-heading" className="text-xl">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</h2>

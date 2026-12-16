@@ -398,10 +398,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [statsLoaded, setStatsLoaded] = useState(false);
   const [deployedDate, setDeployedDate] = useState<string>(() => SORTED_PUBLIC_CHANGELOG[0]?.date ?? "");
   const didLoadSiteStatsRef = useRef(false);
+  const hideWallpaper = isLogin || isSerial || (pathname === "/account" && !isOwnerWorkspace);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
   useEffect(() => {
-    if (isLogin || isSerial) {
+    if (hideWallpaper) {
       setWallpaperUrl("");
       return;
     }
@@ -428,7 +429,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       alive = false;
       window.removeEventListener("zhaowu-background-change", onBackgroundChange);
     };
-  }, [isLogin, isSerial]);
+  }, [hideWallpaper]);
 
   // One-time BaZi checkout return. Stripe redirects to the canonical homepage;
   // restore the original local report and verify the paid entitlement server-side.
@@ -824,6 +825,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         ) : null}
         {!isWutongStudy && <p className="text-sm leading-7"><Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center rounded-full bg-pine px-5 font-medium text-white" onClick={() => trackConversion("content_cta_clicked", { source: "site_footer", destination: "birth_form" })}>{displayShellText(language, "免費排盤，先看核心解讀", "免费排盘，先看核心解读", "Create my free chart", "無料で命盤を作る", "무료 명반 만들기", "मुफ़्त चार्ट बनाएँ")}</Link></p>}
         <ul className="zhaowu-footer-legal" aria-label={displayShellText(language, "法律資訊", "法律信息", "Legal", "法的情報", "법적 고지", "कानूनी")}>
+          <li><Link to="/about">{displayShellText(language, "關於昭梧", "关于昭梧", "About ZHAOWU", "昭梧について", "ZHAOWU 소개", "ZHAOWU के बारे में")}</Link></li>
           <li><Link to="/privacy">{displayShellText(language, "隱私權政策", "隐私权政策", "Privacy", "プライバシー", "개인정보", "गोपनीयता")}</Link></li>
           <li><Link to="/terms">{displayShellText(language, "服務條款", "服务条款", "Terms", "利用規約", "이용약관", "शर्तें")}</Link></li>
           <li><Link to="/copyright">{displayShellText(language, "版權聲明", "版权声明", "Copyright", "著作権", "저작권", "कॉपीराइट")}</Link></li>

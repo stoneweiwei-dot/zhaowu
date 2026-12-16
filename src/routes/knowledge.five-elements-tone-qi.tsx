@@ -203,7 +203,7 @@ function FiveElementsToneQiArticle() {
           {tr(locale, "← 返回昭梧 · 知識庫", "← 返回昭梧 · 知识库", "← Back to Zhaowu Knowledge")}
         </Link>
         <p className="mt-5 text-xs tracking-[0.24em] text-cinnabar">
-          {tr(locale, "昭梧 · 命理小知識", "昭梧 · 命理小知识", "ZHAOWU · BAZI KNOWLEDGE")}
+          {tr(locale, "昭梧 · 命理知識", "昭梧 · 命理知识", "ZHAOWU · BAZI KNOWLEDGE")}
         </p>
         <h1 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">
           {tr(locale, "五行五色、五音與五氣：象義怎麼用，補益怎麼落地", "五行五色、五音与五气：象义怎么用，补益怎么落地", "Five Elements, Colours, Tones and Qi: Meaning and Practical Use")}

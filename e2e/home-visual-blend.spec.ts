@@ -37,6 +37,12 @@ for (const width of [390, 320]) {
           .filter(block => visible(block.getBoundingClientRect()));
         const collisions: string[] = [];
         for (const layer of document.body.querySelectorAll("*")) {
+          // The utility dock is deliberately fixed bottom-right (asserted
+          // above and in home-utility-dock-fixed.spec.ts); transiently
+          // passing over scrolling text at 320px is its design, not a
+          // sticky layer trapping content. Every other fixed/sticky
+          // layer still counts as a collision.
+          if (layer.closest(".zhaowu-site-utility-dock")) continue;
           const style = getComputedStyle(layer);
           if (!["sticky", "fixed"].includes(style.position) || style.visibility === "hidden" || style.opacity === "0") continue;
           const area = layer.getBoundingClientRect();

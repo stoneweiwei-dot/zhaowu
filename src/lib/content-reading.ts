@@ -6,6 +6,7 @@ export const KNOWLEDGE_ARTICLES = [
   "/knowledge/shushu-boundary",
   "/knowledge/nine-heavens-lamps",
   "/knowledge/xiuxian-cultivation",
+  "/knowledge/benming-gua",
 ];
 
 export const READING_LABELS = {

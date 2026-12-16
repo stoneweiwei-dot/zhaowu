@@ -1,6 +1,8 @@
 import { HomeLineIcon } from "./home-line-icon";
 import { homeImageDimensions } from "@/lib/home-image-sizes";
 import { useState } from 'react';
+import { QUIZ_CATALOG } from "@/lib/quiz-catalog";
+import type { Locale } from "@/lib/i18n";
 
 type HomeSubview = 'form' | 'today' | 'quiz' | 'notes';
 export type HomeSection = HomeSubview | 'wuxing';
@@ -21,7 +23,12 @@ export type TreeNode = {
  * Four plain-language entrances → expandable branches → real pages.
  * Only public, ungated pages are listed (professional charts stay behind their own access gate).
  */
-export function homeTree(t: T): TreeNode[] {
+export function homeTree(t: T, locale: Locale = 'zh-Hant'): TreeNode[] {
+  // Quiz leaves read the single catalog (dedup 5A); grouping stays here.
+  const quizLeaf = (id: string): TreeLeaf => {
+    const quiz = QUIZ_CATALOG.find((q) => q.id === id)!;
+    return { kind: 'link', href: quiz.href, title: quiz.text[locale].title, hint: quiz.text[locale].hint };
+  };
   return [
     {
       id: 'form',
@@ -56,7 +63,7 @@ export function homeTree(t: T): TreeNode[] {
           id: 'today-guide', title: t('查今日', '查今日', 'Check today'),
           hint: t('黃曆、星象與色彩', '黄历、星象与色彩', 'Almanac, sky and daily colour'),
           children: [
-            { kind: 'link', href: '/sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/theme-skins/moon-lotus-boat-art.webp', alt: t('月夜泛舟山水畫作', '月夜泛舟山水画作', 'Moonlit river and boat landscape painting') },
+            { kind: 'link', href: '/#sky-events', title: t('今日星象', '今日星象', 'Today’s sky'), hint: t('本週天象與占星解讀', '本周天象与占星解读', 'This week’s sky and astrology'), thumb: '/theme-skins/moon-lotus-boat-art.webp', alt: t('月夜泛舟山水畫作', '月夜泛舟山水画作', 'Moonlit river and boat landscape painting') },
           ],
         },
         {
@@ -81,8 +88,8 @@ export function homeTree(t: T): TreeNode[] {
           hint: t('神佛緣分與修仙道途', '神佛缘分与修仙道途', 'Sacred figures and cultivation paths'),
           thumb: '/home-tiles/quiz-who.webp',
           children: [
-            { kind: 'link', href: '/quiz/divine-affinity', title: t('仙佛淵源本緣測試', '仙佛渊源本缘测试', 'Divine affinity quiz'), hint: t('16 題，看你與哪一位神佛最有緣', '16 题，看你与哪一位神佛最有缘', '16 questions — which sacred figure feels closest') },
-            { kind: 'link', href: '/quiz/cultivation-destiny', title: t('修仙命格靈測', '修仙命格灵测', 'Cultivation destiny'), hint: t('推演你的靈根、宗門與道途', '推演你的灵根、宗门与道途', 'Your spirit root, sect and path') },
+            quizLeaf('divine-affinity'),
+            quizLeaf('cultivation-destiny'),
           ],
         },
         {
@@ -90,8 +97,8 @@ export function homeTree(t: T): TreeNode[] {
           hint: t('動物本能與品牌性格', '动物本能与品牌性格', 'Animal instincts and brand character'),
           thumb: '/home-tiles/quiz-brand.webp',
           children: [
-            { kind: 'link', href: '/fun-tests?test=animal', title: t('內在動物 × 命局瑞獸', '内在动物 × 命局瑞兽', 'Inner animal'), hint: t('看你常用的性格策略與本能', '看你常用的性格策略与本能', 'The instincts you lean on most') },
-            { kind: 'link', href: '/brand-archetypes.html', title: t('品牌十二原型 · 定位測評', '品牌十二原型 · 定位测评', 'Twelve Brand Archetypes'), hint: t('十二題辨識品牌主副原型', '十二题辨识品牌主副原型', 'Find both brand archetypes in 12 questions') },
+            quizLeaf('animal'),
+            quizLeaf('brand-archetypes'),
           ],
         },
         {
@@ -99,24 +106,25 @@ export function homeTree(t: T): TreeNode[] {
           hint: t('習慣、卡關與優勢運用', '习惯、卡关与优势运用', 'Habits, obstacles and strengths'),
           thumb: '/home-tiles/quiz-state.webp',
           children: [
-            { kind: 'link', href: '/fun-tests/earth-online', title: t('地球 Online · 古籍攻略', '地球 Online · 古籍攻略', 'Earth Online'), hint: t('答八題，按近況選古籍', '答八题，按近况选古籍', 'Find a classic in eight questions') },
-            { kind: 'link', href: '/quiz/six-realms', title: t('六道習氣測驗', '六道习气测验', 'Six habits quiz'), hint: t('看目前最明顯的日常慣性', '看目前最明显的日常惯性', 'Your most visible everyday habit') },
-            { kind: 'link', href: '/fun-tests?test=element', title: t('五行功能測驗', '五行功能测验', 'Five-element function quiz'), hint: t('看現在最想加強哪一種功能', '看现在最想加强哪一种功能', 'Which function you most want to build') },
-            { kind: 'link', href: '/quiz/five-element-overdrive', title: t('五行優勢內耗測驗', '五行优势内耗测验', 'Strength overuse quiz'), hint: t('10 個情境，看哪種優勢被你用成內耗', '10 个情境，看哪种优势被你用成内耗', '10 scenes — which strength you overuse') },
+            quizLeaf('earth-online'),
+            quizLeaf('six-realms'),
+            quizLeaf('element'),
+            quizLeaf('five-element-overdrive'),
           ],
         },
       ],
     },
     {
       id: 'notes',
-      title: t('文章與知識', '文章与知识', 'Articles & knowledge'),
+      title: t('文章與畫集', '文章与画集', 'Articles & galleries'),
       hint: t('文章、原畫與站務', '文章、原画与站务', 'Reading, galleries and site news'),
       groups: [
         {
           id: 'reading', title: t('讀文章', '读文章', 'Browse readings'),
           hint: t('命理入門與連載故事', '命理入门与连载故事', 'Chart explainers and serial fiction'),
           children: [
-            { kind: 'link', href: '/knowledge', title: t('命理小知識', '命理小知识', 'Short explainers'), hint: t('查方法、術語與判讀規則', '查方法、术语与判读规则', 'Look up methods, terms and reading rules'), thumb: '/home-tiles/knowledge-basics.webp' },
+            { kind: 'link', href: '/knowledge', title: t('命理知識', '命理知识', 'BaZi knowledge'), hint: t('查方法、術語與判讀規則', '查方法、术语与判读规则', 'Look up methods, terms and reading rules'), thumb: '/home-tiles/knowledge-basics.webp' },
+            { kind: 'link', href: '/knowledge/benming-gua', title: t('本命卦：靈魂出廠設定', '本命卦：灵魂出厂设置', 'Natal Gua: soul factory settings'), hint: t('八卦優勢、盲點與此生功課', '八卦优势、盲点与此生功课', 'Eight trigrams: strengths, blind spots, lessons') },
             { kind: 'link', href: '/guaili-luanshen', marker: 'data-home-guaili-collection', title: t('三界異聞錄', '三界异闻录', 'Tales of the Three Realms'), hint: t('二十七卷故事、提要與插畫', '二十七卷故事、提要与插画', 'Read 27 illustrated volumes with summaries'), thumb: '/home-tiles/guaili.webp' },
           ],
         },

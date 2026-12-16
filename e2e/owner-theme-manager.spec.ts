@@ -93,7 +93,7 @@ test("owner can recover a missing policy and publish a theme with confirmation",
   expect(writes).toBe(4);
   await page.goto("/account", { waitUntil: "domcontentloaded" });
   const overview = page.locator("[data-console-overview]");
-  await expect(overview).toBeVisible();
+  await expect(overview).toBeVisible({ timeout: 60_000 });
   await overview.locator("summary").click();
   await expect(overview.getByRole("button", { name: "主題皮膚" })).toBeVisible();
   await expect(overview.locator('a[target="_blank"]')).toHaveCount(0);

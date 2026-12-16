@@ -92,7 +92,10 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
       setSuccess(tr(locale, "已同步給所有訪客。", "已同步给所有访客。", "Published for all visitors."));
     } catch (cause) {
       setFailed({ id: next, allowed });
-      const timedOut = cause instanceof Error && cause.name === "TimeoutError";
+      // publishSkin's sole abort source is its 15s deadline. WebKit reports
+      // AbortError for the fetch even when signal.reason is TimeoutError.
+      const timedOut = (cause instanceof Error || cause instanceof DOMException) &&
+        (cause.name === "TimeoutError" || cause.name === "AbortError");
       const authExpired = cause instanceof Error && cause.name === "OwnerAuthError";
       setError(timedOut
         ? tr(locale, "套用逾時，未能確認儲存。", "套用超时，未能确认保存。", "The request timed out before confirmation.")

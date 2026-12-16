@@ -38,7 +38,7 @@ export default defineConfig({
     },
     {
       name: "android-chrome",
-      testIgnore: /today-visual-regression/,
+      testIgnore: [/today-visual-regression/, /\.iphone-safari\.spec\.ts$/],
       use: {
         ...devices["Pixel 7"],
         browserName: "chromium",
@@ -47,7 +47,7 @@ export default defineConfig({
     },
     {
       name: "desktop-chrome",
-      testIgnore: /today-visual-regression/,
+      testIgnore: [/today-visual-regression/, /\.iphone-safari\.spec\.ts$/],
       use: {
         ...devices["Desktop Chrome"],
         browserName: "chromium",

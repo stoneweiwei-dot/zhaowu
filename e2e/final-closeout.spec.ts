@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.use({ serviceWorkers: "block" });
+test.use({ serviceWorkers: "block", timezoneId: "America/New_York" });
 
 // Isolated API fixtures exercise the actual route/components without writing owner data.
 async function isolate(page: Page, owner = false) {
@@ -44,12 +44,13 @@ test("flow: birth, single book, answer and restored birth remain usable", async 
   await page.reload();
   await expect(page.locator('#bazi [data-pillar="year"] strong')).toHaveText(pillar!);
   await expect(page.locator("[data-specialist-hub]")).toHaveCount(0);
-  await page.getByRole("button", { name: "六大系統", exact: true }).click();
+  await page.getByRole("button", { name: /專業詳解/ }).click();
   await expect(page.locator("[data-specialist-node]")).toHaveCount(6);
   await page.locator('[data-specialist-node="western"] a').click();
   await expect(page.locator('[data-report-paywall="western"]')).toBeVisible();
-  await expect(page.locator("[data-report-access]")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "解鎖 $4.99", exact: true })).toBeVisible();
+  await expect(page.locator('[data-report-access="system"]')).toHaveCount(0);
+  await expect(page.locator('[data-report-access="quick"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "解鎖 US$9.90", exact: true })).toBeVisible();
   await noOverflow(page);
 });
 
@@ -60,17 +61,25 @@ test("owner: reports refresh without retired background requests, media stays re
     actions.push(r.request().postDataJSON().action);
     return r.fulfill({ json: { ok: true, items: [], page: { items: [], total: 0, page: 0, pageSize: 12 } } });
   });
-  await page.goto("/account", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("目前沒有報告。", { exact: true })).toBeVisible();
+  // Console redesign: overview is the default view; reports live under
+  // ?view=reports and the empty-state copy changed with it.
+  await page.goto("/account?view=reports", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("目前沒有已上傳的報告。本機保存的內容請到「我的報告」查看。", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "刷新後台", exact: true }).click();
   await expect.poll(() => actions.filter(a => a === "report.list").length).toBe(2);
   expect(actions.filter(a => a.startsWith("background."))).toEqual([]);
   await expect(page.locator("[data-background-card]")).toHaveCount(0);
   await noOverflow(page);
-  await page.getByRole("link", { name: /圖片與開場影片/ }).click();
-  await expect(page.getByRole("tab", { name: "開場影片", exact: true })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("tab", { name: "內容圖片", exact: true }).click();
-  await expect.poll(() => actions.filter(a => a === "gallery.list").length).toBeGreaterThanOrEqual(2);
+  // Media moved under the content section as sub-navigation links
+  // (影片素材 / 圖片與背景); visited panels stay mounted, so the gallery
+  // loads once instead of remounting on every tab switch.
+  await page.getByRole("link", { name: "內容與素材", exact: true }).click();
+  await page.getByRole("link", { name: "影片素材", exact: true }).click();
+  await expect(page.getByRole("link", { name: "影片素材", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#console-panel-opening")).toBeVisible();
+  await page.getByRole("link", { name: "圖片與背景", exact: true }).click();
+  await expect(page.locator("#console-panel-images")).toBeVisible();
+  await expect.poll(() => actions.filter(a => a === "gallery.list").length).toBeGreaterThanOrEqual(1);
   await noOverflow(page);
 });
 
@@ -93,9 +102,13 @@ test("owner: the existing gallery wallpaper action updates the shared homepage b
     return r.fulfill({ json: { ok: true } });
   });
   await page.goto("/gallery", { waitUntil: "domcontentloaded" });
-  await page.getByRole("tab", { name: "內容圖片", exact: true }).click();
-  await page.getByRole("button", { name: "打開圖庫", exact: true }).click();
-  await page.getByRole("button", { name: "設為首頁背景", exact: true }).click();
+  // Gallery redesign: the content tab is now 首頁背景／內容圖片 and is the
+  // default view; the library grid starts expanded (收起圖庫), so there is
+  // no 打開圖庫 step. The fixture asset is an official song-atlas asset,
+  // which lands in the default 正式宋式母圖 group.
+  await expect(page.getByRole("tab", { name: "首頁背景／內容圖片", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "收起圖庫", exact: true })).toBeVisible();
+  await page.locator("article", { hasText: "Fixture artwork" }).getByRole("button", { name: "設為首頁背景", exact: true }).click();
   await expect(page.getByText("已設為首頁背景。", { exact: true })).toBeVisible();
   expect(actions.filter(a => a.startsWith("background."))).toEqual(["background.prepareUpload", "background.finalizeUpload", "background.setWallpaper"]);
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");

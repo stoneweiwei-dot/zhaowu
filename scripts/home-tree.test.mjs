@@ -7,23 +7,27 @@ const source = (path) => readFile(new URL(path, root), "utf8");
 
 test("home tiles link directly to the sky and the full study guide", async () => {
   const tree = await source("src/components/home-tree.tsx");
-  for (const name of ["我的命盤", "五行流轉", "五行流转", "Five Elements Flow", "趣味測驗", "文章與知識", "我的命盘", "趣味测验", "文章与知识", "My chart", "Quizzes", "Articles & knowledge"]) assert.ok(tree.includes(name), name);
-  for (const child of ["開始免費排盤", "看範例報告", "我的報告", "人生十章對照", "五行", "尋仙緣", "找原型", "看近況", "看畫集", "命理小知識", "幽明萬象錄", "三界異聞錄", "最新更新", "關於昭梧"]) assert.ok(tree.includes(child), child);
+  for (const name of ["我的命盤", "五行流轉", "五行流转", "Five Elements Flow", "趣味測驗", "文章與畫集", "我的命盘", "趣味测验", "文章与画集", "My chart", "Quizzes", "Articles & galleries"]) assert.ok(tree.includes(name), name);
+  for (const child of ["開始免費排盤", "看範例報告", "我的報告", "人生十章對照", "五行", "尋仙緣", "找原型", "看近況", "看畫集", "命理知識", "幽明萬象錄", "三界異聞錄", "最新更新", "關於昭梧"]) assert.ok(tree.includes(child), child);
   const home = await source("src/components/painted-home.tsx");
-  assert.ok(home.includes("['/sky-events', t('今日星象','今日星象','Today’s sky')"));
+  assert.ok(home.includes("['/#sky-events', t('今日星象','今日星象','Today’s sky')"));
   assert.ok(home.includes("['/wutong-study', t('命理知識','命理知识','Chinese Astrology')"));
   assert.doesNotMatch(tree, /ph-tree-next|openId/);
   assert.doesNotMatch(tree, /從哪裡開始/);
   const hub = await source("src/routes/wutong-study.tsx");
-  assert.match(hub, /homeTree\(t\)\.map/);
+  assert.match(hub, /homeTree\(t, engineLocaleFor\(language\)\)\.map/);
   assert.match(hub, /group\.children\.map/);
-  const hrefs = [...tree.matchAll(/href: '([^']+)'/g)].map(match => match[1]);
+  const { QUIZ_CATALOG } = await import("../src/lib/quiz-catalog.ts");
+  const hrefs = [
+    ...[...tree.matchAll(/href: '([^']+)'/g)].map(match => match[1]),
+    ...[...tree.matchAll(/quizLeaf\('([^']+)'\)/g)].map(match => QUIZ_CATALOG.find(q => q.id === match[1]).href),
+  ];
   assert.deepEqual(hrefs.sort(), [
     "/sample-report",
     "/hepan",
     "/history",
     "/soul-chapters",
-    "/sky-events",
+    "/#sky-events",
     "/knowledge/five-elements-tone-qi",
     "/fun-tests?test=element",
     "/quiz/five-element-overdrive",
@@ -35,6 +39,7 @@ test("home tiles link directly to the sky and the full study guide", async () =>
     "/quiz/six-realms",
     "/brand-archetypes.html",
     "/knowledge",
+    "/knowledge/benming-gua",
     "/mythic-atlas/",
     "/guaili-luanshen",
     "/updates",
@@ -48,25 +53,28 @@ test("each section groups its exact links and actions under localized task label
   const expected = [
     ["form","start",["開始排盤","开始排盘","Start a chart"],["form","/sample-report","/hepan"]],
     ["form","reports",["建立命書","建立命书","Build a destiny book"],["/history","/soul-chapters"]],
-    ["wuxing","today-guide",["查今日","查今日","Check today"],["/sky-events"]],
+    ["wuxing","today-guide",["查今日","查今日","Check today"],["/#sky-events"]],
     ["wuxing","element-lore",["尋五行","寻五行","Explore the elements"],["/knowledge/five-elements-tone-qi","quiz","/tea-guardian"]],
     ["quiz","myth",["尋仙緣","寻仙缘","Explore divine ties"],["/quiz/divine-affinity","/quiz/cultivation-destiny"]],
     ["quiz","archetypes",["找原型","找原型","Find an archetype"],["/fun-tests?test=animal","/brand-archetypes.html"]],
     ["quiz","habits",["看近況","看近况","Check in"],["/fun-tests/earth-online","/quiz/six-realms","/fun-tests?test=element","/quiz/five-element-overdrive"]],
-    ["notes","reading",["讀文章","读文章","Browse readings"],["/knowledge","/guaili-luanshen"]],
+    ["notes","reading",["讀文章","读文章","Browse readings"],["/knowledge","/knowledge/benming-gua","/guaili-luanshen"]],
     ["notes","galleries",["看畫集","看画集","View galleries"],["/mythic-atlas/","/bajinggong"]],
     ["notes","site",["認識昭梧","认识昭梧","Explore ZHAOWU"],["/about","/updates"]],
   ];
   const actual = [];
   for (const section of tree.matchAll(/^      id: '([^']+)',\r?\n([\s\S]*?)^    \},/gm)) {
     for (const group of section[2].matchAll(/id: '([^']+)', title: t\('([^']+)', '([^']+)', '([^']+)'\),\r?\n\s+hint: t\('[^']+', '[^']+', '[^']+'\),[\s\S]*?children: \[([\s\S]*?)\r?\n          \]/g)) {
-      const targets = [...group[5].matchAll(/(?:href|section): '([^']+)'/g)].map(match => match[1]);
+      const { QUIZ_CATALOG } = await import("../src/lib/quiz-catalog.ts");
+      const targets = [...group[5].matchAll(/(?:href|section): '([^']+)'|quizLeaf\('([^']+)'\)/g)].map(match => match[1] ?? QUIZ_CATALOG.find(q => q.id === match[2]).href);
       actual.push([section[1], group[1], group.slice(2, 5), targets]);
     }
   }
   assert.deepEqual(actual, expected);
   assert.match(tree, /section: 'quiz', title: t\('五行香氣譜', '五行香气谱', 'Scent map'\)/);
-  for (const title of ["五行五色、五音與五氣", "五行功能測驗", "五行優勢內耗測驗", "七題找到適合的茶"]) assert.ok(tree.includes(title), title);
+  for (const title of ["五行五色、五音與五氣", "七題找到適合的茶"]) assert.ok(tree.includes(title), title);
+  const { QUIZ_CATALOG } = await import("../src/lib/quiz-catalog.ts");
+  for (const id of ["element", "five-element-overdrive"]) assert.ok(QUIZ_CATALOG.find(q => q.id === id).text["zh-Hant"].title.includes("五行"), id);
 });
 
 test("tree lists only public pages, never gated professional routes", async () => {

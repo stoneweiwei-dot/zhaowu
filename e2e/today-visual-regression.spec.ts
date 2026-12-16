@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Real-browser screenshot regression for the homepage "Today" module.
- * Covers the independent almanac, five-element wardrobe, spirit slip and Jade Dragon at
+ * Covers the independent almanac, five-element wardrobe, spirit slip at
  * phone / tablet / desktop widths, day and night.
  *
  * Determinism: fixed clock, no network for visitor/weather/sky data, Traditional
@@ -29,12 +29,12 @@ async function openToday(page: Page, theme: (typeof THEMES)[number], viewport: (
   }, theme);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" }));
   await page.route(/ipwho\.is|open-meteo\.com|nominatim|geocoding/, (route) => route.abort());
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  // New homepage defaults to activeSection=null; click Today nav to open the module.
-  await page.locator(".wl-menu summary").click();
-  await page.locator('.wl-menu a[href="#today"]').click();
+  await page.goto("/#today", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#daily-almanac")).toBeVisible();
-  await expect(page.locator('#daily-almanac [data-daily-color-swatch] i').first()).toBeVisible();
+  // Compact wardrobe folds choice swatches into a closed <details> and the
+  // featured swatch <i> collapses to zero height; the wardrobe section
+  // itself is the rendered proof.
+  await expect(page.locator("#daily-almanac #five-element-wardrobe")).toBeVisible();
   await page.addStyleTag({
     content: `
       *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }
@@ -43,6 +43,9 @@ async function openToday(page: Page, theme: (typeof THEMES)[number], viewport: (
     `,
   });
   await page.evaluate(() => document.fonts.ready);
+  // Overview width shifts while late assets settle; wait for network idle
+  // so baselines capture the settled layout.
+  await page.waitForLoadState("networkidle").catch(() => {});
 }
 
 for (const viewport of VIEWPORTS) {
@@ -82,15 +85,12 @@ for (const viewport of VIEWPORTS) {
         await expect(dialog).toHaveScreenshot(`today-spirit-dialog-${viewport.name}-${theme}.png`, { maxDiffPixelRatio: 0.01 });
       });
 
-      test("jade dragon assistant (closed and open)", async ({ page }) => {
+      test("jade dragon assistant stays removed", async ({ page }) => {
+        // green-dragon-guide.tsx is orphaned (no mount point in src); the
+        // guide no longer ships. Lock the removal instead of baselining a
+        // dead surface.
         await openToday(page, theme, viewport, { hideDragon: false });
-        const dragon = page.locator(".zhaowu-dragon-guide");
-        await expect(dragon).toBeVisible();
-        await expect(dragon).toHaveScreenshot(`today-dragon-closed-${viewport.name}-${theme}.png`, { maxDiffPixelRatio: 0.01 });
-        await page.locator(".zhaowu-dragon-guide-trigger").click();
-        const panel = page.locator(".zhaowu-dragon-guide-panel");
-        await expect(panel).toBeVisible();
-        await expect(panel).toHaveScreenshot(`today-dragon-open-${viewport.name}-${theme}.png`, { maxDiffPixelRatio: 0.01 });
+        await expect(page.locator(".zhaowu-dragon-guide")).toHaveCount(0);
       });
     });
   }

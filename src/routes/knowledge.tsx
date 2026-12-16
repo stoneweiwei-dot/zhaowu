@@ -29,9 +29,9 @@ function KnowledgePage() {
     <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16">
       <section className="seal-border rounded-2xl bg-cream p-5 sm:p-8">
         <p className="text-xs tracking-[0.26em] text-cinnabar">{tr(locale,"昭梧 · 知識庫","昭梧 · 知识库","ZHAOWU · KNOWLEDGE")}</p>
-        <h1 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">{tr(locale,"文章與命理小知識，分開看。","文章与命理小知识，分开看。","Articles and teaching notes, clearly separated.")}</h1>
+        <h1 className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">{tr(locale,"文章與命理知識，分開看。","文章与命理知识，分开看。","Articles and teaching notes, clearly separated.")}</h1>
         <p className="mt-4 max-w-3xl text-[15px] leading-7 text-ink-soft">
-          {tr(locale,"先選你要看的內容：文章區讀文章與短札；命理小知識查方法、術語與判讀規則。","先选你要看的内容：文章区读文章与短札；命理小知识查方法、术语与判读规则。","Choose what you need: Articles for essays and short reflections; Knowledge for methods, terms and reading rules.")}
+          {tr(locale,"先選你要看的內容：文章區讀文章與短札；命理知識查方法、術語與判讀規則。","先选你要看的内容：文章区读文章与短札；命理知识查方法、术语与判读规则。","Choose what you need: Articles for essays and short reflections; Knowledge for methods, terms and reading rules.")}
         </p>
 
         <nav className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={tr(locale,"知識庫分類","知识库分类","Knowledge sections")}>
@@ -42,7 +42,7 @@ function KnowledgePage() {
           </a>
 
           <a href="#mingli-knowledge" className="rounded-2xl border border-earth/25 bg-paper px-5 py-4 transition hover:border-earth/45">
-            <span className="text-xs font-semibold tracking-[0.14em] text-earth">{tr(locale,"昭梧 · 命理小知識","昭梧 · 命理小知识","ZHAOWU · BAZI KNOWLEDGE")}</span>
+            <span className="text-xs font-semibold tracking-[0.14em] text-earth">{tr(locale,"昭梧 · 命理知識","昭梧 · 命理知识","ZHAOWU · BAZI KNOWLEDGE")}</span>
             <strong className="mt-2 block font-display text-xl text-ink">{tr(locale,"方法與教學卡","方法与教学卡","Methods & teaching cards")}</strong>
             <span className="mt-2 block text-sm leading-6 text-ink-soft">{tr(locale,"八字與紫微的用途、基礎概念、判讀步驟與來源辨識。","八字与紫微的用途、基础概念、判读步骤与来源辨识。","BaZi and Zi Wei basics, reading methods and source checks.")}</span>
           </a>
@@ -60,7 +60,7 @@ function KnowledgePage() {
           <p className="text-xs tracking-[0.22em] text-cinnabar">{tr(locale,"文章","文章","NOTES ON LIFE · EDITORIAL")}</p>
           <h2 className="mt-2 font-display text-3xl leading-tight text-ink">{tr(locale,"文章、研究札記與短札","文章、研究札记与短札","Essays, research notes and short reflections")}</h2>
           <p className="mt-3 text-sm leading-7 text-ink-soft">
-            {tr(locale,"這裡只放文章與短札；命理小知識另行整理。","这里只放文章与短札；命理小知识另行整理。","This list contains editorial content only. Long-form pieces are labelled Article; shorter reflections are labelled Short note. Teaching cards do not enter this list.")}
+            {tr(locale,"這裡只放文章與短札；命理知識另行整理。","这里只放文章与短札；命理知识另行整理。","This list contains editorial content only. Long-form pieces are labelled Article; shorter reflections are labelled Short note. Teaching cards do not enter this list.")}
           </p>
         </div>
 
@@ -103,6 +103,7 @@ function KnowledgePage() {
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/shushu-boundary">{tr(locale,"術數的邊界","术数的边界","The boundary of the divination arts")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/system-map">{tr(locale,"昭梧命理系統能力地圖","昭梧命理系统能力地图","Zhaowu system capability map")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/xiuxian-cultivation">{tr(locale,"修仙：把命運修在自己手裡","修仙：把命运修在自己手里","Cultivation: holding your destiny in your own hands")}</Link></li>
+          <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/benming-gua">{tr(locale,"本命卦：靈魂出廠設定","本命卦：灵魂出厂设置","Natal Gua: your soul factory settings")}</Link></li>
         </ul>
       </nav>
 
@@ -126,7 +127,7 @@ function KnowledgePage() {
         related={[
           { to: "/knowledge/southern-hemisphere-bazi", title: tr(locale, "南半球八字怎麼排", "南半球八字怎么排", "Southern Hemisphere BaZi") },
           { to: "/knowledge/five-elements-tone-qi", title: tr(locale, "五行五色、五音與五氣", "五行五色、五音与五气", "Five Elements, colours, tones and qi") },
-          { to: "/sky-events", title: tr(locale, "此時天象", "此时天象", "The Sky Now") },
+          { to: "/#sky-events", title: tr(locale, "此時天象", "此时天象", "The Sky Now") },
           { to: "/serial", title: tr(locale, "原創連載目錄", "原创连载目录", "Serial Fiction Index") },
         ]}
       />

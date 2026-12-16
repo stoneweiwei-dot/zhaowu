@@ -147,7 +147,7 @@ async function openFreeChartResult(page: Page) {
   await page.locator("#birth-year").fill("1990");
   await page.locator("#birth-month").fill("5");
   await page.locator("#birth-day").fill("15");
-  await page.locator("#birth-gender").selectOption("male");
+  await page.locator("#birth-gender-first").click();
   await page.locator("#birth-hour").fill("10");
   await page.locator("#birth-minute").fill("30");
   await page.locator("#birth-city").fill("Sydney");
@@ -189,7 +189,9 @@ test.describe("Visual & UX Guardrails", () => {
       await page.addInitScript((l) => localStorage.setItem("zhaowu.display-language", l), locale);
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(urlPath, { waitUntil: "load" });
-      await page.waitForTimeout(400);
+      // Painted home mounts async; zh-Hans/en routes mount slower than
+      // zh-Hant, so wait for the hero CTA instead of a fixed delay.
+      await expect(page.locator(".wl-hero [data-home-entry-actions] button")).toHaveCount(1);
 
       // Rule 2: No duplicate links across entry zone (hero + #wl-portals) & single hero CTA button
       const entryReport = await page.evaluate(() => {

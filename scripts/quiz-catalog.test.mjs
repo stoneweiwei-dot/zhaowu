@@ -5,19 +5,20 @@ import { QUIZ_CATALOG } from "../src/lib/quiz-catalog.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("every quiz in the catalog is offered on the home Explore panel in all three languages", async () => {
+test("home Explore cards derive from the single catalog in all three languages (dedup 5A)", async () => {
   const home = await read("src/routes/index.tsx");
+  assert.match(home, /QUIZ_CATALOG\.find/);
   for (const quiz of QUIZ_CATALOG) {
-    const occurrences = home.split(`href: "${quiz.href}"`).length - 1;
-    assert.equal(occurrences, 3, `${quiz.href} must appear once per locale on the home page`);
+    assert.ok(home.includes(`"${quiz.id}"`), `${quiz.id} missing from the home quiz order`);
+    assert.ok(!home.includes(`href: "${quiz.href}"`), `${quiz.href} must not be hard-coded on the home page again`);
   }
+  for (const locale of ["zh-Hant", "zh-Hans", "en"]) assert.ok(home.includes(`homeQuizCards("${locale}"`), `home cards missing ${locale}`);
 });
 
-test("home quiz cards use the catalog titles, so the two entrances cannot drift apart", async () => {
-  const home = await read("src/routes/index.tsx");
-  for (const quiz of QUIZ_CATALOG) {
-    for (const locale of ["zh-Hant", "zh-Hans", "en"]) assert.ok(home.includes(`title: "${quiz.text[locale].title}"`), `${quiz.id} (${locale}) title differs from the catalog`);
-  }
+test("wutong-study quiz leaves derive from the same catalog", async () => {
+  const tree = await read("src/components/home-tree.tsx");
+  assert.match(tree, /QUIZ_CATALOG\.find/);
+  for (const quiz of QUIZ_CATALOG) assert.ok(tree.includes(`quizLeaf('${quiz.id}')`), `${quiz.id} missing from home-tree`);
 });
 
 test("the /fun-tests hub lists every non-inline quiz from the catalog", async () => {

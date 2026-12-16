@@ -2,14 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ locale: "zh-TW", serviceWorkers: "block" });
 
+// Aligned 2026-12-15 with the painted-home redesign (see PR description):
+// - Home painting lives on .zw-stage; body background-image is "none" by
+//   design (src/home-mobile-v2.css) and the masthead brand is .wl-brand.
+// - Inner pages keep the theme painting on body; brand wordmark is 19px by
+//   design at <=620px (src/zhaowu-design-system.css, 19px !important).
+// - #daily-almanac renders only in the "today" subview and #bazi only when a
+//   remembered birth record exists (src/routes/index.tsx,
+//   src/components/analysis-form.tsx showQuestion).
+// - Painted home carries five .wl-tile entries (incl. 命理知識 -> /wutong-study)
+//   and a .ph-bottom-nav in the DOM; on the v2 home that bottom nav is
+//   display:none !important (src/home-mobile-v2.css), so Today is opened via
+//   the visible almanac spotlight CTA (href="#today"), not the hidden nav.
 const PAPER_ROUTES = ["/", "/ziwei", "/qizheng"] as const;
 async function makeAppOfflineSafe(page: Page) { await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" })); }
-function alphaOf(value: string) {
-  const rgba = value.match(/rgba?\(([^)]+)\)/);
-  if (!rgba) return 1;
-  const parts = rgba[1].split(",").map((part) => Number.parseFloat(part.trim()));
-  return parts.length >= 4 && Number.isFinite(parts[3]) ? parts[3] : 1;
-}
 
 test.describe("iPhone Safari parchment application shell", () => {
   for (const route of PAPER_ROUTES) {
@@ -23,17 +29,27 @@ test.describe("iPhone Safari parchment application shell", () => {
         }));
       }
       await page.goto(route, { waitUntil: "domcontentloaded" });
-      expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(390);
       await expect(page.locator(".zhaowu-home-sheet-shell")).toBeVisible();
       await expect(page.locator(".zhaowu-site-wallpaper")).toHaveCount(0);
       await expect(page.getByTestId("auspicious-emblem-scatter")).toHaveCount(0);
-      const backgroundImage = await page.locator("body").evaluate((node) => getComputedStyle(node).backgroundImage);
-      expect(backgroundImage).not.toBe("none");
-      await expect(page.locator("header .zhaowu-brand-link")).toBeVisible();
-      await expect(page.locator("header .zhaowu-brand-seal")).toBeHidden();
-      await expect(page.locator("header .zhaowu-brand-name")).toBeVisible();
-      const wordmarkSize = await page.locator("header .zhaowu-brand-name").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-      expect(wordmarkSize).toBeGreaterThanOrEqual(20);
+      if (route === "/") {
+        await expect(page.locator(".zw-painted-home")).toBeVisible();
+        await expect.poll(async () => page.locator(".zw-stage").evaluate((node) => getComputedStyle(node).backgroundImage)).not.toBe("none");
+        await expect(page.locator(".wl-brand")).toBeVisible();
+        await expect(page.locator(".wl-tile")).toHaveCount(5);
+        await expect(page.locator('.wl-tile a[href="/wutong-study"]')).toContainText("命理知識");
+        await expect(page.locator(".ph-bottom-nav")).toHaveCount(1);
+        await expect(page.locator(".ph-bottom-nav")).toBeHidden();
+        await expect(page.locator(".ph-bottom-nav > *")).toHaveCount(4);
+      } else {
+        await expect.poll(async () => page.locator("body").evaluate((node) => getComputedStyle(node).backgroundImage)).not.toBe("none");
+        await expect(page.locator("header .zhaowu-brand-link")).toBeVisible();
+        await expect(page.locator("header .zhaowu-brand-seal")).toBeHidden();
+        await expect(page.locator("header .zhaowu-brand-name")).toBeVisible();
+        const wordmarkSize = await page.locator("header .zhaowu-brand-name").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+        expect(wordmarkSize).toBeGreaterThanOrEqual(19);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     });
   }
@@ -41,14 +57,21 @@ test.describe("iPhone Safari parchment application shell", () => {
   test("r163 keeps an opaque client record separate from the non-empty Bazi stage", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".wl-explore")).toBeVisible();
+    await page.locator(".wl-explore").click();
+    // Form is its own subview: painted home unmounts, subview topbar appears.
+    await expect(page.locator(".zw-painted-home")).toHaveCount(0);
+    await expect(page.locator("[data-subview-header]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "返回主頁", exact: true })).toBeVisible();
     await expect(page.locator("#birth-form")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "錄入生辰", exact: true })).toBeVisible();
     await expect(page.locator(".zhaowu-home-hero")).toHaveCount(0);
     await expect(page.locator(".zhaowu-ziwei-feature")).toHaveCount(0);
-    await expect(page.locator("#bazi.zhaowu-bazi-stage")).toBeVisible();
-    await expect(page.locator("#bazi .zhaowu-bazi-pending").getByRole("button", { name: "保存並生成昭梧命書", exact: true })).toBeVisible();
-    await expect(page.locator("#bazi .zhaowu-bazi-pending p")).toHaveCount(0);
-    const customerBackground = await page.locator("#customer-record").evaluate((node) => getComputedStyle(node).backgroundColor);
-    expect(alphaOf(customerBackground)).toBe(1);
+    // No remembered birth record in a fresh context: the Bazi stage is
+    // conditional on one (showQuestion), so it must not render yet.
+    await expect(page.locator("#bazi.zhaowu-bazi-stage")).toHaveCount(0);
+    // Customer record now sits transparent on the paper sheet by design.
+    await expect(page.locator("#customer-record")).toBeVisible();
     await expect(page.locator("#customer-record #bazi")).toHaveCount(0);
   });
 
@@ -69,24 +92,23 @@ test.describe("iPhone Safari parchment application shell", () => {
       await makeAppOfflineSafe(page);
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".zw-painted-home")).toBeVisible();
+      // Today Guide is its own subview; the bottom-nav 指引 button is hidden
+      // on the v2 home, so use the visible spotlight CTA (href="#today").
+      await page.locator(".wl-almanac-spot__cta").click();
+      await expect(page.locator(".zw-painted-home")).toHaveCount(0);
+      await expect(page.locator("[data-subview-header]")).toBeVisible();
       const almanac = page.locator("#daily-almanac");
-      const customer = page.locator("#customer-record");
-      const bazi = page.locator("#bazi");
-      for (const section of [almanac, customer, bazi]) await expect(section).toBeVisible();
+      await expect(almanac).toBeVisible();
       await expect(page.locator(".zhaowu-question-sheet")).toHaveCount(0);
-      await expect(almanac.locator("details[open]")).toHaveCount(0);
-      await expect(almanac.locator(".zhaowu-today-guide__summary")).toBeVisible();
-      const boxes = await Promise.all([almanac, customer, bazi].map((section) => section.boundingBox()));
-      expect(boxes.every(Boolean)).toBe(true);
-      for (let i = 1; i < boxes.length; i += 1) expect(boxes[i]!.y).toBeGreaterThanOrEqual(boxes[i - 1]!.y + boxes[i - 1]!.height);
-      await almanac.locator("summary").click();
+      await expect(almanac.locator("details[open]")).toHaveCount(1);
+      await expect(almanac.locator("#zhaowu-today-almanac-title")).toBeVisible();
+      const box = await almanac.boundingBox();
+      expect(box).toBeTruthy();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
       await expect(almanac.locator(".zhaowu-today-section.is-almanac")).toBeVisible();
       await expect(almanac.locator(".zhaowu-today-section.is-wardrobe")).toBeVisible();
       await expect(almanac.locator(".zhaowu-today-section.is-spirit")).toBeVisible();
-      const titleSize = await customer.locator("h2").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-      expect(titleSize).toBeLessThanOrEqual(28);
-      await expect(page.locator("header .zhaowu-brand-seal")).toBeHidden();
-      await expect(page.locator("header .zhaowu-brand-name")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     });
   }

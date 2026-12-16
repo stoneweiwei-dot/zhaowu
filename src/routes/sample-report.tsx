@@ -2,6 +2,7 @@ import { pageHead } from "@/lib/route-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { trackConversion } from "@/lib/observability/conversion-telemetry";
+import { MingShiXuanLink } from "@/components/ming-shi-xuan-link";
 
 export const Route = createFileRoute("/sample-report")({ head: pageHead, component: SampleReportPage });
 
@@ -41,7 +42,7 @@ const COPY: Record<Locale, SampleCopy> = {
     eyebrow: "昭梧命書 · 公開示例",
     title: "先看答案，再看命盤如何支持它。",
     lead: "這份示例保留正式命書的閱讀次序：直接回答、總體概括、身體提醒、六段深讀、行動與判斷依據。",
-    fictional: "以下人物、生辰與情境均為虛構，只用來展示內容深度與表達邊界，不代表任何真實客戶。",
+    fictional: "以下人物、生辰與情境均為虛構，只用來展示內容深度與表達邊界，不代表任何真實客戶。想用自己生辰試讀核心兩段，請去「命・勢・選」。",
     profileTitle: "示例資料",
     profile: [["人物", "林澄（虛構）"], ["出生", "1994 年 6 月 18 日 10:30 · 臺北"], ["真太陽時", "10:35"], ["四柱", "甲戌 · 庚午 · 乙亥 · 辛巳"]],
     questionLabel: "這次想問",
@@ -77,7 +78,7 @@ const COPY: Record<Locale, SampleCopy> = {
     eyebrow: "昭梧命书 · 公开示例",
     title: "先看答案，再看命盘如何支持它。",
     lead: "这份示例保留正式命书的阅读次序：直接回答、总体概括、身体提醒、六段深读、行动与判断依据。",
-    fictional: "以下人物、生辰与情境均为虚构，只用来展示内容深度与表达边界，不代表任何真实客户。",
+    fictional: "以下人物、生辰与情境均为虚构，只用来展示内容深度与表达边界，不代表任何真实客户。想用自己生辰试读核心两段，请去「命・势・选」。",
     profileTitle: "示例资料",
     profile: [["人物", "林澄（虚构）"], ["出生", "1994 年 6 月 18 日 10:30 · 台北"], ["真太阳时", "10:35"], ["四柱", "甲戌 · 庚午 · 乙亥 · 辛巳"]],
     questionLabel: "这次想问",
@@ -113,7 +114,7 @@ const COPY: Record<Locale, SampleCopy> = {
     eyebrow: "ZHAOWU DESTINY BOOK · PUBLIC SAMPLE",
     title: "Read the answer first, then see how the chart supports it.",
     lead: "This sample follows the real reading order: direct answer, whole-chart summary, wellbeing note, six deeper chapters, action and evidence boundaries.",
-    fictional: "The person, birth details and situation below are entirely fictional. They show the depth and limits of the product and do not represent a real client.",
+    fictional: "The person, birth details and situation below are entirely fictional. They show the depth and limits of the product and do not represent a real client. To trial the two core sections with your own birth data, use Nature, Timing & Choice.",
     profileTitle: "Sample details",
     profile: [["Person", "Lin Cheng (fictional)"], ["Birth", "18 June 1994, 10:30 · Taipei"], ["True solar time", "10:35"], ["Four Pillars", "Jia-Xu · Geng-Wu · Yi-Hai · Xin-Si"]],
     questionLabel: "Question",
@@ -160,6 +161,7 @@ function SampleReportPage() {
         <p className="mt-5 border-l-2 border-cinnabar/60 pl-4 text-sm leading-7 text-ink-soft" role="note">{copy.fictional}</p>
       </header>
 
+      <MingShiXuanLink locale={locale} />
       <aside className="my-6 border-y border-line py-4 text-sm leading-7" data-sample-access-note>
         <strong>{locale === "en" ? "What is free, and what is paid?" : locale === "zh-Hans" ? "免费与解锁内容" : "免費與解鎖內容"}</strong>
         <p>{locale === "en" ? "Your basic chart and two core preview paragraphs are free. This public sample demonstrates the full report’s structure, including deeper sections; it is not a promise that every section below is free in a personal report. Full readings and detailed timing require a separate one-time unlock, with the price shown before checkout." : locale === "zh-Hans" ? "基本命盘与两段核心试读免费。此公开示例展示完整报告的结构，包含深入章节，不代表个人报告中以下所有段落都免费。完整解读与详细时运需另行单次解锁，价格会在付款前显示。" : "基本命盤與兩段核心試讀免費。此公開示例展示完整報告的結構，包含深入章節，不代表個人報告中以下所有段落都免費。完整解讀與詳細時運需另行單次解鎖，價格會在付款前顯示。"}</p>

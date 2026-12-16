@@ -50,19 +50,19 @@ test("latest homepage contract supersedes r129 and restores the real Four Pillar
   assert.ok(main.indexOf("night-readability-r127.css") < main.indexOf("night-home-r129.css"));
 });
 
-test("knowledge hub keeps 觀世錄 editorial content separate from 昭梧命理小知識", async () => {
+test("knowledge hub keeps 觀世錄 editorial content separate from 昭梧命理知識", async () => {
   const knowledge = await source("src/routes/knowledge.tsx");
   const article = await source("src/routes/knowledge.shushu-boundary.tsx");
   const homeNotes = await source("src/components/life-view-home-section.tsx");
   const knowledgeNotes = await source("src/components/bazi-knowledge-notes-section.tsx");
   const home = await source("src/routes/index.tsx");
 
-  assert.match(knowledge, /觀世錄與命理小知識，分開看/);
+  assert.match(knowledge, /文章與命理知識，分開看/);
   assert.match(knowledge, /id="guanshilu-articles"/);
   assert.match(knowledge, /id="#?mingli-knowledge"|BaziKnowledgeNotesSection/);
   assert.match(knowledge, /LifeViewHomeSection archiveMode/);
-  assert.match(knowledge, /昭梧 · 命理小知識/);
-  assert.match(knowledge, /先選你要看的內容：觀世錄讀文章與短札；命理小知識查方法、術語與判讀規則/);
+  assert.match(knowledge, /昭梧 · 命理知識/);
+  assert.match(knowledge, /先選你要看的內容：文章區讀文章與短札；命理知識查方法、術語與判讀規則/);
   assert.match(knowledgeNotes, /命理知識就是知識，不混進觀世錄文章/);
   assert.match(article, /返回昭梧 · 觀世錄/);
   assert.match(homeNotes, /to="\/knowledge"/);

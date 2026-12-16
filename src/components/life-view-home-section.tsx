@@ -102,7 +102,7 @@ const SHORT_NOTES: IllustratedArticle[] = LIFE_VIEW_SHORT_FORM_ARTICLES.map((art
   contentKind: "short-note" as const,
 }));
 
-// 文章區只收文章與觀點短札。命理教學／術語知識另由「昭梧 · 命理小知識」承載。
+// 文章區只收文章與觀點短札。命理教學／術語知識另由「昭梧 · 命理知識」承載。
 export const ARTICLE_CATALOG: IllustratedArticle[] = [...LONG_ARTICLES, ...SHORT_NOTES];
 ARTICLE_CATALOG.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
@@ -342,7 +342,7 @@ export function LifeViewHomeSection({ archiveMode = false }: LifeViewHomeSection
       kicker: "STONE · 文章",
       title: "昭梧 · 文章",
       lead: archiveMode
-        ? "文章與短札都收在這裡；八字教學、術語與方法另列在「昭梧 · 命理小知識」。"
+        ? "文章與短札都收在這裡；八字教學、術語與方法另列在「昭梧 · 命理知識」。"
         : "首頁先看最新內容；所有文章與短札都收在文章。",
       latest: "最新",
       all: "全部文章與短札",

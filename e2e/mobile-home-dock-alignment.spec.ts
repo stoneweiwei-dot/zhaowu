@@ -54,10 +54,15 @@ test('mobile homepage keeps the winter quote, fixed corner dock and footer align
   }
 
   const footer = page.locator('.zhaowu-site-footer');
-  const latest = await box(footer.locator('.zhaowu-latest-update-link'));
+  const latest = await box(footer.locator('[data-latest-change-report]'));
   await expect(footer.locator('.zhaowu-home-login-inline')).toHaveCount(0);
   const visits = await box(footer.locator('.zhaowu-site-views'));
-  expect(Math.abs(visits.x + visits.width / 2 - latest.x - latest.width / 2)).toBeLessThanOrEqual(1);
+  const rss = await box(footer.locator('a[data-rss-link][href="/feed.xml"]'));
+  expect(latest.x + latest.width).toBeLessThanOrEqual(rss.x);
+  expect(latest.y).toBe(rss.y);
+  expect(Math.max(latest.y + latest.height, rss.y + rss.height)).toBeLessThanOrEqual(visits.y);
+  const linksCenter = (latest.x + rss.x + rss.width) / 2;
+  expect(Math.abs(visits.x + visits.width / 2 - linksCenter)).toBeLessThanOrEqual(1);
   expect(visits.y + visits.height).toBeLessThanOrEqual(dockBox.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -79,7 +79,7 @@ function UpdatesPage() {
       <section className="zhaowu-updates-card" aria-labelledby="current-release-title">
         <p className="zhaowu-updates-label" id="current-release-title">{currentLabel}</p>
         <div className="zhaowu-updates-version-row">
-          <strong className="break-all">{release.version}</strong>
+          <strong className="break-all">{release.version.replace(/^([0-9a-f]{8})[0-9a-f]{32}$/i, '$1')}</strong>
           {release.updateNumber > 0 ? <span>{displayText(language, `正式版本序號 ${release.updateNumber}`, `正式版本序号 ${release.updateNumber}`, `Release number ${release.updateNumber}`, `更新 ${release.updateNumber}`, `업데이트 ${release.updateNumber}`, `अपडेट ${release.updateNumber}`)}</span> : null}
         </div>
         {published ? <time dateTime={release.publishedAt ?? undefined}>{published}</time> : null}
@@ -123,7 +123,7 @@ function UpdatesPage() {
         currentPath="/updates"
         related={[
           { to: "/knowledge", title: displayText(language, "昭梧知識庫", "昭梧知识库", "Knowledge Base", "知識ベース", "지식 보관소", "ज्ञान केंद्र") },
-          { to: "/sky-events", title: displayText(language, "此時天象", "此时天象", "The Sky Now", "今の空", "오늘의 하늘", "आकाश घटनाएँ") },
+          { to: "/#sky-events", title: displayText(language, "此時天象", "此时天象", "The Sky Now", "今の空", "오늘의 하늘", "आकाश घटनाएँ") },
           { to: "/serial", title: displayText(language, "原創連載目錄", "原创连载目录", "Serial Fiction", "連載一覧", "연재 목록", "धारावाहिक") },
         ]}
       />

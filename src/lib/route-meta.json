@@ -1764,6 +1764,48 @@
         "title": "ZHAOWU Serial · Tomo 1 | ZHAOWU",
         "description": "Libre basahin ang kabanata 1–3; ang kabanata 4 pataas ay nasa Tomo 1."
       }
+    },
+    "/knowledge/benming-gua": {
+      "zh-Hant": {
+        "title": "命理深潛：本命卦密碼與靈魂出廠設定｜昭梧",
+        "description": "不談改運，透過易經八卦探索你的靈魂出廠設定、天賦優勢、盲點與此生功課。"
+      },
+      "zh-Hans": {
+        "title": "命理深潜：本命卦密码与灵魂出厂设定｜昭梧",
+        "description": "不谈改运，通过易经八卦探索你的灵魂出厂设定、天赋优势、盲点与此生功课。"
+      },
+      "en": {
+        "title": "Destiny Deep Dive: Natal Gua Code & Soul Factory Settings｜Zhaowu",
+        "description": "No fortune-altering promises; explore your innate natal Gua, talents, blind spots, and life lessons through I Ching."
+      },
+      "ja": {
+        "title": "命理ディープダイブ：本命卦の暗号と魂の初期設定｜昭梧",
+        "description": "運命改変なし。易経の八卦を通して、魂の初期設定、才能、盲点、今生の課題を探る。"
+      },
+      "ko": {
+        "title": "명리 심층 탐구: 본명괘 코드와 영혼의 출고 설정｜자오우",
+        "description": "개운(改運)을 논하지 않고, 주역 팔괘를 통해 영혼의 출고 설정, 천부적 강점, 맹점, 이번 생의 과제를 탐색합니다."
+      },
+      "hi": {
+        "title": "ज्योतिष गहराई से: नैटल गुआ कोड और आत्मा की मूल सेटिंग｜झाओवू",
+        "description": "भाग्य बदलने का दावा नहीं; आई चिंग के माध्यम से अपनी जन्मजात गुआ, प्रतिभा, अंधबिंदु और जीवन के पाठों का पता लगाएं।"
+      },
+      "th": {
+        "title": "เจาะลึกดวงชะตา: รหัสกว๋าประจำตัวและการตั้งค่าดวงวิญญาณ｜เจาอู่",
+        "description": "ไม่พูดเรื่องเปลี่ยนดวง สำรวจรหัสกว๋าพื้นฐาน พรสวรรค์ จุดบอด และบทเรียนชีวิตผ่านอี้จิง"
+      },
+      "id": {
+        "title": "Selami Takdir: Kode Gua Lahir & Pengaturan Jiwa｜Zhaowu",
+        "description": "Tanpa ubah nasib; jelajahi Gua bawaan, bakat, titik buta, dan pelajaran hidup Anda melalui I Ching."
+      },
+      "vi": {
+        "title": "Khám phá Mệnh lý Chuyên sâu: Mật mã Quẻ Bản mệnh & Cài đặt Gốc của Tâm hồn｜Chiêu Ngô",
+        "description": "Không bàn chuyện cải vận; khám phá quẻ bản mệnh, ưu thế, điểm mù và bài học cuộc đời qua Kinh Dịch."
+      },
+      "fil": {
+        "title": "Malalim na Pagsusuri ng Tadhana: Natal Gua Code at Mga Setting ng Kaluluwa｜Zhaowu",
+        "description": "Hindi nagpapabago ng swerte; tuklasin ang iyong katutubong Gua, mga talento, blind spot, at mga aral sa buhay sa I Ching."
+      }
     }
   }
 }

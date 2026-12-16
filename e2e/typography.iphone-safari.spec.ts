@@ -9,7 +9,19 @@ test.use({ locale: "zh-TW", serviceWorkers: "block" });
 test.describe("iPhone Safari typography lock", () => {
   test("uses real Songti/PingFang font stacks on the parchment application shell", async ({ page }) => {
     await makeAppOfflineSafe(page);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // Painted home renders only the painting at "/"; the birth form (and its
+    // customer title / submit) mounts in the "form" subview via #birth-form.
+    // Pin a Songti display skin: the default pastel-koi display stack is
+    // Noto Sans/PingFang, and the published skin is server state, so an
+    // unpinned run would assert whichever skin the server last published.
+    await page.route("**/api/owner-data?view=site-skin", (route) =>
+      route.fulfill({ json: { configured: true, skin: "pine-ink" } }));
+    await page.addInitScript(() => {
+      localStorage.setItem("zhaowu.skin.published.v1", "pine-ink");
+      localStorage.setItem("zhaowu.skin.published.resolved.v1", "pine-ink");
+    });
+    await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-zws", "pine-ink");
 
     expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
 
