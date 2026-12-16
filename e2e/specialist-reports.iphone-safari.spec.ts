@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 const missingSharedBirth = "尚未找到生辰資料。回首頁填寫一次，六份命理專卷即可共用。";
 
 test.beforeEach(async ({ page }) => {
@@ -89,6 +91,11 @@ test("Indian D60 shows year/month/day, exact time and place, and withholds inter
     }));
   });
   await page.goto("/indian-astrology", { waitUntil: "domcontentloaded" });
+  const precision = page.locator("#indian-precision");
+  await expect(precision).toHaveValue("fifteen_minutes");
+  await expect(page.locator("[data-d60-minute-gate]")).toHaveCount(0);
+  await precision.selectOption("minute");
+  await expect(precision).toHaveValue("minute");
   await expect(page.locator("[data-d60-minute-gate]")).toBeVisible();
   await expect(page.locator("[data-d60-confirmed-record]")).toContainText("1988-10-04 · 04:40");
   await expect(page.locator("[data-d60-confirmed-record]")).toContainText("Sydney");

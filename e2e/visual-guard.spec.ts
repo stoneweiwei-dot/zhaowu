@@ -224,30 +224,30 @@ test.describe("Visual & UX Guardrails", () => {
         expect(item.hasArt).toBe(true);
       }
 
-      // Ensure serial card uses single unified panel + bottom actions (no nested divider) and dock never covers arrows/buttons
+      // Ensure all 5 cards use uniform single-link .wl-tile structure (no outlier serial panel) and dock never covers arrows/buttons
       const layoutGuard = await page.evaluate(() => {
-        const serialPanel = document.querySelector("[data-home-serial-card] .wl-tile-panel");
-        const serialCta = document.querySelector("[data-home-serial-card] .wl-tile-actions a.wl-tile-cta");
-        const serialToc = document.querySelector("[data-home-serial-card] .wl-tile-actions a.wl-tile-link");
+        const serialOutlier = document.querySelector("[data-home-serial-card]");
+        const tileLinks = document.querySelectorAll("#wl-portals .wl-tile > a").length;
+        const novelTile = document.querySelector('#wl-portals .wl-tile > a[href^="https://zhao-wu.com/novel-handoff/"]');
         const dockButtons = Array.from(document.querySelectorAll(".zhaowu-site-utility-buttons > button"))
           .map((b) => b.getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0);
-        const targets = Array.from(document.querySelectorAll("#wl-portals i, #wl-portals .wl-tile-actions a"))
+        const targets = Array.from(document.querySelectorAll("#wl-portals i"))
           .map((el) => el.getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0);
         const dockOverlap = dockButtons.some((db) =>
           targets.some((tb) => !(db.right <= tb.left || db.left >= tb.right || db.bottom <= tb.top || db.top >= tb.bottom)),
         );
         return {
-          hasPanel: Boolean(serialPanel),
-          hasCta: Boolean(serialCta),
-          hasToc: Boolean(serialToc),
+          hasOutlier: Boolean(serialOutlier),
+          tileLinks,
+          hasNovelTile: Boolean(novelTile),
           dockOverlap,
         };
       });
-      expect(layoutGuard.hasPanel).toBe(true);
-      expect(layoutGuard.hasCta).toBe(true);
-      expect(layoutGuard.hasToc).toBe(true);
+      expect(layoutGuard.hasOutlier).toBe(false);
+      expect(layoutGuard.tileLinks).toBe(5);
+      expect(layoutGuard.hasNovelTile).toBe(true);
       expect(layoutGuard.dockOverlap).toBe(false);
     });
   }

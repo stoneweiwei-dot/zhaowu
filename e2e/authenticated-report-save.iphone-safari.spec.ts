@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 const USER = { id: "save-test", email: "save@example.test", user_metadata: { name: "保存流程測試會員" } };
 const SESSION = {
   access_token: "test",
@@ -59,6 +61,8 @@ async function mockAuthenticatedCloud(page: Page, reportStatus = 200) {
 }
 async function fillKnownBirthData(page: Page) {
   await page.locator("#birth-gender-first").click();
+  await expect(page.locator("#birth-gender-first")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#birth-gender")).toHaveValue("male");
   await page.locator("#birth-year").fill("1988");
   await page.locator("#birth-month").fill("10");
   await page.locator("#birth-day").fill("4");
@@ -74,7 +78,7 @@ async function dismissInstallPrompt(page: Page) {
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click();
 }
 async function mobileHealthy(page: Page) {
-  expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+  expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 }
 

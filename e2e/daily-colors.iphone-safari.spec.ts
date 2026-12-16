@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 test.beforeEach(async ({ page }) => {
   await page.route(/ipwho\.is|open-meteo\.com|nominatim|geocoding/, route => route.abort());
 });
@@ -75,7 +77,7 @@ test("home almanac and redirected dress route use the same device date when IP t
   await openHomeToday(page);
   const embeddedDate = await page.locator("#daily-almanac [data-daily-colors-date]").textContent();
   const almanacDate = await page.locator("#daily-almanac .zw-ink-datecard strong").textContent();
-  expect(almanacDate).toBe("09/30");
+  expect(almanacDate).toBe("09-30");
   // Reopening Today from home must show the same date (the production
   // /daily-colors 301 landing is not applied by the CI dev server).
   await page.goto("/", { waitUntil: "domcontentloaded" });

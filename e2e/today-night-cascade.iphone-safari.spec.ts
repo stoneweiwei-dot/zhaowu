@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 /**
  * Cascade-priority guard for the night "Today" module.
  * Old stylesheets (r69 almanac, r100 wardrobe #id rules, r127 night) must not
@@ -101,25 +103,9 @@ for (const width of WIDTHS) {
       }
     });
 
-    test("jade dragon keeps its avatar and a readable, opaque night panel", async ({ page }) => {
+    test("retired jade dragon does not reappear on night skin", async ({ page }) => {
       await openNight(page, width);
-      const trigger = page.locator(".zhaowu-dragon-guide-trigger");
-      await expect(trigger).toBeVisible();
-      const avatar = page.locator(".zhaowu-dragon-guide-trigger .zhaowu-dragon-guide-avatar");
-      const avatarBg = await avatar.evaluate((n) => getComputedStyle(n).backgroundImage);
-      expect(avatarBg).not.toBe("none");
-      const box = await avatar.boundingBox();
-      expect(box!.width).toBeGreaterThan(24);
-      await trigger.click();
-      const panel = page.locator(".zhaowu-dragon-guide-panel");
-      await expect(panel).toBeVisible();
-      const style = await panel.evaluate((n) => { const s = getComputedStyle(n); return { bg: s.backgroundColor, color: s.color }; });
-      expect(alpha(style.bg)).toBeGreaterThan(0.9);
-      // Surface-aware night: the assistant is a paper carrier, so ink must contrast with
-      // whatever surface it sits on (never light-on-light or dark-on-dark).
-      expect(contrast(style.bg, style.color), "panel text vs surface").toBeGreaterThanOrEqual(4.5);
-      const answer = await page.locator(".zhaowu-dragon-guide-answer").evaluate((n) => { const s = getComputedStyle(n); return { bg: s.backgroundColor, color: s.color }; });
-      expect(contrast(answer.bg, answer.color), "answer text vs surface").toBeGreaterThanOrEqual(4.5);
+      await expect(page.locator(".zhaowu-dragon-guide-trigger, .zhaowu-dragon-guide-panel")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     });
   });

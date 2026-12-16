@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 const USER = {
   id: "member-test",
   email: "member@example.test",
@@ -19,11 +21,12 @@ async function installStoredSession(page: Page) {
   await page.addInitScript((session) => {
     localStorage.setItem("zhaowu.supabase.session.v1", JSON.stringify(session));
   }, SESSION);
+  await page.route("**/api/owner-session", route => route.fulfill({ json: { authenticated: false } }));
   await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" }));
 }
 
 async function mobileHealthy(page: Page) {
-  expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+  expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 }
 

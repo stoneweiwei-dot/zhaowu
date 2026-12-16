@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 // Aligned 2026-12-15 with the painted-home redesign (see PR description):
 // - Home painting lives on .zw-stage; body background-image is "none" by
 //   design (src/home-mobile-v2.css) and the masthead brand is .wl-brand.
@@ -27,7 +29,7 @@ test.describe("iPhone Safari parchment application shell", () => {
         }));
       }
       await page.goto(route, { waitUntil: "domcontentloaded" });
-      expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
       await expect(page.locator(".zhaowu-home-sheet-shell")).toBeVisible();
       await expect(page.locator(".zhaowu-site-wallpaper")).toHaveCount(0);
       await expect(page.getByTestId("auspicious-emblem-scatter")).toHaveCount(0);

@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const DEFAULT_ORIGIN = "https://zhao-wu.com";
+const NOVEL_ORIGIN = "https://novel.zhao-wu.com";
 const LEGACY_ORIGIN = "https://stone-zhaowu-official.vercel.app";
 
 type Runtime = {
@@ -29,6 +30,7 @@ function runtimeFromDeno(): Runtime {
 function allowedOrigins(env: Runtime) {
   return new Set([
     DEFAULT_ORIGIN,
+    NOVEL_ORIGIN,
     LEGACY_ORIGIN,
     ...(env.origins || "").split(",").map((item) => item.trim()).filter(Boolean),
   ]);
@@ -87,7 +89,7 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
 
   let entitlementQuery = admin
     .from("report_purchase_entitlements")
-    .select("product_id,system_id,status,created_at,updated_at");
+    .select("product_id,system_id,status,created_at,updated_at,checkout_session_id");
   const productFilter = url.searchParams.get("product") || "";
   entitlementQuery = byAccessKey
     ? entitlementQuery.eq("access_key", accessKey)
@@ -109,9 +111,13 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
 
   // The webhook's entitlement row is the fallback when Stripe cannot be queried.
   // If Stripe is available, keep checking for later refunds and disputes.
+  const verifiedSessionId = data.checkout_session_id;
   if (data.status === "paid" && env.stripeSecretKey) {
+    if (typeof verifiedSessionId !== "string" || !/^cs_(?:live|test)_[A-Za-z0-9]{10,200}$/.test(verifiedSessionId)) {
+      return json(req, env, { ok: false, error: { code: "PAYMENT_STORE_ERROR" } }, 502);
+    }
     try {
-      const stripeResponse = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent.latest_charge`, {
+      const stripeResponse = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(verifiedSessionId)}?expand[]=payment_intent.latest_charge`, {
         headers: { Authorization: `Bearer ${env.stripeSecretKey}` },
         cache: "no-store",
       });

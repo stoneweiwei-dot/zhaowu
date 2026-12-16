@@ -197,7 +197,7 @@ html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-c
 .wl-scroll .zw-home-birth-desk-container, .wl-scroll .zw-v2-actions { max-width:48rem; margin:1rem auto; }
 html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,249,237,.83); border:1px solid var(--wl-line); padding:clamp(12px,2vw,28px); border-radius:24px; box-shadow:none; }
 
-html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:#913e30!important; color:#fffaf0!important; border-radius:999px!important; box-shadow:none!important; min-height:44px; }
+html body #root .wl-scroll #birth-form .zhaowu-analysis-submit-wrap button[type=submit] { background:transparent!important; color:var(--wl-ink)!important; border-radius:10px!important; box-shadow:none!important; min-height:44px; }
 .wl-scroll .zw-v2-sample { display:inline-flex; min-height:44px; align-items:center; }
 /* A selected theme occupies the entire painted field. */
 .wl-scroll:has(.wl-hero:not(:has(.wl-original)))::before {
@@ -486,7 +486,10 @@ html body #root .zhaowu-route-home #home-guide .zw-study img {
 .wl-scroll .zw-study[open] .wl-study-toggle svg:first-child { display: none; }
 .wl-scroll .zw-study i svg, #wl-portals i svg { width: 14px; height: 14px; }
 #wl-portals i { display: grid; place-items: center; height: 24px; color: #456356; }
-html body #root .zhaowu-route-home #birth-form :is(.zhaowu-gender-capsule, .zhaowu-analysis-submit-wrap button),
+html body #root .zhaowu-route-home #birth-form .zhaowu-analysis-submit-wrap button[type="submit"] {
+  border-radius: 10px !important;
+}
+html body #root .zhaowu-route-home #birth-form .zhaowu-gender-capsule,
 html body #root .zhaowu-route-home :is(.wl-explore, .wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
   border-radius: 999px !important;
 }

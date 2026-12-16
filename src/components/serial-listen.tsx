@@ -5,6 +5,7 @@ import {
   listenBcp47,
   LISTEN_RATES,
   pickListenVoice,
+  serialChapterAudioSrc,
   type ListenLang,
 } from "@/lib/serial-listen";
 
@@ -37,23 +38,10 @@ export function SerialListenPlayer({ lang, resetKey, audioSlug }: { lang: Listen
   const [status, setStatus] = useState<Status>("idle");
   const [rate, setRate] = useState<number>(1);
   const labels = LABELS[lang];
-  // MP3 fallback (in-app browsers / phones without voices). Only ever requested for FREE chapters:
-  // the caller passes audioSlug only when chapter.free, so paid chapters never reference public audio.
-  const audioSrc = audioSlug ? `/audio/${audioSlug}-${lang}.mp3` : "";
-  const [audioReady, setAudioReady] = useState(false);
-  useEffect(() => {
-    setAudioReady(false);
-    if (!audioSrc) return;
-    let alive = true;
-    fetch(audioSrc, { method: "HEAD" })
-      .then((res) => {
-        if (alive && res.ok && (res.headers.get("content-type") ?? "").toLowerCase().startsWith("audio/")) setAudioReady(true);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [audioSrc]);
+  // MP3 audio for FREE chapters 1–3 only; ch04+ always produce "".
+  const audioSrc = serialChapterAudioSrc(audioSlug, lang);
+  const audioReady = Boolean(audioSrc);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const runRef = useRef(0);
   const rateRef = useRef(1);
@@ -138,6 +126,7 @@ export function SerialListenPlayer({ lang, resetKey, audioSlug }: { lang: Listen
     const els = collectParagraphs("article[data-novel-vol1-chapter]", lang);
     const queue = buildListenQueue(els.map((el) => el.textContent ?? ""));
     if (!queue.length) return;
+    audioRef.current?.pause();
     window.speechSynthesis.cancel();
     stateRef.current = { els, queue, p: 0, c: 0 };
     setStatus("playing");
@@ -194,6 +183,9 @@ export function SerialListenPlayer({ lang, resetKey, audioSlug }: { lang: Listen
 
   return (
     <div className="serial-listen" role="group" aria-label={labels.group} data-serial-listen data-listen-status={status} data-serial-listen-skip>
+      {audioReady ? (
+        <audio ref={audioRef} className="serial-listen-audio" controls preload="none" src={audioSrc} data-serial-listen-audio aria-label={labels.group} onPlay={() => halt("idle")} />
+      ) : null}
       {supported && status === "idle" ? (
         <button type="button" className="serial-listen-btn is-primary" onClick={start} data-serial-listen-play>
           <span aria-hidden="true">▶</span> {labels.listen}
@@ -218,9 +210,6 @@ export function SerialListenPlayer({ lang, resetKey, audioSlug }: { lang: Listen
           ))}
         </select>
       </label> : null}
-      {audioReady ? (
-        <audio className="serial-listen-audio" controls preload="none" src={audioSrc} data-serial-listen-audio aria-label={labels.group} onPlay={() => halt("idle")} />
-      ) : null}
     </div>
   );
 }

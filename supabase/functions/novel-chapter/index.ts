@@ -12,7 +12,7 @@ const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
 const admin = url && serviceKey ? createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 }) : null;
-const origins = new Set(["https://zhao-wu.com", "https://www.zhao-wu.com"]);
+const origins = new Set(["https://zhao-wu.com", "https://www.zhao-wu.com", "https://novel.zhao-wu.com"]);
 
 Deno.serve((request: Request) => serveChapter(request, {
   origins,

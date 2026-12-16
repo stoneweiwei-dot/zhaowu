@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 const BIRTH = {
   year: 1988,
   month: 10,
@@ -65,6 +67,11 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
       } });
     }, BIRTH);
     await page.goto('/indian-astrology');
+    const precision = page.locator("#indian-precision");
+    await expect(precision).toHaveValue("fifteen_minutes");
+    await expect(page.locator("[data-d60-minute-gate]")).toHaveCount(0);
+    await precision.selectOption("minute");
+    await expect(precision).toHaveValue("minute");
     await expect(page.locator('[data-d60-minute-gate]')).toBeVisible();
     await expect(page.locator('[data-d60-confirmed-record]')).toContainText('1988-10-04 · 04:40');
     await expect(page.locator('[data-d60-confirmed-record]')).toContainText('Sanming');
@@ -74,6 +81,10 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     const withheld = page.locator('[data-d60-withheld]');
     await expect(theme.or(withheld)).toBeVisible({ timeout: 15_000 });
     if (await theme.count()) {
+      // The first topic opens by default. Check collapse and re-open explicitly.
+      await expect(theme).toHaveAttribute('aria-expanded', 'true');
+      await theme.click();
+      await expect(theme).toHaveAttribute('aria-expanded', 'false');
       await theme.click();
       await expect(theme).toHaveAttribute('aria-expanded', 'true');
       await expect(page.getByText(/這裡看你遇到事情時最先啟動/)).toBeVisible();

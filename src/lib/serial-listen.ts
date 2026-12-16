@@ -17,11 +17,24 @@ export function listenLangPreference(lang: ListenLang): string[] {
   return lang === "en" ? ["en-us", "en-gb", "en"] : ["zh-tw", "zh-cn", "zh-hk", "zh"];
 }
 
-export function pickListenVoice<T extends { lang: string }>(voices: readonly T[], lang: ListenLang): T | null {
+// The Web Speech API has no gender field. Prefer only known voice names and
+// retain the existing language fallback when a device does not offer one.
+const PREFERRED_NARRATOR_NAMES = {
+  zh: /\b(?:yunjhe|yunxi|yunyang|yunfeng|yunhao)(?:neural)?\b/i,
+  en: /\b(?:alex|daniel|david|guy|mark|ryan)(?:neural)?\b/i,
+} satisfies Record<ListenLang, RegExp>;
+
+export function pickListenVoice<T extends { lang: string; name?: string }>(voices: readonly T[], lang: ListenLang): T | null {
   const normalised = voices.map((voice) => ({ voice, tag: voice.lang.replace("_", "-").toLowerCase() }));
-  for (const wanted of listenLangPreference(lang)) {
-    const hit = normalised.find((entry) => (wanted.length <= 2 ? entry.tag.startsWith(wanted) : entry.tag === wanted));
-    if (hit) return hit.voice;
+  const order = listenLangPreference(lang);
+  for (const knownOnly of [true, false]) {
+    for (const wanted of order) {
+      const hit = normalised.find(({ voice, tag }) => {
+        const matchesLanguage = wanted.length === 2 ? tag === wanted || tag.startsWith(wanted + "-") : tag === wanted;
+        return matchesLanguage && (!knownOnly || PREFERRED_NARRATOR_NAMES[lang].test(voice.name ?? ""));
+      });
+      if (hit) return hit.voice;
+    }
   }
   return null;
 }
@@ -77,6 +90,15 @@ export function buildListenQueue(paragraphs: readonly string[], max: number = LI
   return paragraphs
     .map((text, index) => ({ index, chunks: chunkParagraph(text, max) }))
     .filter((entry) => entry.chunks.length > 0);
+}
+
+export const FREE_AUDIO_CHAPTERS = new Set(["ch01", "ch02", "ch03"]);
+
+/** Returns the public MP3 path for free chapters 1–3 only; ch04+ always return "". */
+export function serialChapterAudioSrc(slug: string | undefined, lang: ListenLang): string {
+  const normalized = String(slug || "").trim().toLowerCase();
+  if (!FREE_AUDIO_CHAPTERS.has(normalized)) return "";
+  return `/audio/${normalized}-${lang}.mp3`;
 }
 
 export function isListenSupported(win: { speechSynthesis?: unknown; SpeechSynthesisUtterance?: unknown } | undefined): boolean {

@@ -46,3 +46,12 @@ export function createLanguageRewrite(getLanguage) {
     output: ({ url }) => { url.pathname = languagePath(url.pathname, getLanguage()); return url; },
   };
 }
+
+export const HOME_TOPICS = [
+  { route: '/daily-colors', id: 'daily-almanac' },
+  { route: '/sky-events', id: 'sky-events' },
+];
+export function canonicalRoute(path) {
+  const rest = parseLanguagePath(path).rest.replace(/\/+$/, '') || '/';
+  return HOME_TOPICS.some(topic => topic.route === rest) ? '/' : rest;
+}

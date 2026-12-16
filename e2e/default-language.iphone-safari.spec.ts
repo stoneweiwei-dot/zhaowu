@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 async function makeAppOfflineSafe(page: Page) {
   await page.route("**/rest/v1/**", (route) =>
     route.fulfill({ status: 503, body: "offline-test" }),
@@ -38,7 +40,7 @@ const LANGUAGE_SWITCHES = [
 ] as const;
 
 test.describe("iPhone Safari display-language contract", () => {
-  test("fresh visit defaults to Traditional Chinese, keeps approved languages and exposes only the owner login entry", async ({ page }) => {
+  test("fresh visit defaults to Traditional Chinese, keeps approved languages and keeps the owner login off the public shell", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.addInitScript(() => {
       localStorage.removeItem("zhaowu.display-language");
@@ -90,17 +92,25 @@ test.describe("iPhone Safari display-language contract", () => {
     }
   });
 
-  test("saved retired language preferences (ja/ko/hi) fold to Traditional Chinese", async ({ page }) => {
-    await makeAppOfflineSafe(page);
-    for (const retired of ["ko", "hi", "ja"] as const) {
-      await page.addInitScript((value) => {
-        localStorage.setItem("zhaowu.display-language", value);
-      }, retired);
+  for (const saved of ["ko", "hi", "ja"] as const) {
+    test(`saved internal language ${saved} is honoured without adding public picker options`, async ({ page }) => {
+      await makeAppOfflineSafe(page);
+      await page.addInitScript(value => localStorage.setItem("zhaowu.display-language", value), saved);
       await page.goto("/", { waitUntil: "domcontentloaded" });
+      await openLanguageSwitcher(page);
+      await expect(page.locator(".zw-langpick__opt")).toHaveCount(3);
       await expectLanguageChecked(page, "繁體中文");
-      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("zh-Hant");
-      await page.evaluate(() => localStorage.removeItem("zhaowu.display-language"));
-    }
+      await expect(page.locator("html")).toHaveAttribute("lang", saved);
+    });
+  }
+  test.describe("English browser", () => {
+    test.use({ locale: "en-US", storageState: { cookies: [], origins: [] } });
+    test("fresh visit selects English", async ({ page }) => {
+      await makeAppOfflineSafe(page);
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expectLanguageChecked(page, "English");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    });
   });
 
   test("a saved Simplified Chinese preference is honoured before hydration", async ({ page }) => {

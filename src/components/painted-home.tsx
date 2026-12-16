@@ -12,7 +12,6 @@ import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { startBundleCheckout } from '@/lib/report-access';
-import { readSerialProgress, SERIES_AUTHOR_BADGE, type SerialReadingProgress } from '@/lib/novel-vol1';
 import { dailyWatchOneLiner, LOCAL_DAILY_WATCH_EVENT, readLocalDailyWatch, type LocalDailyWatchProfile } from '@/lib/local-daily-watch';
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
@@ -55,10 +54,8 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
-  const [serialProgress, setSerialProgress] = useState<SerialReadingProgress | null>(null);
   const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
   useEffect(() => {
-    setSerialProgress(readSerialProgress());
     setDailyWatch(readLocalDailyWatch());
     const syncWatch = () => setDailyWatch(readLocalDailyWatch());
     window.addEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
@@ -113,7 +110,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             <a href="#today">{t('今日指引','今日指引','Daily guide')}</a>
             <a href="#quiz">{t('趣味測驗','趣味测验','Quizzes')}</a>
             <a href="#notes">{t('文章與知識','文章与知识','Articles and knowledge')}</a>
-            <Link to="/serial">{t('連載','连载','Serial')}</Link>
             <Link to="/history">{t('我的報告','我的报告','My reports')}</Link>
             <button type="button" onClick={event => {
               event.currentTarget.closest('details')?.removeAttribute('open');
@@ -157,16 +153,12 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           },
           {
             key: 'serial-vol1',
-            serialCard: true,
-            kicker: [
-              locale === 'en' ? 'Zhaowu · S Original' : locale === 'zh-Hans' ? '昭梧・S 原创' : SERIES_AUTHOR_BADGE,
-              t('前三章免費試讀','前三章免费试读','Chapters 1–3 free'),
-            ],
-            artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from Jiu Tian Po Wang Ji')]],
-            links: [
-              ['/serial/vol1/ch01', t('九天破妄記','九天破妄记','Jiu Tian Po Wang Ji'), t('天條改制，人間為薪。凡人沈昭，以一身逆九天。','天条改制，人间为薪。凡人沈昭，以一身逆九天。','Heaven alters its decree; mortal Shen Zhao defies the nine skies.'), t('開始閱讀第一章','开始阅读第一章','Read Chapter 1'), true],
-              ['/serial', t('章節目錄','章节目录','Table of contents'), ''],
-            ],
+            artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from The Ninefold Empyrean')]],
+            links: [[
+              locale === 'en' ? 'https://zhao-wu.com/novel-handoff/?to=/en/' : locale === 'zh-Hans' ? 'https://zhao-wu.com/novel-handoff/?to=/zh-hans/' : 'https://zhao-wu.com/novel-handoff/?to=/',
+              t('九天破妄記', '九天破妄记', 'The Ninefold Empyrean'),
+              t('昭梧・S 原創連載・前三章免費試讀', '昭梧・S 原创连载・前三章免费试读', 'Zhaowu · S original serial · Chapters 1–3 free'),
+            ]],
           },
           {
             key: 'sky-events',
@@ -185,44 +177,22 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           },
         ] as Array<{
           key: string;
-          serialCard?: boolean;
-          kicker?: [string, string];
           artwork: [string, string][];
-          links: [string, string, string, string?, boolean?][];
-        }>).map(({ key, artwork, links, kicker, serialCard }) => {
-          const primary = links[0];
-          const secondary = links[1];
-          return (
-            <div className="wl-tile" key={key} data-home-serial-card={serialCard ? '' : undefined}>
-              {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
-              {serialCard && primary && secondary ? (
-                <div className="wl-tile-panel">
-                  <div className="wl-tile-copy">
-                    {kicker ? (
-                      <p className="wl-tile-kicker"><b className="wl-tile-seal">{kicker[0]}</b><em>{kicker[1]}</em></p>
-                    ) : null}
-                    <strong>{primary[1]}</strong>
-                    <span>{primary[2]}</span>
-                  </div>
-                  <div className="wl-tile-actions">
-                    <a href={primary[0]} className="wl-tile-cta" data-home-serial-start>{primary[3]}</a>
-                    <a href={secondary[0]} className="wl-tile-link">{secondary[1]}</a>
-                  </div>
+          links: [string, string, string][];
+        }>).map(({ key, artwork, links }) => (
+          <div className="wl-tile" key={key}>
+            {artwork.map(([image, altText]) => <img key={image} className="wl-tile-art" src={image} {...homeImageDimensions(image)} loading="lazy" alt={altText} />)}
+            {links.map(([href, title, detail]) => (
+              <a href={href} key={href}>
+                <div>
+                  <strong>{title}</strong>
+                  <span>{detail}</span>
                 </div>
-              ) : (
-                links.map(([href, title, detail]) => (
-                  <a href={href} key={href}>
-                    <div>
-                      <strong>{title}</strong>
-                      <span>{detail}</span>
-                    </div>
-                    <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
-                  </a>
-                ))
-              )}
-            </div>
-          );
-        })}
+                <i aria-hidden="true"><HomeLineIcon name="arrow" /></i>
+              </a>
+            ))}
+          </div>
+        ))}
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>

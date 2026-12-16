@@ -1,4 +1,6 @@
-import { seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
+import { canonicalRoute, seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
+import { isInternalSerialPath, isNovelHost, NOVEL_ORIGIN, toPublic } from "@/lib/novel-site";
+import { NovelShell } from "@/components/novel-shell";
 import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
@@ -34,9 +36,12 @@ import { resolveReportAccess } from "@/lib/report-access";
 import { routeMetaFor, routeMetaForLanguage, ROUTE_META_PATHS } from "@/lib/route-meta";
 import {
   buildSerialJsonLd,
+  chapterBySlug,
   SERIAL_AUTHOR,
   SERIAL_COPYRIGHT_META,
   SERIES_PATH,
+  SERIES_TITLE,
+  SERIES_TITLE_EN,
   serialCopyrightNotice,
 } from "@/lib/novel-vol1";
 import serialCopyrightData from "@/lib/serial-copyright.json";
@@ -384,6 +389,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   ];
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
+  const isSerial = isInternalSerialPath(pathname);
+  const onNovelHost = typeof window !== "undefined" && isNovelHost(window.location.hostname);
   const isSerialVol1 = parseLanguagePath(pathname).rest === SERIES_PATH;
   const isWutongStudy = pathname === "/wutong-study";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
@@ -395,7 +402,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
   useEffect(() => {
-    if (isLogin) {
+    if (isLogin || isSerial) {
       setWallpaperUrl("");
       return;
     }
@@ -422,7 +429,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       alive = false;
       window.removeEventListener("zhaowu-background-change", onBackgroundChange);
     };
-  }, [isLogin]);
+  }, [isLogin, isSerial]);
 
   // One-time BaZi checkout return. Stripe redirects to the canonical homepage;
   // restore the original local report and verify the paid entitlement server-side.
@@ -462,6 +469,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     hydrateLocale();
     hydrateDisplayLanguage();
+    if (isSerial) return;
     hydrateBrandTheme();
     hydrateSkin();
     // Other visitor tabs/devices pick up the owner's published theme on focus
@@ -487,10 +495,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
       window.removeEventListener("pageshow", refreshTheme);
       document.removeEventListener("visibilitychange", refreshTheme);
     };
-  }, []);
+  }, [isSerial]);
 
   useEffect(() => {
-    if (isLogin || didLoadSiteStatsRef.current) return;
+    if (isLogin || isSerial || didLoadSiteStatsRef.current) return;
     didLoadSiteStatsRef.current = true;
     let alive = true;
     void fetch("/release.json", { cache: "no-cache" })
@@ -507,7 +515,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
     });
     return () => { alive = false; };
-  }, [isLogin]);
+  }, [isLogin, isSerial]);
 
   const latestUpdateDate = formatReleaseDate(SORTED_PUBLIC_CHANGELOG[0]?.date ?? null, language);
   const releaseSummary = SORTED_PUBLIC_CHANGELOG[0] ? publicChangeText(SORTED_PUBLIC_CHANGELOG[0], language).summary : releaseSummaryForLanguage(stats.latestSummary, stats.version, language);
@@ -540,6 +548,66 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Public routes use the same ten-language metadata as the static build.
     // Client-only routes also have page-specific metadata.
+    const normalized = canonicalRoute(pathname);
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
+    const urlLanguage = parseLanguagePath(currentPath).language;
+
+    if (isSerial) {
+      const chapterSlug = normalized.startsWith("/serial/vol1/") ? normalized.slice("/serial/vol1/".length) : "";
+      const chapterMeta = chapterSlug ? chapterBySlug(chapterSlug) : null;
+      const isEn = language === "en";
+      const isHans = language === "zh-Hans";
+      let title: string;
+      let description: string;
+      if (chapterMeta) {
+        title = isEn
+          ? `${chapterMeta.titleEn} | The Ninefold Empyrean · Volume 1`
+          : `${chapterMeta.title}｜${SERIES_TITLE}`;
+        description = isEn
+          ? `Read ${chapterMeta.titleEn} from The Ninefold Empyrean: A Chronicle of Maya's End (Volume 1).`
+          : isHans
+          ? `阅读《九天破妄记》·卷一 ${chapterMeta.title}。前三章免费试读。`
+          : `閱讀《九天破妄記》·卷一 ${chapterMeta.title}。前三章免費試讀。`;
+      } else if (normalized === SERIES_PATH) {
+        title = isEn
+          ? `${SERIES_TITLE_EN} | Chapters`
+          : isHans
+          ? "《九天破妄记》·卷一｜章节目录"
+          : `${SERIES_TITLE}｜章節目錄`;
+        description = isEn
+          ? "Volume 1 chapters of The Ninefold Empyrean: A Chronicle of Maya's End. Chapters 1–3 free to read."
+          : isHans
+          ? "《九天破妄记》·卷一章节目录，前三章免费试读。"
+          : "《九天破妄記》·卷一章節目錄，前三章免費試讀。";
+      } else {
+        title = isEn
+          ? "The Ninefold Empyrean: A Chronicle of Maya's End | Original Serial Fiction"
+          : isHans
+          ? "九天破妄记｜昭梧・S 原创长篇仙侠连载"
+          : "九天破妄記｜昭梧・S 原創長篇仙俠連載";
+        description = isEn
+          ? "Read The Ninefold Empyrean: A Chronicle of Maya's End, an original serial by S (ZHAOWU). Chapters 1–3 free."
+          : isHans
+          ? "昭梧・S 原创长篇连载《九天破妄记》，前三章免费试读，随时接续阅读进度。"
+          : "昭梧・S 原創長篇連載《九天破妄記》，前三章免費試讀，隨時接續閱讀進度。";
+      }
+      document.title = title;
+      updateMeta('meta[name="description"]', description);
+      updateMeta('meta[property="og:title"]', title);
+      updateMeta('meta[property="og:description"]', description);
+      updateMeta('meta[property="og:site_name"]', "九天破妄記 · The Ninefold Empyrean");
+      updateMeta('meta[name="twitter:title"]', title);
+      updateMeta('meta[name="twitter:description"]', description);
+      updateMeta('meta[property="og:locale"]', ogLocaleFor(language));
+      const serialOrigin = onNovelHost ? NOVEL_ORIGIN : "https://zhao-wu.com";
+      const serialUrl = serialOrigin + (onNovelHost ? toPublic(languagePath(normalized, urlLanguage)) : seoPath(languagePath(normalized, urlLanguage)));
+      upsertSerialMeta("author", SERIAL_AUTHOR);
+      upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
+      upsertSerialJsonLd(buildSerialJsonLd(serialOrigin, serialUrl, title, description, language));
+      document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
+      return;
+    }
+
     const routeMeta = routeMetaFor(pathname);
     const routeEntry = routeMeta
       ? routeMetaForLanguage(routeMeta, language)
@@ -567,6 +635,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     updateMeta('meta[name="description"]', description);
     updateMeta('meta[property="og:title"]', title);
     updateMeta('meta[property="og:description"]', description);
+    updateMeta('meta[property="og:site_name"]', "昭梧");
     updateMeta('meta[name="twitter:title"]', title);
     updateMeta('meta[name="twitter:description"]', description);
     updateMeta(
@@ -574,40 +643,60 @@ export function SiteShell({ children }: { children: ReactNode }) {
       ogLocaleFor(language),
     );
     const origin = "https://zhao-wu.com";
-    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
     const isPrivate = PRIVATE_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
-    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
-    const urlLanguage = parseLanguagePath(currentPath).language;
     const pageUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", urlLanguage));
-    if (isSerialVol1) {
-      const serialUrl = origin + seoPath(languagePath(SERIES_PATH, urlLanguage));
-      upsertSerialMeta("author", SERIAL_AUTHOR);
-      upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
-      upsertSerialJsonLd(buildSerialJsonLd(origin, serialUrl, title, description, language));
-      document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
+    document.querySelectorAll('meta[data-route-meta="serial"], script[data-serial-jsonld="true"]').forEach((node) => node.remove());
+    if (!isPrivate && SITEMAP_ROUTES.includes(normalized) && !(normalized === "/" && urlLanguage === "zh-Hant")) {
+      upsertRouteJsonLd(buildPublicRouteJsonLd(origin, normalized, pageUrl, title, description, language));
     } else {
-      document.querySelectorAll('meta[data-route-meta="serial"], script[data-serial-jsonld="true"]').forEach((node) => node.remove());
-      if (!isPrivate && SITEMAP_ROUTES.includes(normalized) && !(normalized === "/" && urlLanguage === "zh-Hant")) {
-        upsertRouteJsonLd(buildPublicRouteJsonLd(origin, normalized, pageUrl, title, description, language));
-      } else {
-        document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
-      }
+      document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
     }
-  }, [isSerialVol1, language, pathname]);
+  }, [isSerial, isSerialVol1, language, pathname, onNovelHost]);
 
   // Known routes self-canonicalise; only sitemap routes advertise language alternates.
   useEffect(() => {
+    const normalized = canonicalRoute(pathname);
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
+    const urlLanguage = parseLanguagePath(currentPath).language;
+    document.querySelectorAll('link[hreflang]').forEach(node => node.remove());
+
+    if (isSerial) {
+      const serialOrigin = onNovelHost ? NOVEL_ORIGIN : "https://zhao-wu.com";
+      const canonicalUrl = serialOrigin + (onNovelHost ? toPublic(languagePath(normalized, urlLanguage)) : seoPath(languagePath(normalized, urlLanguage)));
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (canonical) canonical.href = canonicalUrl;
+      updateMeta('meta[property="og:url"]', canonicalUrl);
+      updateMeta('meta[name="robots"]', "index,follow");
+      if (!onNovelHost) {
+        for (const alternate of languageAlternates(normalized, serialOrigin)) {
+          const link = document.createElement("link");
+          link.rel = "alternate";
+          link.hreflang = alternate.language;
+          link.href = alternate.href;
+          document.head.appendChild(link);
+        }
+        return;
+      }
+      const zhHref = NOVEL_ORIGIN + toPublic(normalized);
+      const enHref = NOVEL_ORIGIN + toPublic(languagePath(normalized, "en"));
+      for (const [hreflang, href] of [["zh-Hant", zhHref], ["en", enHref], ["x-default", zhHref]] as const) {
+        const link = document.createElement("link");
+        link.rel = "alternate";
+        link.hreflang = hreflang;
+        link.href = href;
+        document.head.appendChild(link);
+      }
+      return;
+    }
+
     const origin = "https://zhao-wu.com";
-    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
     const isPrivate = PRIVATE_ROUTES.some((route) => normalized === route || normalized.startsWith(`${route}/`));
     // Canonical follows the URL language, not the display-language picker, so "/" never advertises "/en/".
-    const urlLanguage = parseLanguagePath(pathname).language;
     const canonicalUrl = origin + seoPath(languagePath(routeMetaFor(normalized) ? normalized : "/", urlLanguage));
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = canonicalUrl;
     updateMeta('meta[property="og:url"]', canonicalUrl);
     updateMeta('meta[name="robots"]', isPrivate ? "noindex,nofollow" : "index,follow");
-    document.querySelectorAll('link[hreflang]').forEach(node => node.remove());
     if (!isPrivate && SITEMAP_ROUTES.includes(normalized)) {
       for (const alternate of languageAlternates(normalized, origin)) {
         const link = document.createElement("link");
@@ -617,7 +706,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
         document.head.appendChild(link);
       }
     }
-  }, [pathname, language]);
+  }, [isSerial, pathname, language, onNovelHost]);
+
+  if (isSerial) {
+    return <NovelShell>{children}</NovelShell>;
+  }
 
   return (
     <div data-owner-view={user?.isOwner ? "true" : undefined} style={shellStyle} className={`relative min-h-dvh bg-transparent text-ink ${!isLogin ? "zhaowu-home-sheet-shell" : ""} ${isHome ? "zhaowu-route-home" : ""} ${isLogin ? "zhaowu-login-shell overflow-auto" : "overflow-x-hidden"}`}>

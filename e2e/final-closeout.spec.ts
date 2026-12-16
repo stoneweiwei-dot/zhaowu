@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
+
 // Isolated API fixtures exercise the actual route/components without writing owner data.
 async function isolate(page: Page, owner = false) {
   await page.addInitScript(() => {
@@ -21,6 +23,7 @@ test("flow: birth, single book, answer and restored birth remain usable", async 
   await page.route("**/functions/v1/stripe-checkout?**", route => route.fulfill({ json: { ok: true, paid: true, pending: false, product: "system", system: "bazi" } }));
   await page.goto("/#birth-form");
   await page.locator("#birth-gender-first").click();
+  await expect(page.locator("#birth-gender")).toHaveValue("male");
   for (const [field, value] of Object.entries({ year: "1988", month: "10", day: "4", hour: "4", minute: "40" })) {
     await page.locator(`#birth-${field}`).fill(value);
   }

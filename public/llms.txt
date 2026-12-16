@@ -49,8 +49,8 @@
 
 ### 天象與每日
 
-- [近日天象](https://zhao-wu.com/sky-events): 天文實況與星象解讀分開說明
-- [每日穿衣五行色彩](https://zhao-wu.com/daily-colors)
+- [近日天象](https://zhao-wu.com/#sky-events): 天文實況與星象解讀分開說明
+- [每日穿衣五行色彩](https://zhao-wu.com/#daily-almanac)
 
 ### 知識與內容
 

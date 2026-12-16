@@ -11,6 +11,7 @@ async function dismissInstallPromptIfVisible(page: Page) {
 
 test.describe("iPhone Safari 390px smooth scroll and keyboard focus timing", () => {
   test.use({
+    serviceWorkers: "block",
     viewport: { width: 390, height: 844 },
   });
 

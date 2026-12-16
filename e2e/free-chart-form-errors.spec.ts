@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ serviceWorkers: "block" });
+
 const locales = [
-  { path: "/en/", title: "Please check 6 fields before continuing", button: "Generate my Destiny Book", noMatch: "try its English name or a nearby town" },
-  { path: "/", title: "請先修正以下 6 項資料再繼續排盤", button: "生成我的命書", noMatch: "若找不到，請試試英文地名或附近城鎮。" },
-  { path: "/zh-hans/", title: "请先修正以下 6 项资料再继续排盘", button: "生成", noMatch: "若找不到，请试试英文地名或附近城镇。" },
+  { path: "/en/", title: "Please check 6 fields before continuing:", button: "Generate my Destiny Book", noMatch: "try its English name or a nearby town" },
+  { path: "/", title: "請先修正以下 6 項資料再繼續排盤：", button: "生成我的命書", noMatch: "若找不到，請試試英文地名或附近城鎮。" },
+  { path: "/zh-hans/", title: "请先修正以下 6 项资料再继续排盘：", button: "生成", noMatch: "若找不到，请试试英文地名或附近城镇。" },
 ];
 
 for (const { path, title, button, noMatch } of locales) {
@@ -14,11 +16,11 @@ for (const { path, title, button, noMatch } of locales) {
     await page.goto(`${path}?zw_entry=chart#birth-form`);
     const form = page.locator("#birth-form");
     const submit = form.locator('[data-analysis-stage="birth"] button[type="submit"]');
-    const summary = form.locator("[data-birth-error-summary]");
+    const summary = form.locator("[data-birth-error-summary][role=alert]");
     await expect(submit).toContainText(button);
     await expect(summary).toHaveCount(0);
     await submit.click();
-    await expect(summary).toContainText(title);
+    await expect(summary.locator(".zhaowu-error-summary__title")).toHaveText(title);
     await expect(summary).toBeFocused();
     await expect(summary.locator("li")).toHaveCount(6);
     for (const id of ["birth-year", "birth-month", "birth-day", "birth-gender-first", "birth-hour", "time-unknown", "birth-city"]) {

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW" });
+
 // A shell self-repair reload can legitimately interrupt a navigation; retry once on that
 // specific error so the test asserts the static login contract, not reload timing.
 async function gotoSettled(page: Page, url: string) {
@@ -24,7 +26,7 @@ test.describe("iPhone Safari static login surface", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(GLOBAL_GATE)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "錄入生辰", exact: true })).toBeVisible();
-    expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+    expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 

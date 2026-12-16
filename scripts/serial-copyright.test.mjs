@@ -23,12 +23,13 @@ test("serial vol1 copyright notices match all three required languages", () => {
 test("serial vol1 page and site shell include body, footer, and head copyright metadata", () => {
   const serialPage = read("src/routes/serial.vol1.tsx");
   const siteShell = read("src/components/site-shell.tsx");
+  const novelShell = read("src/components/novel-shell.tsx");
   const copyrightData = JSON.parse(read("src/lib/serial-copyright.json"));
 
   assert.match(serialPage, /data-novel-vol1-copyright/);
   assert.match(serialPage, /serialCopyrightNotice\(locale\)/);
 
-  assert.match(siteShell, /data-serial-footer-copyright/);
+  assert.match(novelShell, /data-serial-footer-copyright/);
   assert.match(siteShell, /data-site-copyright/);
   assert.match(siteShell, /upsertSerialMeta\("author", SERIAL_AUTHOR\)/);
   assert.match(siteShell, /upsertSerialMeta\("copyright", SERIAL_COPYRIGHT_META\)/);

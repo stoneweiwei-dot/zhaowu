@@ -381,10 +381,10 @@ export interface FileRoutesByFullPath {
   '/ziwei': typeof ZiweiRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
+  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
-  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
@@ -437,10 +437,10 @@ export interface FileRoutesByTo {
   '/ziwei': typeof ZiweiRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
+  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
-  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
@@ -494,10 +494,10 @@ export interface FileRoutesById {
   '/ziwei': typeof ZiweiRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
+  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
-  '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
@@ -552,10 +552,10 @@ export interface FileRouteTypes {
     | '/ziwei'
     | '/auth/callback'
     | '/fun-tests/earth-online'
+    | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
-    | '/knowledge/benming-gua'
     | '/knowledge/southern-hemisphere-bazi'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
@@ -608,10 +608,10 @@ export interface FileRouteTypes {
     | '/ziwei'
     | '/auth/callback'
     | '/fun-tests/earth-online'
+    | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
-    | '/knowledge/benming-gua'
     | '/knowledge/southern-hemisphere-bazi'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
@@ -664,10 +664,10 @@ export interface FileRouteTypes {
     | '/ziwei'
     | '/auth/callback'
     | '/fun-tests/earth-online'
+    | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
-    | '/knowledge/benming-gua'
     | '/knowledge/southern-hemisphere-bazi'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
@@ -1002,6 +1002,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FunTestsEarthOnlineRouteImport
       parentRoute: typeof FunTestsRoute
     }
+    '/knowledge/benming-gua': {
+      id: '/knowledge/benming-gua'
+      path: '/benming-gua'
+      fullPath: '/knowledge/benming-gua'
+      preLoaderRoute: typeof KnowledgeBenmingGuaRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/five-elements-tone-qi': {
       id: '/knowledge/five-elements-tone-qi'
       path: '/five-elements-tone-qi'
@@ -1021,13 +1028,6 @@ declare module '@tanstack/react-router' {
       path: '/shushu-boundary'
       fullPath: '/knowledge/shushu-boundary'
       preLoaderRoute: typeof KnowledgeShushuBoundaryRouteImport
-      parentRoute: typeof KnowledgeRoute
-    }
-    '/knowledge/benming-gua': {
-      id: '/knowledge/benming-gua'
-      path: '/benming-gua'
-      fullPath: '/knowledge/benming-gua'
-      preLoaderRoute: typeof KnowledgeBenmingGuaRouteImport
       parentRoute: typeof KnowledgeRoute
     }
     '/knowledge/southern-hemisphere-bazi': {
@@ -1123,10 +1123,10 @@ const FunTestsRouteWithChildren = FunTestsRoute._addFileChildren(
 )
 
 interface KnowledgeRouteChildren {
+  KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeNineHeavensLampsRoute: typeof KnowledgeNineHeavensLampsRoute
   KnowledgeShushuBoundaryRoute: typeof KnowledgeShushuBoundaryRoute
-  KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
   KnowledgeSouthernHemisphereBaziRoute: typeof KnowledgeSouthernHemisphereBaziRoute
   KnowledgeSystemMapRoute: typeof KnowledgeSystemMapRoute
   KnowledgeTrueSolarTimeRoute: typeof KnowledgeTrueSolarTimeRoute
@@ -1134,10 +1134,10 @@ interface KnowledgeRouteChildren {
 }
 
 const KnowledgeRouteChildren: KnowledgeRouteChildren = {
+  KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeNineHeavensLampsRoute: KnowledgeNineHeavensLampsRoute,
   KnowledgeShushuBoundaryRoute: KnowledgeShushuBoundaryRoute,
-  KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
   KnowledgeSouthernHemisphereBaziRoute: KnowledgeSouthernHemisphereBaziRoute,
   KnowledgeSystemMapRoute: KnowledgeSystemMapRoute,
   KnowledgeTrueSolarTimeRoute: KnowledgeTrueSolarTimeRoute,

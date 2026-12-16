@@ -1,7 +1,8 @@
 import { SerialChapterIllustrations, SerialImageFrame } from "@/components/serial-image-frame";
 import { SerialEnglishChapterVideo } from "@/components/serial-video-player";
 import { SERIAL_EN_VIDEOS } from "@/lib/serial-en-videos";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { toPublic, ZHAOWU_ORIGIN } from "@/lib/novel-site";
 import { useEffect, useState } from "react";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from "@/components/purchase-consent";
@@ -384,13 +385,16 @@ function uiCopy(locale: Locale) {
 }
 
 function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
-  const [chapter, setChapter] = useState<ChapterResult | null>(null);
+  const [loaded, setLoaded] = useState<{ id: PaidChapterId; result: ChapterResult } | null>(null);
+  const chapter = loaded?.id === paidChapterId ? loaded.result : null;
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     void loadNovelChapter(paidChapterId, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setChapter(result);
+      if (!controller.signal.aborted) setLoaded({ id: paidChapterId, result });
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoaded({ id: paidChapterId, result: { state: "unavailable" } });
     });
     return () => controller.abort();
   }, [paidChapterId, attempt]);
@@ -398,10 +402,20 @@ function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
   return {
     chapter,
     retry: () => {
-      setChapter(null);
+      setLoaded(null);
       setAttempt((n) => n + 1);
     },
   };
+}
+
+function TemporaryAccessNotice({ locale }: { locale: Locale }) {
+  return (
+    <p role="status" className="mt-3 text-sm text-cinnabar">
+      {locale === "en" ? "Access restored for this tab only. Do not reload; enable website storage or restore from the original purchase page again. Do not purchase again."
+        : locale === "zh-Hans" ? "本次权限仅在此页面有效。请勿刷新；允许网站存储或从原购买页面重新恢复，无需重复付款。"
+        : "本次權限僅在此頁面有效。請勿重新整理；允許網站儲存或從原購買頁面重新恢復，無須重複付款。"}
+    </p>
+  );
 }
 
 function serialAuthorBadge(locale: Locale) {
@@ -454,6 +468,15 @@ function SerialBuyoutCard({
   const consent = usePurchaseConsent();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const routerPath = useRouterState({ select: (s) => s.location.pathname });
+  const currentPublicPath = toPublic(typeof window !== "undefined" ? window.location.pathname : routerPath);
+  const restoreHref = `${ZHAOWU_ORIGIN}/novel-handoff/?to=${encodeURIComponent(currentPublicPath)}`;
+  const restoreLabel =
+    locale === "en"
+      ? "Bought on zhao-wu.com? Restore purchase"
+      : locale === "zh-Hans"
+      ? "在 zhao-wu.com 买过？恢复购买"
+      : "在 zhao-wu.com 買過？恢復購買";
 
   async function buy() {
     if (!canBuy || busy || !consent.require()) return;
@@ -500,9 +523,29 @@ function SerialBuyoutCard({
             {busy ? "…" : copy.buyButton}
           </button>
           {error ? <p role="alert" className="mt-2 text-sm text-cinnabar">{error}</p> : null}
+          <p className="mt-3 text-xs text-ink-soft">
+            <a
+              href={restoreHref}
+              className="inline-flex min-h-11 items-center text-[#2c584b] underline underline-offset-4"
+              data-novel-restore-link
+            >
+              {restoreLabel}
+            </a>
+          </p>
         </div>
       ) : (
-        <p role="status" className="mt-3 text-sm text-ink-soft">{copy.checking}</p>
+        <>
+          <p role="status" className="mt-3 text-sm text-ink-soft">{copy.checking}</p>
+          <p className="mt-2 text-xs text-ink-soft">
+            <a
+              href={restoreHref}
+              className="inline-flex min-h-11 items-center text-[#2c584b] underline underline-offset-4"
+              data-novel-restore-link
+            >
+              {restoreLabel}
+            </a>
+          </p>
+        </>
       )}
     </section>
   );
@@ -644,6 +687,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
       )}
       <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
 
+      {chapter?.state === "ready" && chapter.temporaryAccess ? <TemporaryAccessNotice locale={locale} /> : null}
       <ResumeBanner progress={progress} locale={locale} />
 
       <div className="mt-6 flex flex-wrap gap-3">
@@ -842,6 +886,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
         ) : null}
       </header>
 
+      {chapter?.state === "ready" && chapter.temporaryAccess ? <TemporaryAccessNotice locale={locale} /> : null}
       {youtubeId ? (
         <div className="serial-paper-card mt-7 min-w-0 p-3 sm:p-4" data-serial-chapter-video={meta.slug}>
           <SerialEnglishChapterVideo chapter={meta.slug} title={meta.titleEn} youtubeId={youtubeId} />

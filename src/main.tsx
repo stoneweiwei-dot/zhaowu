@@ -1,9 +1,12 @@
+import { createNovelRouterRewrite } from "./lib/novel-router";
 import { LanguageAnchorBridge } from './components/language-anchor-bridge';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { KoHiLocalizationBridge } from './components/ko-hi-localization-bridge';
-import { createLanguageRewrite, parseLanguagePath } from './lib/language-routing.js';
+import { parseLanguagePath } from './lib/language-routing.js';
+import { isInternalSerialPath, isNovelAppPath, isNovelHost, ZHAOWU_ORIGIN } from './lib/novel-site';
+import { consumeNovelRestoreHash } from './lib/novel-chapter-reader';
 import { syncDisplayLanguageFromUrl } from './lib/display-language';
 import { routeTree } from './routeTree.gen';
 import './styles.css';
@@ -22,8 +25,26 @@ import './painted-home.css';
 import './language-switcher.css';
 
 
-const router = createRouter({ rewrite: createLanguageRewrite(() => parseLanguagePath(window.location.pathname).language), routeTree, scrollRestoration: true, defaultPreload: "viewport", defaultPendingComponent: () => <div className="zw-home-inline-loading" style={{ minHeight: "60vh" }} role="status" aria-label="載入中" /> });
-router.subscribe('onBeforeLoad', () => syncDisplayLanguageFromUrl());
+const initialNovelHost = isNovelHost(window.location.hostname);
+if ((initialNovelHost && isNovelAppPath(window.location.pathname)) || isInternalSerialPath(window.location.pathname)) {
+  consumeNovelRestoreHash();
+} else if (window.location.hash.startsWith("#zw-restore=")) {
+  try {
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  } catch { /* no persistence or forwarding of a misplaced restore token */ }
+}
+if (isNovelHost(window.location.hostname) && !isNovelAppPath(window.location.pathname)) {
+  window.location.replace(`${ZHAOWU_ORIGIN}${window.location.pathname}${window.location.search}${window.location.hash.startsWith("#zw-restore=") ? "" : window.location.hash}`);
+}
+
+const router = createRouter({ rewrite: createNovelRouterRewrite(() => parseLanguagePath(window.location.pathname).language), routeTree, scrollRestoration: true, defaultPreload: "viewport", defaultPendingComponent: () => <div className="zw-home-inline-loading" style={{ minHeight: "60vh" }} role="status" aria-label="載入中" /> });
+router.subscribe('onBeforeLoad', ({ toLocation }) => {
+  if (isNovelHost(window.location.hostname) && !isNovelAppPath(toLocation.pathname)) {
+    window.location.replace(`${ZHAOWU_ORIGIN}${toLocation.href}`);
+    return;
+  }
+  syncDisplayLanguageFromUrl();
+});
 declare module '@tanstack/react-router' { interface Register { router: typeof router; } }
 declare const __ZHAOWU_RELEASE_ID__: string;
 const root = document.getElementById('root');

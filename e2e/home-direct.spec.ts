@@ -20,7 +20,7 @@ test('homepage entrances and scene at mobile and desktop sizes', async ({ page }
     const cards = page.locator('#wl-portals > .wl-tile');
     await expect(cards).toHaveCount(5);
     await checkLayout(page, cards.locator('a'));
-    const destinations = [['/sample-report'], ['/serial/vol1/ch01', '/serial'], ['/#sky-events'], ['/wutong-study'], ['/pricing']];
+    const destinations = [['/sample-report'], ['https://zhao-wu.com/novel-handoff/?to=/'], ['/#sky-events'], ['/wutong-study'], ['/pricing']];
     for (const [index, links] of destinations.entries()) {
       const card = cards.nth(index);
       await expect(card.locator('a')).toHaveCount(links.length);
@@ -48,13 +48,19 @@ test('homepage supports all three languages', async ({ page }) => {
   for (const [language, languageLabel, portalTitles] of [
     ['繁體中文', '繁體', ['深度解讀', '九天破妄記', '今日星象', '命理知識', '命書價目']],
     ['简体中文', '简体', ['深度解读', '九天破妄记', '今日星象', '命理知识', '命书价目']],
-    ['English', 'EN', ['In-depth reading', 'Jiu Tian Po Wang Ji', 'Today’s sky', 'Chinese Astrology', 'Report prices']],
+    ['English', 'EN', ['In-depth reading', 'The Ninefold Empyrean', 'Today’s sky', 'Chinese Astrology', 'Report prices']],
   ] as const) {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveText(languageLabel);
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles]);
+    const handoff = new URL((await page.locator('#wl-portals > .wl-tile').nth(1).locator('a').getAttribute('href'))!);
+    expect(handoff.origin).toBe('https://zhao-wu.com');
+    expect(handoff.pathname).toBe('/novel-handoff/');
+    expect(handoff.searchParams.get('to')).toBe(language === 'English' ? '/en/' : language === '简体中文' ? '/zh-hans/' : '/');
+    expect([...handoff.searchParams.keys()]).toEqual(['to']);
+    expect(handoff.hash).toBe('');
     for (const row of await page.locator('#wl-portals .wl-tile > a').all()) {
       const titleFits = await row.evaluate(anchor => {
         const range = document.createRange();

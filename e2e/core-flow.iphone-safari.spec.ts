@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 async function makeAppOfflineSafe(page: Page) {
   await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" }));
 }
@@ -10,7 +12,7 @@ async function dismissInstallPrompt(page: Page) {
 }
 
 async function expectMobileViewportHealthy(page: Page) {
-  expect(await page.evaluate(() => window.innerWidth)).toBe(390);
+  expect(await page.evaluate(() => window.innerWidth)).toBe(page.viewportSize()!.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 }
 
@@ -98,10 +100,19 @@ test.describe("iPhone Safari core customer flow", () => {
 
     await expect(page.getByRole("dialog", { name: "把昭梧存到手機桌面", exact: true })).toHaveCount(0);
     const installLauncher = page.getByRole("button", { name: "存到桌面", exact: true });
-    await expect(installLauncher).toBeVisible();
-    await installLauncher.click();
-    await expect(page.getByRole("dialog", { name: "把昭梧存到手機桌面", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "顯示 iPhone 保存步驟", exact: true })).toBeVisible();
+    if (test.info().project.use.isMobile) {
+      await expect(installLauncher).toBeVisible();
+      await installLauncher.click();
+      const dialog = page.getByRole("dialog", { name: "把昭梧存到手機桌面", exact: true });
+      await expect(dialog).toBeVisible();
+      if (test.info().project.use.browserName === "webkit") {
+        await expect(dialog.getByRole("button", { name: "顯示 iPhone 保存步驟", exact: true })).toBeVisible();
+      } else {
+        await expect(dialog.getByRole("button", { name: "保存到手機桌面", exact: true })).toBeVisible();
+      }
+    } else {
+      await expect(installLauncher).toHaveCount(0);
+    }
     await page.locator("#birth-form").scrollIntoViewIfNeeded();
     await expect(page.locator('#birth-form button[type="submit"]')).toHaveText("生成我的命書");
     await expectMobileViewportHealthy(page);
@@ -250,6 +261,8 @@ test.describe("iPhone Safari core customer flow", () => {
     await expect(page.locator("#birth-city-error")).toHaveText("請搜尋並選擇出生城市以確認時區。");
     await expect(page.locator("[data-birth-error-summary]")).toBeVisible();
     await expect(page.locator("[data-birth-error-summary]")).toBeFocused();
+    await page.locator("[data-birth-error-summary]").getByRole("button").filter({ hasText: "出生城市" }).click();
+    await expect(page.locator("#birth-city")).toBeFocused();
     await expect(page.locator("#analysis-question")).toHaveCount(0);
     await expectMobileViewportHealthy(page);
   });

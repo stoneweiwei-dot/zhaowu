@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-import { LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates, ogLocaleFor } from "../src/lib/language-routing.js";
+import { canonicalRoute, HOME_TOPICS, LANGUAGES, parseLanguagePath, seoPath, languagePath, languageAlternates, ogLocaleFor } from "../src/lib/language-routing.js";
 
 import { KNOWLEDGE_ARTICLES, knowledgeReading, READING_LABELS, readingLinks, skyEventAnchor } from "../src/lib/content-reading.ts";
 import { getFeaturedSkyEvent, getArchivedSkyEvents } from "../src/lib/sky-events.ts";
@@ -323,7 +323,7 @@ const HOME_NOSCRIPT_COPY = {
       ["什么是真太阳时？为什么八字要用它校正？", '真太阳时依出生地经度与时区换算当地太阳时间，接近时辰交界时可避免时柱误差；详见<a href="/zh-hans/knowledge/true-solar-time">真太阳时计算说明</a>。'],
     ],
     pagesTitle: "页面",
-    pages: [["/zh-hans/about", "认识昭梧"], ["/zh-hans/knowledge", "知识页"], ["/zh-hans/updates", "最新更新"], ["/zh-hans/daily-colors", "每日色彩"], ["/zh-hans/privacy", "隐私政策"], ["/zh-hans/terms", "服务条款"], ["/zh-hans/copyright", "版权声明"]],
+    pages: [["/zh-hans/about", "认识昭梧"], ["/zh-hans/knowledge", "知识页"], ["/zh-hans/updates", "最新更新"], ["#daily-almanac", "每日色彩"], ["/zh-hans/privacy", "隐私政策"], ["/zh-hans/terms", "服务条款"], ["/zh-hans/copyright", "版权声明"]],
   },
   en: {
     title: "Open in Safari or Chrome and enable JavaScript",
@@ -339,7 +339,7 @@ const HOME_NOSCRIPT_COPY = {
       ["Why use true solar time correction?", 'True solar time adjusts clock time by birthplace longitude so births near an hour boundary resolve to the right hour pillar (<a href="/en/knowledge/true-solar-time">details</a>).'],
     ],
     pagesTitle: "Pages",
-    pages: [["/en/about", "About"], ["/en/knowledge", "Knowledge"], ["/en/updates", "Updates"], ["/en/daily-colors", "Daily colours"], ["/en/privacy", "Privacy"], ["/en/terms", "Terms"], ["/en/copyright", "Copyright"]],
+    pages: [["/en/about", "About"], ["/en/knowledge", "Knowledge"], ["/en/updates", "Updates"], ["#daily-almanac", "Daily colours"], ["/en/privacy", "Privacy"], ["/en/terms", "Terms"], ["/en/copyright", "Copyright"]],
   },
 };
 
@@ -611,6 +611,7 @@ export function buildRouteHtml(distDir = join(ROOT, "dist")) {
   const shell = readFileSync(indexPath, "utf8");
   const written = [];
   for (const [route, entries] of Object.entries({ ...clientRouteMeta, ...routes })) {
+    if (canonicalRoute(route) !== route) continue;
     for (const language of LANGUAGES) {
       const path = languagePath(route, language);
       const entry = entries[language] ?? entries["zh-Hant"];
@@ -621,6 +622,13 @@ export function buildRouteHtml(distDir = join(ROOT, "dist")) {
       }
       // Preserve the established rich default homepage and its reader recovery links.
       if (route !== "/" || language !== "zh-Hant") html = injectStaticPage(html, route, origin, language);
+      if (route === "/") {
+        const topics = HOME_TOPICS.map(({ route: key, id }) => {
+          const copy = routes[key][language];
+          return `<section id="${id}"><h2>${esc(copy.title)}</h2><p>${esc(copy.description)}</p></section>`;
+        }).join("\n");
+        html = html.replace(/(<main class="zw-static-shell"[\s\S]*?)<\/main>/, (_, body) => body + topics + "</main>");
+      }
       const target = join(distDir, path, "index.html");
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, html);

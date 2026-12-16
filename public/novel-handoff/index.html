@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>前往《九天破妄記》· The Ninefold Empyrean</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 1.25rem;
+        background: #f7f3ea;
+        color: #1c2d27;
+        font-family: "Noto Serif TC", "PingFang TC", Georgia, serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 32rem;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        background: #faf6ec;
+        border: 1px solid rgba(44, 88, 75, 0.2);
+        border-radius: 6px;
+      }
+      a {
+        color: #954433;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="handoff-status">正在前往《九天破妄記》閱讀頁… / Redirecting to The Ninefold Empyrean…</p>
+      <p id="handoff-failure" hidden role="alert">
+        無法讀取原站購買憑證。請勿重複付款，允許網站儲存後重新整理，或返回舊站閱讀。
+        / Purchase credentials could not be read. Do not purchase again. Enable website storage and retry, or return to the old reader.
+        <a id="legacy-reader" href="/serial?zw_legacy_reader=1">返回舊站 / Return to old reader</a>
+      </p>
+      <noscript>
+        <p>
+          <a href="/serial?zw_legacy_reader=1">返回舊站閱讀（需啟用 JavaScript 才能轉移購買憑證）· Return to the old reader (enable JavaScript to restore purchases)</a>
+        </p>
+      </noscript>
+    </main>
+    <script>
+      (function () {
+        var NOVEL = "https://novel.zhao-wu.com";
+        var to;
+        try {
+          var rawTo = new URLSearchParams(window.location.search).get("to") || "/";
+          // Independently enforce the allowlist even if static serving bypasses middleware.
+          var rawPath = rawTo.split("?")[0];
+          if (rawPath.indexOf("//") !== -1 || !/^\/(?:((?:zh-hans|en|ja|ko|hi|th|id|vi|fil))(?:\/|$))?(?:vol1(?:\/ch(?:0[1-9]|1[0-9]|2[01]))?\/?)?$/.test(rawPath) ||
+              /[#\\\r\n]/.test(rawTo)) throw new Error("INVALID_NOVEL_TARGET");
+          to = rawTo;
+        } catch (e) {
+          document.getElementById("handoff-status").hidden = true;
+          document.getElementById("handoff-failure").hidden = false;
+          return;
+        }
+
+        var hash = "";
+        try {
+          var keyRe = /^[A-Za-z0-9-]{20,100}$/;
+          var sessRe = /^cs_live_[A-Za-z0-9]{10,200}$/;
+          var storage = window.localStorage;
+          var rawKey = (storage.getItem("zhaowu.report-access-key.v1") || "").trim();
+          var key = keyRe.test(rawKey) ? rawKey : "";
+
+          var rawSessions = JSON.parse(storage.getItem("zhaowu.report-access-sessions.v1") || "[]");
+          if (!Array.isArray(rawSessions)) throw new Error("INVALID_RECEIPT_STORAGE");
+
+          var seen = Object.create(null);
+          var sessions = [];
+          for (var i = 0; i < rawSessions.length; i++) {
+            var item = rawSessions[i];
+            if (typeof item === "string" && sessRe.test(item) && !seen[item]) {
+              seen[item] = true;
+              sessions.push(item);
+            }
+          }
+          if (sessions.length > 12) sessions = sessions.slice(sessions.length - 12);
+
+          if (key || sessions.length > 0) {
+            var payload = {};
+            if (key) payload.k = key;
+            if (sessions.length > 0) payload.s = sessions;
+            var encoded = window.btoa(JSON.stringify(payload))
+              .replace(/\+/g, "-")
+              .replace(/\//g, "_")
+              .replace(/=+$/, "");
+            hash = "#zw-restore=" + encoded;
+          }
+        } catch (e3) {
+          var original = new URL(to, window.location.origin);
+          var match = original.pathname.match(/^(\/(?:zh-hans|en|ja|ko|hi|th|id|vi|fil))?(\/vol1(?:\/ch[0-9]{2})?)?\/?$/);
+          var legacy = match ? (match[1] || "") + "/serial" + (match[2] || "") : "/serial";
+          // Preserve the original query bytes, including duplicate keys.
+          var suffix = original.search ? original.search + "&" : "?";
+          document.getElementById("legacy-reader").href = legacy + suffix + "zw_legacy_reader=1";
+          document.getElementById("handoff-status").hidden = true;
+          document.getElementById("handoff-failure").hidden = false;
+          return;
+        }
+
+        window.location.replace(NOVEL + to + hash);
+      })();
+    </script>
+  </body>
+</html>

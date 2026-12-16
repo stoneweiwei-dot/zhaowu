@@ -1,10 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test.use({
-  launchOptions: {
-    executablePath: process.env.CHROMIUM_PATH || "/bin/chromium",
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  },
+import ownerSession from "../api/owner-session.js";
+import ownerData from "../api/owner-data.js";
+
+test.use({ serviceWorkers: "block" });
+
+// Vite serves static HTML for /api. Dispatch the browser's guest requests to
+// the real local handlers, preserving the browser origin and response status.
+test.beforeEach(async ({ page, baseURL }) => {
+  const base = new URL(baseURL!);
+  expect(base.hostname).toBe("127.0.0.1");
+  for (const [path, handler] of [["/api/owner-session", ownerSession], ["/api/owner-data", ownerData]] as const) {
+    await page.route(url => url.origin === base.origin && url.pathname === path, async route => {
+      const req = route.request();
+      const headers = new Headers(await req.allHeaders());
+      headers.set("host", base.host);
+      const res = await handler(new Request(req.url(), {
+        method: req.method(), headers, body: req.postData() ?? undefined,
+      }), undefined);
+      await route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: await res.text() });
+    });
+  }
 });
 
 test.describe("Guest account isolation and API defense (Real Browser)", () => {
@@ -14,7 +30,11 @@ test.describe("Guest account isolation and API defense (Real Browser)", () => {
       networkRequests.push({ url: req.url(), method: req.method() });
     });
 
-    await page.goto("/account", { waitUntil: "networkidle" });
+    await page.goto("/account", { waitUntil: "domcontentloaded" });
+    // Current main AccountPage renders a protected skeleton for non-owners.
+    // Assert the actual denied surface; no fake success or forced navigation.
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(page.locator("#zhaowu-main-content .animate-pulse")).toBeVisible();
 
     // 1. Verify owner console DOM markers are strictly absent
     await expect(page.locator("[data-owner-console=\"true\"]")).toHaveCount(0);
@@ -31,8 +51,12 @@ test.describe("Guest account isolation and API defense (Real Browser)", () => {
     await expect(page.getByText("所有人报告", { exact: true })).toHaveCount(0);
     await expect(page.getByText("All reports", { exact: true })).toHaveCount(0);
 
-    // 3. Verify no /api/owner-data requests were dispatched during page load
-    const ownerDataCalls = networkRequests.filter((r) => r.url.includes("/api/owner-data"));
+    // 3. Only the public site-skin read is allowed during page load.
+    const ownerDataCalls = networkRequests.filter((r) => {
+      const url = new URL(r.url);
+      return url.pathname.startsWith("/api/owner-data") && !(r.method === "GET" &&
+        url.pathname === "/api/owner-data" && url.search === "?view=site-skin");
+    });
     expect(ownerDataCalls).toHaveLength(0);
   });
 

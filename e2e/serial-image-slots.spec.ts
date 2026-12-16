@@ -31,7 +31,7 @@ test("home and both serial readerships work with an empty illustration manifest"
   test.setTimeout(90_000);
   await useIllustrationManifest(page, {});
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-home-serial-card]")).toBeVisible();
+  await expect(page.locator('#wl-portals a[href^="https://zhao-wu.com/novel-handoff/"]')).toBeVisible();
   await expectNoOverflow(page);
 
   for (const prefix of ["", "/en"]) {

@@ -123,6 +123,11 @@ function SaturnEssay({ lang }: { lang: Lang }) {
 }
 
 function SkyEventsPage() {
+  return <SkyDesk embedded={false} />;
+}
+
+export function SkyDesk({ embedded }: { embedded: boolean }) {
+  const Container = embedded ? "section" : "main";
   const skyObservation = useSydneySkyObservation(OBSERVATIONS);
   const { locale } = useI18n();
   const lang: Lang = locale === "en" ? "en" : locale === "zh-Hans" ? "zh-Hans" : "zh-Hant";
@@ -200,11 +205,11 @@ function SkyEventsPage() {
           context: "傳統占星象徵｜非個人預測"
         };
   return (
-    <main className="sky-events-page">
-      <nav className="sky-events-nav"><Link to="/">← {ui.back}</Link><span>昭梧 · SKY DESK</span></nav>
+    <Container className="sky-events-page">
+      {!embedded && <nav className="sky-events-nav"><Link to="/">← {ui.back}</Link><span>昭梧 · SKY DESK</span></nav>}
       <header className="sky-events-hero">
         <span className="sky-events-kicker">CELESTIAL WATCH</span>
-        <h1>{ui.title}</h1>
+        {embedded ? <h2>{ui.title}</h2> : <h1>{ui.title}</h1>}
         <p>{ui.lead}</p>
       </header>
 
@@ -365,7 +370,7 @@ function SkyEventsPage() {
       ) : null}
 
       <ContentContinuation
-        currentPath="/sky-events"
+        currentPath={embedded ? "/#sky-events" : "/sky-events"}
         prev={{
           to: "/knowledge",
           title: lang === "en" ? "ZHAOWU Knowledge Base" : lang === "zh-Hans" ? "昭梧知识库" : "昭梧知識庫",
@@ -380,6 +385,6 @@ function SkyEventsPage() {
           { to: "/sample-report", title: lang === "en" ? "Sample Destiny Book" : lang === "zh-Hans" ? "公开命书示例" : "公開命書示例" },
         ]}
       />
-    </main>
+    </Container>
   );
 }
