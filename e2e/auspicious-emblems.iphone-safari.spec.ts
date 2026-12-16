@@ -8,6 +8,10 @@ import { expect, test, type Page } from "@playwright/test";
 // - #daily-almanac renders only in the "today" subview and #bazi only when a
 //   remembered birth record exists (src/routes/index.tsx,
 //   src/components/analysis-form.tsx showQuestion).
+// - Painted home carries five .wl-tile entries (incl. 命理知識 -> /wutong-study)
+//   and a .ph-bottom-nav in the DOM; on the v2 home that bottom nav is
+//   display:none !important (src/home-mobile-v2.css), so Today is opened via
+//   the visible almanac spotlight CTA (href="#today"), not the hidden nav.
 const PAPER_ROUTES = ["/", "/ziwei", "/qizheng"] as const;
 async function makeAppOfflineSafe(page: Page) { await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "offline-test" })); }
 
@@ -31,6 +35,11 @@ test.describe("iPhone Safari parchment application shell", () => {
         await expect(page.locator(".zw-painted-home")).toBeVisible();
         await expect.poll(async () => page.locator(".zw-stage").evaluate((node) => getComputedStyle(node).backgroundImage)).not.toBe("none");
         await expect(page.locator(".wl-brand")).toBeVisible();
+        await expect(page.locator(".wl-tile")).toHaveCount(5);
+        await expect(page.locator('.wl-tile a[href="/wutong-study"]')).toContainText("命理知識");
+        await expect(page.locator(".ph-bottom-nav")).toHaveCount(1);
+        await expect(page.locator(".ph-bottom-nav")).toBeHidden();
+        await expect(page.locator(".ph-bottom-nav > *")).toHaveCount(4);
       } else {
         await expect.poll(async () => page.locator("body").evaluate((node) => getComputedStyle(node).backgroundImage)).not.toBe("none");
         await expect(page.locator("header .zhaowu-brand-link")).toBeVisible();
@@ -48,7 +57,12 @@ test.describe("iPhone Safari parchment application shell", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".wl-explore")).toBeVisible();
     await page.locator(".wl-explore").click();
+    // Form is its own subview: painted home unmounts, subview topbar appears.
+    await expect(page.locator(".zw-painted-home")).toHaveCount(0);
+    await expect(page.locator("[data-subview-header]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "返回主頁", exact: true })).toBeVisible();
     await expect(page.locator("#birth-form")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "錄入生辰", exact: true })).toBeVisible();
     await expect(page.locator(".zhaowu-home-hero")).toHaveCount(0);
     await expect(page.locator(".zhaowu-ziwei-feature")).toHaveCount(0);
     // No remembered birth record in a fresh context: the Bazi stage is
@@ -77,11 +91,11 @@ test.describe("iPhone Safari parchment application shell", () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/", { waitUntil: "domcontentloaded" });
       await expect(page.locator(".zw-painted-home")).toBeVisible();
-      // Today Guide is its own subview in the painted-home design.
-      await page.evaluate(() => {
-        const button = [...document.querySelectorAll("button")].find((el) => el.textContent?.includes("指引"));
-        button?.click();
-      });
+      // Today Guide is its own subview; the bottom-nav 指引 button is hidden
+      // on the v2 home, so use the visible spotlight CTA (href="#today").
+      await page.locator(".wl-almanac-spot__cta").click();
+      await expect(page.locator(".zw-painted-home")).toHaveCount(0);
+      await expect(page.locator("[data-subview-header]")).toBeVisible();
       const almanac = page.locator("#daily-almanac");
       await expect(almanac).toBeVisible();
       await expect(page.locator(".zhaowu-question-sheet")).toHaveCount(0);
