@@ -39,6 +39,7 @@ test("home tiles link directly to the sky and the full study guide", async () =>
     "/quiz/six-realms",
     "/brand-archetypes.html",
     "/knowledge",
+    "/knowledge/benming-gua",
     "/mythic-atlas/",
     "/guaili-luanshen",
     "/updates",
@@ -57,7 +58,7 @@ test("each section groups its exact links and actions under localized task label
     ["quiz","myth",["尋仙緣","寻仙缘","Explore divine ties"],["/quiz/divine-affinity","/quiz/cultivation-destiny"]],
     ["quiz","archetypes",["找原型","找原型","Find an archetype"],["/fun-tests?test=animal","/brand-archetypes.html"]],
     ["quiz","habits",["看近況","看近况","Check in"],["/fun-tests/earth-online","/quiz/six-realms","/fun-tests?test=element","/quiz/five-element-overdrive"]],
-    ["notes","reading",["讀文章","读文章","Browse readings"],["/knowledge","/guaili-luanshen"]],
+    ["notes","reading",["讀文章","读文章","Browse readings"],["/knowledge","/knowledge/benming-gua","/guaili-luanshen"]],
     ["notes","galleries",["看畫集","看画集","View galleries"],["/mythic-atlas/","/bajinggong"]],
     ["notes","site",["認識昭梧","认识昭梧","Explore ZHAOWU"],["/about","/updates"]],
   ];

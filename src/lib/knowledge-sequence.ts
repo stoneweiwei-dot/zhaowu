@@ -62,6 +62,14 @@ export const KNOWLEDGE_SEQUENCE: KnowledgeArticleEntry[] = [
       en: "Beyond Nine Heavens · Four lamps and dependent origination",
     },
   },
+  {
+    path: "/knowledge/benming-gua",
+    title: {
+      "zh-Hant": "命理深潛：不談改運，只看你靈魂出廠設定的本命卦密碼",
+      "zh-Hans": "命理深潜：不谈改运，只看你灵魂出厂设置的本命卦密码",
+      en: "Destiny Deep Dive: No Fortune-Altering, Just Your Soul's Natal Gua Code",
+    },
+  },
 ];
 
 export function knowledgeContinuation(currentPath: string, locale: Locale) {
