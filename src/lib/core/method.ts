@@ -34,6 +34,7 @@ const CATALOG: Record<string, Omit<MethodItem, "status" | "role">> = {
 const EXCLUDED = ["天使數字", "星際種子身份", "阿卡西客觀斷言", "五格筆畫", "稱骨", "純生肖", "純納音"];
 
 type RouteExtras = {
+  timeUnknown?: boolean;
   palmReady?: boolean;
   palmMissing?: string[];
   ziweiReady?: boolean;
@@ -58,6 +59,10 @@ function ziweiReason(extras?: RouteExtras): string {
 
 export function routeMethods(kind: QuestionKind, extras?: RouteExtras): MethodProtocol {
   const selected: MethodItem[] = [];
+  // R6.4: an estimated hour cannot establish a time-sensitive specialist chart.
+  if (extras?.timeUnknown) {
+    extras = { ...extras, palmReady: false, palmMissing: ["出生時辰"], ziweiReady: false, ziweiMissing: ["出生時辰"] };
+  }
   const zwStatus = ziweiStatus(extras);
   let reason = "本題以子平八字主判。";
 
@@ -103,7 +108,12 @@ export function routeMethods(kind: QuestionKind, extras?: RouteExtras): MethodPr
   return {
     version: "ZW-METHOD-1.1",
     mode: "deterministic-zero-ai",
-    primary: ZIPING,
+    primary: {
+      ...ZIPING,
+      bound: [ZIPING.bound, "R6.4｜格局、調候、病藥、扶抑承載、流通通關分開查證，不固定用神排序；旁證不改主判。",
+        extras?.timeUnknown ? "時辰未定，不取時柱、時辰專盤或精確應期。" : "",
+      ].filter(Boolean).join(" "),
+    },
     selected: selected.slice(0, 3),
     routingReason: reason,
     excluded: EXCLUDED,
