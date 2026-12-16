@@ -1,5 +1,5 @@
 import clientRouteData from "./client-route-meta.json";
-import { seoPath, languagePath, parseLanguagePath, type UrlLanguage } from "./language-routing.js";
+import { canonicalRoute, seoPath, languagePath, parseLanguagePath, type UrlLanguage } from "./language-routing.js";
 import { SERIAL_AUTHOR, SERIAL_COPYRIGHT_META, SERIES_PATH } from "./novel-vol1";
 import routeMetaData from "./route-meta.json";
 
@@ -24,7 +24,7 @@ export const ROUTE_META: Record<string, RouteMeta> = routeMetaData.routes;
 
 const clientRoutes: Record<string, RouteMeta> = clientRouteData;
 
-export const ROUTE_META_PATHS: string[] = Object.keys(ROUTE_META);
+export const ROUTE_META_PATHS: string[] = Object.keys(ROUTE_META).filter(path => canonicalRoute(path) === path);
 
 function normalizePathname(pathname: string): string {
   const withoutQuery = String(pathname || "").split(/[?#]/)[0];
@@ -34,7 +34,7 @@ function normalizePathname(pathname: string): string {
 
 /** Returns the meta entry for a pathname, or null when the route has no entry. */
 export function routeMetaFor(pathname: string): RouteMeta | null {
-  const path = normalizePathname(parseLanguagePath(pathname).rest);
+  const path = canonicalRoute(normalizePathname(pathname));
   return ROUTE_META[path] ?? clientRoutes[path] ?? null;
 }
 
@@ -46,7 +46,7 @@ export function pageHead({ matches }: { matches: readonly { pathname: string }[]
   const entry = routeMetaFor(pathname);
   if (!entry) return {};
   const { title, description } = routeMetaForLanguage(entry, language);
-  const normalizedRest = normalizePathname(rest);
+  const normalizedRest = canonicalRoute(normalizePathname(rest));
   const serialMeta = normalizedRest === SERIES_PATH
     ? [
         { name: "author", content: SERIAL_AUTHOR },

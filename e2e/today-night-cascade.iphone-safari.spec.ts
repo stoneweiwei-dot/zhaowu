@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ locale: "zh-TW", serviceWorkers: "block" });
+
 /**
  * Cascade-priority guard for the night "Today" module.
  * Old stylesheets (r69 almanac, r100 wardrobe #id rules, r127 night) must not
- * override the canonical layer: section headings, colour swatches and the guide
- * panel have to keep their intended computed styles at every width.
+ * override the canonical layer: section headings, colour swatches and the Jade
+ * Dragon assistant have to keep their intended computed styles at every width.
  *
  * Night is no longer the brand theme: NIGHT_MODE_ENABLED is false, index.html
  * rewrites a stored zhaowu.theme.v1="night" to "day", and hydrateBrandTheme
@@ -18,7 +20,6 @@ const WIDTHS = [390, 820, 1440];
 
 function luminance(rgb: string) {
   const c = rgb.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
-  if (rgb.startsWith("color(srgb ")) c.forEach((v, i) => { c[i] = v * 255; });
   const lin = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
   return lin[0] * 0.2126 + lin[1] * 0.7152 + lin[2] * 0.0722;
 }
@@ -27,7 +28,6 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 function alpha(rgb: string) {
-  if (rgb.startsWith("color(srgb ")) return Number(rgb.split("/")[1]?.replace(")", "") ?? 1);
   const m = rgb.match(/rgba?\(([^)]+)\)/)?.[1].split(/[ ,/]+/).filter(Boolean);
   return m && m.length >= 4 ? Number(m[3]) : 1;
 }
@@ -103,28 +103,9 @@ for (const width of WIDTHS) {
       }
     });
 
-    test("guide keeps its icon and a readable, opaque night panel", async ({ page }) => {
+    test("retired jade dragon does not reappear on night skin", async ({ page }) => {
       await openNight(page, width);
-      const trigger = page.locator(".zhaowu-site-utility-buttons > button").last();
-      await expect(trigger).toBeVisible();
-      const icon = trigger.locator(".zhaowu-site-utility-icon svg");
-      await expect(icon).toBeVisible();
-      expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(20);
-      expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await trigger.click();
-      const panel = page.locator("[data-utility-panel=guide]");
-      await expect(panel).toBeVisible();
-      const style = await panel.evaluate((n) => { const s = getComputedStyle(n); return { bg: s.backgroundColor, color: s.color }; });
-      expect(alpha(style.bg)).toBeGreaterThan(0.9);
-      // Surface-aware night: the assistant is a paper carrier, so ink must contrast with
-      // whatever surface it sits on (never light-on-light or dark-on-dark).
-      expect(contrast(style.bg, style.color), "panel text vs surface").toBeGreaterThanOrEqual(4.5);
-      const labels = panel.locator(".zhaowu-site-utility-panel-head strong, .zw-guide-steps li");
-      await expect(labels).toHaveCount(4);
-      for (const label of await labels.all()) {
-        const color = await label.evaluate(n => getComputedStyle(n).color);
-        expect(contrast(style.bg, color), "guide label vs surface").toBeGreaterThanOrEqual(4.5);
-      }
+      await expect(page.locator(".zhaowu-dragon-guide-trigger, .zhaowu-dragon-guide-panel")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     });
   });

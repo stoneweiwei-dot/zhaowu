@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  consumeNovelRestoreHash,
   loadNovelChapter,
   mergeRestoredCredentials,
   parseRestoreHash,
@@ -149,3 +150,71 @@ test("Supabase Edge functions include https://novel.zhao-wu.com in CORS origins"
   assert.match(novelChapter, /"https:\/\/novel\.zhao-wu\.com"/);
   assert.match(stripeCheckout, /"https:\/\/novel\.zhao-wu\.com"/);
 });
+
+for (const mode of ["getter", "quota", "silent", "partial"]) {
+  test(`restore survives ${mode} storage failure and retries without offering a second purchase`, async () => {
+    const key = "synthetic-restored-key-000000001";
+    const session = "cs_live_SyntheticReceipt00000001";
+    const ownKey = "synthetic-own-key-00000000001";
+    const storage = makeMemoryStorage({ "zhaowu.report-access-key.v1": ownKey });
+    let blocked = true;
+    const faulty = {
+      getItem: storage.getItem,
+      setItem(name, value) {
+        assert.equal(hash, "", "restore fragment must be scrubbed before persistence");
+        if (blocked && mode === "silent") return;
+        if (blocked && (mode === "quota" || (mode === "partial" && name.includes("restored-access-keys")))) {
+          throw new DOMException("fixture", "QuotaExceededError");
+        }
+        storage.setItem(name, value);
+      },
+    };
+    let hash = "#zw-restore=" + b64url({ k: key, s: [session] });
+    const oldWindow = globalThis.window;
+    const oldStorage = globalThis.localStorage;
+    const oldFetch = globalThis.fetch;
+    let authorized = false;
+    const attempted = [];
+    try {
+      globalThis.window = {
+        get localStorage() {
+          if (blocked && mode === "getter") throw new DOMException("fixture", "SecurityError");
+          return faulty;
+        },
+        location: { origin: "https://novel.zhao-wu.com", pathname: "/vol1/ch05", search: "", get hash() { return hash; } },
+        history: { state: null, replaceState(_a, _b, path) { assert.equal(path, "/vol1/ch05"); hash = ""; } },
+      };
+      globalThis.localStorage = faulty;
+      globalThis.fetch = async (_url, init) => {
+        const payload = JSON.parse(init.body);
+        attempted.push(payload);
+        if (authorized && (payload.accessKey === key || payload.sessionId === session)) {
+          return Response.json({ state: "ready", chapter: "Synthetic body." });
+        }
+        return Response.json({ state: "locked" }, { status: 403 });
+      };
+      // main.tsx consumes the hash before the React reader mounts.
+      assert.equal(consumeNovelRestoreHash(), false);
+      assert.equal(hash, "");
+      const denied = await loadNovelChapter("vol1/ch05");
+      assert.deepEqual(denied, { state: "unavailable" });
+      assert.ok(attempted.some(x => x.accessKey === key));
+      assert.ok(attempted.some(x => x.sessionId === session));
+      authorized = true;
+      const ready = await loadNovelChapter("vol1/ch06");
+      assert.equal(ready.state, "ready");
+      assert.equal(ready.temporaryAccess, true);
+      blocked = false;
+      const retried = await loadNovelChapter("vol1/ch07");
+      assert.equal(retried.state, "ready");
+      assert.equal(retried.temporaryAccess, undefined);
+      assert.ok(JSON.parse(storage.getItem("zhaowu.novel-restored-access-keys.v1")).includes(key));
+      assert.ok(JSON.parse(storage.getItem("zhaowu.report-access-sessions.v1")).includes(session));
+      assert.equal(storage.getItem("zhaowu.report-access-key.v1"), ownKey);
+    } finally {
+      globalThis.window = oldWindow;
+      globalThis.localStorage = oldStorage;
+      globalThis.fetch = oldFetch;
+    }
+  });
+}

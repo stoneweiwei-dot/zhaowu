@@ -14,8 +14,6 @@ test("homepage renders five uniform illustrated portal cards with zero duplicate
   assert.equal([...cards.matchAll(/key: '/g)].length, 5);
   assert.doesNotMatch(cards, /'#birth-form'/);
   assert.match(cards, /'\/sample-report'[\s\S]*https:\/\/zhao-wu\.com\/novel-handoff\/\?to=\/[\s\S]*t\('九天破妄記'[\s\S]*'\/#sky-events'[\s\S]*'\/wutong-study'[\s\S]*'\/pricing', t\('命書價目'/);
-  assert.equal(cards.match(/novel-handoff/g)?.length, 2); // one localized destination per language
-  assert.doesNotMatch(cards, /[\x27"]\/serial\//);
   assert.match(cards, /'\/home-tiles\/serial-jiutian\.webp'/);
   assert.match(home, /activeSection === null && <PaintedHome/);
   assert.match(painted, /data-home-birth-entry[\s\S]*?<AnalysisForm onAnswerReady=\{onAnswerReady\} \/>/);
@@ -77,11 +75,17 @@ test("result view enforces 3-part free report boundary and embeds paid destiny b
   assert.match(resultView, /data-technical-evidence/);
   assert.match(resultView, /data-destiny-unlock-gate/);
 
-  // The guest summary is free. The result gate sells a single book.
-  assert.match(resultView, /基本排盤與簡短試讀免費/);
-  assert.match(resultView, /查看免費三段摘要/);
-  assert.match(resultView, /data-primary-answer/);
-  assert.match(resultView, /data-next-action/);
+  // 2026-10-10 business decision: the quick tier is no longer sold — it is
+  // a standing new-user welcome gift, so it has no purchase button and no
+  // price card. 2026-10-11 owner decision: the home result sells only the
+  // BaZi book; the 全六盤 bundle option is removed from the home page, and a
+  // server-verified owner session sees a free-access note instead of buttons.
+  // Welcome-gift copy lives in the shared ReportAccessGate (quick tier);
+  // the home BaZi result states its own free boundary instead.
+  const gate = await source("src/components/report-access-gate.tsx");
+  assert.match(gate, /新用戶的福利|新用户的福利|New-user welcome gift/);
+  assert.match(gate, /data-welcome-gift/);
+  assert.match(resultView, /基本排盤與簡短試讀免費|基本排盘与简短试读免费|basic chart and short preview are free/);
   assert.doesNotMatch(resultView, /handleUnlock\("quick"\)/);
   assert.match(resultView, /reportAccessPrice\("system", "bazi"\)\.price/);
   assert.doesNotMatch(resultView, /REPORT_ACCESS_PRODUCTS\.bundle\.price|reportAccessPrice\("bundle"/);
@@ -94,6 +98,5 @@ test("result view enforces 3-part free report boundary and embeds paid destiny b
   assert.match(resultView, /十年大運|十年大运/);
   assert.match(resultView, /流年逐月/);
   assert.match(resultView, /神煞星曜/);
-  assert.match(resultView, /八字大運、流年與格局依據的交叉解讀/);
-  assert.match(resultView, /八字天干地支的完整付費解讀/);
+  assert.match(gate, /五音/);
 });

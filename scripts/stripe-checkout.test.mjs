@@ -28,7 +28,7 @@ function mockAdmin(status, productId) {
       return {
         select() { return this; },
         eq() { return this; },
-        async maybeSingle() { return { data: { product_id: productId, system_id: productId === "system" ? "bazi" : null, status }, error: null }; },
+        async maybeSingle() { return { data: { product_id: productId, system_id: productId === "system" ? "bazi" : null, status, checkout_session_id: "cs_test_mockpaid1234567890" }, error: null }; },
       };
     },
   };
@@ -114,7 +114,7 @@ test("latest access-key entitlement lookup returns only safe entitlement fields"
     from(table) {
       assert.equal(table, "report_purchase_entitlements");
       return {
-        select(fields) { assert.equal(fields, "product_id,system_id,status,created_at,updated_at"); return this; },
+        select(fields) { assert.equal(fields, "product_id,system_id,status,created_at,updated_at,checkout_session_id"); return this; },
         eq(column, value) { assert.equal(column, "access_key"); assert.equal(value, "12345678-1234-4234-8234-123456789abc"); return this; },
         neq(column, value) { assert.equal(column, "product_id"); assert.equal(value, "novel-vol1"); return this; },
         order() { return this; }, limit() { return this; },

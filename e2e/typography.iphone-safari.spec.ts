@@ -20,6 +20,10 @@ test.describe("iPhone Safari typography lock", () => {
       localStorage.setItem("zhaowu.skin.published.v1", "pine-ink");
       localStorage.setItem("zhaowu.skin.published.resolved.v1", "pine-ink");
     });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const painting = page.locator(".zw-painted-home");
+    await expect(painting).toBeVisible();
+    expect(await painting.evaluate(node => getComputedStyle(node).fontFamily)).toContain("Songti TC");
     await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveAttribute("data-zws", "pine-ink");
 

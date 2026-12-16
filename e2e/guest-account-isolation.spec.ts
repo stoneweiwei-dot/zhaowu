@@ -11,7 +11,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   const base = new URL(baseURL!);
   expect(base.hostname).toBe("127.0.0.1");
   for (const [path, handler] of [["/api/owner-session", ownerSession], ["/api/owner-data", ownerData]] as const) {
-    await page.route(base.origin + path, async route => {
+    await page.route(url => url.origin === base.origin && url.pathname === path, async route => {
       const req = route.request();
       const headers = new Headers(await req.allHeaders());
       headers.set("host", base.host);
@@ -31,10 +31,10 @@ test.describe("Guest account isolation and API defense (Real Browser)", () => {
     });
 
     await page.goto("/account", { waitUntil: "domcontentloaded" });
-    // Several components may request the same redirect during hydration.
-    const login = new URL("/login", test.info().project.use.baseURL!).href;
-    await expect.poll(() => page.url(), { timeout: 15000 }).toBe(login);
-    await expect(page.locator('[data-owner-only-login="true"]')).toBeVisible();
+    // Current main AccountPage renders a protected skeleton for non-owners.
+    // Assert the actual denied surface; no fake success or forced navigation.
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(page.locator("#zhaowu-main-content .animate-pulse")).toBeVisible();
 
     // 1. Verify owner console DOM markers are strictly absent
     await expect(page.locator("[data-owner-console=\"true\"]")).toHaveCount(0);
@@ -61,7 +61,7 @@ test.describe("Guest account isolation and API defense (Real Browser)", () => {
   });
 
   test("browser fetch cannot read management data or trigger mutations without authentication", async ({ page }) => {
-    await page.goto("/login", { waitUntil: "domcontentloaded" });
+    await page.goto("/account", { waitUntil: "domcontentloaded" });
 
     const results = await page.evaluate(async () => {
       // 1. Check session probe

@@ -134,7 +134,7 @@ test("legacy chapter cutover is opt-in, preserves checkout queries, and can be r
     assert.equal(await before.text(), "old reader");
     const cutover = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next });
     assert.equal(cutover.status, 307);
-    assert.equal(cutover.headers.get("location"), NOVEL_ORIGIN + target + query);
+    assert.equal(cutover.headers.get("location"), "/novel-handoff/?to=" + encodeURIComponent(target + query));
     assert.equal(cutover.headers.get("cache-control"), "no-store");
     const rollback = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "0" }, next });
     assert.equal(await rollback.text(), "old reader");
@@ -184,7 +184,7 @@ test("only catalogued reader routes switch, including every bilingual chapter", 
         assert.equal(response.status, 307);
         assert.equal(response.headers.get("cache-control"), "no-store");
         const canonical = prefix + suffix + (suffix.includes("/ch") ? "" : "/");
-        assert.equal(response.headers.get("location"), NOVEL_ORIGIN + canonical + query);
+        assert.equal(response.headers.get("location"), "/novel-handoff/?to=" + encodeURIComponent(canonical + query));
         assert.equal(toInternal(canonical), legacy);
       }
     }
@@ -245,4 +245,104 @@ test("reader canonicalization retains duplicate query keys without copying them 
   const current = new URL(ZHAOWU_ORIGIN + "/pricing" + query);
   const router = createNovelRouterRewrite(() => "zh-Hant", () => current);
   assert.equal(router.output({ url: new URL(ZHAOWU_ORIGIN + "/pricing" + normalized) }).search, normalized);
+});
+
+test("GET cutover passes through the same-origin handoff; HEAD and legacy escape cannot loop", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const query = "?tag=a&tag=b&empty=&q=%2B";
+  const base = ZHAOWU_ORIGIN + "/en/serial/vol1/ch05";
+  const env = { NOVEL_LEGACY_REDIRECT: "1" };
+  const next = () => new Response("old reader");
+  const redirected = await onRequest({ request: new Request(base + query), env, next });
+  const location = new URL(redirected.headers.get("location"), base);
+  assert.equal(location.origin, ZHAOWU_ORIGIN);
+  assert.equal(location.searchParams.get("to"), "/en/vol1/ch05" + query);
+  const handoff = await onRequest({ request: new Request(location), env, next });
+  assert.equal(handoff.headers.get("cache-control"), "no-store");
+  assert.equal(handoff.headers.get("referrer-policy"), "no-referrer");
+  const escape = await onRequest({ request: new Request(base + query + "&zw_legacy_reader=1"), env, next });
+  assert.equal(await escape.text(), "old reader");
+  const head = await onRequest({ request: new Request(base + query, { method: "HEAD" }), env, next });
+  assert.equal(head.headers.get("location"), NOVEL_ORIGIN + "/en/vol1/ch05" + query);
+  const canonical = await onRequest({ request: new Request(NOVEL_ORIGIN + "/en/serial/vol1/ch05" + query), env, next });
+  assert.equal(canonical.status, 307);
+  assert.equal(canonical.headers.get("cache-control"), "no-store");
+});
+
+test("handoff script retains original query, transfers synthetic credentials, and stops safely on storage failure", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const html = readFileSync(new URL("../public/novel-handoff/index.html", import.meta.url), "utf8");
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const to = "/en/vol1/ch05?x=1&x=2&empty=&q=%2B";
+  const key = "synthetic-access-key-00000001";
+  const session = "cs_live_SyntheticReceipt00000001";
+  for (const fails of [false, true]) {
+    const nodes = Object.fromEntries(["legacy-reader", "handoff-status", "handoff-failure"].map(id => [id, {}]));
+    let destination = null;
+    const window = {
+      location: { origin: ZHAOWU_ORIGIN, search: "?to=" + encodeURIComponent(to), replace(value) { destination = value; } },
+      btoa,
+      get localStorage() {
+        if (fails) throw new DOMException("fixture", "SecurityError");
+        return { getItem(name) { return name.includes("sessions") ? JSON.stringify([session]) : key; } };
+      },
+    };
+    runInNewContext(script, { window, document: { getElementById: id => nodes[id] }, URL, URLSearchParams, DOMException });
+    if (fails) {
+      assert.equal(destination, null);
+      assert.equal(nodes["handoff-failure"].hidden, false);
+      assert.equal(nodes["legacy-reader"].href, "/en/serial/vol1/ch05?x=1&x=2&empty=&q=%2B&zw_legacy_reader=1");
+    } else {
+      assert.ok(destination.startsWith(NOVEL_ORIGIN + to + "#zw-restore="));
+      assert.deepEqual(JSON.parse(Buffer.from(destination.split("#zw-restore=")[1], "base64url")), { k: key, s: [session] });
+    }
+  }
+});
+
+test("service worker never caches the handoff or legacy reader under the home shell", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const listeners = {};
+  let cached = 0;
+  const self = { location: { origin: ZHAOWU_ORIGIN }, addEventListener(name, callback) { listeners[name] = callback; } };
+  runInNewContext(readFileSync(new URL("../public/sw.js", import.meta.url), "utf8"), {
+    self, URL, fetch: async () => new Response("handoff", { headers: { "cache-control": "no-store" } }),
+    caches: { open: async () => ({ put: async () => { cached++; } }) }, Response,
+  });
+  for (const path of ["/novel-handoff/?to=%2Fvol1", "/en/serial/vol1/ch05?zw_legacy_reader=1", "/pricing"]) {
+    let response;
+    listeners.fetch({ request: { method: "GET", mode: "navigate", url: ZHAOWU_ORIGIN + path }, respondWith(promise) { response = promise; } });
+    assert.equal((await response).status, 200);
+  }
+  assert.equal(cached, 0);
+});
+
+
+test("static handoff rejects unknown chapters and non-novel destinations before storage", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const script = readFileSync(new URL("../public/novel-handoff/index.html", import.meta.url), "utf8").match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const target of ["/pricing", "/vol1/ch22", "/vol1/ch00", "/vol1/../pricing", "/%2e%2e/pricing", "//evil.example", "/en//vol1", "/\\evil.example", "/vol1/ch01#unexpected"]) {
+    let reads = 0;
+    let redirects = 0;
+    const nodes = Object.fromEntries(["handoff-status", "handoff-failure", "legacy-reader"].map(id => [id, {}]));
+    const window = { location: { search: "?to=" + encodeURIComponent(target), replace() { redirects++; } }, get localStorage() { reads++; return {}; } };
+    runInNewContext(script, { window, document: { getElementById: id => nodes[id] }, URLSearchParams, URL });
+    assert.equal(reads, 0, target);
+    assert.equal(redirects, 0, target);
+    assert.equal(nodes["handoff-failure"].hidden, false, target);
+  }
+});
+
+test("non-GET requests pass through the novel host and legacy return stays private", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const next = async () => new Response("fixture", { headers: { "Cache-Control": "public" } });
+  for (const path of ["/serial/vol1/ch04", "/vol1/ch04", "/robots.txt", "/sitemap.xml"]) {
+    const response = await onRequest({ request: new Request(NOVEL_ORIGIN + path, { method: "POST" }), env: {}, next });
+    assert.equal(await response.text(), "fixture", path);
+  }
+  const legacy = await onRequest({ request: new Request(ZHAOWU_ORIGIN + "/serial/vol1/ch04?session_id=cs_live_SyntheticReceipt00000001"), env: {}, next });
+  assert.equal(legacy.headers.get("cache-control"), "no-store");
+  assert.equal(legacy.headers.get("referrer-policy"), "no-referrer");
 });

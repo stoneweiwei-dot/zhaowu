@@ -1,5 +1,5 @@
-import { seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
-import { isInternalSerialPath, NOVEL_ORIGIN, toPublic } from "@/lib/novel-site";
+import { canonicalRoute, seoPath, languagePath, languageAlternates, parseLanguagePath, ogLocaleFor } from "@/lib/language-routing.js";
+import { isInternalSerialPath, isNovelHost, NOVEL_ORIGIN, toPublic } from "@/lib/novel-site";
 import { NovelShell } from "@/components/novel-shell";
 import { FROST_PHASES, SEASONAL_AUTO_ID } from '@/lib/seasonal-skins';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -79,7 +79,7 @@ function formatReleaseDate(value: string | null, _language?: DisplayLanguage) {
 const PRIVATE_ROUTES = ["/login", "/admin", "/account", "/history", "/auth", "/gallery", "/social", "/member", "/tianji-dual", "/tianji-xinggong"];
 // Only sitemap-listed routes advertise alternate language URLs.
 // The set lives in src/lib/route-meta.json (shared with the static-HTML build step).
-const SITEMAP_ROUTES = ROUTE_META_PATHS.filter((p) => p !== "/serial" && p !== "/serial/vol1");
+const SITEMAP_ROUTES = ROUTE_META_PATHS;
 
 function updateMeta(selector: string, content: string) {
   const node = document.querySelector<HTMLMetaElement>(selector);
@@ -390,6 +390,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/+$/, "") || "/" });
   const isHome = pathname === "/";
   const isSerial = isInternalSerialPath(pathname);
+  const onNovelHost = typeof window !== "undefined" && isNovelHost(window.location.hostname);
   const isSerialVol1 = parseLanguagePath(pathname).rest === SERIES_PATH;
   const isWutongStudy = pathname === "/wutong-study";
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
@@ -398,11 +399,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [statsLoaded, setStatsLoaded] = useState(false);
   const [deployedDate, setDeployedDate] = useState<string>(() => SORTED_PUBLIC_CHANGELOG[0]?.date ?? "");
   const didLoadSiteStatsRef = useRef(false);
-  const hideWallpaper = isLogin || isSerial || (pathname === "/account" && !isOwnerWorkspace);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
 
   useEffect(() => {
-    if (hideWallpaper) {
+    if (isLogin || isSerial) {
       setWallpaperUrl("");
       return;
     }
@@ -429,7 +429,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       alive = false;
       window.removeEventListener("zhaowu-background-change", onBackgroundChange);
     };
-  }, [hideWallpaper]);
+  }, [isLogin, isSerial]);
 
   // One-time BaZi checkout return. Stripe redirects to the canonical homepage;
   // restore the original local report and verify the paid entitlement server-side.
@@ -548,7 +548,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Public routes use the same ten-language metadata as the static build.
     // Client-only routes also have page-specific metadata.
-    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+    const normalized = canonicalRoute(pathname);
     const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
     const urlLanguage = parseLanguagePath(currentPath).language;
 
@@ -599,10 +599,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
       updateMeta('meta[name="twitter:title"]', title);
       updateMeta('meta[name="twitter:description"]', description);
       updateMeta('meta[property="og:locale"]', ogLocaleFor(language));
-      const serialUrl = NOVEL_ORIGIN + toPublic(languagePath(normalized, urlLanguage));
+      const serialOrigin = onNovelHost ? NOVEL_ORIGIN : "https://zhao-wu.com";
+      const serialUrl = serialOrigin + (onNovelHost ? toPublic(languagePath(normalized, urlLanguage)) : seoPath(languagePath(normalized, urlLanguage)));
       upsertSerialMeta("author", SERIAL_AUTHOR);
       upsertSerialMeta("copyright", SERIAL_COPYRIGHT_META);
-      upsertSerialJsonLd(buildSerialJsonLd(NOVEL_ORIGIN, serialUrl, title, description, language));
+      upsertSerialJsonLd(buildSerialJsonLd(serialOrigin, serialUrl, title, description, language));
       document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
       return;
     }
@@ -650,21 +651,32 @@ export function SiteShell({ children }: { children: ReactNode }) {
     } else {
       document.querySelectorAll('script[data-route-jsonld="true"]').forEach((node) => node.remove());
     }
-  }, [isSerial, isSerialVol1, language, pathname]);
+  }, [isSerial, isSerialVol1, language, pathname, onNovelHost]);
 
   // Known routes self-canonicalise; only sitemap routes advertise language alternates.
   useEffect(() => {
-    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+    const normalized = canonicalRoute(pathname);
     const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname;
     const urlLanguage = parseLanguagePath(currentPath).language;
     document.querySelectorAll('link[hreflang]').forEach(node => node.remove());
 
     if (isSerial) {
-      const canonicalUrl = NOVEL_ORIGIN + toPublic(languagePath(normalized, urlLanguage));
+      const serialOrigin = onNovelHost ? NOVEL_ORIGIN : "https://zhao-wu.com";
+      const canonicalUrl = serialOrigin + (onNovelHost ? toPublic(languagePath(normalized, urlLanguage)) : seoPath(languagePath(normalized, urlLanguage)));
       const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (canonical) canonical.href = canonicalUrl;
       updateMeta('meta[property="og:url"]', canonicalUrl);
       updateMeta('meta[name="robots"]', "index,follow");
+      if (!onNovelHost) {
+        for (const alternate of languageAlternates(normalized, serialOrigin)) {
+          const link = document.createElement("link");
+          link.rel = "alternate";
+          link.hreflang = alternate.language;
+          link.href = alternate.href;
+          document.head.appendChild(link);
+        }
+        return;
+      }
       const zhHref = NOVEL_ORIGIN + toPublic(normalized);
       const enHref = NOVEL_ORIGIN + toPublic(languagePath(normalized, "en"));
       for (const [hreflang, href] of [["zh-Hant", zhHref], ["en", enHref], ["x-default", zhHref]] as const) {
@@ -694,7 +706,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         document.head.appendChild(link);
       }
     }
-  }, [isSerial, pathname, language]);
+  }, [isSerial, pathname, language, onNovelHost]);
 
   if (isSerial) {
     return <NovelShell>{children}</NovelShell>;

@@ -23,11 +23,11 @@ test("Western astrology gives a complete house analysis instead of one Sun-house
   });
   await page.goto("/astrology", { waitUntil: "domcontentloaded" });
 
-  await expect(page.getByText("從七曜星座與落宮、十二宮、四軸和主要相位", { exact: false })).toBeVisible();
-  await expect(page.getByRole("table", { name: "七曜星座與落宮解讀", exact: true }).locator("tbody tr")).toHaveCount(7);
-  await expect(page.getByRole("table", { name: "十二宮完整解讀", exact: true }).locator("tbody tr")).toHaveCount(12);
-  await expect(page.getByRole("table", { name: "四軸解讀", exact: true }).locator("tbody tr")).toHaveCount(4);
-  expect(await page.getByRole("table", { name: "主要相位", exact: true }).locator("tbody tr").count()).toBeGreaterThan(0);
+  await expect(page.getByText("從七曜星座與落宮、十二宮、四軸和主要相位，一起看你的性格底色，以及生活能量集中的領域。", { exact: true })).toBeVisible();
+  await expect(page.locator('.zw-chart-scroll[role="region"][aria-label="七曜星座與落宮解讀"] tbody tr')).toHaveCount(7);
+  await expect(page.locator('.zw-chart-scroll[role="region"][aria-label="十二宮完整解讀"] tbody tr')).toHaveCount(12);
+  await expect(page.locator('.zw-chart-scroll[role="region"][aria-label="四軸解讀"] tbody tr')).toHaveCount(4);
+  expect(await page.locator('.zw-chart-scroll[role="region"][aria-label="主要相位"] tbody tr').count()).toBeGreaterThan(0);
   await expect(page.getByRole("heading", { name: "太陽落宮", exact: true })).toHaveCount(0);
   await expect(page.getByText(/^mercury\b/i)).toHaveCount(0);
   await expect(page.getByText(/^venus\b/i)).toHaveCount(0);

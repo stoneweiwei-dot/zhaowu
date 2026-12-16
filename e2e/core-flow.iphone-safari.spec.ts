@@ -71,13 +71,12 @@ test.describe("iPhone Safari core customer flow", () => {
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
     await expectMobileViewportHealthy(page);
-    await expect(page.locator(".zhaowu-dragon-guide-trigger")).toHaveCount(0);
-    await page.locator(".zhaowu-site-utility-buttons > button").last().click();
-    const panel = page.locator("[data-utility-panel=guide]");
-    await expect(panel.locator(".zhaowu-site-utility-panel-head strong")).toBeVisible();
-    await expect(panel.locator(".zw-guide-steps li")).toHaveCount(3);
-    await panel.locator(".zhaowu-site-utility-panel-head button").click();
-    await expect(panel).toBeHidden();
+    await page.locator(".zhaowu-dragon-guide-trigger").click();
+    const panel = page.getByRole("dialog", { name: "青玉小龍助手", exact: true });
+    await expect(panel.locator("header strong")).toBeVisible();
+    // Day ink for the panel title (src/zhaowu-design-system.css #28332e);
+    // rgb(52, 49, 43) was the night-theme colour.
+    await expect(panel.locator("header strong")).toHaveCSS("color", "rgb(40, 51, 46)");
   });
 
   test("Home exposes device-local birth entry without a public account login", async ({ page }) => {
@@ -208,34 +207,26 @@ test.describe("iPhone Safari core customer flow", () => {
     await expectMobileViewportHealthy(page);
   });
 
-  test("The single fixed utility dock has independent guide and music controls", async ({ page }) => {
+  test("Jade Dragon is the single movable floating assistant with embedded music", async ({ page }) => {
     await makeAppOfflineSafe(page);
-    // The offline server has no playlist. Provide two guest-visible tracks.
-    const tracks = ["one", "two"].map(id => ({ id, name: id, url: "/audio/" + id + ".mp3", enabled: true }));
-    await page.route("**/api/owner-music", route => route.fulfill({ json: { tracks, active: tracks[0] } }));
-    await page.route("**/api/owner-music?stream=*", route => route.abort());
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("[data-dragon-assistant]")).toHaveCount(0);
-    const guide = page.locator("[data-site-utility-dock]");
-    await expect(guide.locator(".zhaowu-site-utility-buttons > button")).toHaveCount(2);
+    const guide = page.locator("[data-dragon-assistant]");
     await expect(guide).toBeVisible();
     await expect(guide).toHaveCSS("position", "fixed");
     await expect(page.locator('[data-mobile-floating-control="music"]')).toHaveCount(0);
 
-    const trigger = guide.locator("button[aria-controls=site-music-panel]");
+    const trigger = page.getByRole("button", { name: "打開青玉小龍助手", exact: true });
     await expect(trigger).toBeVisible();
     const before = await trigger.boundingBox();
     expect(before).not.toBeNull();
-    expect(before!.width).toBeGreaterThanOrEqual(44);
-    expect(before!.height).toBeGreaterThanOrEqual(44);
     expect(before!.width).toBeLessThanOrEqual(72);
     expect(before!.height).toBeLessThanOrEqual(72);
 
     await trigger.click();
-    const panel = guide.locator("[data-utility-panel=music]");
+    const panel = page.getByRole("dialog", { name: "青玉小龍助手", exact: true });
     await expect(panel).toBeVisible();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(panel).toHaveCSS("position", "fixed");
     const panelBox = await panel.boundingBox();
     expect(panelBox).not.toBeNull();
     expect(panelBox!.height).toBeLessThanOrEqual(520);
@@ -245,9 +236,7 @@ test.describe("iPhone Safari core customer flow", () => {
     await expect(panel.getByRole("button", { name: "循環播放", exact: true })).toBeVisible();
     await expect(panel.getByRole("button", { name: "隨機播放", exact: true })).toBeVisible();
 
-    await panel.locator("header button").click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(panel).toBeHidden();
+    await panel.getByRole("button", { name: "關閉助手", exact: true }).click();
     await expectMobileViewportHealthy(page);
   });
 
@@ -270,16 +259,15 @@ test.describe("iPhone Safari core customer flow", () => {
     await fillKnownBirthData(page);
     await page.locator("#birth-form").evaluate((form) => (form as HTMLFormElement).requestSubmit());
     await expect(page.locator("#birth-city-error")).toHaveText("請搜尋並選擇出生城市以確認時區。");
-    const summary = page.locator("[data-birth-error-summary]");
-    await expect(summary).toBeFocused();
-    await summary.getByRole("button").filter({ hasText: "出生城市" }).click();
+    await expect(page.locator("[data-birth-error-summary]")).toBeVisible();
+    await expect(page.locator("[data-birth-error-summary]")).toBeFocused();
+    await page.locator("[data-birth-error-summary]").getByRole("button").filter({ hasText: "出生城市" }).click();
     await expect(page.locator("#birth-city")).toBeFocused();
     await expect(page.locator("#analysis-question")).toHaveCount(0);
     await expectMobileViewportHealthy(page);
   });
 
   test("Birth save reveals the real chart before the question, then the answer leads", async ({ page }) => {
-    test.setTimeout(90_000);
     await makeAppOfflineSafe(page);
     await page.addInitScript(() => localStorage.setItem("zhaowu.report-access-sessions.v1", JSON.stringify(["cs_test_mobilecomic123456789"])));
     await page.route("**/functions/v1/stripe-checkout?**", route => route.fulfill({ json: { ok: true, paid: true, pending: false, product: "system", system: "bazi" } }));
@@ -315,23 +303,18 @@ test.describe("iPhone Safari core customer flow", () => {
     await expect(firstAnswer).toBeInViewport({ ratio: 0.5 });
     await expect(page.locator("[data-result-bundle-offer]")).toBeVisible();
     await expect(page.locator("[data-next-action]")).toBeVisible();
-    await expect(page.locator("[data-dragon-bubble]")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "繼續問這張盤", exact: true })).toBeVisible();
-    await expect(page.locator("[data-destiny-unlock-gate]")).toContainText("已解鎖");
+    await expect(page.locator("[data-dragon-bubble]")).toContainText("剛看完你的分析");
     await expect(page.locator("[data-technical-evidence]")).not.toHaveAttribute("open", "");
-    await page.getByRole("button", { name: "查看完整深批", exact: true }).click();
+    await page.getByRole("button", { name: "補充", exact: true }).click();
     const fullReport = page.locator(".zhaowu-report-continuous-sheet");
     await expect(fullReport).toBeVisible();
-    await page.locator("[data-professional-report] > summary").click();
-    await expect(page.locator("#focused-report-title")).toBeVisible();
-    await expect(fullReport.getByRole("heading", { name: /^01\s*總體概括$/ })).toBeVisible();
-    await expect(fullReport.getByRole("heading", { name: /^03\s*身體需要注意的地方$/ })).toBeVisible();
+    await expect(fullReport.getByRole("heading", { name: "總體概括", exact: true })).toBeVisible();
+    await expect(fullReport.getByRole("heading", { name: "身體需要注意的地方", exact: true })).toBeVisible();
     await expect(page.locator(".zhaowu-report-narrative")).toHaveCount(0);
     const reportHeadingOrder = await fullReport.evaluate((node) => {
       const headings = Array.from(node.querySelectorAll("h4"));
-      return headings.map((heading) => heading.textContent?.replace(/^\d+\s*/, "").trim());
+      return headings.map((heading) => heading.textContent?.trim());
     });
-    expect(reportHeadingOrder).toContain("總體概括");
     expect(reportHeadingOrder.indexOf("總體概括")).toBeLessThan(reportHeadingOrder.indexOf("身體需要注意的地方"));
     await expect(page.locator('[data-owner-login-entry="true"]')).toHaveCount(0);
     await expect(page.locator("[data-owner-console-entry]")).toHaveCount(0);

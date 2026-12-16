@@ -1,9 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { lazy, Suspense, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { getFeaturedSkyEvent } from "@/lib/sky-events";
 import "@/sky-events.css";
 
+const FullSkyDesk = lazy(() => import("@/routes/sky-events").then(mod => ({ default: mod.SkyDesk })));
+
 export function SkyEventsHomeSection() {
+  const [open, setOpen] = useState(false);
   const { locale } = useI18n();
   const item = getFeaturedSkyEvent();
   const lang = locale === "en" ? "en" : locale === "zh-Hans" ? "zh-Hans" : "zh-Hant";
@@ -27,19 +30,22 @@ export function SkyEventsHomeSection() {
         <h2>{title}</h2>
         <p>{lead}</p>
       </header>
-      <Link to="/" hash="sky-events" className="sky-events-feature">
-        <div className={`sky-events-feature-mark ${isSaturn ? "is-saturn" : ""}`} aria-hidden="true">{glyph}</div>
-        <div className="sky-events-feature-copy">
-          <div className="sky-events-badges">
-            <span className="is-science">{locale === "en" ? "Astronomy verified" : locale === "zh-Hans" ? "天文可验证" : "天文可驗證"}</span>
-            <span className="is-symbolic">{locale === "en" ? "Symbolic layer" : locale === "zh-Hans" ? "星象象征层" : "星象象徵層"}</span>
-          </div>
-          <strong>{item.title[lang]}</strong>
-          <small>{item.subtitle[lang]}</small>
-          <span className="sky-events-timeline">{timeline}</span>
-        </div>
-        <span className="sky-events-open">{cta} ›</span>
-      </Link>
+      <details onToggle={event => setOpen(event.currentTarget.open)}>
+        <summary className="sky-events-feature">
+          <span className={`sky-events-feature-mark ${isSaturn ? "is-saturn" : ""}`} aria-hidden="true">{glyph}</span>
+          <span className="sky-events-feature-copy">
+            <span className="sky-events-badges">
+              <span className="is-science">{locale === "en" ? "Astronomy verified" : locale === "zh-Hans" ? "天文可验证" : "天文可驗證"}</span>
+              <span className="is-symbolic">{locale === "en" ? "Symbolic layer" : locale === "zh-Hans" ? "星象象征层" : "星象象徵層"}</span>
+            </span>
+            <strong>{item.title[lang]}</strong>
+            <small>{item.subtitle[lang]}</small>
+            <span className="sky-events-timeline">{timeline}</span>
+          </span>
+          <span className="sky-events-open">{cta} ›</span>
+        </summary>
+        {open && <Suspense fallback={<p role="status">{title}…</p>}><FullSkyDesk embedded /></Suspense>}
+      </details>
     </section>
   );
 }

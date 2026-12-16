@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.use({ serviceWorkers: "block", timezoneId: "America/New_York" });
+test.use({ serviceWorkers: "block" });
 
 // Isolated API fixtures exercise the actual route/components without writing owner data.
 async function isolate(page: Page, owner = false) {
@@ -112,9 +112,7 @@ test("owner: the existing gallery wallpaper action updates the shared homepage b
   await expect(page.getByText("已設為首頁背景。", { exact: true })).toBeVisible();
   expect(actions.filter(a => a.startsWith("background."))).toEqual(["background.prepareUpload", "background.finalizeUpload", "background.setWallpaper"]);
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.locator(".wl-menu summary").click();
-  await page.locator('.wl-menu a[href="#today"]').click();
+  await page.goto("/#today", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".zhaowu-today-section.is-almanac")).toBeVisible();
   await expect.poll(() => page.locator(".zhaowu-home-sheet-shell").evaluate(el => (el as HTMLElement).style.getPropertyValue("--zhaowu-shell-wallpaper"))).toContain("fixture.png");
   await noOverflow(page);
@@ -124,10 +122,8 @@ for (const width of [320, 390, 412, 820, 1440]) {
   test(`mobile: Today independent sections and slip dialog at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await isolate(page);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/#today", { waitUntil: "domcontentloaded" });
     await noOverflow(page);
-    await page.locator(".wl-menu summary").click();
-    await page.locator('.wl-menu a[href="#today"]').click();
     for (const section of ["almanac", "wardrobe", "spirit"]) {
       await expect(page.locator(`.zhaowu-today-section.is-${section}`)).toBeVisible();
     }
@@ -143,8 +139,7 @@ for (const width of [320, 390, 412, 820, 1440]) {
     await noOverflow(page);
     await dialog.getByRole("button", { name: "收起", exact: true }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole("button", { name: "返回主頁", exact: true }).click();
-    await expect(page.locator("[data-home-birth-entry]")).toBeVisible();
+    await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#birth-year")).toBeVisible();
   });
 }

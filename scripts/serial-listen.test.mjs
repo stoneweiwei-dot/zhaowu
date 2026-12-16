@@ -95,3 +95,18 @@ test("MP3 audio is offered only for ch01-ch03 and never referenced for ch04+", (
   const reader = readFileSync(new URL("../src/components/serial-reader.tsx", import.meta.url), "utf8");
   assert.match(reader, /audioSlug=\{meta\.free \? meta\.slug : undefined\}/);
 });
+
+
+// Keep the access contract independently testable from physical MP3 availability.
+// The original file/size and paid-absence test above remains required.
+test("audio URL allowlist rejects every paid, unknown and malformed chapter", () => {
+  for (const chapter of VOL1_CHAPTERS) {
+    for (const lang of ["zh", "en"]) {
+      assert.equal(serialChapterAudioSrc(chapter.slug, lang), chapter.free ? `/audio/${chapter.slug}-${lang}.mp3` : "");
+    }
+  }
+  assert.equal(serialChapterAudioSrc("CH01", "zh"), "/audio/ch01-zh.mp3"); // Existing normalization remains safe.
+  for (const slug of [undefined, "", "ch00", "ch22", "ch99", "../ch01"]) {
+    for (const lang of ["zh", "en"]) assert.equal(serialChapterAudioSrc(slug, lang), "");
+  }
+});

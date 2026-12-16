@@ -79,7 +79,7 @@ function UpdatesPage() {
       <section className="zhaowu-updates-card" aria-labelledby="current-release-title">
         <p className="zhaowu-updates-label" id="current-release-title">{currentLabel}</p>
         <div className="zhaowu-updates-version-row">
-          <strong className="break-all">{release.version.replace(/^([0-9a-f]{8})[0-9a-f]{32}$/i, '$1')}</strong>
+          <strong className="break-all">{release.version}</strong>
           {release.updateNumber > 0 ? <span>{displayText(language, `正式版本序號 ${release.updateNumber}`, `正式版本序号 ${release.updateNumber}`, `Release number ${release.updateNumber}`, `更新 ${release.updateNumber}`, `업데이트 ${release.updateNumber}`, `अपडेट ${release.updateNumber}`)}</span> : null}
         </div>
         {published ? <time dateTime={release.publishedAt ?? undefined}>{published}</time> : null}

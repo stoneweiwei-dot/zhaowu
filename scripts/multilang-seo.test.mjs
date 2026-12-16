@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LANGUAGES, LANGUAGE_PREFIXES, languagePath, parseLanguagePath, createLanguageRewrite } from '../src/lib/language-routing.js';
@@ -36,7 +36,8 @@ test('every static document contains exact localized SEO, reciprocal 11 alternat
   try {
     writeFileSync(join(dir, 'index.html'), read('index.html'));
     const written = buildRouteHtml(dir);
-    assert.equal(written.length, Object.keys({ ...meta.routes, ...clientRouteMeta }).length * LANGUAGES.length);
+    const retired = new Set(['/daily-colors', '/sky-events']);
+    assert.equal(written.length, Object.keys({ ...meta.routes, ...clientRouteMeta }).filter(p => !retired.has(p)).length * LANGUAGES.length);
     for (const [path, entries] of Object.entries(clientRouteMeta)) {
       const html = readFileSync(join(dir, path, 'index.html'), 'utf8');
       assert.ok(html.includes('<title>' + entries['zh-Hant'].title + '</title>'), path);
@@ -53,7 +54,20 @@ test('every static document contains exact localized SEO, reciprocal 11 alternat
     const summaries = ['/sample-report', '/mythic-atlas', '/guaili-luanshen', '/knowledge/nine-heavens-lamps'];
     for (const path of Object.keys(meta.routes)) for (const language of LANGUAGES) {
       const publicPath = languagePath(path, language);
-      const html = readFileSync(join(dir, publicPath, 'index.html'), 'utf8');
+      const file = join(dir, publicPath, 'index.html');
+      if (retired.has(path)) {
+        assert.equal(existsSync(file), false, publicPath);
+        assert.ok(!written.includes(publicPath));
+        continue;
+      }
+      const html = readFileSync(file, 'utf8');
+      if (path === '/') {
+        for (const [slug, id] of [['/daily-colors', 'daily-almanac'], ['/sky-events', 'sky-events']]) {
+          assert.ok(html.includes(`<section id="${id}">`));
+          assert.ok(html.includes(escapeHtmlAttribute(meta.routes[slug][language].description)));
+        }
+        assert.doesNotMatch(html, /href="[^"]*\/(daily-colors|sky-events)\/?"/);
+      }
       assert.ok(html.includes(`<html lang="${language}">`), publicPath);
       assert.ok(html.includes(`rel="canonical" href="${meta.origin}${directory(publicPath)}"`), publicPath);
       const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
@@ -89,8 +103,8 @@ test('sitemap method B covers all public URLs with reciprocal alternates and sta
   assert.equal(blocks.length, canonicalPaths.length * 10);
   const urls = blocks.map(b => b[1].match(/<loc>([^<]+)<\/loc>/)[1]);
   assert.ok(urls.includes(meta.origin + '/'));
-  assert.ok(!urls.includes(meta.origin + '/serial/'));
-  assert.ok(!urls.includes(meta.origin + '/serial/vol1/'));
+  assert.ok(urls.includes(meta.origin + '/serial/'));
+  assert.ok(urls.includes(meta.origin + '/serial/vol1/'));
   for (const alias of SITEMAP_REDIRECT_ALIASES) {
     for (const language of LANGUAGES) assert.ok(!urls.includes(`${meta.origin}${directory(languagePath(alias, language))}`), `301 alias must not be in sitemap: ${alias} (${language})`);
   }
@@ -122,4 +136,19 @@ test('only language rewrites added; unknown prefixes retain a real host 404', ()
 
 test('gallery directories resolve through static Pages routing', () => {
   assert.doesNotMatch(read('public/_redirects'), /^\/(?:mythic-atlas|yunyi-shenxiang)(?:\/\*?)?\s+\/\s+200\s*$/m);
+});
+
+test('7B aliases have one permanent localized destination and zero sitemap references', () => {
+  const rules = read('public/_redirects').split(/\r?\n/).map(row => row.trim().split(/\s+/));
+  const xml = read('public/sitemap.xml');
+  assert.doesNotMatch(xml, /\/(daily-colors|sky-events)\/?[<"]/);
+  for (const [route, id] of [['/daily-colors', 'daily-almanac'], ['/sky-events', 'sky-events'], ['/color', 'daily-almanac']]) {
+    for (const language of route === '/color' ? ['zh-Hant'] : LANGUAGES) {
+      for (const slash of ['', '/']) {
+        const from = languagePath(route, language) + slash;
+        const to = directory(languagePath('/', language)) + '#' + id;
+        assert.deepEqual(rules.filter(row => row[0] === from), [[from, to, '301']]);
+      }
+    }
+  }
 });

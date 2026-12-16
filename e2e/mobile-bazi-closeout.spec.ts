@@ -49,27 +49,20 @@ test("390px guest chart shows four columns, both free items and the existing unl
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test.describe("offline atlas", () => {
-  test.use({ serviceWorkers: "block" });
-
-  test("a restored standard-time record labels the location fallback", async ({ page }) => {
-    await isolate(page);
-    await page.addInitScript(() => localStorage.setItem("zhaowu.birth-record.v1", JSON.stringify({
-      year: 1995, month: 6, day: 15, hour: 12, minute: 0, timeUnknown: true, gender: "unspecified", relation: "unset",
-      city: { name: "未提供出生地", display: "地點未確認", country: "", latitude: 39.9042, longitude: 120, timezone: "Asia/Shanghai", standardTimeFallback: true },
-    })));
-    const failedArt = page.waitForRequest("**/report-visuals/atlas/**");
-    await page.route("**/report-visuals/atlas/**", route => route.fulfill({ status: 404, body: "" }));
-    await page.goto("/#birth-form");
-    const card = page.locator("[data-free-atlas-symbol]").first();
-    await card.locator("summary").scrollIntoViewIfNeeded();
-    await failedArt;
-    await expect(card.locator(".is-fallback")).toHaveCount(1);
-    await expect(card.locator(".is-fallback img")).toHaveAttribute("src", /\/report-visuals\/characters\//);
-    await card.locator("summary").click();
-    await expect(card.locator(".zw-free-atlas__words p").first()).toBeVisible();
-    await expect(page.locator('[data-result-section="01"] [data-location-fallback]')).toContainText("未校正真太陽時");
-  });
+test("a restored standard-time record labels the location fallback", async ({ page }) => {
+  await isolate(page);
+  await page.addInitScript(() => localStorage.setItem("zhaowu.birth-record.v1", JSON.stringify({
+    year: 1995, month: 6, day: 15, hour: 12, minute: 0, timeUnknown: true, gender: "unspecified", relation: "unset",
+    city: { name: "未提供出生地", display: "地點未確認", country: "", latitude: 39.9042, longitude: 120, timezone: "Asia/Shanghai", standardTimeFallback: true },
+  })));
+  await page.route("**/atlas/**", route => route.abort());
+  await page.goto("/#birth-form");
+  const card = page.locator("[data-free-atlas-symbol]").first();
+  await card.locator("summary").scrollIntoViewIfNeeded();
+  await expect(card.locator(".is-fallback")).toHaveCount(1);
+  await card.locator("summary").click();
+  await expect(card.locator(".zw-free-atlas__words p").first()).toBeVisible();
+  await expect(page.locator('[data-result-section="01"] [data-location-fallback]')).toContainText("未校正真太陽時");
 });
 
 test("public navigation uses local reports while account remains owner-only", async ({ page }) => {

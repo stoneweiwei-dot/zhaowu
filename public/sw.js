@@ -1,4 +1,4 @@
-const RELEASE = "dev";
+const RELEASE = "aefecb2d995348bafec372202837bf81146c2ac2";
 const CACHE = `zhaowu-shell-${RELEASE.slice(0, 16)}`;
 const SHELL = [
   "/",
@@ -128,10 +128,18 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
+    // Keep purchase transfer and the legacy escape network-only.
+    // Novel-host navigation also must not populate the main home shell.
+    if (/^\/novel-handoff(?:\/|$)/.test(url.pathname) ||
+        /^(?:\/(?:zh-hans|en|ja|ko|hi|th|id|vi|fil))?\/serial(?:\/|$)/.test(url.pathname) ||
+        url.hostname === "novel.zhao-wu.com" || url.hostname === "novel.localhost") {
+      event.respondWith(fetch(request, { cache: "no-store" }));
+      return;
+    }
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(async (response) => {
-          if (response.ok) {
+          if (response.ok && !response.redirected && !/no-store/i.test(response.headers.get("cache-control") || "")) {
             const cache = await caches.open(CACHE);
             const destination = response.url ? new URL(response.url) : url;
             await cache.put(navigationKey(destination), response.clone());

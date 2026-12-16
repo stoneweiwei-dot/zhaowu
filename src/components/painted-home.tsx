@@ -12,7 +12,6 @@ import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { startBundleCheckout } from '@/lib/report-access';
-import { readSerialProgress, type SerialReadingProgress } from '@/lib/novel-vol1';
 import { dailyWatchOneLiner, LOCAL_DAILY_WATCH_EVENT, readLocalDailyWatch, type LocalDailyWatchProfile } from '@/lib/local-daily-watch';
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
@@ -55,10 +54,8 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
-  const [serialProgress, setSerialProgress] = useState<SerialReadingProgress | null>(null);
   const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
   useEffect(() => {
-    setSerialProgress(readSerialProgress());
     setDailyWatch(readLocalDailyWatch());
     const syncWatch = () => setDailyWatch(readLocalDailyWatch());
     window.addEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
@@ -158,7 +155,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             key: 'serial-vol1',
             artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from The Ninefold Empyrean')]],
             links: [[
-              locale === 'en' ? 'https://zhao-wu.com/novel-handoff/?to=/en/' : 'https://zhao-wu.com/novel-handoff/?to=/',
+              locale === 'en' ? 'https://zhao-wu.com/novel-handoff/?to=/en/' : locale === 'zh-Hans' ? 'https://zhao-wu.com/novel-handoff/?to=/zh-hans/' : 'https://zhao-wu.com/novel-handoff/?to=/',
               t('九天破妄記', '九天破妄记', 'The Ninefold Empyrean'),
               t('昭梧・S 原創連載・前三章免費試讀', '昭梧・S 原创连载・前三章免费试读', 'Zhaowu · S original serial · Chapters 1–3 free'),
             ]],

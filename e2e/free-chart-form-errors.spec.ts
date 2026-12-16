@@ -20,8 +20,8 @@ for (const { path, title, button, noMatch } of locales) {
     await expect(submit).toContainText(button);
     await expect(summary).toHaveCount(0);
     await submit.click();
-    await expect(summary).toBeFocused();
     await expect(summary.locator(".zhaowu-error-summary__title")).toHaveText(title);
+    await expect(summary).toBeFocused();
     await expect(summary.locator("li")).toHaveCount(6);
     for (const id of ["birth-year", "birth-month", "birth-day", "birth-gender-first", "birth-hour", "time-unknown", "birth-city"]) {
       const field = form.locator(`#${id}`);

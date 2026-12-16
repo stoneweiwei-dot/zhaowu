@@ -12,3 +12,6 @@ export function createLanguageRewrite(getLanguage: () => string): {
   input: (options: {url: URL}) => URL;
   output: (options: {url: URL}) => URL;
 };
+
+export const HOME_TOPICS: ReadonlyArray<{ route: string; id: string }>;
+export function canonicalRoute(path: string): string;

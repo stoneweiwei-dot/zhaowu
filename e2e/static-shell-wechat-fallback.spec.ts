@@ -1,4 +1,3 @@
-import { checkFirstPaint } from "./shell-paint";
 import { test, expect } from "@playwright/test";
 
 const WECHAT_UA =
@@ -26,14 +25,48 @@ test("WeChat browser shows .zw-static-shell fallback when app scripts fail to lo
 });
 
 test("when app scripts are allowed to load, .zw-static-shell stays hidden at first paint", async ({ page }) => {
-  await checkFirstPaint(page);
-  const shell = page.locator("#root > main.zw-static-shell");
+  let releaseMain!: () => void;
+  const mainStalled = new Promise<void>((resolve) => {
+    releaseMain = resolve;
+  });
+
+  await page.route(/\/(?:src\/main\.tsx|assets\/index-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+    await mainStalled;
+    await route.continue();
+  });
+
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForFunction(() => Boolean(document.querySelector(".zw-static-shell")));
+
+  const shell = page.locator(".zw-static-shell");
+  await expect(shell).toBeHidden();
+
+  releaseMain();
   await expect(shell).toHaveCount(0, { timeout: 15_000 });
 });
 
 test("failing external script does not unhide .zw-static-shell while app loads normally", async ({ page }) => {
-  await checkFirstPaint(page, true);
-  const shell = page.locator("#root > main.zw-static-shell");
+  let releaseMain!: () => void;
+  const mainStalled = new Promise<void>((resolve) => {
+    releaseMain = resolve;
+  });
+
+  await page.route("https://static.cloudflareinsights.com/beacon.min.js", (route) => route.abort());
+  await page.route(/\/(?:src\/main\.tsx|assets\/index-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+    await mainStalled;
+    await route.continue();
+  });
+
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForFunction(() => Boolean(document.querySelector(".zw-static-shell")));
+
+  await page.addScriptTag({ url: "https://static.cloudflareinsights.com/beacon.min.js" }).catch(() => undefined);
+
+  const shell = page.locator(".zw-static-shell");
+  await expect(shell).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.classList.contains("js"))).toBe(true);
+
+  releaseMain();
   await expect(page.locator("#zw-v2-title")).toBeVisible({ timeout: 15_000 });
   await expect(shell).toHaveCount(0);
 });

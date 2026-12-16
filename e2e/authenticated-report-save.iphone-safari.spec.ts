@@ -84,10 +84,18 @@ async function mobileHealthy(page: Page) {
 
 test("Guest saves birth details first and then receives the r144 question stage", async ({ page }) => {
   await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
+  // #birth-form opens the form subview (painted home unmounted).
+  await expect(page.locator("[data-subview-header]")).toBeVisible();
+  await expect(page.locator(".zw-painted-home")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "錄入生辰", exact: true })).toBeVisible();
   await dismissInstallPrompt(page);
   await fillKnownBirthData(page);
   await page.getByRole("button", { name: "生成我的命書", exact: true }).click();
   await expect(page.locator(".zhaowu-birth-summary")).toBeVisible();
+  // Free preview is exactly the two core paragraphs; the rest stays locked.
+  await expect(page.locator("#bazi [data-plain-item]")).toHaveCount(2);
+  await expect(page.locator("#bazi [data-bazi-reading-locked]")).toBeVisible();
+  await expect(page.locator("#bazi [data-free-summary-lines]")).toContainText("兩段核心試讀");
   await page.locator("#bazi .zw-flow-next").click();
   await expect(page.locator("#question-stage")).toBeVisible();
   await expect(page.locator("#analysis-question")).toBeVisible();
@@ -98,6 +106,8 @@ test("Guest saves birth details first and then receives the r144 question stage"
 
 test("Guest birth record stays on the phone and opens one integrated report", async ({ page }) => {
   await page.goto("/#birth-form", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-subview-header]")).toBeVisible();
+  await expect(page.locator(".zw-painted-home")).toHaveCount(0);
   await dismissInstallPrompt(page);
   await fillKnownBirthData(page);
   await page.getByRole("button", { name: "生成我的命書", exact: true }).click();
@@ -105,6 +115,7 @@ test("Guest birth record stays on the phone and opens one integrated report", as
   await expect(page.locator("#bazi [data-plain-item]")).toHaveCount(2);
   await expect(page.locator("#bazi [data-unified-birth-report]")).toHaveCount(0);
   await expect(page.locator("#bazi [data-bazi-reading-locked]")).toBeVisible();
+  await expect(page.locator("#bazi [data-free-summary-lines]")).toContainText("兩段核心試讀");
   await expect(page.locator("[data-specialist-link]")).toHaveCount(0);
   await mobileHealthy(page);
 });

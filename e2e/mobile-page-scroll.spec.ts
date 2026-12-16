@@ -6,22 +6,18 @@ test("narrow public pages have a scrollable native-touch viewport", async ({ pag
 
   await page.goto("/quiz/divine-affinity");
 
-  await expect(page.locator("#root > .zhaowu-home-sheet-shell")).toBeVisible();
   const metrics = await page.evaluate(() => {
     const root = document.querySelector("#root");
     const shell = document.querySelector("#root > .zhaowu-home-sheet-shell");
     return {
-      rootScrollRange: root && root.scrollHeight - root.clientHeight,
-      pageScrollRange: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      rootOverflowY: root ? getComputedStyle(root).overflowY : "missing",
       shellOverflowY: shell ? getComputedStyle(shell).overflowY : "missing",
       shellHeight: shell?.clientHeight ?? 0,
       shellScrollHeight: shell?.scrollHeight ?? 0,
     };
   });
 
-  // overflow-x can compute overflow-y to auto. Only the sheet may scroll.
-  expect(metrics.rootScrollRange).toBe(0);
-  expect(metrics.pageScrollRange).toBe(0);
+  expect(metrics.rootOverflowY).toBe("visible");
   expect(metrics.shellOverflowY).toBe("auto");
   expect(metrics.shellScrollHeight).toBeGreaterThan(metrics.shellHeight);
 

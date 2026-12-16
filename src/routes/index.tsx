@@ -1,5 +1,6 @@
 import { HomeLineIcon } from "@/components/home-line-icon";
-import { pageHead } from "@/lib/route-meta";
+import { HOME_TOPICS } from "@/lib/language-routing.js";
+import { pageHead, ROUTE_META, routeMetaForLanguage } from "@/lib/route-meta";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { customerChrome, translateChromeObject } from "@/lib/customer-chrome";
 import { Link } from "@tanstack/react-router";
@@ -273,9 +274,23 @@ function Home() {
     const QUIZ_HASHES = ["#quiz", "#fun-tests", "#tests"];
     const NOTES_HASHES = ["#notes", "#life-view", "#guanshi"];
 
+    let observer: MutationObserver | undefined;
     const fromHash = () => {
+      observer?.disconnect();
       const hash = window.location.hash;
-      if (hash === "#report") {
+      const topic = HOME_TOPICS.find(item => hash === "#" + item.id);
+      if (topic) {
+        setActiveSection("today");
+        const locate = () => {
+          const target = document.getElementById(topic.id);
+          if (!target) return;
+          observer?.disconnect();
+          target.scrollIntoView({ block: "start" });
+        };
+        observer = new MutationObserver(locate);
+        observer.observe(document.getElementById("root") ?? document.body, { childList: true, subtree: true });
+        locate();
+      } else if (hash === "#report") {
         setActiveSection("form");
         window.setTimeout(() => document.getElementById("report")?.scrollIntoView({ block: "start" }), 150);
       } else if (hash === "#bazi") {
@@ -306,6 +321,7 @@ function Home() {
     window.addEventListener("popstate", fromHash);
     window.addEventListener("zhaowu:open-birth-form", fromEvent);
     return () => {
+      observer?.disconnect();
       window.removeEventListener("hashchange", fromHash);
       window.removeEventListener("popstate", fromHash);
       window.removeEventListener("zhaowu:open-birth-form", fromEvent);
@@ -323,6 +339,16 @@ function Home() {
     <main className="zw-hero-home">
 
       {activeSection === null && <PaintedHome onAnswerReady={setFreshAnswerId} onOpen={section => section === "form" ? openBirthBook() : toggleSection(section)} />}
+
+      {activeSection === null && HOME_TOPICS.map(({ route, id }) => {
+        const topic = routeMetaForLanguage(ROUTE_META[route]!, language);
+        return (
+          <details key={id} className="zw-home-topic">
+            <summary>{topic.title}</summary>
+            <p><a href={`#${id}`}>{topic.description}</a></p>
+          </details>
+        );
+      })}
 
       {/* ── SUBVIEW TOPBAR: RETURN TO 4 BIG PORTALS ──────────── */}
       {activeSection !== null && (

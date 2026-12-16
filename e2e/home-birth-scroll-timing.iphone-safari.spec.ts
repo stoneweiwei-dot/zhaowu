@@ -15,18 +15,22 @@ test.describe("iPhone Safari 390px smooth scroll and keyboard focus timing", () 
     viewport: { width: 390, height: 844 },
   });
 
-  test("clicking birth entry CTA triggers smooth scroll and safely focuses birth-year after RAF and delay", async ({ page }) => {
+  test("clicking hero start-chart CTA opens the form subview, smooth-scrolls and safely focuses birth-year after RAF and delay", async ({ page }) => {
     await makeAppOfflineSafe(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await dismissInstallPromptIfVisible(page);
 
-    // The form is also embedded below the hero. Enter through its actual CTA.
+    // Current design: the birth form is already embedded inline on the home page.
     const birthForm = page.locator("#birth-form");
-    await expect(page.locator("[data-home-birth-entry]")).toBeVisible();
-    const entryButton = page.locator(".wl-explore");
+    await expect(birthForm).toHaveCount(1);
+    await expect(birthForm).toBeVisible();
+
+    // Find and click the hero CTA
+    const entryButton = page.getByRole("button", { name: "開始免費排盤", exact: true });
     await expect(entryButton).toBeVisible();
     await entryButton.click();
 
+    // After click: form subview is active and the URL hash records it
     await expect(page).toHaveURL(/#birth-form$/);
     await expect(birthForm).toBeVisible({ timeout: 5000 });
 
@@ -44,6 +48,7 @@ test.describe("iPhone Safari 390px smooth scroll and keyboard focus timing", () 
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeLessThan(844);
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
   test("direct URL with #birth-form hash expands form without popping keyboard prematurely", async ({ page }) => {

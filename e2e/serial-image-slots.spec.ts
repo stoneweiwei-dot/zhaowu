@@ -1,10 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
+
+// Serial chapter pages are heavy (full prose + illustrations) and this
+// file walks ~100 of them; the 5s default expect timeout expired while
+// pages were still rendering under load. Assertions are unchanged.
+const expect = baseExpect.configure({ timeout: 15_000 });
 import { SERIAL_IMAGES } from "../src/lib/serial-images";
 
 test.use({ viewport: { width: 375, height: 812 }, serviceWorkers: "block" });
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
+test.beforeEach(async ({ context }) => {
+  // Context-level so fresh pages (below) inherit it.
+  await context.addInitScript(() => localStorage.setItem("zhaowu.display-language", "zh-Hant"));
 });
 
 async function useIllustrationManifest(page: Page, images: object) {
@@ -22,6 +28,7 @@ async function expectNoOverflow(page: Page) {
 }
 
 test("home and both serial readerships work with an empty illustration manifest", async ({ page }) => {
+  test.setTimeout(90_000);
   await useIllustrationManifest(page, {});
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator('#wl-portals a[href^="https://zhao-wu.com/novel-handoff/"]')).toBeVisible();
@@ -46,8 +53,20 @@ test("home and both serial readerships work with an empty illustration manifest"
   }
 });
 
-test("the series hub and first chapter show their configured images", async ({ page }) => {
-  test.setTimeout(90_000);
+test("configured images appear between paragraphs only when the chapter can be read", async ({ page: initialPage }) => {
+  // Android local run took ~174s of the old 180s budget; CI runners are
+  // slower. Budget only, assertions unchanged.
+  test.setTimeout(300_000);
+  // This walk loads ~100 heavy chapter pages in one renderer; under
+  // memory pressure the renderer crashes mid-walk (seen locally and as
+  // CI timeouts at the en pass). Rotate to a fresh page between segments
+  // to release decoded images; every assertion stays the same.
+  let page = initialPage;
+  const freshPage = async () => {
+    const next = await page.context().newPage();
+    await page.close().catch(() => undefined);
+    page = next;
+  };
   for (const prefix of ["", "/en"]) {
     await page.goto(`${prefix}/serial/`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("a[href$='/serial/vol1/ch07']")).toContainText(prefix ? "Chapter 7: Lament of the Six Armors" : "第七章　六甲悲歌，血築幽關");
@@ -78,17 +97,50 @@ test("the series hub and first chapter show their configured images", async ({ p
 
     await page.goto(`${prefix}/serial/vol1/ch01`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("[data-serial-prose-lang] > p + figure")).toHaveCount(5);
+    await freshPage();
   }
+
+  // Locked/preview segments assert illustrations are absent from the DOM;
+  // aborting the image bytes there keeps ~50 page loads from decoding
+  // artwork nobody checks, which was crashing the renderer.
+  const abortSerialImages = (route: import("@playwright/test").Route) => route.abort();
+  await page.context().route("**/serial/img/**", abortSerialImages);
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
+    await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
+    await expect(page.locator("[data-serial-image]")).toHaveCount(0);
+  }
+
+  await freshPage();
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
+    for (const prefix of ["", "/en"]) {
+      await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
+      const preview = page.locator("[data-serial-preview]");
+      await expect(preview).toHaveAttribute("lang", prefix ? "en" : "zh-Hant");
+      await expect(preview.locator("p")).toHaveCount(3);
+      await expect(page.locator("header a, header button").filter({ hasText: /A\$|unlock|開通/i })).toHaveCount(0);
+      await expect(page.locator("#buy")).toBeVisible();
+      expect(await preview.evaluate((element) =>
+        Boolean(element.compareDocumentPosition(document.getElementById("buy")!) & Node.DOCUMENT_POSITION_FOLLOWING),
+      )).toBe(true);
+      await expectNoOverflow(page);
+    }
+  }
+
+  await page.context().unroute("**/serial/img/**", abortSerialImages);
 });
 
-const chapterGroups = [
-  ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09"],
-  ["ch10", "ch11", "ch12", "ch13", "ch14", "ch15"],
-  ["ch16", "ch17", "ch18", "ch19", "ch20", "ch21"],
-] as const;
-
-async function mockPaidChapters(page: Page) {
-  await page.route("**/functions/v1/novel-chapter", (route) => {
+// Split from the test above: together they walk ~100 heavy pages and
+// exceeded any single-test budget under load, masking real failures.
+test("paid chapters place configured images after their paragraphs (count and zh placement)", async ({ page: initialPage }) => {
+  test.setTimeout(180_000);
+  let page = initialPage;
+  const freshPage = async () => {
+    const next = await page.context().newPage();
+    await page.close().catch(() => undefined);
+    page = next;
+  };
+  await page.context().route("**/functions/v1/novel-chapter", (route) => {
     const { chapterId } = route.request().postDataJSON() as { chapterId: string };
     const chapter = chapterId.split("/").at(-1);
     const placements = Object.entries(SERIAL_IMAGES).flatMap(([key, image]) =>
@@ -102,69 +154,75 @@ async function mockPaidChapters(page: Page) {
       },
     });
   });
-}
+  // Count-only segment: abort image bytes so 18 heavy pages do not
+  // decode artwork nobody checks here (placement/naturalWidth below).
+  const abortSerialImages = (route: import("@playwright/test").Route) => route.abort();
+  await page.context().route("**/serial/img/**", abortSerialImages);
+  for (const chapter of ["ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"]) {
+    await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
+    await expect(page.locator("[data-serial-image]")).toHaveCount(5);
+  }
+  await page.context().unroute("**/serial/img/**", abortSerialImages);
 
-for (const chapters of chapterGroups) {
-  const range = chapters.join(", ");
-
-  test(`locked chapters show only the permitted previews (${range})`, async ({ page }) => {
-    test.setTimeout(90_000);
-    for (const chapter of chapters) {
-      await page.goto(`/en/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("[data-novel-vol1-chapter]")).toHaveAttribute("data-locked", "true");
-      await expect(page.locator("[data-serial-image]")).toHaveCount(0);
-    }
-
-    for (const chapter of chapters.filter((chapter) => chapter >= "ch07")) {
-      for (const prefix of ["", "/en"]) {
-        await page.goto(`${prefix}/serial/vol1/${chapter}`, { waitUntil: "domcontentloaded" });
-        const preview = page.locator("[data-serial-preview]");
-        await expect(preview).toHaveAttribute("lang", prefix ? "en" : "zh-Hant");
-        await expect(preview.locator("p")).toHaveCount(3);
-        await expect(page.locator("header a, header button").filter({ hasText: /A\$|unlock|開通/i })).toHaveCount(0);
-        await expect(page.locator("#buy")).toBeVisible();
-        expect(await preview.evaluate((element) =>
-          Boolean(element.compareDocumentPosition(document.getElementById("buy")!) & Node.DOCUMENT_POSITION_FOLLOWING),
-        )).toBe(true);
-        await expectNoOverflow(page);
+  await freshPage();
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
+    for (const language of ["zh"] as const) {
+      const prefix = "";
+      await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
+      const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
+      for (const place of [1, 2, 3, 4, 5] as const) {
+        const slot = `${chapter}-${place}` as const;
+        const figure = prose.locator(`[data-serial-image="${slot}"]`);
+        const image = figure.locator("img");
+        await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
+        await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
       }
+      await expectNoOverflow(page);
     }
+  }
+});
+
+// Split from the zh placement test above: together the paid walk
+// exceeded the 180s budget under load (timed out at ch20 zh locally),
+// masking real failures. Every assertion is unchanged.
+test("paid chapters place configured images after their paragraphs (en placement and bilingual)", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.context().route("**/functions/v1/novel-chapter", (route) => {
+    const { chapterId } = route.request().postDataJSON() as { chapterId: string };
+    const chapter = chapterId.split("/").at(-1);
+    const placements = Object.entries(SERIAL_IMAGES).flatMap(([key, image]) =>
+      key.startsWith(`${chapter}-`) && "placement" in image ? [image.placement] : [],
+    );
+    return route.fulfill({
+      json: {
+        state: "ready",
+        chapter: placements.map(({ zh }) => zh).join("\n"),
+        chapterEn: placements.map(({ en }) => en).join("\n"),
+      },
+    });
   });
-
-  test(`unlocked chapters load images after their matching paragraphs (${range})`, async ({ page }) => {
-    test.setTimeout(90_000);
-    await mockPaidChapters(page);
-    for (const chapter of chapters) {
-      await page.goto(`/en/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("[data-novel-vol1-paid-body][data-serial-prose-lang='en'] > p + figure")).toHaveCount(5);
-      await expect(page.locator("[data-serial-image]")).toHaveCount(5);
-    }
-
-    for (const chapter of chapters.filter((chapter) => chapter >= "ch07")) {
-      for (const language of ["zh", "en"] as const) {
-        const prefix = language === "en" ? "/en" : "";
-        await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
-        await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
-        const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
-        for (const place of [1, 2, 3, 4, 5] as const) {
-          const slot = `${chapter}-${place}` as const;
-          const figure = prose.locator(`[data-serial-image="${slot}"]`);
-          const image = figure.locator("img");
-          await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
-          await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
-          await image.scrollIntoViewIfNeeded();
-          await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
-        }
-        await expectNoOverflow(page);
+  for (const chapter of ["ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14", "ch15", "ch16", "ch17", "ch18", "ch19", "ch20", "ch21"] as const) {
+    for (const language of ["en"] as const) {
+      const prefix = language === "en" ? "/en" : "";
+      await page.goto(`${prefix}/serial/vol1/${chapter}?session_id=cs_live_testfixture1234`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("[data-serial-preview]")).toHaveCount(0);
+      const prose = page.locator(`[data-novel-vol1-paid-body][data-serial-prose-lang="${language}"]`);
+      for (const place of [1, 2, 3, 4, 5] as const) {
+        const slot = `${chapter}-${place}` as const;
+        const figure = prose.locator(`[data-serial-image="${slot}"]`);
+        const image = figure.locator("img");
+        await expect(figure.locator("xpath=preceding-sibling::*[1]")).toContainText(SERIAL_IMAGES[slot].placement[language]);
+        await expect(image).toHaveAttribute("src", SERIAL_IMAGES[slot].src);
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(SERIAL_IMAGES[slot].width);
       }
+      await expectNoOverflow(page);
     }
-  });
-}
-
-test("unlocked bilingual paragraphs show English and Traditional Chinese", async ({ page }) => {
-  await mockPaidChapters(page);
-  await page.goto("/en/serial/vol1/ch21?session_id=cs_live_testfixture1234", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("[data-novel-vol1-paid-body]")).toBeVisible();
+  }
   await page.locator("[data-serial-lang-mode='bilingual']").click();
   const firstPair = page.locator("[data-novel-vol1-paid-body] [data-paragraph-index='0'] > p");
   await expect(firstPair.nth(0)).toHaveAttribute("lang", "en");
@@ -172,6 +230,9 @@ test("unlocked bilingual paragraphs show English and Traditional Chinese", async
 });
 
 test("published chapter images follow the scene in each language", async ({ page }) => {
+  // Six chapter loads with five illustrations each; the 30s default cut
+  // this off under load (page crash / timeout in the en pass).
+  test.setTimeout(90_000);
   for (const chapter of ["ch01", "ch02", "ch03"] as const) {
     for (const language of ["zh", "en"] as const) {
       const prefix = language === "en" ? "/en" : "";

@@ -385,13 +385,16 @@ function uiCopy(locale: Locale) {
 }
 
 function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
-  const [chapter, setChapter] = useState<ChapterResult | null>(null);
+  const [loaded, setLoaded] = useState<{ id: PaidChapterId; result: ChapterResult } | null>(null);
+  const chapter = loaded?.id === paidChapterId ? loaded.result : null;
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     void loadNovelChapter(paidChapterId, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setChapter(result);
+      if (!controller.signal.aborted) setLoaded({ id: paidChapterId, result });
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoaded({ id: paidChapterId, result: { state: "unavailable" } });
     });
     return () => controller.abort();
   }, [paidChapterId, attempt]);
@@ -399,10 +402,20 @@ function useVol1Entitlement(paidChapterId: PaidChapterId = "vol1/ch04") {
   return {
     chapter,
     retry: () => {
-      setChapter(null);
+      setLoaded(null);
       setAttempt((n) => n + 1);
     },
   };
+}
+
+function TemporaryAccessNotice({ locale }: { locale: Locale }) {
+  return (
+    <p role="status" className="mt-3 text-sm text-cinnabar">
+      {locale === "en" ? "Access restored for this tab only. Do not reload; enable website storage or restore from the original purchase page again. Do not purchase again."
+        : locale === "zh-Hans" ? "本次权限仅在此页面有效。请勿刷新；允许网站存储或从原购买页面重新恢复，无需重复付款。"
+        : "本次權限僅在此頁面有效。請勿重新整理；允許網站儲存或從原購買頁面重新恢復，無須重複付款。"}
+    </p>
+  );
 }
 
 function serialAuthorBadge(locale: Locale) {
@@ -674,6 +687,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
       )}
       <p className="mt-3 max-w-2xl text-[16px] leading-8 text-ink-soft">{copy.lead}</p>
 
+      {chapter?.state === "ready" && chapter.temporaryAccess ? <TemporaryAccessNotice locale={locale} /> : null}
       <ResumeBanner progress={progress} locale={locale} />
 
       <div className="mt-6 flex flex-wrap gap-3">
@@ -872,6 +886,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
         ) : null}
       </header>
 
+      {chapter?.state === "ready" && chapter.temporaryAccess ? <TemporaryAccessNotice locale={locale} /> : null}
       {youtubeId ? (
         <div className="serial-paper-card mt-7 min-w-0 p-3 sm:p-4" data-serial-chapter-video={meta.slug}>
           <SerialEnglishChapterVideo chapter={meta.slug} title={meta.titleEn} youtubeId={youtubeId} />

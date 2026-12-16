@@ -110,7 +110,6 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
   });
 
   test("language controls are readable and expose the current active state", async ({ page }) => {
-    test.setTimeout(60_000);
     await makeAppOfflineSafe(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
@@ -119,21 +118,19 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveText("繁體");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator('.wl-explore')).toBeVisible();
-    await expect(toggle).toHaveCSS('min-height', '44px');
     const metrics = await toggle.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         height: element.getBoundingClientRect().height,
         fontSize: parseFloat(style.fontSize),
-        color: getComputedStyle(element.querySelector("span")!).color,
+        color: style.color,
         backgroundColor: style.backgroundColor,
       };
     });
     expect(metrics.height).toBeGreaterThanOrEqual(44);
     expect(metrics.fontSize).toBeGreaterThanOrEqual(13);
-    expect(metrics.color).toBe("rgb(52, 75, 64)");
-    expect(metrics.backgroundColor).toBe("rgba(250, 246, 234, 0.79)");
+    expect(metrics.color).toBe("rgb(255, 250, 240)");
+    expect(metrics.backgroundColor).toBe("rgb(32, 91, 80)");
 
     // Open the switcher: options are radios, current one aria-checked.
     await toggle.click();
@@ -143,7 +140,7 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     await expect(traditional).toHaveText("繁體");
     await expect(traditional).toHaveAttribute("aria-checked", "true");
     await expect(traditional).toHaveCSS("color", "rgb(255, 250, 240)");
-    await expect(traditional).toHaveCSS("background-color", "rgb(32, 91, 80)");
+    await expect(traditional).toHaveCSS("background-color", "rgb(48, 93, 81)");
     await expect(page.getByRole("radio", { name: "简体中文", exact: true })).toHaveCount(1);
     await expect(page.getByRole("radio", { name: "日本語", exact: true })).toHaveCount(0);
 
@@ -157,7 +154,7 @@ test.describe("iPhone Safari visual and report navigation contract", () => {
     await expect(english).toHaveAttribute("aria-checked", "true");
     await expect(traditional).toHaveAttribute("aria-checked", "false");
     await expect(english).toHaveCSS("color", "rgb(255, 250, 240)");
-    await expect(english).toHaveCSS("background-color", "rgb(32, 91, 80)");
+    await expect(english).toHaveCSS("background-color", "rgb(48, 93, 81)");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 

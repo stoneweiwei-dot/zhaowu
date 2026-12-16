@@ -273,6 +273,13 @@ function rewriteNovelHtml(response, canonicalPublicPath) {
     .transform(response);
 }
 
+function privateReaderResponse(response, url) {
+  const headers = new Headers(response.headers);
+  headers.set("Referrer-Policy", "no-referrer");
+  if (url.search) headers.set("Cache-Control", "no-store");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -282,17 +289,17 @@ export async function onRequest(context) {
     return context.next();
   }
 
+  if (request.method !== "GET" && request.method !== "HEAD") return context.next();
+
   const rawHost = request.headers.get("host") || url.host || url.hostname;
   const host = rawHost.split(":")[0].toLowerCase();
 
   if (isZhaowuHost(host)) {
-    if (request.method !== "GET" && request.method !== "HEAD") return context.next();
-
     // The homepage tile goes through the handoff even before cutover. Keep it
     // on the old reader by default, but allow explicit volume purchase restores.
     if (pathname === "/novel-handoff" || pathname === "/novel-handoff/" || pathname === "/novel-handoff/index.html") {
       const target = url.searchParams.get("to") || "/";
-      if (!target.startsWith("/") || target.startsWith("//") || /[#\r\n]/.test(target) || !isNovelPublicPath(target)) {
+      if (!target.startsWith("/") || target.startsWith("//") || /[#\\\r\n]/.test(target) || !isNovelPublicPath(target)) {
         return new Response("Unknown novel page", { status: 404, headers: { "Cache-Control": "no-store" } });
       }
       const legacy = toInternal(target);
@@ -302,18 +309,30 @@ export async function onRequest(context) {
           headers: { Location: legacy, "Cache-Control": "no-store" },
         });
       }
-      return context.next();
+      const response = await context.next();
+      const headers = new Headers(response.headers);
+      headers.set("Cache-Control", "no-store");
+      headers.set("Referrer-Policy", "no-referrer");
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     }
     // Keep the current reader reachable until the new host and paid return flow are verified.
     if (env?.NOVEL_LEGACY_REDIRECT === "1" && isInternalSerialPath(pathname)) {
+      // This marker only selects the old reader; all paid content still requires
+      // the same server entitlement. It provides an escape from a failed handoff.
+      if (url.searchParams.getAll("zw_legacy_reader").includes("1")) return privateReaderResponse(await context.next(), url);
+      const target = `${toPublic(pathname)}${url.search}`;
       return new Response(null, {
         status: 307,
         headers: {
-          Location: `${NOVEL_ORIGIN}${toPublic(pathname)}${url.search}`,
+          Location: request.method === "HEAD"
+            ? `${NOVEL_ORIGIN}${target}`
+            : `/novel-handoff/?to=${encodeURIComponent(target)}`,
           "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
         },
       });
     }
+    if (isInternalSerialPath(pathname)) return privateReaderResponse(await context.next(), url);
     return context.next();
   }
 
@@ -347,10 +366,11 @@ export async function onRequest(context) {
   if (isInternalSerialPath(pathname)) {
     const canonicalPath = toPublic(pathname);
     return new Response(null, {
-      status: 301,
+      status: url.search ? 307 : 301,
       headers: {
         Location: `${canonicalPath}${url.search}`,
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": url.search ? "no-store" : "public, max-age=3600",
+        "Referrer-Policy": "no-referrer",
       },
     });
   }
@@ -362,10 +382,11 @@ export async function onRequest(context) {
   const canonicalPath = toPublic(pathname);
   if (pathname !== canonicalPath) {
     return new Response(null, {
-      status: 301,
+      status: url.search ? 307 : 301,
       headers: {
         Location: `${canonicalPath}${url.search}`,
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": url.search ? "no-store" : "public, max-age=3600",
+        "Referrer-Policy": "no-referrer",
       },
     });
   }
@@ -375,5 +396,5 @@ export async function onRequest(context) {
   if (!assetResponse.ok) return assetResponse;
   const contentType = assetResponse.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return assetResponse;
-  return rewriteNovelHtml(assetResponse, canonicalPath);
+  return privateReaderResponse(rewriteNovelHtml(assetResponse, canonicalPath), url);
 }

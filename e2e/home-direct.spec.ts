@@ -55,6 +55,12 @@ test('homepage supports all three languages', async ({ page }) => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveText(languageLabel);
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles]);
+    const handoff = new URL((await page.locator('#wl-portals > .wl-tile').nth(1).locator('a').getAttribute('href'))!);
+    expect(handoff.origin).toBe('https://zhao-wu.com');
+    expect(handoff.pathname).toBe('/novel-handoff/');
+    expect(handoff.searchParams.get('to')).toBe(language === 'English' ? '/en/' : language === '简体中文' ? '/zh-hans/' : '/');
+    expect([...handoff.searchParams.keys()]).toEqual(['to']);
+    expect(handoff.hash).toBe('');
     for (const row of await page.locator('#wl-portals .wl-tile > a').all()) {
       const titleFits = await row.evaluate(anchor => {
         const range = document.createRange();
