@@ -280,12 +280,212 @@
     },
     {
       "source": "/color",
-      "destination": "/daily-colors",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/color/",
-      "destination": "/daily-colors",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/daily-colors",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/daily-colors/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hans/daily-colors",
+      "destination": "/zh-hans/",
+      "permanent": true
+    },
+    {
+      "source": "/en/daily-colors",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/daily-colors",
+      "destination": "/ja/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/daily-colors",
+      "destination": "/ko/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/daily-colors",
+      "destination": "/hi/",
+      "permanent": true
+    },
+    {
+      "source": "/th/daily-colors",
+      "destination": "/th/",
+      "permanent": true
+    },
+    {
+      "source": "/id/daily-colors",
+      "destination": "/id/",
+      "permanent": true
+    },
+    {
+      "source": "/vi/daily-colors",
+      "destination": "/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/fil/daily-colors",
+      "destination": "/fil/",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hans/daily-colors/",
+      "destination": "/zh-hans/",
+      "permanent": true
+    },
+    {
+      "source": "/en/daily-colors/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/daily-colors/",
+      "destination": "/ja/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/daily-colors/",
+      "destination": "/ko/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/daily-colors/",
+      "destination": "/hi/",
+      "permanent": true
+    },
+    {
+      "source": "/th/daily-colors/",
+      "destination": "/th/",
+      "permanent": true
+    },
+    {
+      "source": "/id/daily-colors/",
+      "destination": "/id/",
+      "permanent": true
+    },
+    {
+      "source": "/vi/daily-colors/",
+      "destination": "/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/fil/daily-colors/",
+      "destination": "/fil/",
+      "permanent": true
+    },
+    {
+      "source": "/sky-events",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sky-events/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hans/sky-events",
+      "destination": "/zh-hans/",
+      "permanent": true
+    },
+    {
+      "source": "/en/sky-events",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/sky-events",
+      "destination": "/ja/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/sky-events",
+      "destination": "/ko/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/sky-events",
+      "destination": "/hi/",
+      "permanent": true
+    },
+    {
+      "source": "/th/sky-events",
+      "destination": "/th/",
+      "permanent": true
+    },
+    {
+      "source": "/id/sky-events",
+      "destination": "/id/",
+      "permanent": true
+    },
+    {
+      "source": "/vi/sky-events",
+      "destination": "/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/fil/sky-events",
+      "destination": "/fil/",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hans/sky-events/",
+      "destination": "/zh-hans/",
+      "permanent": true
+    },
+    {
+      "source": "/en/sky-events/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/ja/sky-events/",
+      "destination": "/ja/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/sky-events/",
+      "destination": "/ko/",
+      "permanent": true
+    },
+    {
+      "source": "/hi/sky-events/",
+      "destination": "/hi/",
+      "permanent": true
+    },
+    {
+      "source": "/th/sky-events/",
+      "destination": "/th/",
+      "permanent": true
+    },
+    {
+      "source": "/id/sky-events/",
+      "destination": "/id/",
+      "permanent": true
+    },
+    {
+      "source": "/vi/sky-events/",
+      "destination": "/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/fil/sky-events/",
+      "destination": "/fil/",
       "permanent": true
     },
     {

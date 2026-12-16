@@ -156,7 +156,7 @@ export function DailyColorsModule({ variant, date }: { variant: Variant; date?: 
           <p data-daily-colors-quote>{copy.quote}</p>
           <p>{copy.englishExplain}</p>
           {variant === "home" ? (
-            <Link to="/daily-colors">{page.openFull}</Link>
+            <Link to="/" hash="daily-almanac">{page.openFull}</Link>
           ) : (
             <p>{copy.description}</p>
           )}
@@ -178,7 +178,7 @@ export function DailyColorsModule({ variant, date }: { variant: Variant; date?: 
             </div>
             <p data-daily-colors-quote>{copy.quote}</p>
 
-            <Link to="/daily-colors">{page.openFull}</Link>
+            <Link to="/" hash="daily-almanac">{page.openFull}</Link>
           </article>
 
         </>

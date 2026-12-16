@@ -123,7 +123,7 @@ function UpdatesPage() {
         currentPath="/updates"
         related={[
           { to: "/knowledge", title: displayText(language, "昭梧知識庫", "昭梧知识库", "Knowledge Base", "知識ベース", "지식 보관소", "ज्ञान केंद्र") },
-          { to: "/sky-events", title: displayText(language, "此時天象", "此时天象", "The Sky Now", "今の空", "오늘의 하늘", "आकाश घटनाएँ") },
+          { to: "/#sky-events", title: displayText(language, "此時天象", "此时天象", "The Sky Now", "今の空", "오늘의 하늘", "आकाश घटनाएँ") },
           { to: "/serial", title: displayText(language, "原創連載目錄", "原创连载目录", "Serial Fiction", "連載一覧", "연재 목록", "धारावाहिक") },
         ]}
       />
