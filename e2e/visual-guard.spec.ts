@@ -189,7 +189,9 @@ test.describe("Visual & UX Guardrails", () => {
       await page.addInitScript((l) => localStorage.setItem("zhaowu.display-language", l), locale);
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(urlPath, { waitUntil: "load" });
-      await page.waitForTimeout(400);
+      // Painted home mounts async; zh-Hans/en routes mount slower than
+      // zh-Hant, so wait for the hero CTA instead of a fixed delay.
+      await expect(page.locator(".wl-hero [data-home-entry-actions] button")).toHaveCount(1);
 
       // Rule 2: No duplicate links across entry zone (hero + #wl-portals) & single hero CTA button
       const entryReport = await page.evaluate(() => {
