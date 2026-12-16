@@ -64,9 +64,9 @@ export const QUIZ_CATALOG: readonly QuizEntry[] = [
     href: "/fun-tests?test=element",
     inline: true,
     text: {
-      "zh-Hant": { title: "五行功能測驗", hint: "看現在主觀上最想加強哪一種功能" },
-      "zh-Hans": { title: "五行功能测验", hint: "看现在主观上最想加强哪一种功能" },
-      en: { title: "Five-Element Function Test", hint: "which function you currently want to strengthen" },
+      "zh-Hant": { title: "五行功能測驗 · 想加強什麼", hint: "看現在主觀上最想加強哪一種功能" },
+      "zh-Hans": { title: "五行功能测验 · 想加强什么", hint: "看现在主观上最想加强哪一种功能" },
+      en: { title: "Five-Element Function Test · What to strengthen", hint: "which function you currently want to strengthen" },
     },
   },
   {
@@ -82,9 +82,9 @@ export const QUIZ_CATALOG: readonly QuizEntry[] = [
     id: "five-element-overdrive",
     href: "/quiz/five-element-overdrive",
     text: {
-      "zh-Hant": { title: "五行優勢內耗測驗", hint: "10 個日常情境，看你最容易把哪一種優勢用成內耗" },
-      "zh-Hans": { title: "五行优势内耗测验", hint: "10 个日常情境，看你最容易把哪一种优势用成内耗" },
-      en: { title: "Five-Element Overuse Test", hint: "10 everyday situations: which strength you overuse into friction" },
+      "zh-Hant": { title: "五行優勢內耗測驗 · 優勢用過頭", hint: "10 個日常情境，看你最容易把哪一種優勢用成內耗" },
+      "zh-Hans": { title: "五行优势内耗测验 · 优势用过头", hint: "10 个日常情境，看你最容易把哪一种优势用成内耗" },
+      en: { title: "Five-Element Overuse Test · Strength overused", hint: "10 everyday situations: which strength you overuse into friction" },
     },
   },
 ];
