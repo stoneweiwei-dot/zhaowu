@@ -96,7 +96,7 @@ test('Wutong Study lists each destination once across the guide and site shell',
   await page.goto('/wutong-study');
   const guide = page.getByRole('main');
   await expect(guide.getByRole('heading', { level: 1 })).toHaveText('命理知識');
-  await expect(guide.getByRole('link')).toHaveCount(24);
+  await expect(guide.getByRole('link')).toHaveCount(25);
   const hrefs = await guide.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')));
   expect(new Set(hrefs).size).toBe(hrefs.length);
   for (const href of ['/#birth-form', '/history', '/updates']) {
