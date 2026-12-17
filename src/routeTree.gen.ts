@@ -49,6 +49,7 @@ import { Route as ZiweiRouteImport } from './routes/ziwei'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FunTestsEarthOnlineRouteImport } from './routes/fun-tests.earth-online'
 import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benming-gua'
+import { Route as KnowledgeQingyinJingxinRouteImport } from './routes/knowledge.qingyin-jingxin'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
 import { Route as KnowledgeNineHeavensLampsRouteImport } from './routes/knowledge.nine-heavens-lamps'
 import { Route as KnowledgeShushuBoundaryRouteImport } from './routes/knowledge.shushu-boundary'
@@ -264,6 +265,12 @@ const KnowledgeBenmingGuaRoute = KnowledgeBenmingGuaRouteImport.update({
   path: '/benming-gua',
   getParentRoute: () => KnowledgeRoute,
 } as any)
+const KnowledgeQingyinJingxinRoute =
+  KnowledgeQingyinJingxinRouteImport.update({
+    id: '/qingyin-jingxin',
+    path: '/qingyin-jingxin',
+    getParentRoute: () => KnowledgeRoute,
+  } as any)
 const KnowledgeFiveElementsToneQiRoute =
   KnowledgeFiveElementsToneQiRouteImport.update({
     id: '/five-elements-tone-qi',
@@ -382,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -438,6 +446,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -495,6 +504,7 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -553,6 +563,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/qingyin-jingxin'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
@@ -609,6 +620,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/qingyin-jingxin'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
@@ -665,6 +677,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/qingyin-jingxin'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/shushu-boundary'
@@ -1009,6 +1022,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeBenmingGuaRouteImport
       parentRoute: typeof KnowledgeRoute
     }
+    '/knowledge/qingyin-jingxin': {
+      id: '/knowledge/qingyin-jingxin'
+      path: '/qingyin-jingxin'
+      fullPath: '/knowledge/qingyin-jingxin'
+      preLoaderRoute: typeof KnowledgeQingyinJingxinRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/five-elements-tone-qi': {
       id: '/knowledge/five-elements-tone-qi'
       path: '/five-elements-tone-qi'
@@ -1124,6 +1144,7 @@ const FunTestsRouteWithChildren = FunTestsRoute._addFileChildren(
 
 interface KnowledgeRouteChildren {
   KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
+  KnowledgeQingyinJingxinRoute: typeof KnowledgeQingyinJingxinRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeNineHeavensLampsRoute: typeof KnowledgeNineHeavensLampsRoute
   KnowledgeShushuBoundaryRoute: typeof KnowledgeShushuBoundaryRoute
@@ -1135,6 +1156,7 @@ interface KnowledgeRouteChildren {
 
 const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
+  KnowledgeQingyinJingxinRoute: KnowledgeQingyinJingxinRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeNineHeavensLampsRoute: KnowledgeNineHeavensLampsRoute,
   KnowledgeShushuBoundaryRoute: KnowledgeShushuBoundaryRoute,
