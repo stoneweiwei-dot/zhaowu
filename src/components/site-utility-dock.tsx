@@ -37,6 +37,7 @@ export function SiteUtilityDock() {
   ];
   const [panel, setPanel] = useState<UtilityPanel>(null);
   const [musicEmpty, setMusicEmpty] = useState(false);
+  const dockRef = useRef<HTMLElement>(null);
   const musicClose = useRef<HTMLButtonElement>(null);
   const musicTrigger = useRef<HTMLButtonElement>(null);
   const [input, setInput] = useState("");
@@ -60,7 +61,12 @@ export function SiteUtilityDock() {
   }, [language]);
 
   useEffect(() => {
-    const openGuide = () => setPanel("guide");
+    const openGuide = () => {
+      window.dispatchEvent(new Event("zhaowu:close-language-switcher"));
+      setPanel("guide");
+    };
+    const closePanels = () => setPanel(null);
+    window.addEventListener("zhaowu:close-utility-panels", closePanels);
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (document.activeElement?.closest('[data-utility-panel="music"]:not([hidden])')) {
@@ -72,10 +78,26 @@ export function SiteUtilityDock() {
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("zhaowu:open-guide", openGuide);
+      window.removeEventListener("zhaowu:close-utility-panels", closePanels);
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
   useEffect(() => { setPanel(null); setAsked(false); }, [pathname]);
+  // Tap outside the dock closes the open panel; closing also collapses the
+  // guide's <details> so it does not reopen half-expanded next time.
+  useEffect(() => {
+    if (!panel) {
+      dockRef.current?.querySelectorAll("details[open]").forEach((node) => node.removeAttribute("open"));
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && dockRef.current?.contains(target)) return;
+      setPanel(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [panel]);
   useEffect(() => {
     if (panel === "music") musicClose.current?.focus({ preventScroll: true });
   }, [panel]);
@@ -109,7 +131,7 @@ export function SiteUtilityDock() {
   }
 
   return (
-    <aside className="zhaowu-site-utility-dock" data-site-utility-dock aria-label={copy.siteAria}>
+    <aside ref={dockRef} className="zhaowu-site-utility-dock" data-site-utility-dock aria-label={copy.siteAria}>
       <section id="site-music-panel" className="zw-music-panel" data-utility-panel="music" hidden={musicEmpty || panel !== "music"} aria-label={copy.music}>
         <header className="zw-music-panel-heading">
           <h2>{copy.music}</h2>
@@ -160,7 +182,10 @@ export function SiteUtilityDock() {
             aria-controls="site-music-panel"
             className={panel === "music" ? "is-active" : ""}
             aria-expanded={panel === "music"}
-            onClick={() => setPanel((current) => current === "music" ? null : "music")}
+            onClick={() => {
+              if (panel !== "music") window.dispatchEvent(new Event("zhaowu:close-language-switcher"));
+              setPanel((current) => current === "music" ? null : "music");
+            }}
           >
             <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="music" /></span>
             <span>{copy.music}</span>
@@ -170,7 +195,10 @@ export function SiteUtilityDock() {
           type="button"
           className={panel === "guide" ? "is-active" : ""}
           aria-expanded={panel === "guide"}
-          onClick={() => setPanel((current) => current === "guide" ? null : "guide")}
+          onClick={() => {
+            if (panel !== "guide") window.dispatchEvent(new Event("zhaowu:close-language-switcher"));
+            setPanel((current) => current === "guide" ? null : "guide");
+          }}
         >
           <span className="zhaowu-site-utility-icon" aria-hidden="true"><HomeLineIcon name="guide" /></span>
           <span>{copy.guide}</span>

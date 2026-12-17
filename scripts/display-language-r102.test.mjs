@@ -32,6 +32,15 @@ test("global language selector exposes only the three maintained languages (繁�
   assert.match(css, /\.zw-langpick__track\[hidden\]/);
   assert.match(css, /data-lang="id"/);
   assert.match(css, /min-height: 44px/);
+  // Owner 2026-12-18: small panels must not stack — opening one closes the
+  // others, and tapping outside the utility dock closes it too.
+  assert.match(switcher, /zhaowu:close-utility-panels/);
+  assert.match(switcher, /zhaowu:close-language-switcher/);
+  const dock = await source("src/components/site-utility-dock.tsx");
+  assert.match(dock, /zhaowu:close-language-switcher/);
+  assert.match(dock, /zhaowu:close-utility-panels/);
+  assert.match(dock, /pointerdown/);
+  assert.match(css, /zw-langpick__chev/);
 });
 
 test("prefixed URL language wins; bare URL falls back to saved choice, then browser detection", async () => {

@@ -26,10 +26,10 @@ html body #root .zw-langpick .zw-langpick__toggle {
   gap: 6px;
   width: auto !important;
   min-width: 44px !important;
-  min-height: 44px !important;
-  height: 44px !important;
+  min-height: 48px !important;
+  height: 48px !important;
   margin: 0;
-  padding: 0 12px 0 8px !important;
+  padding: 0 14px 0 10px !important;
   /* Visible at a glance over the painting: solid background, dark ink text,
      and a border strong enough to read as a control, not a watermark. */
   border: 1.5px solid color-mix(in srgb, var(--color-line, #d8c7a4) 45%, #8a6d2f) !important;
@@ -38,7 +38,7 @@ html body #root .zw-langpick .zw-langpick__toggle {
   box-shadow: 0 1px 2px rgba(71, 61, 47, .35), 0 8px 20px -8px rgba(71, 61, 47, .5) !important;
   color: #fffaf0 !important;
   font-family: inherit;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 650 !important;
   line-height: 1 !important;
   letter-spacing: .02em;
@@ -188,8 +188,20 @@ html[data-zw-theme="night"] body #root .zw-langpick .zw-langpick__track button.z
 }
 html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-site-header .zw-langpick {
   position:fixed;
-  top:max(8px,env(safe-area-inset-top));
-  right:max(12px,env(safe-area-inset-right));
+  /* Owner 2026-12-18: too tucked into the corner to notice. Sit it clearly
+     inside the viewport with room to breathe, above the painting. */
+  top:max(14px,env(safe-area-inset-top));
+  right:max(16px,env(safe-area-inset-right));
+  z-index:90;
+}
+html body #root .zw-langpick .zw-langpick__chev {
+  font-size: 13px !important;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+html body #root .zw-langpick.is-open .zw-langpick__chev { transform: rotate(180deg); }
+@media (max-width: 480px) {
+  html body #root .zw-langpick .zw-langpick__toggle { min-width: 104px !important; }
 }
 html body #root .zw-langpick .zw-langpick__toggle span,
 html body #root .zw-langpick .zw-langpick__toggle svg {
