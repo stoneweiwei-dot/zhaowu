@@ -883,3 +883,10 @@ html body #root .wl-almanac-spot a.wl-almanac-spot__cta:active {
   color: #fbf6ea !important;
   -webkit-text-fill-color: #fbf6ea !important;
 }
+
+/* First-screen consolidation: trust line + single sample link under the hero CTA. */
+.wl-hero .wl-trust { font-size:12px; line-height:1.6; letter-spacing:.04em; opacity:.85; }
+.wl-hero .wl-sample-link { font-size:13px; text-decoration:underline; text-underline-offset:3px; color:#243f38; }
+@media (max-width: 640px) {
+  .wl-hero .wl-explore { min-height:56px; padding:0 34px; font-size:17px; font-weight:600; border-radius:28px; }
+}

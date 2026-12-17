@@ -132,12 +132,19 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             )}
           </h1>
           <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
-          <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}<br/>{t('循今日節氣，尋日常的指引。','循今日节气，寻日常的指引。','Find daily guidance in the turning seasons.')}</p>
+          <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}</p>
           <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
             <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
+            <p className="wl-trust">{t('免登入・免費三段核心直斷・單次解鎖無自動續費','免登入・免费三段核心直断・单次解锁无自动续费','No sign-in · Free three-part core reading · One-time unlock, no auto-renewal')}</p>
+            <a className="wl-sample-link" href="/sample-report">{t('看命書示例','看命书示例','See a sample report')}</a>
           </div>
         </div>
       </section>
+      <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
+          <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
+            <AnalysisForm onAnswerReady={onAnswerReady} />
+          </div>
+        </section>
       <div id="home-guide">
       <nav id="wl-portals" aria-label={t('首頁入口','首页入口','Explore Zhaowu')}>
         {([
@@ -196,11 +203,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>
-      <section className="zw-home-birth-desk-container" data-home-birth-entry aria-label={t('昭梧生辰案台', '昭梧生辰案台', 'ZHAOWU Birth Desk')}>
-          <div className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--primary relative">
-            <AnalysisForm onAnswerReady={onAnswerReady} />
-          </div>
-        </section>
       <HomeAlmanacSpotlight />
       {(seasonalAuto || frostOnly || selectedPhase) && <p className="zw-v2-season">{seasonalAuto ? `${locale === 'en' ? seasonalAuto.term.en : locale === 'zh-Hans' ? seasonalAuto.term.hans : seasonalAuto.term.zh} · ${seasonalAuto.hou[locale]}` : selectedPhase && selectedTerm ? `${locale === 'en' ? selectedTerm.en : locale === 'zh-Hans' ? selectedTerm.hans : selectedTerm.zh} · ${selectedPhase.name[locale]}` : `${t('霜降', '霜降', 'Frost’s Descent')} · ${frostOnly!.name[locale]}`}</p>}
       {selectedPhase && <p className="zw-winter-quote">{selectedPhase.quote[locale]} <span>{locale === "zh-Hant" ? "STONE 原創" : locale === "zh-Hans" ? "STONE 原创" : "STONE ORIGINAL"}</span></p>}
