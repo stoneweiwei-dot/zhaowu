@@ -42,6 +42,14 @@ export function LanguageSwitcher<T extends string>({
     value === "zh-Hant" ? "繁體" : value === "zh-Hans" ? "简体" : value === "en" ? "EN" : (active?.label ?? "");
   const toggleAriaLabel = `${toggleText} · ${label}: ${active?.aria ?? ""}`;
 
+  // Mutual exclusion: opening any other small panel closes this one, and
+  // opening this one closes them (owner 2026-12-18: panels stacked up).
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener("zhaowu:close-language-switcher", close);
+    return () => window.removeEventListener("zhaowu:close-language-switcher", close);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -116,10 +124,14 @@ export function LanguageSwitcher<T extends string>({
         aria-expanded={open}
         aria-controls={listId}
         aria-label={toggleAriaLabel}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (!open) window.dispatchEvent(new Event("zhaowu:close-utility-panels"));
+          setOpen((current) => !current);
+        }}
       >
         <BrandIcon name="language" />
         <span>{toggleText}</span>
+        <span className="zw-langpick__chev" aria-hidden="true">▾</span>
       </button>
       <div id={listId} className="zw-langpick__track" role="radiogroup" aria-label={label} hidden={!open}>
         {options.map((option, index) => {
