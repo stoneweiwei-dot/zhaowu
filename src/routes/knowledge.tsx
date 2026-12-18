@@ -105,6 +105,8 @@ function KnowledgePage() {
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/xiuxian-cultivation">{tr(locale,"修仙：把命運修在自己手裡","修仙：把命运修在自己手里","Cultivation: holding your destiny in your own hands")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/benming-gua">{tr(locale,"本命卦：靈魂出廠設定","本命卦：灵魂出厂设置","Natal Gua: your soul factory settings")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/qingyin-jingxin">{tr(locale,"清音靜心閣：八大神咒誦念","清音静心阁：八大神咒诵念","Hall of Clear Sound: eight divine mantras")}</Link></li>
+          <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/guanming-lessons">{tr(locale,"觀命講義：八字、占星、塔羅、易經十七課","观命讲义：八字、占星、塔罗、易经十七课","Guanming lessons: seventeen lessons in BaZi, astrology, tarot and I Ching")}</Link></li>
+          <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/guanming-podcast">{tr(locale,"昭梧觀命 Podcast：每日一課","昭梧观命 Podcast：每日一课","Zhaowu Guanming Podcast: a lesson a day")}</Link></li>
         </ul>
       </nav>
 

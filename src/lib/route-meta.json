@@ -1848,6 +1848,90 @@
         "title": "Hall of Clear Sound · Eight Divine Mantras｜Zhaowu",
         "description": "Free recitations of the eight Taoist divine mantras for purifying heart, mouth and body, settling the earth, incense offering, golden light protection and opening scripture. Loop mode for quiet sitting."
       }
+    },
+    "/knowledge/guanming-lessons": {
+      "zh-Hant": {
+        "title": "觀命講義 · 十七課入門｜昭梧",
+        "description": "八字、西洋占星、塔羅、易經四條路線共十七課免費講義，附十天干意象速查。每課約五分鐘，先懂概念，再排自己的盤。"
+      },
+      "zh-Hans": {
+        "title": "观命讲义 · 十七课入门｜昭梧",
+        "description": "八字、西洋占星、塔罗、易经四条路线共十七课免费讲义，附十天干意象速查。每课约五分钟，先懂概念，再排自己的盘。"
+      },
+      "en": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "ja": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "ko": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "hi": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "th": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "id": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "vi": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      },
+      "fil": {
+        "title": "Guanming Lessons · Seventeen Intro Lessons｜Zhaowu",
+        "description": "Free lessons in BaZi, Western astrology, tarot and I Ching, plus a ten heavenly stems quick-reference card. About five minutes per lesson."
+      }
+    },
+    "/knowledge/guanming-podcast": {
+      "zh-Hant": {
+        "title": "昭梧觀命 Podcast · 每日一課｜昭梧",
+        "description": "夜月公爵與玄鑒對談，每日一集約六分鐘講命、勢、選：日主、十神、用神、格局、大運、流年。免費收聽。"
+      },
+      "zh-Hans": {
+        "title": "昭梧观命 Podcast · 每日一课｜昭梧",
+        "description": "夜月公爵与玄鉴对谈，每日一集约六分钟讲命、势、选：日主、十神、用神、格局、大运、流年。免费收听。"
+      },
+      "en": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "ja": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "ko": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "hi": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "th": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "id": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "vi": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      },
+      "fil": {
+        "title": "Zhaowu Guanming Podcast · A Lesson a Day｜Zhaowu",
+        "description": "Daily six-minute conversations on destiny, momentum and choice: day master, ten gods, useful god, structure, luck cycles and annual flow. Free to listen."
+      }
     }
   }
 }
