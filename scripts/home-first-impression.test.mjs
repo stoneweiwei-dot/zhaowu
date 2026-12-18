@@ -37,9 +37,10 @@ test("hero offers one quiet birth-book entry that opens the existing form instea
   assert.match(painted, /data-home-birth-entry/);
   assert.match(painted, /'\/sample-report'/);
   assert.match(painted, /data-home-birth-entry[\s\S]*<AnalysisForm[\s\S]*id="wl-portals"/);
-  assert.match(painted, /免登入・免費三段核心直斷・單次解鎖無自動續費/);
-  assert.match(painted, /className="wl-sample-link" href="\/sample-report"/);
-  assert.doesNotMatch(painted, /循今日節氣，尋日常的指引/);
+  assert.match(painted, /免登入免費排盤，先讀你的核心直斷/);
+  assert.doesNotMatch(painted, /單次解鎖/);
+  const heroSection = painted.split("</section>")[0];
+  assert.doesNotMatch(heroSection, /A\$24\.90|A\$39\.90/);
   assert.match(painted, /onOpen\('form'\)/);
   assert.match(home, /openBirthBook/);
   assert.match(home, /document\.getElementById\("birth-form"\)/);

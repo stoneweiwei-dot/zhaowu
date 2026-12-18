@@ -587,7 +587,20 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
   const hideEmptyState = hasLoaded && !loading && !tracks.length;
 
   return (
-    <section className="zhaowu-dragon-music" data-background-music-player data-dragon-music-controls aria-label={copy.controls} hidden={hideEmptyState}>
+    <section 
+      className="zhaowu-dragon-music zw-music-floating-v2" 
+      data-background-music-player 
+      data-dragon-music-controls 
+      aria-label={copy.controls} 
+      hidden={hideEmptyState}
+      style={{
+        opacity: 'var(--zw-music-opacity, 0.72)',
+        transition: 'opacity 0.24s ease, transform 0.24s ease',
+      } as any}
+      onPointerEnter={(e) => e.currentTarget.style.setProperty('--zw-music-opacity', '1')}
+      onPointerLeave={(e) => e.currentTarget.style.setProperty('--zw-music-opacity', '0.72')}
+      onClick={(e) => e.currentTarget.style.setProperty('--zw-music-opacity', '1')}
+    >
       <audio
         ref={audioRef}
         playsInline
