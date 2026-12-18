@@ -66,7 +66,12 @@ const failures = new Map();
 const loginWindowMs = 15 * 60_000;
 
 function failedAttempts(req, now) {
-  const address = (process.env.VERCEL === "1" && headerValue(req, "x-vercel-forwarded-for")) || req.socket?.remoteAddress || "local";
+  const address =
+    headerValue(req, "cf-connecting-ip").trim() ||
+    (process.env.VERCEL === "1" && headerValue(req, "x-vercel-forwarded-for").split(",")[0].trim()) ||
+    headerValue(req, "x-real-ip").trim() ||
+    req.socket?.remoteAddress ||
+    "local";
   for (const [key, entry] of failures) {
     if (entry.until > now) break;
     failures.delete(key);
