@@ -231,7 +231,6 @@ html body #root #birth-form #bazi.zw-result-v2 .zw-saved-chart-bar {
   justify-content: space-between;
   gap: 0.65rem 1rem;
   border: 1px solid rgba(151, 123, 69, 0.28) !important;
-  border-left: 3px solid rgba(44, 88, 75, 0.62) !important;
   border-radius: 16px !important;
   background: rgba(250, 244, 230, 0.92) !important;
   backdrop-filter: blur(6px);
