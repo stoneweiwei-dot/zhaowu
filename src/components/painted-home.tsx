@@ -19,18 +19,14 @@ import '@/home-mobile-v2.css';
 import '@/wuling-home.css';
 
 type Section = 'form' | 'today' | 'quiz' | 'notes';
-/** Skins whose painting is clean enough to show at full strength behind the home title. */
 const FULL_PAINTING_HOMES = new Set([
   'solar-frost-descent', 'solar-start-winter', 'solar-minor-snow', 'solar-major-snow', 'solar-winter-solstice', 'solar-minor-cold', 'sydney-jacaranda', 'southern-summer', 'southern-autumn', 'southern-winter', 'pastel-koi', 'dragon-lotus', 'lotus-boat', 'night-flute', 'day-flute', 'cloud-jade',
   'dawn-dragon', 'moon-lotus-boat', 'bamboo-falls', 'petal-immortal', 'pink-lotus-stream', 'butterfly-lotus',
 ]);
 export function homeComposition(skin: SkinDef | null): 'scroll' | 'comic' | 'koi' {
-  // All published skins share one Song editorial shell; preserve the unskinned classic fallback.
-  // Artwork, colour and title still come from each individual SkinDef.
   return skin ? 'scroll' : 'koi';
 }
 
-/** Real links and controls over separate art layers; never a screenshot with hotspots. */
 export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Section) => void; onAnswerReady?: (id: string) => void }) {
   const languageMount = useContext(HomeLanguageMount);
   const { id, skin } = useSkin();
@@ -48,9 +44,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const houNumber = seasonalAuto ? SOLAR_TERMS_24.indexOf(seasonalAuto.term) * 3 + seasonalAuto.houIndex + 1 : null;
   const showOriginal = !skin || id === SITE_DEFAULT_SKIN || !!seasonalAuto;
   const dark = skin?.mode === 'dark';
-  // Every skin shows ITS OWN painting; the koi painting is only the no-skin / pastel-koi default.
   const art = skin?.hero || (dark ? '/theme-skins/reference-dragon.webp' : '/theme-skins/reference-koi.webp');
-  // Keep published, owner-selected paintings; replace the disliked flute/default hero with an existing Song-style mist painting.
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
@@ -122,21 +116,17 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       <section className="wl-hero" aria-labelledby="zw-v2-title">
         {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
         <div className="wl-hero__card">
-          <p className="wl-caption">{t('霧 嶺 聽 泉','雾 岭 听 泉','Mist on the ridge')}</p>
           <h1 id="zw-v2-title">
             {t('昭梧','昭梧','Zhaowu')}
-            {locale === 'en' ? (
-              <small className="zw-season-mark zw-season-mark--en" aria-hidden="true">Mist</small>
-            ) : (
-              <small className="zw-season-mark" aria-hidden="true">{t('聽泉','听泉','Mist')}</small>
-            )}
           </h1>
-          <p className="wl-motto">{t('觀天之道・悟人之心','观天之道・悟人之心','Read the sky, understand the heart.')}</p>
-          <p>{t('從一份生辰，讀自己的命書。','从一份生辰，读自己的命书。','Begin your reading with your birth chart.')}</p>
-          <div className="mt-2 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1" data-home-entry-actions>
+          <p className="wl-motto">{t('免登入免費排盤，先讀你的核心直斷', '免登录免费排盘，先读你的核心直断', 'Free birth chart, no sign-in · Read your core reading first')}</p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-4" data-home-entry-actions>
             <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
-            <p className="wl-trust">{t('免登入・免費三段核心直斷・單次解鎖無自動續費','免登入・免费三段核心直断・单次解锁无自动续费','No sign-in · Free three-part core reading · One-time unlock, no auto-renewal')}</p>
-            <a className="wl-sample-link" href="/sample-report">{t('看命書示例','看命书示例','See a sample report')}</a>
+            <div className="wl-steps flex gap-4 text-[10px] uppercase tracking-widest opacity-60">
+              <span>1. {t('錄入生辰', '录入生辰', 'Birth')}</span>
+              <span>2. {t('核心直斷', '核心直断', 'Reading')}</span>
+              <span>3. {t('深度解讀', '深度解读', 'In-depth')}</span>
+            </div>
           </div>
         </div>
       </section>
@@ -175,11 +165,11 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           {
             key: 'wutong-study',
             artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
-            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
+            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盤、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
             key: 'pricing',
-            artwork: [['/home-tiles/sample-report.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插画', 'Song-style study desk illustration for report pricing')]],
+            artwork: [['/art/zhaowu-koi-paper-v1.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插画', 'Song-style study desk illustration for report pricing')]],
             links: [['/pricing', t('命書價目','命书价目','Report prices'), t('先免費排盤試讀，再按需要了解完整解讀方案','先免费排盘试读，再按需要了解完整解读方案','Start with a free chart; view reading options anytime')]],
           },
         ] as Array<{
@@ -213,7 +203,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   </section>;
 }
 
-/** Keep the existing checkout and consent intact, after the free reading. */
 export function HomeResultBundleOffer() {
   const { locale } = useI18n();
   const t = customerChrome;

@@ -645,7 +645,6 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
           </div>
         ) : (
           <div className="zhaowu-birth-fields">
-            <BirthDataNotice locale={locale} variant="birth" />
             {birthErrorEntries.length > 0 ? (
               <div
                 ref={errorSummaryRef}
@@ -670,10 +669,6 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 </ul>
               </div>
             ) : null}
-            <div className="zhaowu-time-calibration-note" data-auto-time-calibration="true">
-              <strong>{copy.calibrationTitle}</strong>
-              <details><summary>{locale === "en" ? "How time is corrected" : locale === "zh-Hans" ? "校时说明" : "校時說明"}</summary><span>{copy.calibrationBody}</span></details>
-            </div>
             <div className="zhaowu-birth-date-grid" data-invalid={dateError ? "true" : undefined}>
               {[
                 { key: "year" as const, id: "birth-year", label: t("year"), value: year, set: setYear, min: 1900, max: 2100 },
@@ -842,15 +837,6 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                   {fieldErrors.minute ? <p id="birth-minute-error" className="zhaowu-field-error">{fieldErrors.minute}</p> : null}
                 </div>
               </div>
-              {timeUnknown ? null : (
-                <label className="zhaowu-birth-time-source" htmlFor="birth-time-source">
-                  <span>{locale === "en" ? "Where does this birth time come from?" : locale === "zh-Hans" ? "这个出生时间从哪里来？" : "這個出生時間從哪裡來？"}</span>
-                  <select id="birth-time-source" value={timeSource} onChange={(event) => setTimeSource(event.target.value === "certificate" ? "certificate" : "family-memory")}>
-                    <option value="certificate">{locale === "en" ? "Birth certificate or hospital record (to the minute)" : locale === "zh-Hans" ? "出生证明或医院记录（精确到分钟）" : "出生證明或醫院紀錄（精確到分鐘）"}</option>
-                    <option value="family-memory">{locale === "en" ? "Family memory (to the two-hour period)" : locale === "zh-Hans" ? "家人记忆（精确到时辰）" : "家人記憶（精確到時辰）"}</option>
-                  </select>
-                </label>
-              )}
             </div>
 
             <div className="zhaowu-birth-cities">
@@ -878,27 +864,52 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
               />
 
             </div>
-            <details className="zw-flow-optional">
-              <summary>{locale === "en" ? "Optional details" : locale === "zh-Hans" ? "补充资料（选填）" : "補充資料（選填）"}</summary>
-              <div className="zhaowu-birth-select-grid">                <label htmlFor="relationship-preference">
-                <span>{t("relation")}</span>
-                <select id="relationship-preference" value={relation} onChange={(event) => setRelation(event.target.value as AnalyzeInput["relation"])}>
-                  <option value="unset">{t("unset")}</option>
-                  <option value="any">{t("relAny")}</option>
-                  <option value="hetero">{t("relHet")}</option>
-                  <option value="same">{t("relSame")}</option>
-                </select>
-                <small>{t("relHint")}</small>
-                </label>
-              </div>
-              <div className="zhaowu-birth-cities">
-                <CityPicker id="current-city" label={t("liveCity")} placeholder={t("liveCity")} optional optionalLabel={t("optional")} popularLabel={t("popularCities")} locale={locale} value={liveCity} onSelect={setLiveCity} />
+            <details className="zw-advanced-details">
+              <summary>{locale === "en" ? "Advanced Options (Time source, etc.)" : locale === "zh-Hans" ? "进阶选项 (时间来源/校正等)" : "進階選項 (時間來源/校正等)"}</summary>
+              <div className="zw-advanced-content">
+                <div className="zhaowu-time-calibration-note" data-auto-time-calibration="true">
+                  <strong>{copy.calibrationTitle}</strong>
+                  <p className="text-sm opacity-80">{copy.calibrationBody}</p>
+                </div>
+                {!timeUnknown && (
+                  <label className="zhaowu-birth-time-source" htmlFor="birth-time-source">
+                    <span>{locale === "en" ? "Time Source" : locale === "zh-Hans" ? "时间来源" : "時間來源"}</span>
+                    <select id="birth-time-source" value={timeSource} onChange={(event) => setTimeSource(event.target.value === "certificate" ? "certificate" : "family-memory")}>
+                      <option value="certificate">{locale === "en" ? "Birth certificate (precise)" : locale === "zh-Hans" ? "出生证明（精确）" : "出生證明（精確）"}</option>
+                      <option value="family-memory">{locale === "en" ? "Family memory" : locale === "zh-Hans" ? "家人记忆" : "家人記憶"}</option>
+                    </select>
+                  </label>
+                )}
+                <div className="zhaowu-birth-select-grid">
+                  <label htmlFor="relationship-preference">
+                    <span>{t("relation")}</span>
+                    <select id="relationship-preference" value={relation} onChange={(event) => setRelation(event.target.value as AnalyzeInput["relation"])}>
+                      <option value="unset">{t("unset")}</option>
+                      <option value="any">{t("relAny")}</option>
+                      <option value="hetero">{t("relHet")}</option>
+                      <option value="same">{t("relSame")}</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="zhaowu-birth-cities">
+                  <CityPicker id="current-city" label={t("liveCity")} placeholder={t("liveCity")} optional optionalLabel={t("optional")} popularLabel={t("popularCities")} locale={locale} value={liveCity} onSelect={setLiveCity} />
+                </div>
+                <div className="mt-4 pt-4 border-t border-white/10">
+                  <BirthDataNotice locale={locale} variant="birth" />
+                </div>
               </div>
             </details>
             <div className="zhaowu-analysis-submit-wrap" data-analysis-stage="birth">
-              <button type="submit" disabled={busy}>{busy ? copy.saving : copy.next}</button>
+              <button type="submit" className="zw-submit-primary" disabled={busy}>{busy ? copy.saving : copy.next}</button>
               {rememberedRecord ? <button type="button" className="zhaowu-birth-edit" onClick={() => { applyBirth(rememberedRecord); setDetailsOpen(false); setQuestionOpen(false); setError(null); setFieldErrors({}); setDateError(false); setValidateOnEdit(false); }}>{locale === "en" ? "Cancel edits" : locale === "zh-Hans" ? "取消修改" : "取消修改"}</button> : null}
             </div>
+            <p className="zhaowu-privacy-minimal">
+              {locale === "en" 
+                ? "Your data is used for calculation only and is protected by our privacy policy." 
+                : locale === "zh-Hans" 
+                ? "您的资料仅用于命盘计算，受隐私政策保护。" 
+                : "您的資料僅用於命盤計算，受隱私政策保護。"}
+            </p>
           </div>
         )}
       </section>

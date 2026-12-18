@@ -488,6 +488,37 @@ html body #root .zhaowu-route-home #home-guide .zw-study img {
 #wl-portals i { display: grid; place-items: center; height: 24px; color: #456356; }
 html body #root .zhaowu-route-home #birth-form .zhaowu-analysis-submit-wrap button[type="submit"] {
   border-radius: 10px !important;
+  min-height: 52px;
+  width: 100%;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.zhaowu-advanced-inner {
+  padding: 12px;
+  background: rgba(0,0,0,0.02);
+  border-radius: 16px;
+  margin-top: 8px;
+}
+[data-result-section="02"][data-plain-summary] p {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1c302a;
+  margin-top: 0.5rem;
+}
+.zw-daily-watch-optin {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #fdf9ed;
+  border: 1px solid #e8dcc5;
+  border-radius: 16px;
+}
+.zw-daily-watch-label {
+  font-weight: 700;
+  color: #954433;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 html body #root .zhaowu-route-home #birth-form .zhaowu-gender-capsule,
 html body #root .zhaowu-route-home :is(.wl-explore, .wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
@@ -884,9 +915,22 @@ html body #root .wl-almanac-spot a.wl-almanac-spot__cta:active {
   -webkit-text-fill-color: #fbf6ea !important;
 }
 
-/* First-screen consolidation: trust line + single sample link under the hero CTA. */
-.wl-hero .wl-trust { font-size:12px; line-height:1.6; letter-spacing:.04em; opacity:.85; }
-.wl-hero .wl-sample-link { font-size:13px; text-decoration:underline; text-underline-offset:3px; color:#243f38; }
+/* First-screen consolidation: single primary CTA. */
 @media (max-width: 640px) {
   .wl-hero .wl-explore { min-height:56px; padding:0 34px; font-size:17px; font-weight:600; border-radius:28px; }
+}
+
+/* Reduce interference of floating utility buttons on mobile */
+@media (max-width: 767px) {
+  html body #root .zhaowu-site-utility-buttons > button {
+    transform: scale(0.88);
+    opacity: 0.72;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  html body #root .zhaowu-site-utility-buttons > button:hover,
+  html body #root .zhaowu-site-utility-buttons > button:active,
+  html body #root .zhaowu-site-utility-buttons > button.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
