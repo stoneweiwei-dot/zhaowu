@@ -119,3 +119,6 @@
   X-Robots-Tag: noindex, nofollow
 /tianji-xinggong*
   X-Robots-Tag: noindex, nofollow
+/ops-console*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, max-age=0

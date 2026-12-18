@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="昭梧總控">
+  <meta name="theme-color" content="#F7F3EA">
+  <link rel="icon" href="/favicon-g1.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon-g1.png">
+  <title>昭梧總控</title>
+  <link rel="stylesheet" href="/ops-console/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-title-wrap">
+        <p class="eyebrow">ZHAOWU OPS</p>
+        <h1>昭梧總控</h1>
+        <p class="meta-time" id="updated-at" hidden></p>
+      </div>
+      <button type="button" class="btn btn-secondary" id="refresh-btn" hidden>重新整理</button>
+    </header>
+
+    <main id="app" aria-live="polite">
+      <section class="panel" id="loading-panel">
+        <p class="muted">載入總控狀態中…</p>
+      </section>
+
+      <section class="panel" id="login-panel" hidden>
+        <h2>站長金鑰驗證</h2>
+        <p class="muted">驗證後將保存本機安全工作階段，加入 iPhone 主畫面即可直接開啟。</p>
+        <form id="login-form" class="stack" autocomplete="on">
+          <label class="field-label" for="owner-key-input">站長金鑰</label>
+          <input
+            id="owner-key-input"
+            name="ownerKey"
+            type="password"
+            class="input"
+            autocomplete="current-password"
+            placeholder="請輸入站長金鑰"
+            required
+          >
+          <button type="submit" class="btn btn-vermilion" id="login-submit-btn">進入總控</button>
+        </form>
+        <p class="feedback feedback-error" id="login-error" hidden role="alert"></p>
+      </section>
+
+      <div id="console-panel" hidden>
+        <section class="banner banner-error" id="console-error-banner" hidden role="alert"></section>
+
+        <section class="section" aria-labelledby="decisions-heading">
+          <div class="section-head">
+            <h2 id="decisions-heading">待拍板決策卡</h2>
+            <span class="count-pill" id="pending-count"></span>
+          </div>
+          <p class="feedback" id="decide-feedback" hidden role="status"></p>
+          <div id="cards-list" class="card-list"></div>
+        </section>
+
+        <section class="section" aria-labelledby="team-heading">
+          <div class="section-head">
+            <h2 id="team-heading">AI 團隊即時狀態</h2>
+          </div>
+          <div id="team-list" class="team-list"></div>
+        </section>
+
+        <section class="section" aria-labelledby="assign-heading">
+          <div class="section-head">
+            <h2 id="assign-heading">快速指派</h2>
+            <span class="char-count" id="assign-count">0 / 500</span>
+          </div>
+          <form id="assign-form" class="assign-row">
+            <label class="sr-only" for="assign-input">快速指派內容</label>
+            <input
+              id="assign-input"
+              type="text"
+              class="input assign-input"
+              maxlength="500"
+              placeholder="輸入指令交辦 AI 團隊"
+              required
+            >
+            <button type="submit" class="btn btn-jade assign-btn" id="assign-submit-btn">送出</button>
+          </form>
+          <p class="feedback" id="assign-feedback" hidden role="status"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/ops-console/app.js" defer></script>
+</body>
+</html>
