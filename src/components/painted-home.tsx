@@ -165,7 +165,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           {
             key: 'wutong-study',
             artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
-            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盤、五行、测验与文章','Charts, elements, quizzes and readings')]],
+            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
             key: 'pricing',
