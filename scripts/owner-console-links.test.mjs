@@ -12,10 +12,13 @@ test("owner console tabs are real deep links", () => {
   assert.match(source, /window\.addEventListener\("popstate", restoreViewFromUrl\)/);
 });
 
-test("all active owner tabs have deep links; retired social tab is absent", () => {
-  for (const view of ["overview", "reports", "images", "opening", "themes", "promo", "articles", "devices"]) {
-    assert.match(source, new RegExp(`\\["${view}",`), `missing console link for ${view}`);
+test("minimal console exposes only the 4 active tabs and retires cluttered tabs", () => {
+  for (const view of ["overview", "reports", "music", "settings"]) {
+    assert.match(source, new RegExp(`\\["${view}",`));
   }
-  assert.doesNotMatch(source, /\["autopublish",/);
+  for (const retired of ["articles", "images", "opening", "autopublish"]) {
+    assert.doesNotMatch(source, new RegExp(`\\["${retired}",`));
+  }
   assert.doesNotMatch(source, /<AutopublishPanel/);
+  assert.doesNotMatch(source, /<OwnerArticleManager/);
 });

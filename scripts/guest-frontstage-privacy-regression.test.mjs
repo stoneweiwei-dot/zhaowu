@@ -130,6 +130,6 @@ test("account route visitor view does not leak owner guidance and keeps console 
   // Management functions and owner console are exclusively provided in /account for owners
   assert.match(accountRoute, /ConsoleView/);
   assert.match(accountRoute, /listOwnerReportPage/);
-  assert.match(accountRoute, /OwnerGalleryManager/);
-  assert.match(accountRoute, /OwnerLoginVisualsManager/);
+  assert.match(accountRoute, /OwnerThemeSkinsManager/);
+  assert.match(accountRoute, /OwnerDevicesManager/);
 });
