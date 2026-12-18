@@ -20,7 +20,6 @@ import { clearSharedBirthRecord, writeSharedBirthRecord } from "@/lib/shared-bir
 import { useAppStore } from "@/lib/store";
 import { readBirthDraft, draftToAnalyzeSlice } from "@/lib/birth-draft";
 import { buildChart } from "@/lib/bazi/chart";
-import { readLocalDailyWatch, writeLocalDailyWatch } from "@/lib/local-daily-watch";
 import "@/home-hero-v1.css";
 import "@/home-polish-v3.css";
 import "@/home-portals.css";
@@ -419,39 +418,8 @@ function Home() {
                 onRecover={() => { setCurrent(null); window.location.reload(); }}
               >
                 <div id="report" className="zw-hero-secondary-panel zhaowu-home-stage zhaowu-home-stage--result">
-                  <div className="zw-result-highlight-top">
-                    <div className="zw-core-reading-card">
-                      <p className="zw-core-reading-text">
-                        {[current.reading.decree, current.reading.directAnswer].filter(Boolean).slice(0, 2).join(locale === "en" ? " " : "　") || (locale === "en" ? "Your destiny map is ready." : "你的命盤已生成。")}
-                      </p>
-                    </div>
-                    {!readLocalDailyWatch() && (
-                      <div className="zw-save-catch-banner">
-                        <span>{locale === "en" ? "Save this chart for your personalized daily guidance next time" : locale === "zh-Hans" ? "储存此命盘，下次直接看专属今日指引" : "儲存此命盤，下次直接看專屬今日指引"}</span>
-                        <button 
-                          type="button" 
-                          onClick={() => {
-                            const draft = readBirthDraft();
-                            const slice = draft ? draftToAnalyzeSlice(draft) : null;
-                            const targetChart = scentChart ?? current.chart;
-                            if (targetChart) {
-                              const pad = (v: number) => String(v).padStart(2, "0");
-                              const label = slice ? `${slice.year}-${pad(slice.month)}-${pad(slice.day)}` : (targetChart.trueSolarStamp?.slice(0, 10) || targetChart.dayMaster);
-                              writeLocalDailyWatch({
-                                dayMaster: targetChart.dayMaster,
-                                dayMasterElement: targetChart.dayMasterElement,
-                                birthLabel: label,
-                              });
-                            }
-                          }}
-                        >
-                          {locale === "en" ? "Save Chart" : "儲存命盤"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
                   <ReportSaveStatus />
-                  <Suspense fallback={<div role="status">{locale === "en" ? "Loading your report…" : locale === "zh-Hans" ? "正在载入报告…" : "正在載入報告…"}</div>}>
+                  <Suspense fallback={<div className="zw-home-inline-loading" role="status">{locale === "en" ? "Loading your report…" : locale === "zh-Hans" ? "正在载入报告…" : "正在載入報告…"}</div>}>
                     <LazyResultView
                       result={current}
                       focusAnswer={freshAnswerId === current.id}

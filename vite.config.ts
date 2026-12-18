@@ -110,6 +110,17 @@ export default defineConfig({
     outDir: "dist",
     rollupOptions: {
       input: { index: "index.html", readingPreview: "ming-shi-xuan/index.html" },
+      output: {
+        // 首屏必載的 vendor 獨立分包，利於長效快取；不做 vendor 全包，
+        // 免得只在 lazy route 用到的重依賴（如 tus-js-client）被拉進首屏預載。
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react-vendor";
+          if (/node_modules[\\/]@tanstack[\\/]/.test(id)) return "router-vendor";
+          if (/node_modules[\\/]zustand[\\/]/.test(id)) return "state-vendor";
+          return undefined;
+        },
+      },
     },
     sourcemap: false,
   },
