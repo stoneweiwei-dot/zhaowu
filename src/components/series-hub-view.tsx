@@ -341,7 +341,7 @@ export function SerialHubView() {
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-ink-soft">{copy.tocLead}</p>
         <div className="serial-toc-list mt-4">
-          {VOL1_CHAPTERS.map((item) => (
+          {VOL1_CHAPTERS.filter((item) => !item.hidden).map((item) => (
             <Link
               key={item.slug}
               to="/serial/vol1/$chapter"
@@ -395,7 +395,7 @@ export function SerialHubView() {
               format="short"
             />
           </div>
-          {locale === "en" ? VOL1_CHAPTERS.map((item) => {
+          {locale === "en" ? VOL1_CHAPTERS.filter((item) => !item.hidden).map((item) => {
             const youtubeId = SERIAL_EN_VIDEOS[item.slug];
             if (!youtubeId) return null;
             return (

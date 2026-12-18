@@ -131,10 +131,12 @@ test("legacy chapter cutover is opt-in, preserves checkout queries, and can be r
     const query = "?session_id=example%2Bfixture&utm_source=old";
     const request = new Request("https://zhao-wu.com" + legacy + query);
     const before = await onRequest({ request, env: {}, next });
-    assert.equal(await before.text(), "old reader");
+    assert.equal(before.status, 301);
+    assert.equal(before.headers.get("location"), NOVEL_ORIGIN + target + query);
+    assert.equal(before.headers.get("cache-control"), "no-store");
     const cutover = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "1" }, next });
-    assert.equal(cutover.status, 307);
-    assert.equal(cutover.headers.get("location"), "/novel-handoff/?to=" + encodeURIComponent(target + query));
+    assert.equal(cutover.status, 301);
+    assert.equal(cutover.headers.get("location"), NOVEL_ORIGIN + target + query);
     assert.equal(cutover.headers.get("cache-control"), "no-store");
     const rollback = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: "0" }, next });
     assert.equal(await rollback.text(), "old reader");
@@ -168,7 +170,7 @@ test("novel host serves the matching Chinese and English internal route", async 
 
 test("only catalogued reader routes switch, including every bilingual chapter", async () => {
   const { onRequest } = await import("../functions/_middleware.js");
-  const { VOL1_CHAPTERS } = await import("../src/lib/novel-vol1.ts");
+  const { VOL1_CHAPTERS, chapterBySlug } = await import("../src/lib/novel-vol1.ts");
   const query = "?src=old%20link&tag=a&tag=b&empty=&plus=%2B";
   const next = () => new Response("unchanged");
   for (const prefix of ["", "/en"]) {
@@ -177,14 +179,20 @@ test("only catalogued reader routes switch, including every bilingual chapter", 
       const request = new Request(ZHAOWU_ORIGIN + legacy + "/" + query);
       for (const mode of [undefined, "1", "0"]) {
         const response = await onRequest({ request, env: { NOVEL_LEGACY_REDIRECT: mode }, next });
-        if (mode !== "1") {
+        const chapter = suffix.startsWith("/vol1/ch") ? chapterBySlug(suffix.slice("/vol1/".length)) : null;
+        if (chapter?.hidden) {
+          assert.equal(response.status, 302);
+          assert.equal(response.headers.get("location"), NOVEL_ORIGIN + (prefix ? prefix + "/" : "/"));
+          continue;
+        }
+        if (mode === "0") {
           assert.equal(await response.text(), "unchanged");
           continue;
         }
-        assert.equal(response.status, 307);
+        assert.equal(response.status, 301);
         assert.equal(response.headers.get("cache-control"), "no-store");
         const canonical = prefix + suffix + (suffix.includes("/ch") ? "" : "/");
-        assert.equal(response.headers.get("location"), "/novel-handoff/?to=" + encodeURIComponent(canonical + query));
+        assert.equal(response.headers.get("location"), NOVEL_ORIGIN + canonical + query);
         assert.equal(toInternal(canonical), legacy);
       }
     }
@@ -211,12 +219,12 @@ test("the homepage handoff obeys rollback and does not intercept a purchase rest
     env: { NOVEL_LEGACY_REDIRECT: mode }, next: () => new Response("handoff"),
   });
   for (const prefix of ["", "/en"]) {
-    for (const mode of [undefined, "0"]) {
-      const response = await handoff(prefix + "/?x=1&x=2", mode);
-      assert.equal(response.status, 307);
-      assert.equal(response.headers.get("location"), prefix + "/serial?x=1&x=2");
-      assert.equal(response.headers.get("cache-control"), "no-store");
-    }
+    const rollback = await handoff(prefix + "/?x=1&x=2", "0");
+    assert.equal(rollback.status, 307);
+    assert.equal(rollback.headers.get("location"), prefix + "/serial?x=1&x=2");
+    assert.equal(rollback.headers.get("cache-control"), "no-store");
+
+    assert.equal(await (await handoff(prefix + "/?x=1&x=2", undefined)).text(), "handoff");
     assert.equal(await (await handoff(prefix + "/", "1")).text(), "handoff");
     assert.equal(await (await handoff(prefix + "/vol1/ch04")).text(), "handoff");
   }
@@ -247,22 +255,21 @@ test("reader canonicalization retains duplicate query keys without copying them 
   assert.equal(router.output({ url: new URL(ZHAOWU_ORIGIN + "/pricing" + normalized) }).search, normalized);
 });
 
-test("GET cutover passes through the same-origin handoff; HEAD and legacy escape cannot loop", async () => {
+test("GET cutover answers 301 to matching novel host; HEAD and legacy escape work as expected", async () => {
   const { onRequest } = await import("../functions/_middleware.js");
   const query = "?tag=a&tag=b&empty=&q=%2B";
   const base = ZHAOWU_ORIGIN + "/en/serial/vol1/ch05";
   const env = { NOVEL_LEGACY_REDIRECT: "1" };
   const next = () => new Response("old reader");
   const redirected = await onRequest({ request: new Request(base + query), env, next });
+  assert.equal(redirected.status, 301);
   const location = new URL(redirected.headers.get("location"), base);
-  assert.equal(location.origin, ZHAOWU_ORIGIN);
-  assert.equal(location.searchParams.get("to"), "/en/vol1/ch05" + query);
-  const handoff = await onRequest({ request: new Request(location), env, next });
-  assert.equal(handoff.headers.get("cache-control"), "no-store");
-  assert.equal(handoff.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(location.origin, NOVEL_ORIGIN);
+  assert.equal(location.pathname + location.search, "/en/vol1/ch05" + query);
   const escape = await onRequest({ request: new Request(base + query + "&zw_legacy_reader=1"), env, next });
   assert.equal(await escape.text(), "old reader");
   const head = await onRequest({ request: new Request(base + query, { method: "HEAD" }), env, next });
+  assert.equal(head.status, 301);
   assert.equal(head.headers.get("location"), NOVEL_ORIGIN + "/en/vol1/ch05" + query);
   const canonical = await onRequest({ request: new Request(NOVEL_ORIGIN + "/en/serial/vol1/ch05" + query), env, next });
   assert.equal(canonical.status, 307);

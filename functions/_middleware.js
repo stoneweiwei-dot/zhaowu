@@ -104,7 +104,7 @@ function renderNovelSitemap() {
   const routes = [
     "/",
     "/vol1/",
-    ...VOL1_CHAPTERS.map((ch) => `/vol1/${ch.slug}`),
+    ...VOL1_CHAPTERS.filter((ch) => !ch.hidden).map((ch) => `/vol1/${ch.slug}`),
   ];
   const urls = [];
   for (const zhPath of routes) {
@@ -280,6 +280,20 @@ function privateReaderResponse(response, url) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function getHiddenSlug(pathname) {
+  const { rest } = parseLanguagePath(pathname);
+  const trimmed = rest === "/" ? "/" : rest.replace(/\/+$/, "") || "/";
+  let slug = "";
+  if (trimmed.startsWith("/serial/vol1/")) {
+    slug = trimmed.slice("/serial/vol1/".length);
+  } else if (trimmed.startsWith("/vol1/")) {
+    slug = trimmed.slice("/vol1/".length);
+  }
+  if (!slug) return null;
+  const chapter = chapterBySlug(slug);
+  return chapter?.hidden ? slug : null;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -303,7 +317,7 @@ export async function onRequest(context) {
         return new Response("Unknown novel page", { status: 404, headers: { "Cache-Control": "no-store" } });
       }
       const legacy = toInternal(target);
-      if (env?.NOVEL_LEGACY_REDIRECT !== "1" && parseLanguagePath(legacy.split("?")[0]).rest === "/serial") {
+      if (env?.NOVEL_LEGACY_REDIRECT === "0" && parseLanguagePath(legacy.split("?")[0]).rest === "/serial") {
         return new Response(null, {
           status: 307,
           headers: { Location: legacy, "Cache-Control": "no-store" },
@@ -315,24 +329,38 @@ export async function onRequest(context) {
       headers.set("Referrer-Policy", "no-referrer");
       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     }
-    // Keep the current reader reachable until the new host and paid return flow are verified.
-    if (env?.NOVEL_LEGACY_REDIRECT === "1" && isInternalSerialPath(pathname)) {
-      // This marker only selects the old reader; all paid content still requires
-      // the same server entitlement. It provides an escape from a failed handoff.
-      if (url.searchParams.getAll("zw_legacy_reader").includes("1")) return privateReaderResponse(await context.next(), url);
-      const target = `${toPublic(pathname)}${url.search}`;
+
+    if (getHiddenSlug(pathname)) {
+      const { language } = parseLanguagePath(pathname);
+      const novelIndex = language === "zh-Hant" ? "/" : `${languagePath("/", language)}/`;
       return new Response(null, {
-        status: 307,
+        status: 302,
         headers: {
-          Location: request.method === "HEAD"
-            ? `${NOVEL_ORIGIN}${target}`
-            : `/novel-handoff/?to=${encodeURIComponent(target)}`,
+          Location: `${NOVEL_ORIGIN}${novelIndex}`,
           "Cache-Control": "no-store",
           "Referrer-Policy": "no-referrer",
         },
       });
     }
-    if (isInternalSerialPath(pathname)) return privateReaderResponse(await context.next(), url);
+
+    // Legacy /serial cutover: 301 to matching novel.zhao-wu.com public URL.
+    if (isInternalSerialPath(pathname)) {
+      if (env?.NOVEL_LEGACY_REDIRECT === "0") {
+        return privateReaderResponse(await context.next(), url);
+      }
+      if (url.searchParams.getAll("zw_legacy_reader").includes("1")) {
+        return privateReaderResponse(await context.next(), url);
+      }
+      const target = `${toPublic(pathname)}${url.search}`;
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `${NOVEL_ORIGIN}${target}`,
+          "Cache-Control": url.search ? "no-store" : "public, max-age=3600",
+          "Referrer-Policy": "no-referrer",
+        },
+      });
+    }
     return context.next();
   }
 
@@ -359,6 +387,19 @@ export async function onRequest(context) {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
         "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
+  if (getHiddenSlug(pathname)) {
+    const { language } = parseLanguagePath(pathname);
+    const novelIndex = language === "zh-Hant" ? "/" : `${languagePath("/", language)}/`;
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: novelIndex,
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
       },
     });
   }
