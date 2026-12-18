@@ -73,6 +73,9 @@ export async function serveChapter(request, deps) {
       return send("unavailable", 503);
     }
     const loaded = await deps.readChapter(chapterId);
+    if (loaded && typeof loaded === "object" && loaded.hidden) {
+      return send("locked", 404);
+    }
     const chapter = typeof loaded === "string" ? loaded : loaded?.body;
     const rawChapterEn = typeof loaded === "object" && loaded !== null ? loaded.bodyEn : null;
     const chapterEn = typeof rawChapterEn === "string" && rawChapterEn.trim() && rawChapterEn.length <= 131072

@@ -194,13 +194,13 @@ const CHAPTER_EIGHTEEN_PREVIEW = {
 const CHAPTER_NINETEEN_PREVIEW = {
   zh: [
     "昭梧・S 原創",
-    "「青溪鎮……」那道自靈幽魔宮深處傳來的蒼老聲音，在聽見這三個字的瞬間，竟罕見地沉寂了下去。整座青石平臺上，只剩下從空間深淵底部翻湧上來的蒼茫罡風，吹得眾人衣袂獵獵作響。兩扇高達十丈的厚重青銅宮門之間，那片清冷如水的玉綠色霧氣緩緩流轉，隱約映照出無數道古老而繁複的太古神篆。",
-    "約莫過了十餘息工夫，那道聲音才重新響起。「天庭所謂的三界無籍之人……呵呵，好大的口氣。」蒼老的聲音裡透出幾分說不清道不明的冷意。「進來吧。讓本座看看，究竟是怎樣一個人間少年，能讓九重天上的那群東西如此坐立不安。」",
+    "斷脈焦谷西端岩階盡頭，十六人頂著朔風踏出天界裂隙荒原。短髮少年沈昭身著青綠色漢服，左臂纏著細麻布條，隱現暗金色蟬翼紋路，右臂盤踞彩色刺青。他按住胸口封存陳六殘魂的六甲兵符，懷揣白鶴羽、《隱景八化》殘卷與《九天抽脈玉簡》，心脈深處六翅金蟬燥熱翻湧，反噬期限只剩四十八天。右肩赤紅幼鳥妖風抖落淡金冠羽，噴出一縷玉綠水霧淨化殘餘災氣，紅娘子、張半仙、肩蹲黑貓的獨孤陀與十二名過山瑤戰士緊隨其後。",
+    "穿過水波般的空間霧氣，巨碑以利爪刻著「虎王嶺」三字。此地乃大地妖修自治領地，虎王拒納靈炁並庇護底層小妖。眾人步入山腰妖市，黃鼠狼擺攤賣藥，凡人逃難匠師替牛頭小妖打鐵，以物易物。",
   ],
   en: [
     "Zhaowu · S Original",
-    "\"Qingxi Town...\" The aged voice emanating from the depths of the Numinous Dark Demon Palace fell into an uncharacteristic silence the instant it heard those words. Across the vast bluestone platform, only the desolate gales surging from the depths of the spatial abyss remained, whipping everyone's garments into a furious flutter. Between the two heavy bronze palace gates, each ten zhang high, the cold, waterlike jade-green mist slowly circulated, faintly revealing countless intricate inscriptions of primeval divine script.",
-    "After a dozen or so breaths, the voice sounded once more. \"Those whom the Celestial Court calls persons of no registry in the Three Realms... Heh, what a bold claim.\" An indefinable coldness tinged the aged voice. \"Come inside. Let this sovereign see what manner of mortal youth could make those creatures in the Nine Heavens so thoroughly uneasy.\"",
+    "At the end of the stone steps on the western edge of Severed Vein Charred Valley, the company of sixteen braved the bitter north wind and emerged from the wasteland of celestial rifts. The short-haired youth Shen Zhao wore cyan-green Hanfu, his left arm wrapped in strips of fine hemp cloth beneath which dark-gold cicada-wing patterns were faintly visible, while colorful tattoos coiled around his right arm. He pressed a hand against the Six Armors Military Tally at his chest, within which Chen Liu's soul remnant was sealed. He carried the white crane feather, the fragment of the Eight Transformations of the Hidden Vista, and the Nine Heavens Vein-Extraction Jade Slip within his robes. Deep within his heart meridian, the scorching qi of the Six-Winged Golden Cicada surged restlessly. Only forty-eight days remained before its backlash. Demonic Wind, the scarlet juvenile bird perched upon his right shoulder, shook loose its pale-gold crown feathers and breathed a wisp of jade-green water mist to purify the lingering calamity qi. Lady in Red, Zhang Banxian, Dugu Tuo with a black cat perched upon his shoulder, and the twelve Guoshan Yao warriors followed closely behind.",
+    "Passing through spatial mist that rippled like water, they encountered an enormous stone stele bearing three characters carved by sharp claws: \"Tiger King's Ridge.\" This was an autonomous territory belonging to the demon cultivators of the earthly realm, where the Tiger King refused to surrender spirit qi as tribute and sheltered lesser demons of the lowest ranks. The company entered a demon market halfway up the mountain. Weasels sold medicinal remedies from roadside stalls, while fugitive mortal craftsmen forged iron for lesser ox-headed demons, exchanging goods through barter.",
   ],
 };
 
@@ -704,7 +704,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         </h2>
         <SerialImageFrame slot="toc" />
         <div className="serial-toc-list mt-3">
-          {VOL1_CHAPTERS.map((item) => (
+          {VOL1_CHAPTERS.filter((item) => !item.hidden).map((item) => (
             <Link
               key={item.slug}
               to="/serial/vol1/$chapter"
@@ -771,10 +771,10 @@ function ChapterNavigationBar({
       </div>
       <details className="serial-paper-card p-3" data-serial-chapter-toc>
         <summary className="min-h-11 cursor-pointer list-none px-2 py-2 text-sm font-medium text-[#2c584b]">
-          {copy.tocTitle}（{current.number} / {VOL1_CHAPTERS.length}）
+          {copy.tocTitle}（{current.number} / {VOL1_CHAPTERS.filter((item) => !item.hidden).length}）
         </summary>
         <div className="serial-toc-list mt-2 border-t border-[rgba(44,88,75,0.16)] pt-3">
-          {VOL1_CHAPTERS.map((item) => (
+          {VOL1_CHAPTERS.filter((item) => !item.hidden).map((item) => (
             <Link
               key={item.slug}
               to="/serial/vol1/$chapter"
@@ -798,7 +798,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const { locale } = useI18n();
   const copy = uiCopy(locale);
   const meta = chapterBySlug(chapterSlug);
-  const preview = meta ? PAID_CHAPTER_PREVIEWS[meta.slug] : undefined;
+  const preview = meta && !meta.hidden ? PAID_CHAPTER_PREVIEWS[meta.slug] : undefined;
   const targetPaidId: PaidChapterId = meta?.paidChapterId ?? "vol1/ch04";
   const { chapter, retry } = useVol1Entitlement(targetPaidId);
   const [readLang, setReadLang] = useState<"zh" | "en" | "bilingual">(locale === "en" ? "en" : "zh");
@@ -808,10 +808,10 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   }, [locale, chapterSlug]);
 
   useEffect(() => {
-    if (meta) saveSerialProgress(meta.slug);
+    if (meta && !meta.hidden) saveSerialProgress(meta.slug);
   }, [meta?.slug]);
 
-  if (!meta) {
+  if (!meta || meta.hidden) {
     return (
       <main className="serial-reader-shell" data-novel-vol1-page>
         <h1 lang="zh-Hant" className="serial-heading-font text-2xl">{SERIES_TITLE}</h1>
@@ -822,9 +822,10 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   }
 
   const youtubeId = locale === "en" ? SERIAL_EN_VIDEOS[meta.slug] : undefined;
-  const index = VOL1_CHAPTERS.findIndex((item) => item.slug === meta.slug);
-  const prev = index > 0 ? VOL1_CHAPTERS[index - 1] : null;
-  const next = index < VOL1_CHAPTERS.length - 1 ? VOL1_CHAPTERS[index + 1] : null;
+  const visibleChapters = VOL1_CHAPTERS.filter((item) => !item.hidden);
+  const index = visibleChapters.findIndex((item) => item.slug === meta.slug);
+  const prev = index > 0 ? visibleChapters[index - 1] : null;
+  const next = index >= 0 && index < visibleChapters.length - 1 ? visibleChapters[index + 1] : null;
   const paid = chapter?.state === "ready";
   const canBuy = chapter?.state === "locked";
   const freeContent = meta.free ? FREE_CHAPTER_BODIES[meta.slug] : null;

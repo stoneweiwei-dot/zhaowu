@@ -24,6 +24,7 @@ export type Vol1ChapterMeta = {
   titleEn: string;
   free: boolean;
   paidChapterId: "vol1/ch04" | "vol1/ch05" | "vol1/ch06" | "vol1/ch07" | "vol1/ch08" | "vol1/ch09" | "vol1/ch10" | "vol1/ch11" | "vol1/ch12" | "vol1/ch13" | "vol1/ch14" | "vol1/ch15" | "vol1/ch16" | "vol1/ch17" | "vol1/ch18" | "vol1/ch19" | "vol1/ch20" | "vol1/ch21" | null;
+  hidden?: boolean;
 };
 
 export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
@@ -45,9 +46,9 @@ export const VOL1_CHAPTERS: readonly Vol1ChapterMeta[] = [
   { number: 16, slug: "ch16", title: "第十六章　西岐偽道，鼎爐煉生", titleEn: "Chapter 16: The False Dao of Xiqi, the Furnace Refining Lives", free: false, paidChapterId: "vol1/ch16" },
   { number: 17, slug: "ch17", title: "第十七章　天裂西荒，逆鋒尋真", titleEn: "Chapter 17: The Sky Cracks Over the Western Wastes, and a Defiant Edge Seeks the Truth", free: false, paidChapterId: "vol1/ch17" },
   { number: 18, slug: "ch18", title: "第十八章　裂隙火雛，焦明認主", titleEn: "Chapter 18: A Firestorm in the Rift, and Scorched Brilliance Recognizes Its Master", free: false, paidChapterId: "vol1/ch18" },
-  { number: 19, slug: "ch19", title: "第十九章　魔宮照骨，黃泉斷流", titleEn: "Chapter 19: The Demon Palace Reveals the Bones, and the Flow of the Yellow Springs Is Severed", free: false, paidChapterId: "vol1/ch19" },
-  { number: 20, slug: "ch20", title: "第二十章　古渡無舟，陰籍鎖魂", titleEn: "Chapter 20: The Ancient Ferry Has No Boat, and the Yin Registry Binds the Souls", free: false, paidChapterId: "vol1/ch20" },
-  { number: 21, slug: "ch21", title: "第二十一章　陰城抽魂，冥池洗憶", titleEn: "Chapter 21: The Yin City Extracts Souls, and the Nether Pools Wash Away Memories", free: false, paidChapterId: "vol1/ch21" },
+  { number: 19, slug: "ch19", title: "第十九章　虎嘯蒼山，倀骨築城", titleEn: "Chapter 19: The Tiger Roars Across the Verdant Mountains, and a City Is Built from the Bones of Tiger Thralls", free: false, paidChapterId: "vol1/ch19" },
+  { number: 20, slug: "ch20", title: "第二十章　古渡無舟，陰籍鎖魂", titleEn: "Chapter 20: The Ancient Ferry Has No Boat, and the Yin Registry Binds the Souls", free: false, paidChapterId: "vol1/ch20", hidden: true },
+  { number: 21, slug: "ch21", title: "第二十一章　陰城抽魂，冥池洗憶", titleEn: "Chapter 21: The Yin City Extracts Souls, and the Nether Pools Wash Away Memories", free: false, paidChapterId: "vol1/ch21", hidden: true },
 ] as const;
 
 export function chapterBySlug(slug: string): Vol1ChapterMeta | null {
