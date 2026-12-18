@@ -108,28 +108,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     const sync = () => setDailyWatch(readLocalDailyWatch());
     window.addEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
     window.addEventListener("storage", sync);
-    const chartBarCopy = locale === "zh-Hant"
-    ? {
-        savedLabel: "已保存排盤資料",
-        expand: "展開排盤結果",
-        collapse: "收合結果",
-        editRecast: "修改／重排",
-      }
-    : locale === "zh-Hans"
-      ? {
-          savedLabel: "已保存排盘资料",
-          expand: "展开排盘结果",
-          collapse: "收合结果",
-          editRecast: "修改／重排",
-        }
-      : {
-          savedLabel: "Saved birth chart",
-          expand: "Show chart result",
-          collapse: "Collapse result",
-          editRecast: "Edit / recast",
-        };
-
-  return () => {
+    return () => {
       window.removeEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
@@ -747,28 +726,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 const msg = fieldErrors[field.key];
                 const errId = `${field.id}-error`;
                 const isInvalid = Boolean(msg || dateError);
-                const chartBarCopy = locale === "zh-Hant"
-    ? {
-        savedLabel: "已保存排盤資料",
-        expand: "展開排盤結果",
-        collapse: "收合結果",
-        editRecast: "修改／重排",
-      }
-    : locale === "zh-Hans"
-      ? {
-          savedLabel: "已保存排盘资料",
-          expand: "展开排盘结果",
-          collapse: "收合结果",
-          editRecast: "修改／重排",
-        }
-      : {
-          savedLabel: "Saved birth chart",
-          expand: "Show chart result",
-          collapse: "Collapse result",
-          editRecast: "Edit / recast",
-        };
-
-  return (
+                return (
                   <div key={field.id} className="min-w-0">
                     <label htmlFor={field.id}>
                       <span>{field.label}</span>
