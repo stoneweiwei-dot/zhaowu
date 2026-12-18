@@ -289,3 +289,64 @@ test("ops-console static page, Pages Functions, and migration follow privacy and
   }
   assert.match(migration, /PR #1351 昭梧排盤結果區折疊收合優化/);
 });
+
+test("x-owner-key header guesses share the per-IP failure limit and return 429 with Retry-After", async () => {
+  const ip = "203.0.113.77";
+  const guess = (key, now, path = "/api/owner/console", method = "GET") => handleConsoleGet(
+    new Request(`${ORIGIN}${path}`, { method, headers: { "x-owner-key": key, "cf-connecting-ip": ip } }),
+    undefined,
+    { env: BASE_ENV, now, fetchImpl: async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } }) },
+  );
+  for (let i = 0; i < 8; i++) {
+    const res = await guess(`wrong-guess-${i}`, 2_000_000 + i);
+    assert.equal(res.status, 401);
+  }
+  const blocked = await guess("wrong-guess-9", 2_000_100);
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).error, "RATE_LIMITED");
+  assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+
+  // Even the correct header key stays locked out during the window.
+  const correctWhileLocked = await guess(OWNER_KEY, 2_000_200);
+  assert.equal(correctWhileLocked.status, 429);
+
+  // Login endpoint shares the same counter for this IP.
+  const loginLocked = await handleConsoleAuth(
+    new Request(`${ORIGIN}/api/owner/console/auth`, {
+      method: "POST",
+      headers: { origin: ORIGIN, host: "zhao-wu.com", "cf-connecting-ip": ip, "content-type": "application/json" },
+      body: JSON.stringify({ key: OWNER_KEY }),
+    }),
+    undefined,
+    { env: BASE_ENV, now: 2_000_300 },
+  );
+  assert.equal(loginLocked.status, 429);
+
+  // A different IP is unaffected.
+  const otherIp = await handleConsoleGet(
+    new Request(`${ORIGIN}/api/owner/console`, { headers: { "x-owner-key": OWNER_KEY, "cf-connecting-ip": "203.0.113.78" } }),
+    undefined,
+    { env: BASE_ENV, now: 2_000_400, fetchImpl: async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } }) },
+  );
+  assert.equal(otherIp.status, 200);
+
+  // After the 15-minute window the correct key works again.
+  const afterWindow = await guess(OWNER_KEY, 2_000_000 + 15 * 60_000 + 1);
+  assert.equal(afterWindow.status, 200);
+
+  // POST decide/assign header path is limited too.
+  for (let i = 0; i < 8; i++) {
+    const res = await handleConsoleAssign(
+      new Request(`${ORIGIN}/api/owner/console/assign`, { method: "POST", headers: { origin: ORIGIN, host: "zhao-wu.com", "x-owner-key": `bad-${i}`, "cf-connecting-ip": ip, "content-type": "application/json" }, body: JSON.stringify({ text: "x" }) }),
+      undefined,
+      { env: BASE_ENV, now: 5_000_000 + i },
+    );
+    assert.equal(res.status, 401);
+  }
+  const assignLocked = await handleConsoleDecide(
+    new Request(`${ORIGIN}/api/owner/console/decide`, { method: "POST", headers: { origin: ORIGIN, host: "zhao-wu.com", "x-owner-key": OWNER_KEY, "cf-connecting-ip": ip, "content-type": "application/json" }, body: JSON.stringify({ card_id: CARD_ID, action: "approve" }) }),
+    undefined,
+    { env: BASE_ENV, now: 5_000_100 },
+  );
+  assert.equal(assignLocked.status, 429);
+});
