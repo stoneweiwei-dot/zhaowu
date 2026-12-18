@@ -4,7 +4,7 @@ import test from "node:test";
 import { injectStaticPage } from "./build-route-html.mjs";
 
 const fixture = '<html><head></head><body><main class="zw-static-shell"><p>homepage only</p></main></body></html>';
-const cases = [["zh-Hant", "排盤系統", "首頁直達免費排盤與命書價目", "/sample-report"], ["zh-Hans", "排盘系统", "首页直达免费排盘与命书价目", "/zh-hans/sample-report"], ["en", "Chart system", "Direct access to free charts and report prices", "/en/sample-report"]];
+const cases = [["zh-Hant", "排盤系統", "首頁精簡", "/sample-report"], ["zh-Hans", "排盘系统", "首页精简", "/zh-hans/sample-report"], ["en", "Chart system", "Homepage simplified", "/en/sample-report"]];
 
 for (const [locale, chart, update, sample] of cases) {
   test(`static ${locale} prices and recent updates use their own public content`, () => {

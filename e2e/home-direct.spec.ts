@@ -53,7 +53,7 @@ test('homepage supports all three languages', async ({ page }) => {
     await toggle.click();
     await page.getByRole('radio', { name: language, exact: true }).click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toHaveText(languageLabel);
+    await expect(toggle.locator('span:not([aria-hidden="true"])')).toHaveText(languageLabel);
     await expect(page.locator('#wl-portals strong')).toHaveText([...portalTitles]);
     const handoff = new URL((await page.locator('#wl-portals > .wl-tile').nth(1).locator('a').getAttribute('href'))!);
     expect(handoff.origin).toBe('https://zhao-wu.com');

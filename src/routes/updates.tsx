@@ -111,6 +111,9 @@ function UpdatesPage() {
                   <time dateTime={entry.date}>{changeDate}</time>
                   <h2>{copy.title}</h2>
                   <p>{copy.summary}</p>
+                  {entry.id === "2026-12-06-novel-vol1-buyout" && (
+                    <p><a href="https://novel.zhao-wu.com/vol1/">{displayText(language, "前往卷一", "前往卷一", "Open volume 1", "第一巻へ", "1권으로 이동", "वॉल्यूम 1 खोलें")}</a></p>
+                  )}
                 </article>
               </li>
             );

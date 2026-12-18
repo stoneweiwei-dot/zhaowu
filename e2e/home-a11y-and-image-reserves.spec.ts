@@ -26,8 +26,8 @@ test("brand link and language toggle accessible names contain their visible labe
     await page.getByRole("radio", { name: radioName, exact: true }).click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
 
-    await expect(toggle.locator("span")).toHaveText(expectedVisible);
-    const visibleSpan = (await toggle.locator("span").innerText()).trim();
+    await expect(toggle.locator("span:not([aria-hidden=true])")).toHaveText(expectedVisible);
+    const visibleSpan = (await toggle.locator("span:not([aria-hidden=true])").innerText()).trim();
     expect(visibleSpan).toBe(expectedVisible);
 
     const ariaLabel = (await toggle.getAttribute("aria-label")) ?? "";
