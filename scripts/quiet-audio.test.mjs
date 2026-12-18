@@ -26,13 +26,13 @@ test("quiet playback attenuates through gain on iOS and reuses one media source"
     // Model iOS ignoring HTMLMediaElement.volume assignments.
     const iosMedia = { get volume() { return 1; }, set volume(_value) {} };
     assert.equal(prepareQuietAudio(iosMedia), true);
-    assert.equal(gains[0].gain.value, 0.16);
+    assert.equal(gains[0].gain.value, 0.1);
     assert.equal(resumeCount, 1);
     assert.equal(setQuietAudioVolume(iosMedia, 0.08), true);
     assert.equal(gains[0].gain.value, 0.08);
     assert.equal(prepareQuietAudio(iosMedia), true);
     assert.equal(sourceCount, 1);
-    assert.equal(gains[0].gain.value, 0.16);
+    assert.equal(gains[0].gain.value, 0.1);
     releaseQuietAudio(iosMedia);
     assert.equal(prepareQuietAudio(iosMedia, 0.12), true);
     assert.equal(sourceCount, 1, "reconnect the existing source after lifecycle cleanup");
@@ -40,7 +40,7 @@ test("quiet playback attenuates through gain on iOS and reuses one media source"
     const desktopMedia = { volume: 0 };
     assert.equal(prepareQuietAudio(desktopMedia), true);
     assert.equal(desktopMedia.volume, 1, "do not multiply element volume and gain attenuation");
-    assert.equal(gains[1].gain.value, 0.16);
+    assert.equal(gains[1].gain.value, 0.1);
   } finally { globalThis.window = previousWindow; }
 });
 
@@ -50,6 +50,6 @@ test("unsupported Web Audio safely falls back to element volume", () => {
   try {
     const media = { volume: 1 };
     assert.equal(prepareQuietAudio(media), false);
-    assert.equal(media.volume, 0.16);
+    assert.equal(media.volume, 0.1);
   } finally { globalThis.window = previousWindow; }
 });
