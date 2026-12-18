@@ -96,6 +96,11 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [actionStatus, setActionStatus] = useState("");
   const [questionOpen, setQuestionOpen] = useState(false);
+  const [chartExpanded, setChartExpanded] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get("checkout") === "success" || window.location.hash === "#bazi" || window.location.hash === "#bazi-reading";
+  });
   const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
 
   useEffect(() => {
@@ -103,7 +108,28 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     const sync = () => setDailyWatch(readLocalDailyWatch());
     window.addEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
     window.addEventListener("storage", sync);
-    return () => {
+    const chartBarCopy = locale === "zh-Hant"
+    ? {
+        savedLabel: "已保存排盤資料",
+        expand: "展開排盤結果",
+        collapse: "收合結果",
+        editRecast: "修改／重排",
+      }
+    : locale === "zh-Hans"
+      ? {
+          savedLabel: "已保存排盘资料",
+          expand: "展开排盘结果",
+          collapse: "收合结果",
+          editRecast: "修改／重排",
+        }
+      : {
+          savedLabel: "Saved birth chart",
+          expand: "Show chart result",
+          collapse: "Collapse result",
+          editRecast: "Edit / recast",
+        };
+
+  return () => {
       window.removeEventListener(LOCAL_DAILY_WATCH_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
@@ -305,6 +331,21 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     if (oncePerSession("form:bazi")) trackConversion("zhaowu_form_opened", { system: "bazi" });
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncFromLocation = () => {
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+      if (params.get("checkout") === "success" || hash === "#bazi" || hash === "#bazi-reading") {
+        setDetailsOpen(false);
+        setQuestionOpen(false);
+        setChartExpanded(true);
+      }
+    };
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => window.removeEventListener("hashchange", syncFromLocation);
+  }, []);
+
   const draftBirth = useMemo(() => gender && birthCity && !birthCity.standardTimeFallback ? sharedBirthFromUnknown({
     year,
     month,
@@ -326,6 +367,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     setRememberedRecord(record);
     setDetailsOpen(false);
     setQuestionOpen(false);
+    setChartExpanded(true);
     if (session) {
       void updateBirthData(session, record as unknown as Record<string, unknown>)
         .then(() => window.dispatchEvent(new Event("zhaowu-auth-change")))
@@ -612,6 +654,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
     setActionStatus("");
     setDetailsOpen(step === 1);
     setQuestionOpen(step === 3);
+    if (step === 2) setChartExpanded(true);
     window.requestAnimationFrame(() => {
       const id = step === 1 ? "birth-year" : step === 2 ? "bazi" : "analysis-question";
       const target = document.getElementById(id);
@@ -623,6 +666,27 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
   const birthErrorEntries = (["year", "month", "day", "gender", "hour", "minute", "city"] as const)
     .filter((key) => Boolean(fieldErrors[key]))
     .map((key) => ({ key, message: fieldErrors[key]!, targetId: fieldTargetId[key], label: fieldDisplayLabel[key] }));
+
+  const chartBarCopy = locale === "zh-Hant"
+    ? {
+        savedLabel: "已保存排盤資料",
+        expand: "展開排盤結果",
+        collapse: "收合結果",
+        editRecast: "修改／重排",
+      }
+    : locale === "zh-Hans"
+      ? {
+          savedLabel: "已保存排盘资料",
+          expand: "展开排盘结果",
+          collapse: "收合结果",
+          editRecast: "修改／重排",
+        }
+      : {
+          savedLabel: "Saved birth chart",
+          expand: "Show chart result",
+          collapse: "Collapse result",
+          editRecast: "Edit / recast",
+        };
 
   return (
     <form id="birth-form" data-legacy-id="analysisForm" className="zhaowu-analysis-flow" noValidate onSubmit={(event) => void submit(event)} data-device-first-flow="true">
@@ -683,7 +747,28 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 const msg = fieldErrors[field.key];
                 const errId = `${field.id}-error`;
                 const isInvalid = Boolean(msg || dateError);
-                return (
+                const chartBarCopy = locale === "zh-Hant"
+    ? {
+        savedLabel: "已保存排盤資料",
+        expand: "展開排盤結果",
+        collapse: "收合結果",
+        editRecast: "修改／重排",
+      }
+    : locale === "zh-Hans"
+      ? {
+          savedLabel: "已保存排盘资料",
+          expand: "展开排盘结果",
+          collapse: "收合结果",
+          editRecast: "修改／重排",
+        }
+      : {
+          savedLabel: "Saved birth chart",
+          expand: "Show chart result",
+          collapse: "Collapse result",
+          editRecast: "Edit / recast",
+        };
+
+  return (
                   <div key={field.id} className="min-w-0">
                     <label htmlFor={field.id}>
                       <span>{field.label}</span>
@@ -903,7 +988,46 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
         )}
       </section>
 
-      {showQuestion && !questionOpen ? <section id="bazi" className="zhaowu-bazi-stage zw-result-v2" aria-label={copy.chartTitle}>
+      {showQuestion && !questionOpen ? <section id="bazi" className="zhaowu-bazi-stage zw-result-v2" data-chart-expanded={chartExpanded ? "true" : "false"} aria-label={copy.chartTitle}>
+        <div className={`zw-saved-chart-bar${chartExpanded ? " is-expanded" : ""}`} data-saved-chart-bar>
+          <div className="zw-saved-chart-bar__info">
+            <span className="zw-saved-chart-bar__label">{chartBarCopy.savedLabel}</span>
+            {rememberedRecord ? (
+              <strong className="zw-saved-chart-bar__summary">
+                {formatSharedBirthRecord(rememberedRecord, locale)}
+              </strong>
+            ) : null}
+          </div>
+          <div className="zw-saved-chart-bar__actions">
+            <button
+              type="button"
+              className="zw-saved-chart-bar__toggle"
+              aria-expanded={chartExpanded}
+              aria-controls="bazi-result-panel"
+              onClick={() => {
+                setChartExpanded((open) => {
+                  const next = !open;
+                  if (!next) {
+                    window.requestAnimationFrame(() => {
+                      document.getElementById("bazi")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    });
+                  }
+                  return next;
+                });
+              }}
+            >
+              {chartExpanded ? chartBarCopy.collapse : chartBarCopy.expand}
+            </button>
+            <button
+              type="button"
+              className="zw-saved-chart-bar__edit"
+              onClick={() => { setDetailsOpen(true); setError(null); }}
+            >
+              {chartBarCopy.editRecast}
+            </button>
+          </div>
+        </div>
+        {chartExpanded ? <div id="bazi-result-panel">
         {previewChart && rememberedRecord ? (
           <div className="zw-result-paper">
             <section data-result-section="01" aria-labelledby="bazi-title-01">
@@ -1033,6 +1157,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             </section>
           </div>
         ) : <p role="status">{locale === "en" ? "Your chart could not be shown. Edit your birth details to try again." : locale === "zh-Hans" ? "命盘暂时无法显示，请修改出生资料后重试。" : "命盤暫時無法顯示，請修改出生資料後重試。"}</p>}
+        </div> : null}
       </section> : null}
 
       {showQuestion && questionOpen ? (
