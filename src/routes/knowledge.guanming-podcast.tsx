@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { pageHead } from "@/lib/route-meta";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -22,6 +22,134 @@ interface ApiEpisodePayload {
   pubDate?: unknown;
   audioUrl?: unknown;
   duration?: unknown;
+}
+
+
+interface EpisodePlayerProps {
+  src: string;
+  locale: Locale;
+  durationLabel?: string;
+}
+
+function EpisodePlayer({ src, locale, durationLabel }: EpisodePlayerProps) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const handlePlay = () => {
+      document.querySelectorAll('audio').forEach((a) => {
+        if (a !== audio) a.pause();
+      });
+      setIsPlaying(true);
+    };
+    const handlePause = () => setIsPlaying(false);
+    const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
+    const handleLoadedMetadata = () => setDuration(audio.duration);
+    const handleWaiting = () => setStatus('loading');
+    const handleCanPlay = () => setStatus('idle');
+    const handleError = () => setStatus('error');
+
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+    audio.addEventListener('waiting', handleWaiting);
+    audio.addEventListener('canplay', handleCanPlay);
+    audio.addEventListener('error', handleError);
+
+    return () => {
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.removeEventListener('waiting', handleWaiting);
+      audio.removeEventListener('canplay', handleCanPlay);
+      audio.removeEventListener('error', handleError);
+    };
+  }, []);
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) { audioRef.current.pause(); } else { void audioRef.current.play().catch(() => setStatus('error')); }
+  };
+
+  const formatTime = (time: number) => {
+    if (isNaN(time)) return '--:--';
+    const mins = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="seal-border flex w-full items-center gap-3 rounded-2xl bg-paper p-3">
+      <audio ref={audioRef} src={src} preload="none" />
+      
+      <button
+        type="button"
+        aria-label={isPlaying ? tr(locale, "暫停", "暂停", "Pause") : tr(locale, "播放", "播放", "Play")}
+        onClick={togglePlay}
+        disabled={status === 'error'}
+        className="flex-shrink-0 w-11 h-11 rounded-full bg-cinnabar flex items-center justify-center text-white disabled:opacity-50"
+      >
+        {status === 'loading' ? (
+          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+        ) : (
+          <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            {isPlaying ? <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /> : <path d="M8 5v14l11-7z" />}
+          </svg>
+        )}
+      </button>
+
+      {status === 'error' ? (
+        <span className="text-xs text-cinnabar font-display truncate">
+          {tr(locale, '播放失敗', '播放失败', 'Playback failed')}
+        </span>
+      ) : (
+        <>
+          <span className="text-xs text-ink-soft tabular-nums">{formatTime(currentTime)}</span>
+          <input
+            type="range"
+            className="flex-1 accent-cinnabar h-1 cursor-pointer"
+            min={0}
+            max={duration || 0}
+            step={0.1}
+            aria-label={tr(locale, '播放進度', '播放进度', 'Playback progress')}
+            value={currentTime}
+            onChange={(e) => { if (audioRef.current) audioRef.current.currentTime = Number(e.target.value) }}
+          />
+          <span className="text-xs text-ink-soft tabular-nums">
+            {duration ? formatTime(duration) : (durationLabel || '--:--')}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
+
+
+function episodeAudioSrc(audioUrl: string): string {
+  try {
+    const id = new URL(audioUrl).pathname.split("/").pop()?.replace(/\.mp3$/i, "");
+    if (id) return `/api/guanming-podcast-audio?ep=${encodeURIComponent(id)}`;
+  } catch {
+    // fall through to direct url
+  }
+  return audioUrl;
+}
+
+function durationLabelOf(duration?: string): string | undefined {
+  if (!duration) return undefined;
+  if (/^\d+$/.test(duration)) {
+    const total = Number(duration);
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  }
+  return duration;
 }
 
 export const Route = createFileRoute("/knowledge/guanming-podcast")({
@@ -188,7 +316,11 @@ function GuanmingPodcastPage() {
               )}
 
               <div className="mt-4">
-                <audio controls preload="none" className="w-full min-h-11" src={ep.audioUrl} />
+                <EpisodePlayer
+                  src={episodeAudioSrc(ep.audioUrl)}
+                  locale={locale}
+                  durationLabel={durationLabelOf(ep.duration)}
+                />
               </div>
             </article>
           ))}
