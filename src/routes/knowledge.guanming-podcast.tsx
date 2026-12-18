@@ -7,9 +7,6 @@ function tr(locale: Locale, hant: string, hans: string, en: string) {
   return locale === "en" ? en : locale === "zh-Hans" ? hans : hant;
 }
 
-const FEED_URL =
-  "https://muse.ai/podcasts/feed/1273469229173513/173c2689-cd5e-415b-a471-e4ecec53968d";
-
 interface Episode {
   title: string;
   description: string;
@@ -17,6 +14,14 @@ interface Episode {
   dateFormatted: string;
   audioUrl: string;
   duration?: string;
+}
+
+interface ApiEpisodePayload {
+  title?: unknown;
+  description?: unknown;
+  pubDate?: unknown;
+  audioUrl?: unknown;
+  duration?: unknown;
 }
 
 export const Route = createFileRoute("/knowledge/guanming-podcast")({
@@ -38,42 +43,39 @@ function GuanmingPodcastPage() {
         setLoading(true);
         setError(false);
 
-        const res = await fetch(FEED_URL);
+        const res = await fetch("/api/guanming-podcast");
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
 
-        const xmlText = await res.text();
+        const json = await res.json() as { ok?: unknown; episodes?: unknown };
         if (cancelled) return;
 
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(xmlText, "text/xml");
+        if (!json || json.ok !== true || !Array.isArray(json.episodes)) {
+          throw new Error("Invalid API payload");
+        }
 
-        const items = Array.from(doc.querySelectorAll("item"));
         const parsed: Episode[] = [];
 
-        for (const item of items) {
-          const rawTitle = item.querySelector("title")?.textContent?.trim() ?? "";
+        for (const rawEp of json.episodes as ApiEpisodePayload[]) {
+          const rawTitle = typeof rawEp.title === "string" ? rawEp.title.trim() : "";
           if (!/^觀命第.+課/.test(rawTitle)) {
             continue;
           }
 
-          const rawDesc = item.querySelector("description")?.textContent ?? "";
-          const cleanDesc = rawDesc.replace(/<[^>]+>/g, "").trim();
-
-          const enclosure = item.querySelector("enclosure");
-          const audioUrl = enclosure?.getAttribute("url") ?? "";
+          const audioUrl = typeof rawEp.audioUrl === "string" ? rawEp.audioUrl.trim() : "";
           if (!audioUrl) {
             continue;
           }
 
-          const rawDate = item.querySelector("pubDate")?.textContent?.trim() ?? "";
+          const description = typeof rawEp.description === "string" ? rawEp.description.trim() : "";
+          const pubDate = typeof rawEp.pubDate === "string" ? rawEp.pubDate.trim() : "";
+          const duration = typeof rawEp.duration === "string" ? rawEp.duration.trim() : undefined;
+
           let dateFormatted = "";
-          let timestamp = 0;
-          if (rawDate) {
-            const parsedDate = new Date(rawDate);
+          if (pubDate) {
+            const parsedDate = new Date(pubDate);
             if (!isNaN(parsedDate.getTime())) {
-              timestamp = parsedDate.getTime();
               const yyyy = parsedDate.getFullYear();
               const mm = String(parsedDate.getMonth() + 1).padStart(2, "0");
               const dd = String(parsedDate.getDate()).padStart(2, "0");
@@ -81,16 +83,13 @@ function GuanmingPodcastPage() {
             }
           }
 
-          const itunesDuration =
-            item.getElementsByTagName("itunes:duration")[0]?.textContent?.trim() ?? undefined;
-
           parsed.push({
             title: rawTitle,
-            description: cleanDesc,
-            pubDate: rawDate,
+            description,
+            pubDate,
             dateFormatted,
             audioUrl,
-            duration: itunesDuration,
+            duration,
           });
         }
 
