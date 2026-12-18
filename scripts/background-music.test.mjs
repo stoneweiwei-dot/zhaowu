@@ -29,7 +29,7 @@ test("owner preview exclusively pauses background music and restores its prior p
 test("background music resolves the active owner track through /api/owner-music and defers fetch until playback is requested", () => {
   assert.match(music, /MUSIC_STREAM_URL = "\/api\/owner-music\?stream=1"/);
   assert.match(music, /loadOwnerMusic/);
-  assert.match(music, /DEFAULT_VOLUME = 0\.16/);
+  assert.match(music, /DEFAULT_VOLUME = 0\.1/);
   assert.match(music, /data-music-volume/);
   assert.match(music, /type="range"/);
   assert.doesNotMatch(music, /data-music-volume-dock/);

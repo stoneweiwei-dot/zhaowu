@@ -3,14 +3,17 @@ import { loadOwnerMusic, type OwnerMusicTrack } from "@/lib/owner-music-client";
 import { useI18n } from "@/lib/i18n";
 import { MusicIcon } from "@/components/music-icons";
 import { musicDisplayName } from "@/lib/music-display-name";
-import { prepareQuietAudio, setQuietAudioVolume } from "@/lib/quiet-audio";
+import { fadeOutQuietAudioForLeave, prepareQuietAudio, restoreQuietAudioAfterLeave, setQuietAudioVolume } from "@/lib/quiet-audio";
 
 const STORAGE_KEY = "zhaowu.backgroundMusic.v3";
 const LEGACY_STORAGE_KEY = "zhaowu.backgroundMusic.v1";
 const LOOP_STORAGE_KEY = `${STORAGE_KEY}.loop`;
 const SHUFFLE_STORAGE_KEY = `${STORAGE_KEY}.shuffle`;
 const TRACK_STORAGE_KEY = `${STORAGE_KEY}.track`;
-const DEFAULT_VOLUME = 0.16;
+const DEFAULT_VOLUME = 0.1;
+// Previous default (16%). The player wrote it to localStorage on every mount,
+// so a stored 0.16 means "never changed by the visitor" and follows the new default.
+const LEGACY_DEFAULT_VOLUME = 0.16;
 const VOLUME_FADE_IN_MS = 900;
 const VOLUME_STORAGE_KEY = `${STORAGE_KEY}.volume`;
 const MUTE_STORAGE_KEY = `${STORAGE_KEY}.muted`;
@@ -33,6 +36,7 @@ function readStoredVolume() {
     const raw = window.localStorage.getItem(VOLUME_STORAGE_KEY);
     const value = raw == null ? DEFAULT_VOLUME : Number(raw);
     if (!Number.isFinite(value)) return DEFAULT_VOLUME;
+    if (Math.abs(value - LEGACY_DEFAULT_VOLUME) < 0.0001) return DEFAULT_VOLUME;
     return Math.max(0, Math.min(1, value));
   } catch {
     return DEFAULT_VOLUME;
@@ -282,6 +286,51 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [enabled, requested, playAudio]);
+
+  // Page switches through plain <a href> links unload the document while the
+  // music is still playing; ramp the output to silence first so the teardown
+  // cannot cut a non-zero waveform (heard as a click/"beep"). Restore the level
+  // if the page is revived from the back/forward cache.
+  useEffect(() => {
+    const onLeave = () => fadeOutQuietAudioForLeave();
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restoreQuietAudioAfterLeave();
+    };
+    // Start the fade at the click itself for links that leave the document
+    // (plain <a>, new path), so it has finished before the unload begins.
+    // Router <Link> clicks are client-side: if the document is still here
+    // shortly afterwards, bring the level back smoothly.
+    let restoreTimer: number | null = null;
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const anchor = target?.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.hasAttribute("download")) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      let url: URL;
+      try { url = new URL(anchor.href, window.location.href); } catch { return; }
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.origin === window.location.origin) return;
+      const audio = audioRef.current;
+      if (!audio || audio.paused) return;
+      fadeOutQuietAudioForLeave(40);
+      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      restoreTimer = window.setTimeout(() => {
+        restoreTimer = null;
+        if (!document.hidden) restoreQuietAudioAfterLeave();
+      }, 700);
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("beforeunload", onLeave);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      if (restoreTimer !== null) window.clearTimeout(restoreTimer);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("beforeunload", onLeave);
+      window.removeEventListener("pageshow", onShow);
+    };
+  }, []);
 
   // iPhone/iPad Safari still needs the first play() call inside a user gesture.
   // Keep the previous gesture-unlock behavior, then expose explicit transport
