@@ -66,7 +66,7 @@ html body #root:has(.wl-scroll) .zw-langpick__toggle svg { display:inline-block!
   .wl-mast-actions { gap:5px; }
 }
 .wl-hero { min-height:clamp(240px,36svh,380px); text-align:center; display:grid; justify-items:center; align-content:center; gap:10px; }
-.wl-hero__card { display:grid; justify-items:center; gap:10px; max-width:min(100%, 34rem); padding:clamp(18px,3vw,28px) clamp(18px,4vw,32px); border-radius:10px; background:rgba(251, 247, 238, .92); border:1px solid rgba(151, 123, 69, .24); box-shadow:none; }
+.wl-hero__card { display:grid; justify-items:center; gap:10px; max-width:min(100%, 34rem); padding:clamp(10px,2.5vw,20px) clamp(10px,3vw,20px); border-radius:0; background:transparent; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .wl-hero p { margin:0; font-size:14px; line-height:1.7; }
 .wl-hero .wl-caption { letter-spacing:.22em; font-size:12px; }
 .wl-hero h1 { margin:0; position:relative; display:inline-flex; align-items:flex-start; justify-content:center; gap:0.24em; font:500 clamp(52px,10vw,90px)/1.15 "Noto Serif TC",Georgia,serif; letter-spacing:.1em; color:#1c302a; text-shadow:none; }
@@ -253,8 +253,12 @@ html body #root:has(.wl-scroll) .wl-menu button { min-height:44px; text-align:st
 html body #root .wl-scroll .wl-hero h1#zw-v2-title {
   font:500 clamp(52px,10vw,88px)/1.12 "Noto Serif TC",Georgia,serif!important;
   color:#1c302a!important; -webkit-text-fill-color:#1c302a!important;
-  padding:0!important; margin:0!important; text-shadow:none!important;
+  padding:0!important; margin:0!important;
+  text-shadow:0 1px 14px rgba(250, 245, 232, .94), 0 0 26px rgba(250, 245, 232, .74)!important;
   mix-blend-mode:normal!important; opacity:1!important;
+}
+html body #root .wl-scroll .wl-hero :is(p, .wl-caption, .wl-motto) {
+  text-shadow:0 1px 12px rgba(250, 245, 232, .95), 0 0 20px rgba(250, 245, 232, .76)!important;
 }
 html body #root .wl-scroll h1#zw-v2-title::after { display:none!important; }
 html body #root .wl-scroll h1#zw-v2-title small { -webkit-text-fill-color:#fff5df!important; text-shadow:none!important; }
@@ -557,7 +561,7 @@ html body #root .zhaowu-route-home #birth-form .zhaowu-analysis-submit-wrap butt
   gap: 10px;
 }
 html body #root .zhaowu-route-home #birth-form .zhaowu-gender-capsule,
-html body #root .zhaowu-route-home :is(.wl-explore, .wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
+html body #root .zhaowu-route-home :is(.wl-menu summary, .zw-langpick button, .zhaowu-site-utility-buttons button) {
   border-radius: 999px !important;
 }
 html body #root .zhaowu-route-home .wl-language .zw-langpick__track button.zw-langpick__opt {
@@ -1008,10 +1012,12 @@ html[data-zws-mode="dark"] body #root .wl-brand {
   color: var(--zws-ink, #f5efe0) !important;
 }
 html[data-zws-mode="dark"] body #root .wl-brand .wl-brand-mark {
-  mix-blend-mode: normal;
-  background: rgba(246, 239, 224, .92);
-  padding: 2px;
-  border: 1px solid rgba(224, 190, 128, .48);
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) contrast(1.06) brightness(.94);
+  opacity: .9;
+  background: transparent;
+  padding: 0;
+  border: 0;
 }
 html[data-zws-mode="dark"] body #root .wl-today-pill,
 html[data-zws-mode="dark"] body #root .wl-menu summary,
@@ -1046,19 +1052,24 @@ html[data-zws-mode="dark"] body #root .wl-menu-theme select {
   color-scheme: dark;
 }
 html[data-zws-mode="dark"] body #root .wl-hero__card {
-  background: color-mix(in srgb, var(--zws-page, #0a1b27) 88%, #fff 12%) !important;
-  border-color: var(--zws-line, rgba(224, 190, 128, .38)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 html[data-zws-mode="dark"] body #root .wl-scroll .wl-hero h1#zw-v2-title,
 html[data-zws-mode="dark"] body #root .wl-hero :is(p, .wl-caption, .wl-motto) {
   color: var(--zws-ink, #f5efe0) !important;
   -webkit-text-fill-color: var(--zws-ink, #f5efe0) !important;
+  text-shadow: 0 2px 16px rgba(6, 15, 22, .92), 0 1px 4px rgba(6, 15, 22, .82) !important;
 }
-html[data-zws-mode="dark"] body #root .wl-explore {
-  background: var(--zws-accent, #e0be80) !important;
-  border-color: var(--zws-gold, #e0be80) !important;
-  color: var(--zws-on-accent, #182322) !important;
-  -webkit-text-fill-color: var(--zws-on-accent, #182322) !important;
+html[data-zws-mode="dark"] body #root .wl-hero .wl-explore {
+  background: color-mix(in srgb, var(--zws-page, #0a1b27) 84%, var(--zws-gold, #e0be80) 10%) !important;
+  border: 1px solid color-mix(in srgb, var(--zws-gold, #e0be80) 68%, transparent) !important;
+  border-radius: 8px !important;
+  color: var(--zws-ink, #f5efe0) !important;
+  -webkit-text-fill-color: var(--zws-ink, #f5efe0) !important;
 }
 html[data-zws-mode="dark"] body #root .wl-scroll .zw-home-birth-desk-container {
   background: color-mix(in srgb, var(--zws-page, #0a1b27) 90%, #fff 10%) !important;
