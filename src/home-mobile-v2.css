@@ -462,9 +462,9 @@ html body #root .zw-painted-home.zw-v2-home .ph-tree-node .ph-tree-primary.zw-en
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-html body #root .zw-painted-home.zw-v2-home .ph-tree-node .ph-tree-primary.zw-entry :is(strong, small) {
 html[data-zws="sydney-jacaranda"] body #root .zw-painted-home.zw-v2-home .ph-tree-node:first-of-type .ph-tree-primary.zw-entry { background:rgba(69,64,111,.72) !important; border:0 !important; border-bottom:1px solid rgba(196,161,90,.6) !important; border-radius:0 !important; box-shadow:none !important; color:#fffaf0 !important; }
 html[data-zws="sydney-jacaranda"] body #root .zw-painted-home.zw-v2-home .ph-tree-node:first-of-type .ph-tree-primary.zw-entry :is(strong,small) { -webkit-text-fill-color:#fffaf0 !important; }
+html body #root .zw-painted-home.zw-v2-home .ph-tree-node .ph-tree-primary.zw-entry :is(strong, small) {
   position: relative;
   color: #24362f !important;
   -webkit-text-fill-color: #24362f !important;
@@ -504,7 +504,7 @@ html[data-zws^="southern-"] .zw-entry > span { flex: 1; }
 html[data-zws="sydney-jacaranda"] .zw-south-spring, html[data-zws="southern-summer"] .zw-south-summer, html[data-zws="southern-autumn"] .zw-south-autumn, html[data-zws="southern-winter"] .zw-south-winter { display: inline; }
 html body #root .zw-painted-home.zw-v2-home .ph-bottom-nav { display: none !important; }
 @media (min-width:900px) {
-  html body #root .zw-painted-home.zw-v2-home .zw-v2-hero { padding-top: 84px; }
+  html body #root .zw-painted-home.zw-v2-home .zw-v2-hero { padding-top: 28px; }
   html body #root:has(.zw-painted-home.zw-v2-home) .zhaowu-header-nav {
     margin-left: auto !important;
   }
@@ -524,12 +524,9 @@ html body #root .zw-painted-home.zw-v2-home .ph-bottom-nav { display: none !impo
   }
 }
 
-/* Reserve room above the wordmark; nine phone options occupy four 44px rows. */
+/* Header flows cleanly inside .wl-mast, so the hero only needs calm Song spacing. */
 @media (max-width: 899px) {
-  html body #root .zw-painted-home.zw-v2-home .zw-v2-hero { padding-top: 128px; }
-}
-@media (max-width: 520px) {
-  html body #root .zw-painted-home.zw-v2-home .zw-v2-hero { padding-top: 224px; }
+  html body #root .zw-painted-home.zw-v2-home .zw-v2-hero { padding-top: 16px; }
 }
 
 /* Sydney seasons: each place keeps its own veil, button and card frame. 春＝藍花楹. */
@@ -724,39 +721,40 @@ html body #root .zw-painted-home.zw-v2-home #birth-form :is(#bazi, #customer-rec
   -webkit-backdrop-filter: none !important;
 }
 
-/* 2. 案台输入框 / 下拉 / 文本框：白底圆角 → 画上细线 */
+/* 2. 案台輸入框 / 下拉 / 文字框：素淨宣紙邊框（非透明貼畫上） */
 html body #root .zw-painted-home.zw-v2-home #birth-form input:not([type="checkbox"]):not([type="radio"]),
 html body #root .zw-painted-home.zw-v2-home #birth-form select,
 html body #root .zw-painted-home.zw-v2-home #birth-form textarea,
 html body #root .zw-painted-home.zw-v2-home [data-free-summary-email] input {
-  background: transparent !important;
+  background: rgba(255, 252, 245, .88) !important;
   background-image: none !important;
-  border: 1px solid rgba(70, 58, 40, .35) !important;
-  border-radius: 0 !important;
+  border: 1px solid rgba(70, 58, 40, .28) !important;
+  border-radius: 7px !important;
   box-shadow: none !important;
 }
-/* 性别胶囊：#ffffff 圆角 → 跟导览标题一样的 .58 半透明扁平 */
+/* 性別膠囊：清簡宣紙按鈕 */
 html body #root .zw-painted-home.zw-v2-home .zhaowu-gender-capsule {
-  background: rgba(247, 241, 228, .58) !important;
-  border-radius: 0 !important;
+  background: rgba(250, 245, 234, .88) !important;
+  border-radius: 7px !important;
   box-shadow: none !important;
 }
 html body #root .zw-painted-home.zw-v2-home .zhaowu-gender-capsule.is-active {
-  border-radius: 0 !important;
+  border-radius: 7px !important;
   box-shadow: none !important;
 }
-/* 案台里的按钮：圆角清零；提交按钮改细线描边（解锁收钱按钮和寄件按钮保留印色底，只去圆角） */
+/* 案台裡的按鈕：宋式微圓角；主提交按鈕保持清晰實色對比 */
 html body #root .zw-painted-home.zw-v2-home #birth-form button,
 html body #root .zw-painted-home.zw-v2-home [data-free-summary-email] button,
 html body #root .zw-painted-home.zw-v2-home [data-bazi-reading-locked] button {
-  border-radius: 0 !important;
+  border-radius: 7px !important;
   box-shadow: none !important;
 }
 html body #root .zw-painted-home.zw-v2-home #birth-form button[type="submit"] {
-  background: transparent !important;
+  background: var(--ph-accent, #2e594c) !important;
   background-image: none !important;
-  border: 1px solid var(--ph-accent, #345e50) !important;
-  color: var(--ph-ink, #273b34) !important;
+  border: 1px solid var(--ph-accent, #2e594c) !important;
+  color: var(--ph-on-accent, #fffaf0) !important;
+  -webkit-text-fill-color: var(--ph-on-accent, #fffaf0) !important;
 }
 /* 八字图鉴小卡（#bazi 里的可点格）：白底圆角 → 透明细线框 */
 html body #root .zw-painted-home.zw-v2-home #birth-form #bazi:not(.zw-result-v2) button {
@@ -1115,11 +1113,15 @@ html body #root .zw-painted-home.zw-v2-home .ph-bottom-nav {
 }
 
 /* Night skins use light ink: darken the opening scene so it stays readable over pale paintings (all widths). */
-html[data-zws-mode="dark"] body #root .zw-painted-home.zw-v2-home {
-  background: var(--zws-page, #0f1d22) !important;
+html[data-zws-mode="dark"] body #root .zw-painted-home.zw-v2-home,
+html[data-zws-mode="dark"] body #root > .zhaowu-route-home:has(.zw-v2-home) {
+  background: var(--zws-page, #0a1b27) !important;
+}
+html[data-zws-mode="dark"] body #root .zw-painted-home.zw-v2-home .zw-stage::after {
+  background: linear-gradient(to bottom, rgba(7, 18, 26, .68) 0%, rgba(7, 18, 26, .52) 45%, rgba(7, 18, 26, .85) 100%) !important;
 }
 html[data-zws-mode="dark"] body #root .zw-painted-home.zw-v2-home .zw-veil {
-  background: linear-gradient(180deg, rgba(8, 18, 24, .66), rgba(8, 18, 24, .82)) !important;
+  background: linear-gradient(180deg, rgba(8, 18, 24, .70), rgba(8, 18, 24, .88)) !important;
 }
 
 /* 4. 宽屏顶栏（>=1200px；1019px 不动）：两盒放宽到 1080px，导览靠右 */

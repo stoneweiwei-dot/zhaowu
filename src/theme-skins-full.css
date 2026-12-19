@@ -694,7 +694,9 @@ html[data-zws][data-zws] {
 html[data-zws][data-zws][data-zws-mode="dark"] {
   --zws-page: var(--zws-night-page);
   --zws-ink: var(--zws-night-ink);
-  --zws-surface: color-mix(in srgb, var(--zws-page) 96%, #fff);
+  --zws-surface: color-mix(in srgb, var(--zws-page) 94%, #fff);
+  --zws-surface-soft: color-mix(in srgb, var(--zws-page) 90%, #fff);
+  --zws-soft: color-mix(in srgb, var(--zws-ink) 84%, var(--zws-surface));
   --zws-accent: var(--zws-night-accent);
   --zws-on-accent: #182322;
 }
@@ -1117,12 +1119,17 @@ html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-
   -webkit-text-fill-color: currentColor !important;
 }
 
-/* colour swatches: the label sits on the real pigment — read it in white with a soft halo */
-html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content .zhaowu-wardrobe-swatch > b,
+/* colour swatches: inside #daily-almanac's dark glass use ivory; on light cream cards (#wl-almanac-spot) keep dark pine ink */
+html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content #daily-almanac .zhaowu-wardrobe-swatch > b,
 html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-wardrobe-materials] > span {
   color: #fffaf0 !important;
   -webkit-text-fill-color: currentColor !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+}
+html[data-zws][data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content #wl-almanac-spot .zhaowu-wardrobe-swatch > b {
+  color: #273b34 !important;
+  -webkit-text-fill-color: #273b34 !important;
+  text-shadow: none !important;
 }
 
 /* accent buttons: label in the skin's on-accent ink (night accents are light) */
@@ -1828,4 +1835,54 @@ html[data-zws][data-zws][data-zws][data-zws] body #zhaowu-main-content [data-pri
   border: 1px solid #84362b !important;
   color: #fffaf0 !important;
   -webkit-text-fill-color: #fffaf0 !important;
+}
+
+/* 2026-12-19 · Night-series readability across Owner Console, Footer, Buttons, Inputs, and Inner Pages */
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body :is(
+  button.bg-wood, a.bg-wood, button.bg-cinnabar, a.bg-cinnabar,
+  [role="tab"][aria-selected="true"], .text-cream
+) {
+  color: #fffaf0 !important;
+  -webkit-text-fill-color: #fffaf0 !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-owner-theme-skins] [data-owner-theme-card] {
+  --color-ink: var(--zws-night-ink, #f5efe0);
+  --color-ink-soft: color-mix(in srgb, var(--zws-night-ink, #f5efe0) 84%, transparent);
+  --color-line: color-mix(in srgb, var(--zws-gold, #e0be80) 36%, transparent);
+  color: var(--zws-night-ink, #f5efe0) !important;
+  border-color: color-mix(in srgb, var(--zws-gold, #e0be80) 30%, transparent) !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-owner-theme-skins] [data-owner-theme-card] :is([data-theme-name], label, span) {
+  color: var(--zws-night-ink, #f5efe0) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-owner-theme-skins] [data-owner-theme-card] button:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--zws-night-ink, #f5efe0) 10%, transparent) !important;
+  color: var(--zws-night-ink, #f5efe0) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: color-mix(in srgb, var(--zws-gold, #e0be80) 48%, transparent) !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-owner-theme-skins] [data-owner-theme-card] button[aria-pressed="true"] {
+  background: var(--zws-night-accent, #e0be80) !important;
+  color: var(--zws-on-accent, #182322) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--zws-night-accent, #e0be80) !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body #zhaowu-main-content [data-owner-theme-skins] :is(h2, h3, p, summary, label) {
+  color: var(--zws-night-ink, #f5efe0) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body .zhaowu-site-footer :is(details, summary, p, span, a, strong) {
+  color: var(--zws-ink, #f5efe0) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body :is(.zhaowu-site-footer, .wl-menu, #zhaowu-main-content) :is(select, option) {
+  background: var(--zws-surface, #112432) !important;
+  color: var(--zws-ink, #f5efe0) !important;
+  -webkit-text-fill-color: var(--zws-ink, #f5efe0) !important;
+  border-color: var(--zws-line, rgba(224, 190, 128, .4)) !important;
+  color-scheme: dark;
+}
+html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body main :is(a, button):not(.bg-cinnabar):not(.bg-wood):not([type="submit"]):not(.zw-hero-primary-cta):not(.wl-tile-cta):not(.wl-explore):not(.zw-langpick__opt[aria-checked="true"]):not(.zhaowu-header-owner-login) {
+  color: var(--zws-ink) !important;
 }

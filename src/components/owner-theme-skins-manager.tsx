@@ -1,6 +1,6 @@
 import { ReadingImageLightbox } from "@/components/reading-image-lightbox";
 import { SEASONAL_AUTO_ID, seasonalState } from "@/lib/seasonal-skins";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import {
   MANUAL_THEME_FAMILIES,
@@ -73,6 +73,9 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; allowed?: string[] } | null>(null);
   const [reloading, setReloading] = useState(false);
+  const [draftAllowed, setDraftAllowed] = useState<string[] | null>(null);
+  const allowQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const latestAllowedRef = useRef<string[]>(visitorSkins);
   const saving = pending !== null;
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -80,9 +83,20 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
   const current = skinById(id);
   const currentSolar = seasonalState();
   const clock = sydneyClock();
+  const effectiveAllowed = draftAllowed ?? visitorSkins;
 
-  const choose = async (next: string, allowed?: string[]) => {
-    if (saving || !policyReady) return;
+  useEffect(() => {
+    if (draftAllowed === null) latestAllowedRef.current = visitorSkins;
+  }, [visitorSkins, draftAllowed]);
+
+  useEffect(() => {
+    if (!policyReady) void refreshSharedSkin();
+  }, [policyReady]);
+
+  const choose = async (next: string, rawAllowed?: string[]) => {
+    if (!policyReady) return;
+    if (rawAllowed === undefined && saving) return;
+    const allowed = rawAllowed ? Array.from(new Set(rawAllowed)) : undefined;
     setPending(next);
     setFailed(null);
     setError("");
@@ -98,20 +112,48 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
         ? tr(locale, "套用逾時，未能確認儲存。", "套用超时，未能确认保存。", "The request timed out before confirmation.")
         : authExpired
         ? tr(locale, "站主登入已失效，請重新登入後再試。", "站主登录已失效，请重新登录后再试。", "Owner session expired. Please sign in again and retry.")
+        : cause instanceof Error && cause.message
+        ? cause.message
         : tr(locale, "無法確認儲存，請重試。", "无法确认保存，请重试。", "Could not confirm publication. Please retry."));
+      throw cause;
     } finally {
       setPending(null);
     }
   };
 
+  const toggleVisitorSkin = (themeId: string, checked: boolean) => {
+    if (!policyReady) return;
+    const base = latestAllowedRef.current;
+    const nextAllowed = checked
+      ? Array.from(new Set([...base, themeId]))
+      : base.filter(value => value !== themeId);
+    latestAllowedRef.current = nextAllowed;
+    setDraftAllowed(nextAllowed);
+    allowQueueRef.current = allowQueueRef.current.then(async () => {
+      try {
+        await choose(id, latestAllowedRef.current);
+      } catch {
+        latestAllowedRef.current = visitorSkins;
+      } finally {
+        setDraftAllowed(null);
+      }
+    });
+  };
+
   const autoName = tr(locale, "七十二候・自動", "七十二候・自动", "Automatic pentads");
   const plainName = tr(locale, "素紙", "素纸", "Plain paper");
+  const skinLabel = (skinId: string) => {
+    if (skinId === SEASONAL_AUTO_ID) return autoName;
+    if (skinId === "none") return plainName;
+    const found = skinById(skinId);
+    return found ? localName(locale, found) : skinId;
+  };
   const row = (themeId: string, name: string, skin?: SkinDef) => (
     <ThemeRow key={themeId} locale={locale} themeId={themeId} name={name} skin={skin}
-      active={id === themeId} busy={saving || !policyReady} saving={pending === themeId}
-      failed={failed?.id === themeId && !failed.allowed} allowed={visitorSkins.includes(themeId)}
-      onChoose={() => void choose(themeId)} onPreview={setPreview}
-      onAllow={checked => void choose(id, checked ? [...visitorSkins, themeId] : visitorSkins.filter(value => value !== themeId))} />
+      active={id === themeId} busy={!policyReady} saving={pending === themeId}
+      failed={failed?.id === themeId && !failed.allowed} allowed={effectiveAllowed.includes(themeId)}
+      onChoose={() => void choose(themeId).catch(() => undefined)} onPreview={setPreview}
+      onAllow={checked => toggleVisitorSkin(themeId, checked)} />
   );
 
   return (
@@ -120,6 +162,46 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
       <p className="mt-2 text-sm text-ink-soft">
         {tr(locale, "目前全站", "目前全站", "Live across the site")} · {id === SEASONAL_AUTO_ID ? autoName : current ? localName(locale, current) : plainName}
       </p>
+
+      {policyReady ? (
+        <div className="mt-3 rounded-lg border border-line px-3 py-2.5 text-sm" data-owner-visitor-summary>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-medium">
+              {tr(locale, `已開放訪客切換（${effectiveAllowed.length}）`, `已开放访客切换（${effectiveAllowed.length}）`, `Visitor-selectable themes (${effectiveAllowed.length})`)}
+            </span>
+            {effectiveAllowed.length > 0 ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void choose(id, []).catch(() => undefined)}
+                className="min-h-9 rounded-full border border-line px-3 text-xs"
+              >
+                {tr(locale, "全部關閉", "全部关闭", "Clear all")}
+              </button>
+            ) : null}
+          </div>
+          {effectiveAllowed.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {effectiveAllowed.map(skinId => (
+                <button
+                  key={skinId}
+                  type="button"
+                  onClick={() => toggleVisitorSkin(skinId, false)}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line px-2.5 text-xs"
+                  aria-label={`${tr(locale, "移除訪客可選：", "移除访客可选：", "Remove visitor option: ")}${skinLabel(skinId)}`}
+                >
+                  <span>{skinLabel(skinId)}</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-ink-mute">
+              {tr(locale, "尚未勾選任何主題；請在下方勾選「訪客可選」，訪客即可在首頁選單與頁尾切換。", "尚未勾选任何主题；请在下方勾选「访客可选」，访客即可在首页菜单与页脚切换。", "No visitor options checked yet. Check “Allow visitors” below to let visitors switch themes.")}
+            </p>
+          )}
+        </div>
+      ) : null}
 
       {!policyReady && <div className="mt-3 text-sm" role={policyLoadFailed ? "alert" : "status"}>
         {policyLoadFailed ? tr(locale, "無法讀取已儲存的主題設定。", "无法读取已保存的主题设置。", "Could not load saved theme settings.") : tr(locale, "正在讀取主題設定…", "正在读取主题设置…", "Loading theme settings…")}
@@ -150,10 +232,10 @@ export function OwnerThemeSkinsManager({ locale }: { locale: Locale }) {
         <p className="mt-3 text-sm leading-7" data-theme-static="solar">{tr(locale, "初候為節氣日起第 0–4 日，二候第 5–9 日，三候直到下一節氣。換的是日期與畫，不是動畫。這是中國傳統物候，不是悉尼天氣預報。南半球訪客看到的畫面改走下方四季。", "初候为节气日起第 0–4 日，二候第 5–9 日，三候直到下一节气。换的是日期与画，不是动画。这是中国传统物候，不是悉尼天气预报。南半球访客看到的画面改走下方四季。", "Pentads run days 0–4, 5–9, then through to the next term. The date and painting change; the picture does not animate. This is traditional Chinese phenology, not a Sydney weather forecast. Southern visitors see the four seasons below.")}</p>
       </section>
 
-      <details className="mt-5 border-y border-line" data-custom-theme-picker>
+      <details className="mt-5 border-y border-line" data-custom-theme-picker open>
         <summary className="min-h-11 cursor-pointer py-3 font-display text-xl">{tr(locale, "自訂主題", "自定义主题", "Custom theme")}</summary>
         <p className="mt-2 text-sm leading-6 text-ink-soft">
-          {tr(locale, "套用會更改全站預設。勾選「訪客可選」後，訪客可以在頁尾自行切換。", "套用会更改全站默认。勾选「访客可选」后，访客可以在页脚自行切换。", "Apply changes the site default. Allow visitors adds the theme to the footer picker.")}
+          {tr(locale, "套用會更改全站預設。勾選「訪客可選」後會立即同步，訪客可在首頁選單與頁尾自行切換。", "套用会更改全站默认。勾选「访客可选」后会立即同步，访客可在首页菜单与页脚自行切换。", "Apply changes the site default. Checking “Allow visitors” saves immediately and adds the theme to the visitor picker.")}
         </p>
         {row("none", plainName)}
         <section className="mt-4" data-sydney-seasons>

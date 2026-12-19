@@ -340,16 +340,6 @@ function Home() {
 
       {activeSection === null && <PaintedHome onAnswerReady={setFreshAnswerId} onOpen={section => section === "form" ? openBirthBook() : toggleSection(section)} />}
 
-      {activeSection === null && HOME_TOPICS.map(({ route, id }) => {
-        const topic = routeMetaForLanguage(ROUTE_META[route]!, language);
-        return (
-          <details key={id} className="zw-home-topic">
-            <summary>{topic.title}</summary>
-            <p><a href={`#${id}`}>{topic.description}</a></p>
-          </details>
-        );
-      })}
-
       {/* ── SUBVIEW TOPBAR: RETURN TO 4 BIG PORTALS ──────────── */}
       {activeSection !== null && (
         <div className="zw-subview-topbar" data-subview-header>
