@@ -67,11 +67,11 @@ html[data-zws="butterfly-lotus"] { --zws-page: #efece4; --zws-card: #f8f6f0; --z
 [data-owner-theme-card="sydney-jacaranda"],
 html[data-zws="sydney-jacaranda"] { --zws-page: #f4f2f9; --zws-card: #fbfaff; --zws-ink: #282438; --zws-soft: #56506b; --zws-accent: #45406f; --zws-line: rgba(91,78,137,.4); --zws-gold: #c4a15a; --zws-radius: 28px; --zws-wash: radial-gradient(circle at 80% 8%, rgba(164,145,199,.22), transparent 45%); }
 [data-owner-theme-card="verdant-rain"],
-html[data-zws="verdant-rain"] { --zws-page: var(--zws-night-page); --zws-night-page: #07150f; --zws-night-ink: #e6f0d8; --zws-card: rgba(10,32,22,.84); --zws-ink: var(--zws-night-ink); --zws-soft: #b3c7a8; --zws-accent: var(--zws-night-accent); --zws-night-accent: #a8d38a; --zws-on-accent: #0c2014; --zws-line: rgba(168,211,138,.36); --zws-gold: #b9de92; --zws-radius: 12px; --zws-shadow: 0 12px 34px rgba(0,0,0,.5); --zws-wash: radial-gradient(120% 60% at 50% 0%, rgba(70,140,90,.38), transparent 60%); }
+html[data-zws="verdant-rain"] { --zws-page: var(--zws-night-page); --zws-night-page: #07150f; --zws-night-ink: #edf4e2; --zws-card: rgba(10,32,22,.88); --zws-ink: var(--zws-night-ink); --zws-soft: #c5d8ba; --zws-accent: var(--zws-night-accent); --zws-night-accent: #a8d38a; --zws-on-accent: #0c2014; --zws-line: rgba(168,211,138,.38); --zws-gold: #b9de92; --zws-radius: 12px; --zws-shadow: 0 12px 34px rgba(0,0,0,.5); --zws-wash: radial-gradient(120% 60% at 50% 0%, rgba(70,140,90,.38), transparent 60%); }
 
 /* dark skins */
 [data-owner-theme-card="night-flute"], [data-owner-theme-card="night-palace"],
-html[data-zws="night-flute"], html[data-zws="night-palace"] { --zws-page: var(--zws-night-page); --zws-night-page: #0a1b27; --zws-night-ink: #f1e8d0; --zws-card: rgba(12,32,45,.82); --zws-ink: var(--zws-night-ink); --zws-soft: #b9c3c0; --zws-accent: var(--zws-night-accent); --zws-night-accent: #e0be80; --zws-on-accent: #2a1d08; --zws-line: rgba(224,190,128,.38); --zws-gold: #e0be80; --zws-radius: 16px; --zws-shadow: 0 12px 34px rgba(0,0,0,.45); --zws-wash: radial-gradient(120% 60% at 50% 0%, rgba(40,110,130,.45), transparent 60%); }
+html[data-zws="night-flute"], html[data-zws="night-palace"] { --zws-page: var(--zws-night-page); --zws-night-page: #0a1b27; --zws-night-ink: #f5efe0; --zws-card: rgba(12,32,45,.88); --zws-ink: var(--zws-night-ink); --zws-soft: #cad4d0; --zws-accent: var(--zws-night-accent); --zws-night-accent: #e0be80; --zws-on-accent: #221706; --zws-line: rgba(224,190,128,.40); --zws-gold: #e0be80; --zws-radius: 16px; --zws-shadow: 0 12px 34px rgba(0,0,0,.45); --zws-wash: radial-gradient(120% 60% at 50% 0%, rgba(40,110,130,.45), transparent 60%); }
 [data-owner-theme-card="night-palace"],
 html[data-zws="night-palace"] { --zws-page: var(--zws-night-page); --zws-night-page: #07121a; --zws-card: rgba(9,26,38,.86); --zws-radius: 8px; }
 
@@ -395,39 +395,32 @@ html[data-zws-mode="dark"] body .zw-hero-home details > summary * { color: var(-
 /* jade banner: taller so the switch pill never collides with the (longer) English title block */
 html body .zw-ink-board[data-variant="jade"] .zw-ink-hero__art { height: 172px; }
 html body .zw-ink-board[data-variant="jade"] .zw-ink-title { padding-bottom: 14px; }
-html[data-zws-mode="dark"] body #daily-almanac .zhaowu-today-guide__overview :is(strong, span) { color: #2c4037 !important; }
+html[data-zws-mode="dark"] body #daily-almanac .zhaowu-today-guide__overview :is(strong, span) { color: var(--zws-ink) !important; }
 
-/* ── 5. dark skins: light-paper blocks keep dark ink ──────────────────────────
- * Dark skins force headings/summaries to the light --zws-ink. Blocks that stay light paper
- * (birth form, report wayfinding, edit-details) then render pale-on-cream and vanish.
- * Blocks sitting directly on the dark page (journey directory) must use the light ink instead. */
+/* ── 5. dark skins: blocks sitting on dark night surfaces keep light ink ─────── */
 html[data-zws-mode="dark"] body main :is(.zw-report-wayfinding, .zw-report-edit) :is(h1, h2, h3, p, li, summary, summary *, small, strong, span) {
-  color: #243e38 !important;
+  color: var(--zws-ink) !important;
 }
 html[data-zws-mode="dark"] body :is(.zw-journey-directory, .zw-journey-directory > summary) { color: var(--zws-ink) !important; }
 
-/* Dark skins reuse the night token set, which turns --zw-ink/--zw-ink-soft pale. Light-paper blocks put the day ink back
- * so every rule inside them (including `#birth-form label { color: var(--zw-ink-soft) !important }`) resolves dark again. */
+/* Keep dark-theme ink variables light inside almanac and birth/report sheets that render on dark night surfaces. */
 html[data-zws-mode="dark"] body :is(#daily-almanac, .zw-ink-board), html[data-zws-mode="dark"] body main :is(.zhaowu-bazi-stage, .zhaowu-question-sheet, .zhaowu-focused-report, .zhaowu-report-continuous-sheet, .zhaowu-result-evidence, .zhaowu-bazi-chart, .zw-report-wayfinding, .zw-report-edit) {
-  --zw-ink: #29251f;
-  --zw-ink-soft: #554e45;
-  --zw-ink-mute: #6f675b;
-  --color-ink: #29251f;
-  --color-ink-soft: #554e45;
-  --color-ink-mute: #6f675b;
+  --zw-ink: var(--zws-ink);
+  --zw-ink-soft: var(--zws-soft);
+  --zw-ink-mute: var(--zws-soft);
+  --color-ink: var(--zws-ink);
+  --color-ink-soft: var(--zws-soft);
+  --color-ink-mute: var(--zws-soft);
 }
 
 /* gold owner-login pill in the header: dark label on gold */
 html[data-zws-mode="dark"] body .zhaowu-site-header :is(.zhaowu-header-owner-login, .zhaowu-header-owner-login *) { color: var(--zws-on-accent) !important; }
 
-/* Inner pages under a dark skin. Their text uses hard-coded dark greens/browns written for a light page, and the dark
- * skin turns the page itself dark. Block text on the page therefore takes the skin's light ink; the cards that really
- * are light paper (.seal-border, history) keep dark ink. Inline chips, buttons and links keep their own colours.
- * Found by rendering /history /updates /ziwei /knowledge /daily-colors with night-flute and measuring contrast. */
+/* Inner pages under a dark skin. Block text on the page takes the skin's light ink. */
 html[data-zws-mode="dark"] body main:not(.zw-hero-home):not(.sky-events-page):not(.earth-online-shell) :is(h1, h2, h3, h4, p, li, summary, dt, dd):not(button *):not([class*="bg-"]) { color: var(--zws-ink) !important; }
 html[data-zws-mode="dark"] body main:not(.zw-hero-home):not(.sky-events-page):not(.earth-online-shell) :is(p, li, dd):not(button *):not([class*="bg-"]) { color: var(--zws-soft) !important; }
 /* light chip-style links */
-html[data-zws-mode="dark"] body main :is(.zhaowu-updates-back, .zhaowu-specialist-actions a.is-secondary) { color: #29251f !important; }
+html[data-zws-mode="dark"] body main :is(.zhaowu-updates-back, .zhaowu-specialist-actions a.is-secondary) { color: var(--zws-ink) !important; }
 html[data-zws-mode="dark"] body :is(.history-topline span, .zhaowu-home-stage details > summary, .zhaowu-home-stage button strong) { color: var(--zws-ink) !important; }
 html[data-zws-mode="dark"][data-zw-theme="night"] body .zhaowu-site-header a.zhaowu-header-owner-login,
 html[data-zws-mode="dark"][data-zw-theme="night"] body .zhaowu-site-header a.zhaowu-header-owner-login * { color: var(--zws-on-accent) !important; }

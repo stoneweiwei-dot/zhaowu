@@ -98,13 +98,13 @@ html[data-zws="dragon-lotus"] body :is(.zw-hero-nav-item.zw-hero-card, .zw-birth
     var(--zws-card) !important;
 }
 
-/* ── 夜・龍吟 · 深海夜藍、金色按鈕、星點與藍光 ───────────────────────────────────────────────────── */
+/* ── 夜・龍吟 · 深海夜藍、金色按鈕、宋式留白 ───────────────────────────────────────────────────── */
 html[data-zws="night-flute"] {
-  --zws-pattern: radial-gradient(circle, rgba(241, 232, 208, .55) 0 1px, transparent 1.5px);
-  --zws-pattern-size: 46px 46px; --zws-pattern-opacity: .22;
-  --zws-card-frame: 0 0 0 1px rgba(224, 190, 128, .4), 0 0 26px rgba(70, 140, 205, .20), 0 12px 30px rgba(0, 0, 0, .45);
-  --zws-title-shadow: 0 0 18px rgba(120, 190, 235, .35); --zws-btn-radius: 999px;
-  --zws-hero-frame: 0 0 0 1px rgba(224, 190, 128, .55), 0 0 34px rgba(70, 140, 205, .35), 0 14px 32px rgba(0, 0, 0, .5);
+  --zws-pattern: none;
+  --zws-pattern-size: auto; --zws-pattern-opacity: 0;
+  --zws-card-frame: 0 0 0 1px rgba(224, 190, 128, .42), 0 8px 22px rgba(0, 0, 0, .35);
+  --zws-title-shadow: none; --zws-btn-radius: 999px;
+  --zws-hero-frame: 0 0 0 1px rgba(224, 190, 128, .55), 0 10px 26px rgba(0, 0, 0, .4);
 }
 
 /* ── 日・龍吟 · 霧白、深藍、同一幅畫的日間版 ────────────────────────────────────────────────────── */

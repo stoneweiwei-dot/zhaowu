@@ -12081,20 +12081,34 @@ a {
 /* ZHAOWU r139 — public entry keeps member login/register plus independent owner cookie.
    Ordinary-user sessions are accepted as members. Owner privilege is never granted from profiles.is_owner. */
 
-/* Preserve the supplied horizontal wordmark without the old circular clipping. */
+/* Integrate the Style G mark cleanly into the Song editorial header without a pasted sticker box. */
 .zhaowu-site-header .zhaowu-brand-seal--sm {
-  display: block !important;
-  width: 132px !important;
-  height: 54px !important;
-  flex: 0 0 132px;
-  border-radius: 8px !important;
+  display: inline-grid !important;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+  border-radius: 999px !important;
+  overflow: hidden;
+  background: transparent;
 }
 .zhaowu-site-header .zhaowu-brand-seal__image {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
+  mix-blend-mode: multiply;
+}
+html[data-zws-mode="dark"] .zhaowu-site-header .zhaowu-brand-seal--sm {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+html[data-zws-mode="dark"] .zhaowu-site-header .zhaowu-brand-seal__image {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) contrast(1.06) brightness(.94);
+  opacity: .9;
 }
 
 /* ZHAOWU r124 — unified A+C icon system + mobile visual consolidation.

@@ -5,7 +5,7 @@ import { Link } from '@tanstack/react-router';
 import { FROST_SKIN_ID, seasonalPackForSkin, SEASONAL_AUTO_ID, SOLAR_TERMS_24, seasonalState, frostEdition } from '@/lib/seasonal-skins';
 import { HomeLanguageMount } from "@/components/language-switcher";
 import { useContext, useEffect, useState, type CSSProperties } from 'react';
-import { useSkin, SITE_DEFAULT_SKIN, type SkinDef } from '@/lib/theme-skins';
+import { useSkin, SITE_DEFAULT_SKIN, chooseVisitorSkin, skinById, type SkinDef } from '@/lib/theme-skins';
 import { useI18n } from '@/lib/i18n';
 import { BrandIcon } from '@/components/brand-icon';
 import { homeImageDimensions } from '@/lib/home-image-sizes';
@@ -29,7 +29,7 @@ export function homeComposition(skin: SkinDef | null): 'scroll' | 'comic' | 'koi
 
 export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Section) => void; onAnswerReady?: (id: string) => void }) {
   const languageMount = useContext(HomeLanguageMount);
-  const { id, skin } = useSkin();
+  const { id, skin, visitorSkins, policyReady } = useSkin();
   const { locale } = useI18n();
   useDisplayLanguage((state) => state.language);
   const t = customerChrome;
@@ -95,23 +95,58 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
     <div className="zw-stage" aria-hidden="true" /><div className="zw-veil" aria-hidden="true" />
     <div className="wl-scroll">
       <header className="wl-mast">
-        <Link className="wl-brand" to="/" aria-label="昭 梧 ZHAOWU"><img className="wl-brand-mark" src="/brand-ui/header-logo-g1-144.webp" srcSet="/brand-ui/header-logo-g1-144.webp 1x, /brand-ui/header-logo-g1-288.webp 2x" width={36} height={36} alt="" aria-hidden="true" decoding="async" />昭 梧</Link>
-        <details className="wl-menu">
-          <summary aria-label={t('網站選單','网站菜单','Site menu')}><HomeLineIcon name="menu" /></summary>
-          <nav aria-label={t('主要導覽','主要导航','Main navigation')}>
-            <Link to="/">{t('首頁','首页','Home')}</Link>
-            <a href="#birth-form">{t('免費排盤','免费排盘','Free birth chart')}</a>
-            <a href="#today">{t('今日指引','今日指引','Daily guide')}</a>
-            <a href="#quiz">{t('趣味測驗','趣味测验','Quizzes')}</a>
-            <a href="#notes">{t('文章與知識','文章与知识','Articles and knowledge')}</a>
-            <Link to="/history">{t('我的報告','我的报告','My reports')}</Link>
-            <button type="button" onClick={event => {
-              event.currentTarget.closest('details')?.removeAttribute('open');
-              window.dispatchEvent(new Event('zhaowu:open-guide'));
-            }}>{t('怎麼用','怎么用','How to use Zhaowu')}</button>
-          </nav>
-        </details>
-        <div ref={languageMount} className="wl-language" />
+        <Link className="wl-brand" to="/" aria-label="昭梧 ZHAOWU"><img className="wl-brand-mark" src="/brand-ui/header-logo-g1-144.webp" srcSet="/brand-ui/header-logo-g1-144.webp 1x, /brand-ui/header-logo-g1-288.webp 2x" width={36} height={36} alt="" aria-hidden="true" decoding="async" /><span className="wl-brand-text">昭梧</span></Link>
+        <div className="wl-mast-actions">
+          <a
+            href="#today"
+            className="wl-today-pill"
+            data-home-today-trigger
+            onClick={(event) => {
+              event.preventDefault();
+              onOpen('today');
+            }}
+          >
+            <BrandIcon name="calendar" />
+            <span>{t('今日指引', '今日指引', 'Today')}</span>
+          </a>
+          <div ref={languageMount} className="wl-language" />
+          <details className="wl-menu">
+            <summary aria-label={t('網站選單', '网站菜单', 'Site menu')}><HomeLineIcon name="menu" /></summary>
+            <nav aria-label={t('主要導覽', '主要导航', 'Main navigation')}>
+              <Link to="/">{t('首頁', '首页', 'Home')}</Link>
+              <a href="#birth-form">{t('免費排盤', '免费排盘', 'Free birth chart')}</a>
+              <a href="#today">{t('今日指引', '今日指引', 'Daily guide')}</a>
+              <a href="#quiz">{t('趣味測驗', '趣味测验', 'Quizzes')}</a>
+              <a href="#notes">{t('文章與知識', '文章与知识', 'Articles and knowledge')}</a>
+              <Link to="/history">{t('我的報告', '我的报告', 'My reports')}</Link>
+              <button type="button" onClick={event => {
+                event.currentTarget.closest('details')?.removeAttribute('open');
+                window.dispatchEvent(new Event('zhaowu:open-guide'));
+              }}>{t('怎麼用', '怎么用', 'How to use Zhaowu')}</button>
+              {policyReady && visitorSkins.length > 0 ? (
+                <div className="wl-menu-theme" data-menu-visitor-theme-picker>
+                  <label htmlFor="zw-menu-visitor-theme">{t('切換畫面主題', '切换画面主题', 'Switch theme')}</label>
+                  <select
+                    id="zw-menu-visitor-theme"
+                    value={visitorSkins.includes(id) ? id : ''}
+                    onChange={event => chooseVisitorSkin(event.target.value)}
+                  >
+                    <option value="">{t('全站預設', '全站默认', 'Site default')}</option>
+                    {visitorSkins.map(skinId => {
+                      const def = skinId === SEASONAL_AUTO_ID ? null : skinById(skinId);
+                      const label = skinId === SEASONAL_AUTO_ID
+                        ? t('七十二候・自動', '七十二候・自动', 'Automatic pentads')
+                        : def
+                        ? t(def.zh, def.hans, def.en)
+                        : t('素紙', '素纸', 'Plain paper');
+                      return <option key={skinId} value={skinId}>{label}</option>;
+                    })}
+                  </select>
+                </div>
+              ) : null}
+            </nav>
+          </details>
+        </div>
       </header>
       <section className="wl-hero" aria-labelledby="zw-v2-title">
         {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
@@ -120,13 +155,8 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             {t('昭梧','昭梧','Zhaowu')}
           </h1>
           <p className="wl-motto">{t('免登入免費排盤，先讀你的核心直斷', '免登录免费排盘，先读你的核心直断', 'Free birth chart, no sign-in · Read your core reading first')}</p>
-          <div className="mt-6 flex flex-col items-center justify-center gap-4" data-home-entry-actions>
+          <div className="mt-5 flex flex-col items-center justify-center gap-3" data-home-entry-actions>
             <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
-            <div className="wl-steps flex gap-4 text-[10px] uppercase tracking-widest opacity-60">
-              <span>1. {t('錄入生辰', '录入生辰', 'Birth')}</span>
-              <span>2. {t('核心直斷', '核心直断', 'Reading')}</span>
-              <span>3. {t('深度解讀', '深度解读', 'In-depth')}</span>
-            </div>
           </div>
         </div>
       </section>
@@ -199,7 +229,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
     </div>
     {(seasonalAuto || frostOnly) && <p className="zw-season-context" data-seasonal-note data-solar-hou={seasonalAuto ? seasonalAuto.houIndex + 1 : undefined}>{t('節氣為中國傳統名稱；畫作依粗略半球位置調整，位置不明沿用原畫，並非當地天氣預報。', '节气为中国传统名称；画作依粗略半球位置调整，位置不明沿用原画，并非当地天气预报。', 'Traditional Chinese seasonal names; existing artwork follows approximate hemisphere when available, not local weather.')}{seasonalAuto && (locale === 'en' ? ` Pentad ${houNumber} / 72 · Sydney calendar schedule.` : ` 第 ${houNumber} / 72 候 · 悉尼節氣日程。`)}</p>}
     <CuratedVideoShelf placement="home" />
-    <nav className="ph-bottom-nav" aria-label={t('頁面導覽','页面导航','Page navigation')}><Link to="/" aria-current="page"><BrandIcon name="home"/><span>{t('首頁','首页','Home')}</span></Link><button onClick={() => onOpen('form')}><BrandIcon name="reports"/><span>{t('命盤','命盘','Chart')}</span></button><button onClick={() => onOpen('today')}><BrandIcon name="calendar"/><span>{t('指引','指引','Today')}</span></button><Link to="/history"><BrandIcon name="account"/><span>{t('我的','我的','Account')}</span></Link></nav>
   </section>;
 }
 

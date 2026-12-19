@@ -9,9 +9,11 @@ export function JourneyNavigation({ showHelp = true }: { showHelp?: boolean }) {
   const labels = SITE_LOCALIZATION[language].navigation;
   const path = useRouterState({ select: (state) => state.location.pathname });
   const normalized = parseLanguagePath(path).rest.replace(/\/+$/, "") || "/";
+  const todayLabel = language === "en" ? "Today" : "今日指引";
   const items = [
     { href: "/", label: labels.home },
     { href: "/#birth-form", label: labels.book },
+    { href: "/#today", label: todayLabel },
     { href: "/history", label: labels.reports },
   ].filter(item => normalized !== "/wutong-study" || item.href === "/");
 

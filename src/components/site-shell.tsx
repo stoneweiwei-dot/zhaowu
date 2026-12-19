@@ -372,7 +372,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { id: activeSkin, publishedDefault, visitorSkins, policyReady } = useSkin();
   const customThemeLabel = displayShellText(language, "自訂主題", "自定义主题", "Custom theme", "テーマ選択", "테마 선택", "थीम चुनें");
   const themeText = (hant: string, hans: string, en: string) => displayShellText(language, hant, hans, en, en, en);
-  const visitorOptions = new Set(visitorSkins.filter(id => id !== publishedDefault));
+  const visitorOptions = new Set(visitorSkins);
   const visitorThemeOption = (id: string) => {
     if (!visitorOptions.has(id)) return null;
     const skin = id === SEASONAL_AUTO_ID ? null : skinById(id);
@@ -762,12 +762,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       {!isLogin && !isOwnerWorkspace ? <footer className="zhaowu-site-footer zhaowu-site-footer--minimal relative z-10 mx-auto max-w-5xl px-4 pb-8 pt-2 text-center">
         {policyReady && visitorOptions.size > 0 ? (
-          <details className="mx-auto mb-3 max-w-sm border-y border-line text-sm text-ink" data-visitor-theme-picker>
-            <summary className="min-h-11 cursor-pointer py-3">{customThemeLabel}</summary>
-            <select className="mb-2 min-h-11 max-w-full rounded-lg border border-line bg-transparent px-3"
+          <div className="mx-auto mb-4 flex max-w-md flex-wrap items-center justify-center gap-2 border-y border-line py-2.5 text-sm text-ink" data-visitor-theme-picker>
+            <label htmlFor="zw-footer-visitor-theme" className="text-xs font-medium tracking-wider">{customThemeLabel}</label>
+            <select
+              id="zw-footer-visitor-theme"
+              className="min-h-11 max-w-full rounded-md border border-line px-3 py-1.5 text-sm"
               aria-label={displayShellText(language, "主題", "主题", "Theme", "テーマ", "테마", "थीम")}
               value={visitorOptions.has(activeSkin) ? activeSkin : ""}
-              onChange={event => chooseVisitorSkin(event.target.value)}>
+              onChange={event => chooseVisitorSkin(event.target.value)}
+            >
               <option value="">{displayShellText(language, "全站預設", "全站默认", "Site default", "サイト既定", "기본 테마", "डिफ़ॉल्ट")}</option>
               {visitorThemeOption("none")}
               {visitorThemeOption(SEASONAL_AUTO_ID)}
@@ -777,7 +780,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </optgroup>
               ))}
             </select>
-          </details>
+          </div>
         ) : null}
         <div className="zhaowu-footer-top-links" data-footer-status-strip>
           {!isWutongStudy ? (

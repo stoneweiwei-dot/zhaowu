@@ -371,7 +371,9 @@ export async function publishSkin(id: string, allowedSkins?: string[]): Promise<
   const token = ++syncSerial;
   pendingPublishes += 1;
   const signal = AbortSignal.timeout(SKIN_REQUEST_TIMEOUT_MS);
-  const list = allowedSkins ?? (visitorSkins.length ? visitorSkins : undefined);
+  const rawList = allowedSkins ?? (visitorSkins.length ? visitorSkins : undefined);
+  const list = rawList ? Array.from(new Set(rawList)) : undefined;
+  const previousDefault = publishedDefault;
   const body = JSON.stringify({ action: "site-skin.publish", skin: chosen, ...(list ? { allowedSkins: list } : {}) });
   try {
     let response = await fetch("/api/owner-data", {
@@ -409,8 +411,13 @@ export async function publishSkin(id: string, allowedSkins?: string[]): Promise<
       visitorSkins = list ?? returnedAllowed ?? [];
       policyReady = true;
       policyLoadFailed = false;
+      // When the owner switches the default site theme, clear any prior local visitor override
+      // on this browser so the newly published default takes effect immediately.
+      if (allowedSkins === undefined && chosen !== previousDefault) {
+        try { localStorage.removeItem(visitorChoiceKey); } catch { /* storage unavailable */ }
+      }
       applySkin(chosen, true);
-      if (visitorSkins.length) applyVisitorChoice();
+      if (visitorSkins.length && allowedSkins !== undefined) applyVisitorChoice();
       rememberPublishedSkin(chosen);
     }
   } finally {
