@@ -13348,3 +13348,8 @@ html[data-zw-theme="night"] .zhaowu-question-stage .zhaowu-section-lead {
 @media (max-width: 340px) {
   .zhaowu-focused-report .zhaowu-element-flow-node { flex-basis: 42px; min-height: 42px; }
 }
+
+/* Mingyue Dizang gallery: dark ground must win over wallpaper translucency */
+#dizang-moon {
+  background: radial-gradient(ellipse at 50% -10%, #16295e 0%, #0a1638 45%, #050b24 100%) !important;
+}
