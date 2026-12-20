@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QINGYIN_AUDIO_BASE64 } from "@/lib/qingyin-audio";
+import { MINGYUE_DIZANG_ART } from "@/lib/mingyue-dizang-art";
 import { pageHead } from "@/lib/route-meta";
 import { useI18n, type Locale } from "@/lib/i18n";
 
@@ -202,6 +203,78 @@ function QingyinJingxin() {
           </article>
         ))}
       </div>
+
+      <section
+        id="dizang-moon"
+        className="overflow-hidden rounded-2xl px-4 py-8 sm:px-6"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% -10%, #16295e 0%, #0a1638 45%, #050b24 100%)",
+          border: "1px solid rgba(212,175,55,0.45)",
+          boxShadow: "inset 0 0 60px rgba(212,175,55,0.10)",
+        }}
+      >
+        <p className="text-center text-xs tracking-[0.4em]" style={{ color: "#d4af37" }}>
+          {tr(locale, "明月地藏", "明月地藏", "KSHITIGARBHA UNDER THE BRIGHT MOON")}
+        </p>
+        <h2
+          className="mt-3 text-center font-display text-3xl leading-tight"
+          style={{ color: "#f3e5b8", textShadow: "0 0 24px rgba(212,175,55,0.45)" }}
+        >
+          {tr(locale, "地獄不空，誓不成佛", "地狱不空，誓不成佛", "Until hell is empty, no Buddhahood")}
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-7" style={{ color: "#c9d4f2" }}>
+          {tr(
+            locale,
+            "一柄錫杖震開地獄門，一顆寶珠照亮幽冥路。眾生度盡，方證菩提。",
+            "一柄锡杖震开地狱门，一颗宝珠照亮幽冥路。众生度尽，方证菩提。",
+            "One staff shakes open the gates of hell; one jewel lights the road through the dark. Only when all beings are delivered, awakening.",
+          )}
+        </p>
+        <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible">
+          {[
+            {
+              src: MINGYUE_DIZANG_ART[0],
+              title: tr(locale, "錫杖開地獄門", "锡杖开地狱门", "The staff opens hell's gate"),
+            },
+            {
+              src: MINGYUE_DIZANG_ART[1],
+              title: tr(locale, "寶珠照幽冥路", "宝珠照幽冥路", "The jewel lights the dark road"),
+            },
+            {
+              src: MINGYUE_DIZANG_ART[2],
+              title: tr(locale, "度六道眾生", "度六道众生", "Delivering beings of the six realms"),
+            },
+            {
+              src: MINGYUE_DIZANG_ART[3],
+              title: tr(locale, "眾生度盡望明月", "众生度尽望明月", "All delivered, gazing at the moon"),
+            },
+          ].map((art, i) => (
+            <figure key={art.src} className="w-[78vw] shrink-0 snap-center sm:w-[46vw] md:w-auto">
+              <img
+                src={art.src}
+                alt={tr(
+                  locale,
+                  `深藍黑金雲氣工筆《明月地藏》：${art.title}`,
+                  `深蓝黑金云气工笔《明月地藏》：${art.title}`,
+                  `Deep-blue and black-gold gongbi painting, Ksitigarbha under the Bright Moon: ${art.title}`,
+                )}
+                width={720}
+                height={1280}
+                loading={i === 0 ? "eager" : "lazy"}
+                className="aspect-[9/16] w-full rounded-xl object-cover"
+                style={{ border: "1px solid rgba(212,175,55,0.5)" }}
+              />
+              <figcaption
+                className="mt-3 border-t pt-2 text-center text-sm tracking-[0.2em]"
+                style={{ color: "#f3e5b8", borderColor: "rgba(212,175,55,0.35)" }}
+              >
+                {art.title}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       <footer
         className="rounded-2xl px-5 py-6 text-sm leading-7"
