@@ -1886,3 +1886,11 @@ html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body :is(.zhaowu-site-f
 html[data-zws][data-zws][data-zws][data-zws-mode="dark"] body main :is(a, button):not(.bg-cinnabar):not(.bg-wood):not([type="submit"]):not(.zw-hero-primary-cta):not(.wl-tile-cta):not(.wl-explore):not(.zw-langpick__opt[aria-checked="true"]):not(.zhaowu-header-owner-login) {
   color: var(--zws-ink) !important;
 }
+
+/* 2026-12-20 · Shi: night text invisible + owner login top-right */
+.zhaowu-site-header a.zhaowu-header-owner-login{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:999px;background:#e0be80!important;color:#221706!important;-webkit-text-fill-color:#221706!important;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+html[data-zws-mode="dark"] body :is(p,li,dd,dt,small,span,label,summary,td,th){color:#e8e2d2!important;-webkit-text-fill-color:#e8e2d2!important}
+html[data-zws-mode="dark"] body :is(h1,h2,h3,h4,h5,h6,strong,b){color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important}
+html[data-zws-mode="dark"] body a:not(.zhaowu-header-owner-login){color:#f0d6a0!important;-webkit-text-fill-color:#f0d6a0!important}
+html[data-zws-mode="dark"] body :is(input,textarea,select){background:#112432!important;color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important}
+html[data-zws-mode="dark"] body ::placeholder{color:#b9c4c0!important;opacity:1}
