@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QINGYIN_AUDIO_BASE64 } from "@/lib/qingyin-audio";
+import { MINGYUE_DIZANG_ART } from "@/lib/mingyue-dizang-art";
 import { pageHead } from "@/lib/route-meta";
 import { useI18n, type Locale } from "@/lib/i18n";
 
@@ -233,19 +234,19 @@ function QingyinJingxin() {
         <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible">
           {[
             {
-              src: "/art/mingyue-dizang/mingyue-dizang-01.webp",
+              src: MINGYUE_DIZANG_ART[0],
               title: tr(locale, "錫杖開地獄門", "锡杖开地狱门", "The staff opens hell's gate"),
             },
             {
-              src: "/art/mingyue-dizang/mingyue-dizang-02.webp",
+              src: MINGYUE_DIZANG_ART[1],
               title: tr(locale, "寶珠照幽冥路", "宝珠照幽冥路", "The jewel lights the dark road"),
             },
             {
-              src: "/art/mingyue-dizang/mingyue-dizang-03.webp",
+              src: MINGYUE_DIZANG_ART[2],
               title: tr(locale, "度六道眾生", "度六道众生", "Delivering beings of the six realms"),
             },
             {
-              src: "/art/mingyue-dizang/mingyue-dizang-04.webp",
+              src: MINGYUE_DIZANG_ART[3],
               title: tr(locale, "眾生度盡望明月", "众生度尽望明月", "All delivered, gazing at the moon"),
             },
           ].map((art, i) => (
