@@ -110,6 +110,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             <span>{t('今日指引', '今日指引', 'Today')}</span>
           </a>
           <div ref={languageMount} className="wl-language" />
+          <a href="/login/" className="wl-owner-login">{t('站主登入', '站主登录', 'Owner')}</a>
           <details className="wl-menu">
             <summary aria-label={t('網站選單', '网站菜单', 'Site menu')}><HomeLineIcon name="menu" /></summary>
             <nav aria-label={t('主要導覽', '主要导航', 'Main navigation')}>
