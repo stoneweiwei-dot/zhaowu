@@ -1894,3 +1894,28 @@ html[data-zws-mode="dark"] body :is(h1,h2,h3,h4,h5,h6,strong,b){color:#fffaf0!im
 html[data-zws-mode="dark"] body a:not(.zhaowu-header-owner-login){color:#f0d6a0!important;-webkit-text-fill-color:#f0d6a0!important}
 html[data-zws-mode="dark"] body :is(input,textarea,select){background:#112432!important;color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important}
 html[data-zws-mode="dark"] body ::placeholder{color:#b9c4c0!important;opacity:1}
+
+/* 2026-12-20 夜城重做（Gemini 設計）：濃黑金、印章式站主登入 */
+html[data-zws][data-zws][data-zws] body .zhaowu-site-header .zhaowu-header-owner-login {
+  background: #8f1d22 !important; color: #f5e9d0 !important; -webkit-text-fill-color: #f5e9d0 !important;
+  border: 1px solid rgba(212,175,55,.65) !important; border-radius: 4px !important;
+  min-height: 36px !important; padding: 6px 12px !important; font-size: 13px !important;
+  letter-spacing: .18em !important; box-shadow: 0 0 10px rgba(143,29,34,.45) !important;
+  display: inline-flex !important; align-items: center !important; white-space: nowrap !important;
+}
+html[data-zws][data-zws-mode="dark"][data-zw-theme="night"] body {
+  --zws-ink: #ece3d0; --zws-soft: #c9bda3; --zws-gold: #d4af37;
+}
+html[data-zws][data-zws-mode="dark"][data-zw-theme="night"] body .zhaowu-site-header {
+  background: rgba(10,8,6,.88) !important; backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(212,175,55,.28) !important;
+}
+html[data-zws][data-zws-mode="dark"][data-zw-theme="night"] body main :is(h1,h2,h3,.font-display) {
+  color: #e8cf8f !important; -webkit-text-fill-color: #e8cf8f !important; letter-spacing: .06em;
+}
+html[data-zws][data-zws-mode="dark"][data-zw-theme="night"] body main :is(p,span,li,td,label) {
+  color: #ece3d0 !important; -webkit-text-fill-color: #ece3d0 !important;
+}
+html[data-zws][data-zws-mode="dark"][data-zw-theme="night"] body main :is(.text-ink-mute,.text-ink-soft,small) {
+  color: #c9bda3 !important; -webkit-text-fill-color: #c9bda3 !important;
+}
