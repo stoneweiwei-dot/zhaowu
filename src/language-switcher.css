@@ -237,3 +237,27 @@ html body #root .zw-langpick .zw-langpick__toggle svg {
   --zw-icon-pine: #fffaf0;
   --zw-icon-gold: rgba(255, 250, 240, 0.72);
 }
+
+/* 2026-12-21 夜城首屏（Gemini 設計）：濃黑金深藍、站主登入小印章融入頂欄 */
+html body #root .zw-painted-home.zw-v2-home:has(.wl-scroll){background:linear-gradient(180deg,#050508 0,#0a0e1a 640px,#10182b 820px,#f7f3e8 1080px)!important}
+html body #root .wl-scroll{background:transparent!important}
+html body #root .wl-mast{border-bottom:1px solid rgba(212,175,55,.22)}
+html body #root .wl-brand{color:#d4af37!important;-webkit-text-fill-color:#d4af37!important}
+html body #root .wl-brand .wl-brand-mark{mix-blend-mode:normal!important}
+html body #root .wl-mast-actions{gap:5px!important}
+html body #root .wl-today-pill,html body #root .wl-menu summary,html body #root:has(.wl-scroll) .zw-langpick button.zw-langpick__toggle{background:rgba(10,14,26,.72)!important;border:1px solid rgba(212,175,55,.4)!important;color:#f3e5ab!important;-webkit-text-fill-color:#f3e5ab!important;min-height:36px!important;height:36px!important}
+html body #root:has(.wl-scroll) .zw-langpick .zw-langpick__toggle span{color:#f3e5ab!important;-webkit-text-fill-color:#f3e5ab!important;font-size:12px!important}
+html body #root .wl-owner-login{display:inline-flex;align-items:center;min-height:36px;padding:0 8px;background:#8f1d22!important;border:1px solid rgba(212,175,55,.65)!important;border-radius:4px!important;color:#f5e9d0!important;-webkit-text-fill-color:#f5e9d0!important;font-size:11px;font-weight:700;letter-spacing:.08em;white-space:nowrap;text-decoration:none}
+html body #root .wl-hero:has(.wl-original){background:linear-gradient(180deg,rgba(5,5,8,.25),rgba(10,14,26,.55) 70%,transparent)!important}
+html body #root .wl-original{filter:brightness(.52) contrast(1.18) saturate(.5) hue-rotate(-16deg)}
+html body #root .wl-hero__card{position:relative;z-index:2}
+html body #root .wl-scroll .wl-hero h1#zw-v2-title{color:#e8cf8f!important;-webkit-text-fill-color:#e8cf8f!important;text-shadow:0 2px 22px rgba(0,0,0,.75)!important}
+html body #root .wl-scroll .wl-hero :is(p,.wl-caption,.wl-motto){color:#ece3d0!important;-webkit-text-fill-color:#ece3d0!important;text-shadow:0 1px 14px rgba(0,0,0,.8)!important}
+html body #root .wl-hero .wl-explore{background:linear-gradient(90deg,#d4af37,#aa7c11)!important;border:1px solid rgba(212,175,55,.7)!important;color:#050508!important;-webkit-text-fill-color:#050508!important;box-shadow:0 4px 20px rgba(212,175,55,.35)!important}
+@media (max-width:480px){
+  html body #root .wl-brand{font-size:15px!important;gap:5px!important}
+  html body #root .wl-brand .wl-brand-mark{width:28px!important;height:28px!important}
+  html body #root .wl-today-pill{padding:0 9px!important}
+  html body #root .wl-today-pill span{display:none!important}
+  html body #root .wl-menu summary{min-width:38px!important}
+}
