@@ -740,6 +740,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
             <nav className={`zhaowu-header-nav${isHome ? " is-home-entry-row" : ""}`} aria-label={siteControlsLabel}>
               {isHome && languageMount ? createPortal(languagePicker, languageMount) : languagePicker}
+              {!user?.isOwner ? <a href="/login/" className="zhaowu-header-owner-login" style={{marginLeft:"auto"}}>{language === "en" ? "Owner sign-in" : "站主登入"}</a> : null}
 
               {NIGHT_MODE_ENABLED ? <div className="zhaowu-header-mode-toggle" role="group" aria-label={language === "en" ? "Appearance" : "日夜模式"}>
                 <button type="button" onClick={() => applyBrandTheme("day")} aria-pressed={!night} aria-label={dayModeLabel} data-active={!night ? "true" : "false"}>{displayShellText(language, "日", "日", "Day", "日", "낮", "दिन")}</button>
