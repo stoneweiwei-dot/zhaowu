@@ -224,6 +224,39 @@ html body #root #wl-portals span { color:#243f38 !important; -webkit-text-fill-c
 #wl-portals strong { display: block; font: 600 clamp(18px, 3vw, 25px)/1.2 "Noto Serif TC", Georgia, serif; white-space: nowrap; }
 #wl-portals span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; }
 #wl-portals i { width: 24px; background: #faf6ebd9; border: 1px solid var(--wl-line); border-radius: 50%; }
+/* Home first-screen slimming (2026-12-20 meeting): phones get the five portal
+   cards in two compact columns, last card spanning the row. Same cards, same
+   order, same links; paid entries (1st 深度解讀, 5th 命書價目) keep full
+   contrast, the rest drop one level. Desktop layout untouched. */
+@media (max-width: 719px) {
+  #wl-portals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #wl-portals .wl-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #wl-portals .wl-tile { min-height: 104px; padding: 2px; }
+  #wl-portals .wl-tile > a { gap: 8px; padding: 10px 12px; }
+  #wl-portals strong { font-size: 16px; line-height: 1.25; white-space: normal; }
+  #wl-portals .wl-tile:nth-child(1) strong,
+  #wl-portals .wl-tile:nth-child(5) strong { font-size: 17px; }
+  #wl-portals span { margin-top: 2px; font-size: 12px; line-height: 1.35; }
+  #wl-portals i { width: 20px; height: 20px; }
+  #wl-portals .wl-tile:nth-child(2) .wl-tile-art,
+  #wl-portals .wl-tile:nth-child(3) .wl-tile-art,
+  #wl-portals .wl-tile:nth-child(4) .wl-tile-art { opacity: .5; }
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(2) strong,
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(3) strong,
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(4) strong {
+    color: #3d554c !important; -webkit-text-fill-color: #3d554c !important;
+  }
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(2) span,
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(3) span,
+  html:not([data-zws-mode="dark"]) body #root #wl-portals .wl-tile:nth-child(4) span {
+    color: #4a5d55 !important; -webkit-text-fill-color: #4a5d55 !important;
+  }
+  html[data-zws-mode="dark"] body #root #wl-portals .wl-tile:nth-child(2) strong,
+  html[data-zws-mode="dark"] body #root #wl-portals .wl-tile:nth-child(3) strong,
+  html[data-zws-mode="dark"] body #root #wl-portals .wl-tile:nth-child(4) strong {
+    color: var(--zws-soft, #cad4d0) !important; -webkit-text-fill-color: var(--zws-soft, #cad4d0) !important;
+  }
+}
 .wl-colophon { margin:18px auto 30px; text-align:center; font-size:13px; letter-spacing:.14em; }
 .wl-scroll .zw-home-birth-desk-container, .wl-scroll .zw-v2-actions { max-width:48rem; margin:1rem auto; }
 html body #root .wl-scroll .zw-home-birth-desk-container { background:rgba(253,249,237,.90); border:1px solid var(--wl-line); padding:clamp(14px,2vw,26px); border-radius:10px; box-shadow:none; }
