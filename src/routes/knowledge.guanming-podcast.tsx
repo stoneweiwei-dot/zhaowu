@@ -255,17 +255,17 @@ function GuanmingPodcastPage() {
         <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {tr(
             locale,
-            "昭梧觀命：每日一課，命、勢、選。",
-            "昭梧观命：每日一课，命、势、选。",
-            "Zhao Wu Guanming: Daily Lesson on Destiny, Momentum, and Choice."
+            "昭梧觀命：每週一集，命、勢、選。",
+            "昭梧观命：每周一集，命、势、选。",
+            "Zhao Wu Guanming: Weekly Lesson on Destiny, Momentum, and Choice."
           )}
         </h1>
         <p className="mt-3 text-[15px] leading-7 text-ink-soft">
           {tr(
             locale,
-            "夜月公爵與玄鑒對談，每日一集約六分鐘：命是局，勢是風，選是你手裡的那一步。免費收聽，新集自動上架。",
-            "夜月公爵与玄鉴对谈，每日一集约六分钟：命是局，势是风，选是你手里的那一步。免费收听，新集自动上架。",
-            "Duke Noctiluca in dialogue with Xuanjian. Daily 6-minute episodes: Destiny is the layout, momentum is the wind, and choice is your move. Free to listen, with new episodes automatically synced."
+            "夜月公爵與玄鑒對談，每週一集約六分鐘：命是局，勢是風，選是你手裡的那一步。免費收聽，新集自動上架。",
+            "夜月公爵与玄鉴对谈，每周一集约六分钟：命是局，势是风，选是你手里的那一步。免费收听，新集自动上架。",
+            "Duke Noctiluca in dialogue with Xuanjian. Weekly 6-minute episodes: Destiny is the layout, momentum is the wind, and choice is your move. Free to listen, with new episodes automatically synced."
           )}
         </p>
       </header>

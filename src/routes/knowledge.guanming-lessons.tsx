@@ -147,8 +147,8 @@ function GuanmingLessonsPage() {
           <p className="text-sm text-ink-soft">
             {tr(
               locale,
-              "驗證學到的架構，或者用聽的每日一課繼續累積。",
-              "验证学到的架构，或者用听的每日一课继续累积。",
+              "驗證學到的架構，或者用聽的每週一集繼續累積。",
+              "验证学到的架构，或者用听的每周一集继续累积。",
               "Verify what you have learned, or continue daily via our audio series."
             )}
           </p>
@@ -158,7 +158,7 @@ function GuanmingLessonsPage() {
             to="/knowledge/guanming-podcast"
             className="flex min-h-11 items-center justify-center rounded-xl border border-sand bg-paper px-4 py-2 text-center text-sm font-semibold text-ink hover:border-cinnabar focus:outline-none focus-visible:ring-2 focus-visible:ring-cinnabar"
           >
-            {tr(locale, "昭梧觀命 Podcast 每日一課", "昭梧观命 Podcast 每日一课", "Zhao Wu Podcast Daily Lessons")}
+            {tr(locale, "昭梧觀命 Podcast 每週一集", "昭梧观命 Podcast 每周一集", "Zhao Wu Podcast Weekly Lessons")}
           </Link>
           <a
             href="/#birth-form"
