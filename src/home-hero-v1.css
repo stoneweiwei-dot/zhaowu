@@ -546,3 +546,8 @@
   color: #2b2118;
   letter-spacing: 0.04em;
 }
+
+/* 2026-12-22 降摩擦：行動版首屏壓縮龍圖，讓表單入口可見 */
+@media (max-width: 640px) {
+  .zw-hero-gallery { height: clamp(240px, 42dvh, 380px); }
+}

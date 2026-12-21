@@ -302,6 +302,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
     // Router <Link> clicks are client-side: if the document is still here
     // shortly afterwards, bring the level back smoothly.
     let restoreTimer: number | null = null;
+    let spaRestoreTimer: number | null = null;
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -314,10 +315,22 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       const audio = audioRef.current;
       if (!audio || audio.paused) return;
       if (url.origin !== window.location.origin) return;
-      // Plain <a> = full document unload: hold navigation until the gain
+      // Bubble phase: React/TanStack <Link> handlers run before this and
+      // preventDefault() for client-side navigation. Those hops keep this
+      // document (and playback position) alive, so never intercept them;
+      // just dip and restore the level around the route change.
+      if (event.defaultPrevented) {
+        fadeOutQuietAudioForLeave(120);
+        if (spaRestoreTimer !== null) window.clearTimeout(spaRestoreTimer);
+        spaRestoreTimer = window.setTimeout(() => {
+          spaRestoreTimer = null;
+          restoreQuietAudioAfterLeave();
+        }, 260);
+        return;
+      }
+      // Plain <a> = true document unload: hold navigation until the gain
       // ramp has fully reached silence, otherwise teardown cuts a non-zero
-      // waveform and clicks ("滋"). Router links render as <a> too, but a
-      // same-document SPA hop also survives a forced reload of the target.
+      // waveform and clicks ("滋").
       event.preventDefault();
       fadeOutQuietAudioForLeave(180);
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
@@ -326,13 +339,14 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
         window.location.assign(url.href);
       }, 200);
     };
-    document.addEventListener("click", onClick, true);
+    document.addEventListener("click", onClick);
     window.addEventListener("pagehide", onLeave);
     window.addEventListener("beforeunload", onLeave);
     window.addEventListener("pageshow", onShow);
     return () => {
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
-      document.removeEventListener("click", onClick, true);
+      if (spaRestoreTimer !== null) window.clearTimeout(spaRestoreTimer);
+      document.removeEventListener("click", onClick);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("pageshow", onShow);

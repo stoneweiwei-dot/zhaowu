@@ -12,6 +12,17 @@ export function setQuietAudioVolume(media: HTMLMediaElement, volume: number): bo
   const level = Math.max(0, Math.min(1, volume));
   const graph = graphs.get(media);
   if (graph?.connected) {
+    // Cancel any scheduled leave/visibility ramp first: setting .value alone
+    // does not remove automation events, so a ramp to 0 would keep overriding
+    // the fade-in and leave playback silent after returning to the tab.
+    silencedAt.delete(media);
+    if (context) {
+      const now = context.currentTime;
+      try {
+        graph.gain.gain.cancelScheduledValues(now);
+        graph.gain.gain.setValueAtTime(level, now);
+      } catch {}
+    }
     graph.gain.gain.value = level;
     media.volume = 1;
     return true;
@@ -38,6 +49,12 @@ export function prepareQuietAudio(media: HTMLMediaElement, volume = QUIET_AUDIO_
       graphs.set(media, graph);
     }
     tracked.add(media);
+    silencedAt.delete(media);
+    try {
+      const now = context.currentTime;
+      graph.gain.gain.cancelScheduledValues(now);
+      graph.gain.gain.setValueAtTime(level, now);
+    } catch {}
     graph.gain.gain.value = level;
     if (!graph.connected) {
       graph.source.connect(graph.gain);
