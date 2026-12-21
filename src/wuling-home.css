@@ -1223,3 +1223,9 @@ html[data-zws-mode="dark"] body #root .zhaowu-site-utility-dock[data-site-utilit
 html[data-zws-mode="dark"] body #root .zhaowu-site-utility-buttons > button svg {
   color: var(--zws-gold, #e0be80) !important;
 }
+
+/* topbar contrast 1221 */
+html body #root .wl-mast .zw-langpick button.zw-langpick__toggle{background:#20453a!important;color:#fff!important;border-color:#e8cf8f!important}
+html body #root .wl-mast .zw-langpick__toggle span,html body #root .wl-mast .zw-langpick__toggle svg{color:#fff!important;--zw-icon-pine:#fff;--zw-icon-gold:#e8cf8f}
+html body #root .wl-mast .wl-owner-login{background:#8f1d22!important;color:#fff!important;font-weight:700!important}
+html body #root .wl-mast .wl-brand,html body #root .wl-mast .wl-brand *{color:#fff!important}
