@@ -31,7 +31,7 @@ function PricingPage() {
     <section aria-labelledby="pricing-systems-heading" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
         <h2 id="pricing-systems-heading" className="text-xl">{t("選擇排盤系統", "选择排盘系统", "Choose a chart system")}</h2>
-        <span className="text-xs tracking-[0.12em] text-ink-mute">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</span>
+        <p className="w-full text-sm leading-6 text-ink-soft" data-system-guide>{t("初次來，先以八字定基調，再用紫微看全局；其餘系統是不同角度的旁證，不必一次全看。","初次来，先以八字定基调，再用紫微看全局；其余系统是不同角度的旁证，不必一次全看。","New here? Start with BaZi for the foundation, then Zi Wei for the wider picture. The rest are corroborating angles — no need to read them all at once.")}</p><span className="text-xs tracking-[0.12em] text-ink-mute">{t("完整版（澳幣）", "完整版（澳元）", "Full report (AUD)")}</span>
       </div>
       <div className="grid gap-3" data-pricing-cards>
         {priceList.systems.map(row => {
@@ -50,6 +50,10 @@ function PricingPage() {
           </article>;
         })}
       </div>
+    </section>
+    <section className="seal-border rounded-3xl bg-cream/90 p-6 space-y-2" data-bundle-compare>
+      <h2 className="text-xl">{t("一次付清，永不自動續費","一次付清，永不自动续费","One payment. Never auto-renewed.")}</h2>
+      <p className="text-sm leading-7 text-ink-soft">{t("光是八字（A$24.90）加紫微斗數（A$24.90）單買就要 A$49.80；六系統藏書套裝只要 A$39.90，比單買兩套還省 A$9.90，其餘系統等於免費附上。所有命書都是單次解鎖、永久重讀，沒有訂閱、沒有自動扣款。","光是八字（A$24.90）加紫微斗数（A$24.90）单买就要 A$49.80；六系统藏书套装只要 A$39.90，比单买两套还省 A$9.90，其余系统等于免费附上。所有命书都是单次解锁、永久重读，没有订阅、没有自动扣款。","BaZi (A$24.90) plus Zi Wei (A$24.90) alone cost A$49.80 bought separately. The six-system bundle is A$39.90 — A$9.90 less than those two, with the rest included. Every report is a one-time unlock you can re-read forever: no subscription, no auto-charge.")}</p>
     </section>
     <p>{t(`八字報告依地區幣別計價，${priceList.bundle} 的六系統套裝與 A$9.90 的連載單章為個別販售的產品。`, `八字报告按地区币种定价，${priceList.bundle} 的六系统套装与 A$9.90 的连载单章为单独销售的产品。`, `BaZi report prices vary by regional currency, and the ${priceList.bundle} six-system bundle and A$9.90 serial chapter are sold separately.`)}</p>
     <section className="space-y-2">

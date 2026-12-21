@@ -33,6 +33,7 @@ import {
 import { foodPreferenceAnswer } from "@/lib/report/food-preference-answer";
 import { watchReportAccess } from "@/lib/report-access-watch";
 import { BirthdaySurprise } from "@/components/birthday-surprise";
+import { TurningPointBridge, PersonalTodayCard } from "@/components/retention-bridge";
 
 const RESULT_COPY = {
   "zh-Hant": { syncFailed: "內容已完成，但雲端同步暫時失敗；畫面內容不受影響。", fullFailed: "補充內容暫時未能生成。", saved: "完整報告已保存。", saveFailed: "保存失敗。", saving: "保存中…", updateSaved: "更新已保存報告", fullGenerate: "補充", fullGenerating: "整理中…", imageReady: "個人命象已生成並保存。", imageMatched: "已為你配對並保存圖庫命象。", imageLoadFailed: "命象圖未能載入；文字內容不受影響。", next: "下一步", evidence: "命盤與天干地支圖", evidenceLead: "", decree: "命理解讀", chartDetail: "展開命盤與人物詳解" },
@@ -302,6 +303,7 @@ export function ResultView({ result, focusAnswer, onAnswerFocused }: {
       {unlocked ? <ReportTimingGuide chart={chart} unlocked /> : null}
       {unlocked ? <DataGradeFooter grade={result.dataGrade} locale={locale} /> : null}
 
+      {!unlocked ? <TurningPointBridge chart={chart} locale={locale} /> : <PersonalTodayCard chart={chart} locale={locale} />}
       {/* ── 付費命書內容邊界與進階解鎖入口 ── */}
       <section className="zhaowu-destiny-unlock-gate seal-border rounded-xl bg-cream/95 p-5 sm:p-7 mt-6" data-destiny-unlock-gate>
         <div className="flex items-center justify-between border-b border-line/60 pb-3">

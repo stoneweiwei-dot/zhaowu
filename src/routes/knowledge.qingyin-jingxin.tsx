@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QINGYIN_AUDIO_BASE64 } from "@/lib/qingyin-audio";
 import { MINGYUE_DIZANG_ART } from "@/lib/mingyue-dizang-art";
+import { FANQU_WODAO_ART } from "@/lib/fanqu-wodao-art";
 import { pageHead } from "@/lib/route-meta";
 import { useI18n, type Locale } from "@/lib/i18n";
 
@@ -274,6 +275,11 @@ function QingyinJingxin() {
             </figure>
           ))}
         </div>
+      </section>
+
+      <section id="fanqu-wodao" className="overflow-hidden rounded-2xl" style={{ border: "1px solid rgba(212,175,55,0.45)", background: "#050b24" }}>
+        <img src={FANQU_WODAO_ART} alt={tr(locale, "凡軀握道", "凡躯握道", "A mortal body holding the Dao")} width={720} height={1280} loading="lazy" className="mx-auto aspect-[9/16] w-full max-w-md object-cover" />
+        <p className="py-4 text-center text-sm tracking-[0.3em]" style={{ color: "#f3e5b8" }}>{tr(locale, "凡軀握道", "凡躯握道", "A MORTAL BODY HOLDING THE DAO")}</p>
       </section>
 
       <footer

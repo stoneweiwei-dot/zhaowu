@@ -268,7 +268,8 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       if (document.hidden) {
         if (!audio.paused) {
           resumeOnVisibleRef.current = true;
-          audio.pause();
+          fadeOutQuietAudioForLeave(30);
+          window.setTimeout(() => { if (document.hidden) audio.pause(); }, 40);
         }
       } else if (resumeOnVisibleRef.current || resumeAfterPreviewRef.current) {
         const shouldResume = resumeOnVisibleRef.current || resumeAfterPreviewRef.current;
@@ -301,6 +302,7 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
     // Router <Link> clicks are client-side: if the document is still here
     // shortly afterwards, bring the level back smoothly.
     let restoreTimer: number | null = null;
+    let spaRestoreTimer: number | null = null;
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -312,20 +314,39 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.origin === window.location.origin) return;
       const audio = audioRef.current;
       if (!audio || audio.paused) return;
-      fadeOutQuietAudioForLeave(40);
+      if (url.origin !== window.location.origin) return;
+      // Bubble phase: React/TanStack <Link> handlers run before this and
+      // preventDefault() for client-side navigation. Those hops keep this
+      // document (and playback position) alive, so never intercept them;
+      // just dip and restore the level around the route change.
+      if (event.defaultPrevented) {
+        fadeOutQuietAudioForLeave(120);
+        if (spaRestoreTimer !== null) window.clearTimeout(spaRestoreTimer);
+        spaRestoreTimer = window.setTimeout(() => {
+          spaRestoreTimer = null;
+          restoreQuietAudioAfterLeave();
+        }, 260);
+        return;
+      }
+      // Plain <a> = true document unload: hold navigation until the gain
+      // ramp has fully reached silence, otherwise teardown cuts a non-zero
+      // waveform and clicks ("滋").
+      event.preventDefault();
+      fadeOutQuietAudioForLeave(180);
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
       restoreTimer = window.setTimeout(() => {
         restoreTimer = null;
-        if (!document.hidden) restoreQuietAudioAfterLeave();
-      }, 700);
+        window.location.assign(url.href);
+      }, 200);
     };
-    document.addEventListener("click", onClick, true);
+    document.addEventListener("click", onClick);
     window.addEventListener("pagehide", onLeave);
     window.addEventListener("beforeunload", onLeave);
     window.addEventListener("pageshow", onShow);
     return () => {
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
-      document.removeEventListener("click", onClick, true);
+      if (spaRestoreTimer !== null) window.clearTimeout(spaRestoreTimer);
+      document.removeEventListener("click", onClick);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);
       window.removeEventListener("pageshow", onShow);

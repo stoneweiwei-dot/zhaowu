@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>干支齒輪模型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0a100e; --panel:#111a16; --panel2:#0d1512; --line:#26362e;
+    --ink:#eef4ee; --muted:#a9bcb0; --faint:#7e9487;
+    --green:#35b558; --green-l:#7ed492; --blue:#3a86d6; --blue-l:#7db4ea;
+    --orange:#ff8a1e; --pink:#ff7aa8; --pink-bg:rgba(255,122,168,.14);
+    --red:#e83a3a; --gold:#d9b45b;
+  }
+  html{ background:var(--bg); }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
+    background:
+      radial-gradient(900px 520px at 18% -8%, rgba(53,181,88,.14), transparent 60%),
+      radial-gradient(820px 520px at 88% 0%, rgba(58,134,214,.13), transparent 60%),
+      var(--bg);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{ max-width:1240px; margin:0 auto; padding:18px 16px 40px; }
+  .serif{ font-family:"Noto Serif TC", "Songti TC", serif; }
+
+  /* ---------- readout ---------- */
+  .readout{
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 22px;
+    padding:6px 2px 14px;
+  }
+  .readout .big{ font-size:clamp(38px,7vw,58px); font-weight:900; line-height:1.05; letter-spacing:.02em; }
+  .readout .big .gz{ color:var(--orange); }
+  .readout .big .yr{ color:var(--ink); }
+  .readout .meta{ color:var(--muted); font-size:15px; line-height:1.55; padding-bottom:6px; }
+  .readout .meta b{ color:var(--ink); }
+  .pill{
+    display:inline-block; padding:2px 10px; border:1px solid var(--line);
+    border-radius:999px; font-size:13px; color:var(--muted); margin-right:6px; white-space:nowrap;
+  }
+  .pill b{ color:var(--gold); }
+
+  /* cycle progress */
+  .cycle{ position:relative; margin:2px 2px 18px; padding-top:4px; }
+  .cycle .track{
+    position:relative; height:10px; border-radius:6px;
+    background:linear-gradient(90deg, rgba(53,181,88,.25), rgba(58,134,214,.25));
+    border:1px solid var(--line); overflow:visible;
+  }
+  .cycle .fill{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    border-radius:6px; background:linear-gradient(90deg, var(--green), var(--orange));
+    transition:width .45s ease;
+  }
+  .cycle .tick{ position:absolute; top:-3px; width:1px; height:14px; background:rgba(238,244,238,.28); }
+  .cycle .mark{ position:absolute; top:50%; transform:translate(-50%,-50%); width:13px; height:13px; border-radius:50%; border:2px solid var(--bg); z-index:2; }
+  .cycle .mark.shi{ background:var(--gold); }
+  .cycle .mark.ren{ background:#fff; box-shadow:0 0 0 2px var(--gold); }
+  .cycle .mark.now{ background:var(--orange); }
+  .cycle .mlabel{ position:absolute; top:16px; transform:translateX(-50%); font-size:12px; color:var(--muted); white-space:nowrap; }
+  .cycle .mlabel b{ color:var(--gold); font-weight:700; }
+  .cycle .mlabel.first{ transform:none; }
+  .cycle .ends{ display:flex; justify-content:space-between; margin-top:34px; font-size:12px; color:var(--faint); }
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky; top:8px; z-index:20;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    background:rgba(13,21,18,.92); backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:16px; padding:10px 12px; margin-bottom:16px;
+  }
+  .controls .now{ font-weight:900; font-size:17px; min-width:118px; }
+  .controls .now span{ color:var(--orange); }
+  button{
+    font:inherit; cursor:pointer; color:var(--ink);
+    background:#18251f; border:1px solid var(--line); border-radius:12px;
+    min-height:44px; padding:8px 14px; font-weight:700; font-size:15px;
+  }
+  button:hover{ border-color:#3a5245; background:#1c2c24; }
+  button:active{ transform:translateY(1px); }
+  button.primary{ background:var(--orange); border-color:var(--orange); color:#241203; min-width:96px; }
+  button.primary:hover{ background:#ff9a3d; }
+  button.chip{ min-height:40px; padding:6px 12px; font-size:14px; font-weight:500; color:var(--muted); border-radius:999px; }
+  button.chip b{ color:var(--gold); font-weight:700; }
+  .sliderbox{ display:flex; align-items:center; gap:10px; flex:1 1 240px; min-width:220px; }
+  .sliderbox label{ font-size:13px; color:var(--faint); white-space:nowrap; }
+  input[type=range]{ flex:1; accent-color:var(--orange); height:36px; margin:0; }
+  .yearbox{ display:flex; align-items:center; gap:6px; }
+  .yearbox input{
+    font:inherit; width:84px; min-height:44px; padding:6px 10px; text-align:center;
+    background:#0d1512; color:var(--ink); border:1px solid var(--line); border-radius:12px; font-weight:700;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; width:100%; }
+
+  /* ---------- panels ---------- */
+  .grid{ display:grid; grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr); gap:16px; align-items:start; }
+  .panel{
+    background:linear-gradient(180deg, var(--panel), var(--panel2));
+    border:1px solid var(--line); border-radius:20px; padding:16px 16px 12px;
+  }
+  .panel h2{ margin:0 0 2px; font-size:20px; font-weight:900; letter-spacing:.04em; }
+  .panel .sub{ margin:0 0 8px; color:var(--muted); font-size:14px; line-height:1.55; }
+  .panel svg{ display:block; width:100%; height:auto; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:8px 2px 6px; font-size:13px; color:var(--muted); }
+  .legend i{ display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .legend i.dia{ transform:rotate(45deg); border-radius:2px; }
+  .legend i.ring{ border-radius:50%; background:transparent; border:2px solid var(--gold); width:10px; height:10px; }
+
+  /* svg text */
+  .gear-char{ font-family:"Noto Serif TC",serif; font-weight:900; fill:#fff; text-anchor:middle; dominant-baseline:central; pointer-events:none;
+    paint-order:stroke; stroke:rgba(6,20,12,.45); stroke-width:3px; }
+  .gear-char.cur{ fill:#241203; stroke:rgba(255,220,180,.6); }
+  .hub-t{ font-family:"Noto Serif TC",serif; font-weight:900; fill:var(--ink); text-anchor:middle; }
+  .hub-s{ fill:var(--muted); text-anchor:middle; }
+  .dir-t{ fill:var(--faint); text-anchor:middle; font-size:14px; }
+  .ring-label{ font-family:"Noto Serif TC",serif; font-weight:700; fill:var(--muted); text-anchor:middle;
+    paint-order:stroke; stroke:rgba(10,16,14,.85); stroke-width:4px; }
+  .special-label{ font-weight:700; text-anchor:middle; paint-order:stroke; stroke:rgba(10,16,14,.9); stroke-width:4px; }
+  .dia{ cursor:pointer; }
+  .dia-hit{ fill:transparent; cursor:pointer; }
+  @keyframes pulse{ 0%{opacity:.9} 50%{opacity:.25} 100%{opacity:.9} }
+  .pulse{ animation:pulse 1.8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .pulse{ animation:none; } .cycle .fill{ transition:none; } }
+
+  /* ---------- explanation ---------- */
+  .explain{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:16px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px; }
+  .card h3{ margin:0 0 10px; font-size:17px; font-weight:900; }
+  .card p{ margin:0 0 10px; color:var(--muted); font-size:14.5px; line-height:1.75; }
+  .card p:last-child{ margin-bottom:0; }
+  .card b{ color:var(--ink); }
+  .card .formula{ font-size:19px; font-weight:900; color:var(--gold); letter-spacing:.03em; }
+  .matrix{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 12px; }
+  .matrix .cell{
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.5; color:var(--muted);
+    transition:border-color .3s, background .3s;
+  }
+  .matrix .cell b{ display:block; font-size:15px; color:var(--ink); }
+  .matrix .cell.ok{ background:rgba(53,181,88,.08); }
+  .matrix .cell.no{ background:var(--pink-bg); border-color:rgba(255,122,168,.45); }
+  .matrix .cell.no b{ color:var(--pink); }
+  .matrix .cell.active{ border-color:var(--orange); box-shadow:0 0 0 1px var(--orange) inset; }
+  .poslist{ list-style:none; margin:0; padding:0; }
+  .poslist li{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14.5px; color:var(--muted); }
+  .poslist li:last-child{ border-bottom:0; }
+  .poslist b{ color:var(--ink); white-space:nowrap; }
+  .poslist .tag{ color:var(--gold); font-weight:700; }
+  footer{ margin-top:22px; color:var(--faint); font-size:13px; line-height:1.7; }
+  footer a{ color:var(--muted); padding:6px 0; }
+
+  @media (max-width:900px){
+    .grid{ grid-template-columns:minmax(0,1fr); }
+    .explain{ grid-template-columns:minmax(0,1fr); }
+    .controls .now{ min-width:0; }
+  }
+  @media (max-width:480px){
+    .wrap{ padding:14px 12px 34px; }
+    .panel{ padding:14px 10px 10px; border-radius:16px; }
+    .card{ padding:16px 14px; }
+    button{ padding:8px 11px; }
+    button.primary{ min-width:84px; }
+    .sliderbox{ flex-basis:100%; order:5; }
+    .yearbox{ margin-left:auto; }
+    .readout{ padding-bottom:8px; }
+    .cycle{ margin-bottom:40px; }
+    .cycle .ends{ display:none; }
+    .controls{ gap:6px; padding:8px; border-radius:14px; }
+    .controls .now{ font-size:15px; }
+    .controls button{ min-height:40px; padding:6px 10px; font-size:14px; }
+    .controls button.primary{ min-width:78px; }
+    .controls button.chip{ min-height:36px; padding:4px 10px; font-size:13px; }
+    .yearbox input{ min-height:40px; width:72px; }
+    input[type=range]{ height:30px; }
+    .chips{ gap:6px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- readout -->
+  <section class="readout" aria-label="當前干支">
+    <div class="big serif"><span class="yr" id="roYear">2026</span> <span class="gz" id="roGz">丙午</span><span style="font-size:.45em;color:var(--muted)"> 年</span></div>
+    <div class="meta">
+      <div id="roMeta">甲子第 <b>43</b> 格 · 馬年</div>
+      <div style="margin-top:6px">
+        <span class="pill" id="roStem">丙 · 陽火</span><span class="pill" id="roBranch">午 · 陽火</span><span class="pill" id="roParity">陽 × 陽 · 能咬合</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 60-cycle progress -->
+  <div class="cycle" aria-hidden="true">
+    <div class="track" id="cycleTrack">
+      <div class="fill" id="cycleFill"></div>
+      <div class="mark shi" style="left:7.5%"></div>
+      <div class="mark ren" style="left:47.5%"></div>
+      <div class="mark now" style="left:70.83%"></div>
+      <div class="mlabel first" style="left:0"><b>戊辰</b> 1988生年</div>
+      <div class="mlabel" style="left:47.5%"><b>壬辰</b> 日柱</div>
+      <div class="mlabel" style="left:70.83%">2026 丙午</div>
+    </div>
+    <div class="ends"><span>甲子 · 第1格</span><span>癸亥 · 第60格</span></div>
+  </div>
+
+  <!-- controls -->
+  <div class="controls" aria-label="年份控制">
+    <div class="now serif" id="ctlNow">2026 <span>丙午</span></div>
+    <button type="button" data-step="-10" aria-label="退十年">−10年</button>
+    <button type="button" data-step="-1" aria-label="退一年">−1年</button>
+    <button type="button" class="primary" id="playBtn" aria-label="自動逐年轉動">▶ 轉起來</button>
+    <button type="button" data-step="1" aria-label="進一年">+1年</button>
+    <button type="button" data-step="10" aria-label="進十年">+10年</button>
+    <div class="yearbox">
+      <input type="number" id="yearInput" value="2026" min="1" max="9999" aria-label="輸入年份">
+      <button type="button" id="goBtn">去</button>
+    </div>
+    <div class="sliderbox">
+      <label for="yearSlider">1864 甲子</label>
+      <input type="range" id="yearSlider" min="1864" max="2103" step="1" value="2026" aria-label="拖動年份，1864到2103">
+      <label>2103 癸亥</label>
+    </div>
+    <div class="chips">
+      <button type="button" class="chip" data-year="1984">1984 甲子 · 起點</button>
+      <button type="button" class="chip" data-year="1988"><b>1988 戊辰</b> · Shi 生年</button>
+      <button type="button" class="chip" data-year="2012"><b>2012 壬辰</b> · 日柱格</button>
+      <button type="button" class="chip" data-year="2026">2026 丙午 · 今年</button>
+      <button type="button" class="chip" data-year="2044">2044 甲子 · 下一輪</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- gears -->
+    <section class="panel" aria-label="干支雙齒輪">
+      <h2 class="serif">干支雙齒輪</h2>
+      <p class="sub">兩輪各轉一格，就是一年。橙圈是當前咬合點：這一格的干與支在這裡相遇。點齒輪上的字，可跳到下一個同干／同支的年份。</p>
+      <svg id="gearSvg" viewBox="0 0 615 428" role="img" aria-label="天干十齒綠色齒輪與地支十二齒藍色齒輪互相咬合，橙色為當前咬合的一格"></svg>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>天干 10 齒</span>
+        <span><i style="background:var(--blue)"></i>地支 12 齒</span>
+        <span><i style="background:var(--orange)"></i>當前咬合</span>
+        <span><i style="background:var(--pink)"></i>奇偶禁區（見下）</span>
+        <span>深色＝陽 · 淺色＝陰</span>
+      </div>
+    </section>
+
+    <!-- spiral ring -->
+    <section class="panel" aria-label="甲子螺旋環">
+      <h2 class="serif">甲子螺旋環</h2>
+      <p class="sub">60 顆紅菱形，一格一年，繞環一圈回到甲子。綠螺旋是天干相位（繞 6 圈），藍虛線是地支相位（繞 5 圈）。點菱形跳到那一格。</p>
+      <svg id="ringSvg" viewBox="0 0 560 560" role="img" aria-label="六十甲子螺旋環，六十顆紅色菱形，橙色為當前年份，金圈為壬辰與戊辰位置"></svg>
+      <div class="legend">
+        <span><i class="dia" style="background:var(--red)"></i>60 格</span>
+        <span><i class="dia" style="background:var(--orange)"></i>當前格</span>
+        <span><i class="ring"></i>Shi 標記</span>
+        <span><i style="background:var(--green);height:4px"></i>天干螺旋 ×6</span>
+        <span><i style="background:var(--blue);height:4px"></i>地支螺旋 ×5</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- explanation -->
+  <div class="explain">
+    <section class="card">
+      <h3 class="serif">點解只有 60 種？</h3>
+      <p class="formula serif">lcm(10, 12) = 60</p>
+      <p>天干 10 格轉一圈，地支 12 格轉一圈。兩輪同步逐格前進，咬合點要走 <b>60 步</b>才同時回到甲與子——這就是六十甲子。不是 120，因為兩輪不是各自亂配，是被同一根軸鎖住同速前進。</p>
+      <p>天干每年轉 36°，地支每年轉 30°，方向相反，正是齒輪咬合的樣子。</p>
+    </section>
+
+    <section class="card">
+      <h3 class="serif">粉紅禁區：奇偶互斥</h3>
+      <div class="matrix" id="parityMatrix">
+        <div class="cell ok" data-parity="yy"><b>陽干 × 陽支 ✓</b>甲丙戊庚壬 × 子寅辰午申戌</div>
+        <div class="cell no" data-parity="yn"><b>陽干 × 陰支 ✕</b>永遠咬不上</div>
+        <div class="cell no" data-parity="ny"><b>陰干 × 陽支 ✕</b>永遠咬不上</div>
+        <div class="cell ok" data-parity="nn"><b>陰干 × 陰支 ✓</b>乙丁己辛癸 × 丑卯巳未酉亥</div>
+      </div>
+      <p id="parityNote">兩輪同速，干支的奇偶永遠同步：陽只遇陽，陰只遇陰。120 種組合有一半落在粉紅禁區，永遠不會出現——所以甲丑、乙子這類干支不存在。</p>
+    </section>
+
+    <section class="card">
+      <h3 class="serif">Shi 在環上的位置</h3>
+      <ul class="poslist">
+        <li><span><span class="tag">戊辰</span> · 1988 生年（年柱）</span><b>第 5 格</b></li>
+        <li><span><span class="tag">壬辰</span> · 日柱，環上金圈</span><b>第 29 格</b></li>
+        <li><span>丙午 · 2026 今年</span><b>第 43 格</b></li>
+        <li><span>壬辰格上一次 2012 · 下一次</span><b>2072</b></li>
+        <li><span>下一輪甲子</span><b>2044</b></li>
+      </ul>
+      <p style="margin-top:12px">壬辰是日柱那一格；生年是戊辰。兩格都標在環上：金點是生年，白金圈是壬辰，橙色是今年丙午。</p>
+    </section>
+  </div>
+
+  <footer>
+    圖面規格源自 <a href="https://www.threads.com/@bokuwani/post/DhC-PBpksnp" target="_blank" rel="noopener">@bokuwani 的 Threads 貼文</a>，以程式重繪成可轉動的模型。干支以 1984 甲子為基準逐年推算（不分立春／春節界線）。
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var STEMS = "甲乙丙丁戊己庚辛壬癸".split("");
+  var BRANCHES = "子丑寅卯辰巳午未申酉戌亥".split("");
+  var STEM_EL = ["木","木","火","火","土","土","金","金","水","水"];
+  var BRANCH_EL = ["水","土","木","木","土","火","火","土","金","金","土","水"];
+  var ZODIAC = ["鼠","牛","虎","兔","龍","蛇","馬","羊","猴","雞","狗","豬"];
+  var BASE = 1984; /* 甲子 */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function mod(n,m){ return ((n % m) + m) % m; }
+  function gzIndex(year){ return mod(year - BASE, 60); }
+  function gzName(idx){ return STEMS[idx % 10] + BRANCHES[idx % 12]; }
+  function el(name, attrs, parent){
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function polar(cx, cy, r, deg){
+    var a = deg * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+  function pt(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }
+
+  /* ================= gears ================= */
+  var gearSvg = document.getElementById("gearSvg");
+  var STEM_C = [152, 208], BRANCH_C = [440, 208];
+  var stemGear = { cx:152, cy:208, rIn:64, rRoot:112, rTip:131, rLabel:89, n:10, chars:STEMS,
+                   yang:"#1f9d4d", yin:"#5cb877", yangTooth:"#178040", yinTooth:"#4aa566", dir:1, font:28 };
+  var branchGear = { cx:440, cy:208, rIn:76, rRoot:135, rTip:154, rLabel:106, n:12, chars:BRANCHES,
+                     yang:"#256fb8", yin:"#5f9fd9", yangTooth:"#1c5c99", yinTooth:"#4d8cc4", dir:-1, font:27 };
+
+  function sectorPath(g, a0, a1){
+    var o0 = polar(g.cx, g.cy, g.rRoot, a0), o1 = polar(g.cx, g.cy, g.rRoot, a1);
+    var i1 = polar(g.cx, g.cy, g.rIn, a1), i0 = polar(g.cx, g.cy, g.rIn, a0);
+    return "M" + pt(o0) + " A" + g.rRoot + "," + g.rRoot + " 0 0 1 " + pt(o1) +
+           " L" + pt(i1) + " A" + g.rIn + "," + g.rIn + " 0 0 0 " + pt(i0) + " Z";
+  }
+  function toothPath(g, a, rootHalf, tipHalf){
+    var p1 = polar(g.cx, g.cy, g.rRoot - 3, a - rootHalf);
+    var p2 = polar(g.cx, g.cy, g.rTip, a - tipHalf);
+    var p3 = polar(g.cx, g.cy, g.rTip, a + tipHalf);
+    var p4 = polar(g.cx, g.cy, g.rRoot - 3, a + rootHalf);
+    return "M" + pt(p1) + " L" + pt(p2) + " L" + pt(p3) + " L" + pt(p4) + " Z";
+  }
+
+  function buildGear(g, kind){
+    var pitch = 360 / g.n;
+    var group = el("g", {}, gearSvg);          /* rotates */
+    var labels = el("g", {}, gearSvg);         /* upright chars */
+    g.teeth = []; g.labelEls = [];
+    for (var i = 0; i < g.n; i++){
+      var a = g.dir * i * pitch;
+      var yang = (i % 2 === 0);
+      var tg = el("g", { "class":"tooth", "data-kind":kind, "data-i":i, style:"cursor:pointer" }, group);
+      var sector = el("path", {
+        d: sectorPath(g, a - pitch/2 + 1.2, a + pitch/2 - 1.2),
+        fill: yang ? g.yang : g.yin, stroke:"rgba(6,20,12,.55)", "stroke-width":1.5
+      }, tg);
+      var tooth = el("path", {
+        d: toothPath(g, a, pitch * 0.30, pitch * 0.21),
+        fill: yang ? g.yangTooth : g.yinTooth, stroke:"rgba(6,20,12,.55)", "stroke-width":1.5, "stroke-linejoin":"round"
+      }, tg);
+      var title = el("title", {}, tg);
+      title.textContent = g.chars[i] + (yang ? "（陽）" : "（陰）") + " — 點按跳到下一個" + g.chars[i] + "年";
+      g.teeth.push({ group:tg, sector:sector, tooth:tooth, yang:yang });
+      var t = el("text", { "class":"gear-char", "font-size":g.font }, labels);
+      t.textContent = g.chars[i];
+      g.labelEls.push(t);
+      (function(idx){
+        tg.addEventListener("click", function(){
+          stopPlay();
+          var cur = targetYear, next = cur + 1, guard = 0;
+          while (guard++ < 70){
+            var id = gzIndex(next);
+            if ((kind === "stem" ? id % 10 : id % 12) === idx) break;
+            next++;
+          }
+          goTo(next);
+        });
+      })(i);
+    }
+    g.group = group;
+    /* hub */
+    var hubR = g.rIn - 7;
+    el("circle", { cx:g.cx, cy:g.cy, r:hubR, fill:"#0d1512", stroke:"rgba(238,244,238,.22)", "stroke-width":1.5 }, gearSvg);
+    el("circle", { cx:g.cx, cy:g.cy, r:hubR - 9, fill:"none", stroke:"rgba(238,244,238,.10)", "stroke-width":1, "stroke-dasharray":"3 5" }, gearSvg);
+    var ht = el("text", { "class":"hub-t", x:g.cx, y:g.cy - 4, "font-size":25 }, gearSvg);
+    ht.textContent = kind === "stem" ? "天干" : "地支";
+    var hs = el("text", { "class":"hub-s", x:g.cx, y:g.cy + 22, "font-size":14 }, gearSvg);
+    hs.textContent = g.n + " 齒";
+    return g;
+  }
+  buildGear(stemGear, "stem");
+  buildGear(branchGear, "branch");
+
+  /* contact marker */
+  var contactX = (STEM_C[0] + stemGear.rTip + BRANCH_C[0] - branchGear.rTip) / 2;
+  var contactRing = el("circle", { cx:contactX, cy:208, r:17, fill:"none", stroke:"#ff8a1e", "stroke-width":3, "class":"pulse" }, gearSvg);
+  el("circle", { cx:contactX, cy:208, r:4, fill:"#ff8a1e" }, gearSvg);
+  var contactLabel = el("text", { x:contactX, y:208 - 30, "text-anchor":"middle", "font-size":14, fill:"#ff8a1e", "font-weight":700,
+    style:"paint-order:stroke;stroke:rgba(10,16,14,.9);stroke-width:4px" }, gearSvg);
+  contactLabel.textContent = "咬合點";
+  /* direction captions */
+  var d1 = el("text", { "class":"dir-t", x:152, y:398 }, gearSvg);
+  d1.textContent = "天干輪 逆時針 · 每年 36°";
+  var d2 = el("text", { "class":"dir-t", x:440, y:398 }, gearSvg);
+  d2.textContent = "地支輪 順時針 · 每年 30°";
+
+  function paintGear(g, curIdx){
+    for (var i = 0; i < g.n; i++){
+      var t = g.teeth[i], cur = (i === curIdx);
+      t.sector.setAttribute("fill", cur ? "#ff8a1e" : (t.yang ? g.yang : g.yin));
+      t.tooth.setAttribute("fill", cur ? "#ff8a1e" : (t.yang ? g.yangTooth : g.yinTooth));
+      g.labelEls[i].setAttribute("class", "gear-char" + (cur ? " cur" : ""));
+    }
+  }
+  function placeLabels(g, rot){
+    var pitch = 360 / g.n;
+    for (var i = 0; i < g.n; i++){
+      var a = g.dir * i * pitch + rot;
+      var p = polar(g.cx, g.cy, g.rLabel, a);
+      g.labelEls[i].setAttribute("x", p[0].toFixed(1));
+      g.labelEls[i].setAttribute("y", p[1].toFixed(1));
+    }
+  }
+
+  /* ================= spiral ring ================= */
+  var ringSvg = document.getElementById("ringSvg");
+  var RC = 280, RR = 178, AMP = 24;
+  function ringPoint(nFloat, phasePerStep){
+    var s = nFloat / 60;
+    var t = -90 + 360 * s;
+    var phi = phasePerStep * nFloat * Math.PI / 180;
+    var r = RR + AMP * Math.cos(phi);
+    return polar(RC, RC, r, t);
+  }
+  /* translucent torus band */
+  el("circle", { cx:RC, cy:RC, r:RR, fill:"none", stroke:"rgba(125,180,234,.13)", "stroke-width":94 }, ringSvg);
+  el("circle", { cx:RC, cy:RC, r:RR - 47, fill:"none", stroke:"rgba(238,244,238,.16)", "stroke-width":1.2, "stroke-dasharray":"2 6" }, ringSvg);
+  el("circle", { cx:RC, cy:RC, r:RR + 47, fill:"none", stroke:"rgba(238,244,238,.16)", "stroke-width":1.2, "stroke-dasharray":"2 6" }, ringSvg);
+  /* spirals: green = stem phase (36°/step, 6 turns), blue = branch phase (30°/step, 5 turns) */
+  function spiralPath(phasePerStep){
+    var d = "", steps = 720;
+    for (var k = 0; k <= steps; k++){
+      var p = ringPoint(60 * k / steps, phasePerStep);
+      d += (k === 0 ? "M" : "L") + pt(p) + " ";
+    }
+    return d + "Z";
+  }
+  el("path", { d:spiralPath(30), fill:"none", stroke:"rgba(58,134,214,.55)", "stroke-width":1.6, "stroke-dasharray":"5 4" }, ringSvg);
+  el("path", { d:spiralPath(36), fill:"none", stroke:"rgba(53,181,88,.85)", "stroke-width":2.6 }, ringSvg);
+
+  /* diamonds */
+  var diamonds = [], diaCenters = [];
+  var diaLayer = el("g", {}, ringSvg);
+  for (var n = 0; n < 60; n++){
+    (function(n){
+      var c = ringPoint(n, 36);
+      diaCenters.push(c);
+      var tAng = (-90 + 6 * n) * Math.PI / 180;
+      var u = [Math.cos(tAng), Math.sin(tAng)], v = [-Math.sin(tAng), Math.cos(tAng)];
+      function dp(du, dv){ return pt([c[0] + u[0]*du + v[0]*dv, c[1] + u[1]*du + v[1]*dv]); }
+      var g = el("g", { "class":"dia" }, diaLayer);
+      var poly = el("polygon", {
+        points: dp(9.5,0) + " " + dp(0,6.8) + " " + dp(-9.5,0) + " " + dp(0,-6.8),
+        fill:"#e83a3a", stroke:"rgba(40,4,4,.7)", "stroke-width":1.2, "stroke-linejoin":"round"
+      }, g);
+      var title = el("title", {}, g);
+      title.textContent = "第" + (n + 1) + "格 " + gzName(n);
+      el("circle", { "class":"dia-hit", cx:c[0], cy:c[1], r:15 }, g);
+      g.addEventListener("click", function(){
+        stopPlay();
+        var curIdx = gzIndex(targetYear);
+        var delta = mod(n - curIdx + 30, 60) - 30;
+        goTo(targetYear + delta);
+      });
+      diamonds.push({ g:g, poly:poly, c:c });
+    })(n);
+  }
+  /* six 甲 labels on outer edge */
+  [0,10,20,30,40,50].forEach(function(n){
+    var p = polar(RC, RC, RR + 62, -90 + 6 * n);
+    var t = el("text", { "class":"ring-label", x:p[0].toFixed(1), y:p[1].toFixed(1), "font-size":16 }, ringSvg);
+    t.setAttribute("dominant-baseline", "central");
+    t.textContent = gzName(n);
+  });
+  /* special markers: 戊辰 idx4 (birth), 壬辰 idx28 (day pillar), 丙午 idx42 (2026) */
+  function specialMarker(idx, label, color, labelR, ringR, dash, labelAng){
+    var c = diaCenters[idx];
+    el("circle", { cx:c[0], cy:c[1], r:ringR, fill:"none", stroke:color, "stroke-width":2.4,
+      "stroke-dasharray": dash || "none", "pointer-events":"none" }, ringSvg);
+    var ang = (labelAng !== undefined ? labelAng : -90 + 6 * idx);
+    var lp = polar(RC, RC, labelR, ang);
+    el("line", { x1:c[0], y1:c[1], x2:lp[0], y2:lp[1], stroke:color, "stroke-width":1.2,
+      "stroke-dasharray":"2 4", opacity:.65, "pointer-events":"none" }, ringSvg);
+    var t = el("text", { "class":"special-label", x:lp[0].toFixed(1), y:lp[1].toFixed(1), "font-size":15, fill:color }, ringSvg);
+    t.setAttribute("dominant-baseline", "central");
+    t.textContent = label;
+  }
+  specialMarker(4, "戊辰·生年", "#d9b45b", RR + 76, 14, null, -62);
+  specialMarker(28, "壬辰·日柱", "#ffffff", RR + 78, 15, null, 63);
+  specialMarker(42, "2026丙午", "#ff8a1e", RR + 74, 15, "4 3");
+  /* current pulse + travelling dot */
+  var curPulse = el("circle", { r:16, fill:"none", stroke:"#ff8a1e", "stroke-width":2.6, "class":"pulse", "pointer-events":"none" }, ringSvg);
+  var travelDot = el("circle", { r:4.5, fill:"#fff", stroke:"#ff8a1e", "stroke-width":2.4, "pointer-events":"none" }, ringSvg);
+  /* center disc */
+  el("circle", { cx:RC, cy:RC, r:112, fill:"rgba(10,16,14,.72)", stroke:"rgba(217,180,91,.35)", "stroke-width":1.4 }, ringSvg);
+  var cTop = el("text", { x:RC, y:RC - 58, "text-anchor":"middle", "font-size":14, fill:"#a9bcb0", "letter-spacing":"4" }, ringSvg);
+  cTop.textContent = "六十甲子";
+  var cGz = el("text", { x:RC, y:RC + 6, "text-anchor":"middle", "font-size":66, fill:"#ff8a1e", "font-weight":900,
+    style:"font-family:'Noto Serif TC',serif" }, ringSvg);
+  cGz.textContent = "丙午";
+  var cYear = el("text", { x:RC, y:RC + 44, "text-anchor":"middle", "font-size":19, fill:"#eef4ee", "font-weight":700 }, ringSvg);
+  cYear.textContent = "2026 年";
+  var cCell = el("text", { x:RC, y:RC + 70, "text-anchor":"middle", "font-size":14, fill:"#a9bcb0" }, ringSvg);
+  cCell.textContent = "第 43 / 60 格";
+
+  function paintRing(curIdx){
+    for (var i = 0; i < 60; i++){
+      var d = diamonds[i], cur = (i === curIdx);
+      d.poly.setAttribute("fill", cur ? "#ff8a1e" : "#e83a3a");
+      if (cur){
+        d.g.setAttribute("transform", "translate(" + d.c[0] + "," + d.c[1] + ") scale(1.6) translate(" + (-d.c[0]) + "," + (-d.c[1]) + ")");
+        curPulse.setAttribute("cx", d.c[0]); curPulse.setAttribute("cy", d.c[1]);
+      } else {
+        d.g.removeAttribute("transform");
+      }
+    }
+  }
+
+  /* ================= readout / state ================= */
+  var roYear = document.getElementById("roYear"), roGz = document.getElementById("roGz"),
+      roMeta = document.getElementById("roMeta"), roStem = document.getElementById("roStem"),
+      roBranch = document.getElementById("roBranch"), roParity = document.getElementById("roParity"),
+      ctlNow = document.getElementById("ctlNow"), cycleFill = document.getElementById("cycleFill"),
+      slider = document.getElementById("yearSlider"), yearInput = document.getElementById("yearInput"),
+      parityNote = document.getElementById("parityNote");
+  var matrixCells = document.querySelectorAll("#parityMatrix .cell");
+  /* cycle ticks every 10 */
+  var track = document.getElementById("cycleTrack");
+  for (var tk = 1; tk < 6; tk++){
+    var tick = document.createElement("div");
+    tick.className = "tick"; tick.style.left = (tk * 100 / 6) + "%";
+    track.appendChild(tick);
+  }
+
+  var targetYear = 2026, displayYear = 2026, lastIntYear = null;
+  var rafId = null, animFrom = 2026, animStart = 0, animDur = 0;
+
+  function renderDiscrete(year){
+    var idx = gzIndex(year), s = idx % 10, b = idx % 12;
+    var sYang = s % 2 === 0, bYang = b % 2 === 0;
+    roYear.textContent = year;
+    roGz.textContent = gzName(idx);
+    roMeta.innerHTML = "甲子第 <b>" + (idx + 1) + "</b> 格 · " + ZODIAC[b] + "年 · 距下一甲子 " + (60 - idx) + " 年";
+    roStem.textContent = STEMS[s] + " · " + (sYang ? "陽" : "陰") + STEM_EL[s];
+    roBranch.textContent = BRANCHES[b] + " · " + (bYang ? "陽" : "陰") + BRANCH_EL[b] + " · " + ZODIAC[b];
+    roParity.textContent = (sYang ? "陽" : "陰") + " × " + (bYang ? "陽" : "陰") + " · 能咬合";
+    ctlNow.innerHTML = year + " <span>" + gzName(idx) + "</span>";
+    cycleFill.style.width = ((idx + 1) / 60 * 100) + "%";
+    if (year >= 1864 && year <= 2103) slider.value = year;
+    if (document.activeElement !== yearInput) yearInput.value = year;
+    cGz.textContent = gzName(idx);
+    cYear.textContent = year + " 年";
+    cCell.textContent = "第 " + (idx + 1) + " / 60 格";
+    paintGear(stemGear, s);
+    paintGear(branchGear, b);
+    paintRing(idx);
+    var key = (sYang ? "y" : "n") + (bYang ? "y" : "n");
+    matrixCells.forEach(function(cell){
+      cell.classList.toggle("active", cell.getAttribute("data-parity") === key);
+    });
+    parityNote.innerHTML = year + " 年 <b>" + gzName(idx) + "</b> 是" + (sYang ? "陽" : "陰") + "干配" + (bYang ? "陽" : "陰") +
+      "支，落在能咬合的那一半。陽×陰、陰×陽的粉紅格永遠不會出現——120 種組合只剩 60 種。";
+  }
+
+  function renderFloat(fy){
+    var stemRot = -(fy - BASE) * 36;
+    var branchRot = 180 + (fy - BASE) * 30;
+    stemGear.group.setAttribute("transform", "rotate(" + stemRot + " " + stemGear.cx + " " + stemGear.cy + ")");
+    branchGear.group.setAttribute("transform", "rotate(" + branchRot + " " + branchGear.cx + " " + branchGear.cy + ")");
+    placeLabels(stemGear, stemRot);
+    placeLabels(branchGear, branchRot);
+    var dot = ringPoint(mod(fy - BASE, 60), 36);
+    travelDot.setAttribute("cx", dot[0]); travelDot.setAttribute("cy", dot[1]);
+    var iy = Math.round(fy);
+    if (iy !== lastIntYear){ lastIntYear = iy; renderDiscrete(iy); }
+  }
+
+  function goTo(year){
+    year = Math.max(1, Math.min(9999, Math.round(year)));
+    targetYear = year;
+    if (reduced || Math.abs(year - displayYear) < 0.001){
+      displayYear = year; renderFloat(displayYear); return;
+    }
+    animFrom = displayYear;
+    animDur = Math.min(1100, 260 + Math.abs(year - displayYear) * 110);
+    animStart = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    var step = function(now){
+      var t = Math.min(1, (now - animStart) / animDur);
+      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      displayYear = animFrom + (targetYear - animFrom) * e;
+      renderFloat(displayYear);
+      if (t < 1) rafId = requestAnimationFrame(step);
+      else { displayYear = targetYear; renderFloat(displayYear); rafId = null; }
+    };
+    rafId = requestAnimationFrame(step);
+  }
+
+  /* play */
+  var playBtn = document.getElementById("playBtn"), playTimer = null;
+  function stopPlay(){
+    if (playTimer){ clearInterval(playTimer); playTimer = null; playBtn.textContent = "▶ 轉起來"; }
+  }
+  playBtn.addEventListener("click", function(){
+    if (playTimer){ stopPlay(); return; }
+    playBtn.textContent = "⏸ 停";
+    goTo(targetYear + 1);
+    playTimer = setInterval(function(){
+      if (targetYear >= 2103){ stopPlay(); return; }
+      goTo(targetYear + 1);
+    }, 950);
+  });
+
+  document.querySelectorAll("[data-step]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      stopPlay();
+      goTo(targetYear + parseInt(btn.getAttribute("data-step"), 10));
+    });
+  });
+  document.querySelectorAll("[data-year]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      stopPlay();
+      goTo(parseInt(btn.getAttribute("data-year"), 10));
+    });
+  });
+  slider.addEventListener("input", function(){
+    stopPlay();
+    goTo(parseInt(slider.value, 10));
+  });
+  function goFromInput(){
+    var v = parseInt(yearInput.value, 10);
+    if (!isNaN(v)){ stopPlay(); goTo(v); }
+  }
+  document.getElementById("goBtn").addEventListener("click", goFromInput);
+  yearInput.addEventListener("keydown", function(e){ if (e.key === "Enter") goFromInput(); });
+  document.addEventListener("keydown", function(e){
+    if (e.target === yearInput) return;
+    if (e.key === "ArrowRight"){ stopPlay(); goTo(targetYear + 1); }
+    if (e.key === "ArrowLeft"){ stopPlay(); goTo(targetYear - 1); }
+  });
+
+  renderFloat(2026);
+})();
+</script>
+</body>
+</html>
