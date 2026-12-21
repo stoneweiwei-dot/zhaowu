@@ -268,7 +268,8 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       if (document.hidden) {
         if (!audio.paused) {
           resumeOnVisibleRef.current = true;
-          audio.pause();
+          fadeOutQuietAudioForLeave(30);
+          window.setTimeout(() => { if (document.hidden) audio.pause(); }, 40);
         }
       } else if (resumeOnVisibleRef.current || resumeAfterPreviewRef.current) {
         const shouldResume = resumeOnVisibleRef.current || resumeAfterPreviewRef.current;
@@ -312,12 +313,18 @@ export function BackgroundMusic({ visible = false }: { visible?: boolean } = {})
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.origin === window.location.origin) return;
       const audio = audioRef.current;
       if (!audio || audio.paused) return;
-      fadeOutQuietAudioForLeave(40);
+      if (url.origin !== window.location.origin) return;
+      // Plain <a> = full document unload: hold navigation until the gain
+      // ramp has fully reached silence, otherwise teardown cuts a non-zero
+      // waveform and clicks ("滋"). Router links render as <a> too, but a
+      // same-document SPA hop also survives a forced reload of the target.
+      event.preventDefault();
+      fadeOutQuietAudioForLeave(180);
       if (restoreTimer !== null) window.clearTimeout(restoreTimer);
       restoreTimer = window.setTimeout(() => {
         restoreTimer = null;
-        if (!document.hidden) restoreQuietAudioAfterLeave();
-      }, 700);
+        window.location.assign(url.href);
+      }, 200);
     };
     document.addEventListener("click", onClick, true);
     window.addEventListener("pagehide", onLeave);
