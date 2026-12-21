@@ -261,3 +261,9 @@ html body #root .wl-hero .wl-explore{background:linear-gradient(90deg,#d4af37,#a
   html body #root .wl-today-pill span{display:none!important}
   html body #root .wl-menu summary{min-width:38px!important}
 }
+
+/* Fixed mast: visible on load, no scroll needed (Gemini spec, always-visible) */
+html body #root .wl-mast{position:fixed!important;top:0;left:0;right:0;z-index:1000;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px!important;background:rgba(10,47,35,.95)!important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(212,175,55,.45);transform:none!important}
+html body #root .wl-scroll{padding-top:calc(62px + env(safe-area-inset-top))}
+html body #root .wl-mast-actions{gap:5px!important}
+html body #root .wl-owner-login,html body #root .wl-today-pill,html body #root .wl-menu summary,html body #root:has(.wl-scroll) .zw-langpick button.zw-langpick__toggle{min-height:44px!important;height:44px!important}
