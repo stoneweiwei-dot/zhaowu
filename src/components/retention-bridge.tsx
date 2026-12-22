@@ -1,4 +1,5 @@
 import type { Chart } from "@/lib/bazi/types";
+import { dayGanzhi } from "@/lib/bazi/calendar";
 
 // 返客＋轉化橋接（2026-12-22 批次，文案 Gemini flash-lite 出、Muse 整合）
 // 只用命盤真實數據：現行大運、下一個轉折年、用神。不編造事件、不恐嚇。
@@ -59,7 +60,9 @@ export function PersonalTodayCard({ chart, locale }: { chart: Chart; locale: Loc
   const cur = chart.currentDayun;
   const next = chart.dayun.find((d) => cur && d.startYear > cur.startYear) ?? null;
   const useful = chart.useful.join(locale === "en" ? ", " : "、");
-  const year = new Date().getFullYear();
+  const now = new Date();
+  const year = now.getFullYear();
+  const todayGz = dayGanzhi(year, now.getMonth() + 1, now.getDate());
   return (
     <section
       data-personal-today
@@ -72,9 +75,9 @@ export function PersonalTodayCard({ chart, locale }: { chart: Chart; locale: Loc
       <p className="mt-4 font-display text-lg leading-8 text-ink">
         {pick(
           locale,
-          `${chart.dayMaster}日主，行${cur ? cur.ganZhi : ""}大運中。今日宜順應${useful}之氣行事，忌逆勢硬推。`,
-          `${chart.dayMaster}日主，行${cur ? cur.ganZhi : ""}大运中。今日宜顺应${useful}之气行事，忌逆势硬推。`,
-          `${chart.dayMaster} day master, in the ${cur ? cur.ganZhi : ""} cycle. Move with ${useful} energy today; do not force against the current.`,
+          `${chart.dayMaster}日主，行${cur ? cur.ganZhi : ""}大運中。今日${todayGz}日，宜順應${useful}之氣行事，忌逆勢硬推。`,
+          `${chart.dayMaster}日主，行${cur ? cur.ganZhi : ""}大运中。今日${todayGz}日，宜顺应${useful}之气行事，忌逆势硬推。`,
+          `${chart.dayMaster} day master, in the ${cur ? cur.ganZhi : ""} cycle. Today is a ${todayGz} day — move with ${useful} energy; do not force against the current.`,
         )}
       </p>
       <ul className="mt-5 space-y-3 text-sm leading-7 text-ink-soft">
