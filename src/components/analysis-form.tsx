@@ -712,6 +712,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 </ul>
               </div>
             ) : null}
+            <p className="mb-2 text-xs leading-5 text-ink-mute">{locale === "en" ? "Four things only: birth date, chart type, time (or tick unknown), birth city. Advanced options stay folded." : locale === "zh-Hans" ? "只需四样：出生日期、乾造/坤造、时间（不知道可勾选）、出生城市。进阶选项默认收起。" : "只需四樣：出生日期、乾造／坤造、時間（不知道可勾選）、出生城市。進階選項預設收起。"}</p>
             <div className="zhaowu-birth-date-grid" data-invalid={dateError ? "true" : undefined}>
               {[
                 { key: "year" as const, id: "birth-year", label: t("year"), value: year, set: setYear, min: 1900, max: 2100 },
@@ -736,11 +737,26 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                         aria-describedby={msg ? errId : undefined}
                         value={field.value}
                         onChange={(event) => {
-                          field.set(event.target.value);
+                          const raw = event.target.value;
+                          // 貼上整段日期（1988-10-04 / 19881004）自動拆分，減少逐格輸入
+                          const digits = raw.replace(/\D/g, "");
+                          if (field.key === "year" && digits.length >= 8) {
+                            setYear(digits.slice(0, 4)); setMonth(String(Number(digits.slice(4, 6)) || "")); setDay(String(Number(digits.slice(6, 8)) || ""));
+                            clearFieldError("year", "month", "day"); setDateError(false);
+                            document.getElementById("birth-gender-first")?.focus();
+                            return;
+                          }
+                          field.set(raw);
                           clearFieldError(field.key);
                           if (dateError) {
                             setDateError(false);
                             clearFieldError("day");
+                          }
+                          // 填滿自動跳下一格：年4位→月，月2位→日，日2位→性別
+                          const need = field.key === "year" ? 4 : 2;
+                          if (digits.length >= need) {
+                            const nextId = field.key === "year" ? "birth-month" : field.key === "month" ? "birth-day" : "birth-gender-first";
+                            document.getElementById(nextId)?.focus();
                           }
                         }}
                       />
@@ -855,6 +871,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                     onChange={(event) => {
                       setHour(event.target.value);
                       clearFieldError("hour");
+                      if (event.target.value.replace(/\D/g, "").length >= 2) document.getElementById("birth-minute")?.focus();
                     }}
                   />
                   {fieldErrors.hour ? <p id="birth-hour-error" className="zhaowu-field-error">{fieldErrors.hour}</p> : null}

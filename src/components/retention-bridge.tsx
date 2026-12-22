@@ -44,6 +44,33 @@ export function TurningPointBridge({ chart, locale }: { chart: Chart; locale: Lo
           </p>
         ) : null}
       </div>
+      <ul className="mt-4 space-y-2 rounded-2xl border border-line/50 bg-paper-clean/70 p-4 text-sm leading-6 text-ink-soft" data-locked-preview>
+        {[
+          pick(locale, next ? `${next.startYear} 年交入 ${next.ganZhi} 大運前後，哪些年份要提前佈局` : "下個大運交替前後，哪些年份要提前佈局", next ? `${next.startYear} 年交入 ${next.ganZhi} 大运前后，哪些年份要提前布局` : "下个大运交替前后，哪些年份要提前布局", next ? `Which years to prepare before the ${next.startYear} shift into ${next.ganZhi}` : "Which years to prepare before the next cycle shift"),
+          pick(locale, useful ? `用神${useful}在事業、財運、感情上各自怎麼用` : "用神在事業、財運、感情上各自怎麼用", useful ? `用神${useful}在事业、财运、感情上各自怎么用` : "用神在事业、财运、感情上各自怎么用", useful ? `How to use ${useful} across career, money and relationships` : "How to use your favourable elements in each area"),
+          pick(locale, "未來十年流年逐年節奏與應對順序", "未来十年流年逐年节奏与应对顺序", "Year-by-year rhythm and order of moves for the next decade"),
+        ].map((line) => (
+          <li key={line} className="flex items-start gap-2">
+            <span aria-hidden="true" className="mt-0.5 shrink-0 text-cinnabar">🔒</span>
+            <span>{line}<span className="text-ink-mute">{pick(locale, "（解鎖後展開）", "（解锁后展开）", " (in the full reading)")}</span></span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <a href="#unlock-gate" className="rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream hover:opacity-90" data-bridge-cta>
+          {pick(locale, "看完整轉折解讀", "看完整转折解读", "See the full turning-point reading")}
+        </a>
+        <a
+          href={`mailto:?subject=${encodeURIComponent(pick(locale, "我的昭梧命盤摘要", "我的昭梧命盘摘要", "My Zhaowu chart summary"))}&body=${encodeURIComponent(pick(locale, `現行大運 ${cur.ganZhi}（${cur.startYear}–${cur.endYear}）${next ? `，下個轉折 ${next.startYear} 年交入 ${next.ganZhi} 大運` : ""}${useful ? `，用神 ${useful}` : ""}。回來繼續看：https://zhao-wu.com/`, `现行大运 ${cur.ganZhi}（${cur.startYear}–${cur.endYear}）${next ? `，下个转折 ${next.startYear} 年交入 ${next.ganZhi} 大运` : ""}${useful ? `，用神 ${useful}` : ""}。回来继续看：https://zhao-wu.com/`, `Current cycle ${cur.ganZhi} (${cur.startYear}–${cur.endYear})${next ? `, next shift ${next.startYear} into ${next.ganZhi}` : ""}${useful ? `, favourable ${useful}` : ""}. Continue at https://zhao-wu.com/`))}`}
+          className="rounded-full border border-line px-5 py-2.5 text-sm text-ink hover:bg-paper-clean"
+          data-takeaway-email
+        >
+          {pick(locale, "寄摘要到我的信箱", "寄摘要到我的邮箱", "Email this summary to myself")}
+        </a>
+      </div>
+      <p className="mt-3 text-xs leading-5 text-ink-mute">
+        {pick(locale, "摘要由你的郵件程式寄出，昭梧不保存你的信箱；登入會員後報告會存雲端，換裝置也能重讀。", "摘要由你的邮件程序寄出，昭梧不保存你的邮箱；登录会员后报告会存云端，换设备也能重读。", "Sent by your own mail app — Zhaowu does not store your email. Members' reports are saved in the cloud for re-reading on any device.")}
+      </p>
       <p className="mt-4 text-sm leading-7 text-ink-soft">
         {pick(
           locale,
