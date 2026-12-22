@@ -187,7 +187,7 @@ function GuanmingPodcastPage() {
 
         for (const rawEp of json.episodes as ApiEpisodePayload[]) {
           const rawTitle = typeof rawEp.title === "string" ? rawEp.title.trim() : "";
-          if (!/^觀命第.+課/.test(rawTitle)) {
+          if (!/^觀命(第.+課|每週一集)/.test(rawTitle)) {
             continue;
           }
 
