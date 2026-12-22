@@ -51,6 +51,7 @@ import { Route as FunTestsEarthOnlineRouteImport } from './routes/fun-tests.eart
 import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benming-gua'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
 import { Route as KnowledgeGanzhiGearRouteImport } from './routes/knowledge.ganzhi-gear'
+import { Route as KnowledgeStoneR65RouteImport } from './routes/knowledge.stone-r65'
 import { Route as KnowledgeGuanmingLessonsRouteImport } from './routes/knowledge.guanming-lessons'
 import { Route as KnowledgeGuanmingPodcastRouteImport } from './routes/knowledge.guanming-podcast'
 import { Route as KnowledgeNineHeavensLampsRouteImport } from './routes/knowledge.nine-heavens-lamps'
@@ -279,6 +280,11 @@ const KnowledgeGanzhiGearRoute = KnowledgeGanzhiGearRouteImport.update({
   path: '/ganzhi-gear',
   getParentRoute: () => KnowledgeRoute,
 } as any)
+const KnowledgeStoneR65Route = KnowledgeStoneR65RouteImport.update({
+  id: '/stone-r65',
+  path: '/stone-r65',
+  getParentRoute: () => KnowledgeRoute,
+} as any)
 const KnowledgeGuanmingLessonsRoute =
   KnowledgeGuanmingLessonsRouteImport.update({
     id: '/guanming-lessons',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
@@ -470,6 +477,7 @@ export interface FileRoutesByTo {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
@@ -531,6 +539,7 @@ export interface FileRoutesById {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
+    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
@@ -653,6 +663,7 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
+    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
@@ -713,6 +724,7 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
+    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
@@ -1073,6 +1085,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeGanzhiGearRouteImport
       parentRoute: typeof KnowledgeRoute
     }
+    '/knowledge/stone-r65': {
+      id: '/knowledge/stone-r65'
+      path: '/stone-r65'
+      fullPath: '/knowledge/stone-r65'
+      preLoaderRoute: typeof KnowledgeStoneR65RouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/guanming-lessons': {
       id: '/knowledge/guanming-lessons'
       path: '/guanming-lessons'
@@ -1204,6 +1223,7 @@ interface KnowledgeRouteChildren {
   KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeGanzhiGearRoute: typeof KnowledgeGanzhiGearRoute
+  KnowledgeStoneR65Route: typeof KnowledgeStoneR65Route
   KnowledgeGuanmingLessonsRoute: typeof KnowledgeGuanmingLessonsRoute
   KnowledgeGuanmingPodcastRoute: typeof KnowledgeGuanmingPodcastRoute
   KnowledgeNineHeavensLampsRoute: typeof KnowledgeNineHeavensLampsRoute
@@ -1219,6 +1239,7 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeGanzhiGearRoute: KnowledgeGanzhiGearRoute,
+  KnowledgeStoneR65Route: KnowledgeStoneR65Route,
   KnowledgeGuanmingLessonsRoute: KnowledgeGuanmingLessonsRoute,
   KnowledgeGuanmingPodcastRoute: KnowledgeGuanmingPodcastRoute,
   KnowledgeNineHeavensLampsRoute: KnowledgeNineHeavensLampsRoute,
