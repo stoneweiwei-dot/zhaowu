@@ -305,7 +305,7 @@ export function ResultView({ result, focusAnswer, onAnswerFocused }: {
 
       {!unlocked ? <TurningPointBridge chart={chart} locale={locale} /> : <PersonalTodayCard chart={chart} locale={locale} />}
       {/* ── 付費命書內容邊界與進階解鎖入口 ── */}
-      <section className="zhaowu-destiny-unlock-gate seal-border rounded-xl bg-cream/95 p-5 sm:p-7 mt-6" data-destiny-unlock-gate>
+      <section id="unlock-gate" className="zhaowu-destiny-unlock-gate seal-border rounded-xl bg-cream/95 p-5 sm:p-7 mt-6" data-destiny-unlock-gate>
         <div className="flex items-center justify-between border-b border-line/60 pb-3">
           <span className="text-xs font-semibold tracking-widest text-cinnabar uppercase">
             {locale === "en" ? "Paid Deep Reading" : locale === "zh-Hans" ? "付费进阶深批" : "付費進階深批"}
