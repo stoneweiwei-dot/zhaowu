@@ -8,7 +8,7 @@ function tr(locale: Locale, hant: string, hans: string, en: string) {
   return locale === "en" ? en : locale === "zh-Hans" ? hans : hant;
 }
 
-const CORE: string[] = [
+const CORE_HANT: string[] = [
   "1 資料閘門：先隔離個案，核出生地/時區/夏令/節氣/真太陽時/換日（23:00-23:59作當日，僅子平口徑；其他術數各守本法並聲明）。跨界列候選盤；時辰不明不推時柱、紫微不強排、D60不判；南半球不翻本盤。排盤以可核引擎為準，AI不憑語感補算。缺關鍵資料標UNKNOWN/BLOCKED，不補造。",
   "2 唯一20步主鏈：資料校驗→特殊格候選→月令司令→調候→根氣透藏→格局成敗救應→PK-6偏枯閘門→病藥→ODL→FC→CAPACITY→刑沖合害四庫→大運→流年→LBX四軸→事件性質→六親定位→流月縮窗→可信度依據→白話行動。特殊格先篩後證，月令調候根透證據齊才定真從真化專旺，否則退回普通子平。刑沖墓庫改變結構回查上游，不事後改門檻。",
   "3 五鏡分列格局/調候/病藥/扶抑承載/流通通關，各列依據候選條件反證是否成立；不投票不平均不固定排序。綜合取用=最能解當前已確認障礙且不破主結構的功能，與月令格局用神分欄命名。無主病寫「未見足夠證據成立主病」，不強造病；衝突無法裁決標未定。",
@@ -22,7 +22,8 @@ const CORE: string[] = [
   "11 交付：結論先行，分盤面可確認/條件推論/不可判，列依據反證時間窗可行行動；模組DONE/COMPRESSED/N_A/SKIPPED/BLOCKED誠實記錄。私人資料不跨客戶不進網站；價格權益既有排盤不改；內容文案不改寫主判。私人研究附錄（D1/L08）預設關閉，僅本人明示私人研究場景啟用，不進公開/客戶/網站。",
   "12 發表前NEG-QA：逐項核紅線、標籤、UNKNOWN、隱私、混表；不過閘不發布、不宣稱完整。"
 ];
-const APPENDIX: [string, string, string][] = [
+type AppendixEntry = [string, string, string];
+const APPENDIX_HANT: AppendixEntry[] = [
   [
     "A 六經分權",
     "淵海／三命／子平真詮／窮通／滴天髓／神峰",
@@ -80,34 +81,97 @@ const APPENDIX: [string, string, string][] = [
   ]
 ];
 
+
+const CORE: Record<Locale, string[]> = {
+  "zh-Hant": CORE_HANT,
+  "zh-Hans": [
+    "1 资料闸门：先隔离个案，核出生地/时区/夏令时/节气/真太阳时/换日（23:00-23:59算作当天，仅子平口径；其他术数各守本法并声明）。跨界列候选盘；时辰不明不推时柱、紫微不强行排盘、D60不判；南半球不翻本盘。排盘以可核引擎为准，AI不凭语感补算。缺关键资料标UNKNOWN/BLOCKED，不补造。",
+    "2 唯一20步主链：资料校验→特殊格候选→月令司令→调候→根气透藏→格局成败救应→PK-6偏枯闸门→病药→ODL→FC→CAPACITY→刑冲合害四库→大运→流年→LBX四轴→事件性质→六亲定位→流月缩窗→可信度依据→白话行动。特殊格先筛后证，月令调候根透证据齐才定真从真化专旺，否则退回普通子平。刑冲墓库改变结构回查上游，不事后改门槛。",
+    "3 五镜分列格局/调候/病药/扶抑承载/流通通关，各列依据候选条件反证是否成立；不投票不平均不固定排序。综合取用=最能解当前已确认障碍且不破主结构的功能，与月令格局用神分栏命名。未发现主病时写「未见足够证据成立主病」，不强造病；冲突无法裁决标未定。",
+    "4 GF-13反证所有具名格局与功能组合；PK-6六态判偏枯须指具体功能损伤，集中度不等成就疾病人格。根气分本气藏干透藏有效性，十二长生非实根，不用固定倍数。合≠化、冲≠开库、穿害≠控制。",
+    "5 每条功能链查PRESENCE→ODL→FC→CAPACITY→REALISATION，任何一环缺失，都不得断言必有成果。有字≠有功能，有路≠有效流通，能承载≠必落地。ODL查功能链、LBX查事件四轴，不叠加计分。",
+    "6 十神身份只由日主与目标干生克阴阳定，作用只改功能不改本体（TG-FS）；TG50取目标干五行，不取日主五行，只作候选词库（CANDIDATE，不升主判）。",
+    "7 时间分权：原局结构/大运场域/流年触发/流月缩窗，各标PRESENT/ABSENT/UNKNOWN。LBX结构时间领域现实四轴，同源去重，至少两轴同向仅内部支持非概率。六亲逐人逐事分链，不预设性取向或伴侣分工，不得断言婚变、发财、疾病或死亡必然发生。回溯VAL-C不冒充盲测。",
+    "8 独立术数各核历法版本流派输入算法，先各自排盘解释再分栏对照；同象非独立实证。奇门六爻梅花六壬太乙塔罗骰子各核题意起局，不补造卦牌不改本命。未接入算法（钦天/北派完整法、铁板皇极等）标未接入，不冒称能算。",
+    "9 红线：禁量化命格/颜值/疾病评分，禁替代医疗法律投资决策，禁按缺项补五行，禁神煞定职业灵性，禁五行固定行业，禁恐吓保证（死期绝症必离婚必发财）。外貌模块仅明确询问时启用六段+固定边界声明，只给象征画像不判定真人颜值身材肤色吸引力，不反推主判。",
+    "10 证据分SRC-A古籍原文/B注文流派/C现代观察/D昭梧整合/E象征；未核原文标待考，原稿未找回标LEGACY_TEXT_NOT_RECOVERED。L/G/VAL/模块状态不混算，不宣称准确率或科学验证。",
+    "11 交付：结论先行，分盘面可确认/条件推论/不可判，列依据反证时间窗可行行动；模块DONE/COMPRESSED/N_A/SKIPPED/BLOCKED诚实记录。私人资料不跨客户不进网站；价格权益既有排盘不改；内容文案不改写主判。私人研究附录默认关闭，仅在站主明确指定的私人研究场景中启用，不得用于公开内容、客户解读或网站。",
+    "12 发表前NEG-QA：逐项核红线、标签、UNKNOWN、隐私、混表；不过闸不发布、不宣称完整。",
+  ],
+  en: [
+    "1 Check the inputs. Keep each case separate. Verify birthplace, time zone, daylight saving time, solar terms, true solar time and the day boundary. Treat 23:00-23:59 as part of the current day. This rule applies only to Ziping. Other systems must state and follow their own conventions. If the time range crosses a boundary, show the candidate charts. If the birth hour is unknown, do not infer an hour pillar, force a Zi Wei chart or interpret D60. Keep the natal chart unchanged in the Southern Hemisphere. Use a verifiable calculation engine. AI must never guess a calculation. Mark missing critical inputs UNKNOWN/BLOCKED and never invent them.",
+    "2 Follow a single sequence of 20 steps. Validate inputs → identify possible special patterns → establish the month command and ruling qi → assess seasonal balance → check roots and exposed or hidden stems → test pattern formation, failure and remedies → apply the PK-6 imbalance check → identify the structural problem and remedy → ODL → FC → CAPACITY → examine punishments, clashes, combinations, harms and the four storehouses → examine major luck cycles → examine the annual cycle → check the four LBX axes → identify the nature of the event → map the Six Relations → narrow the window by month → explain the grounds for confidence → give practical advice in plain language. Screen special patterns first. Confirm true following, true transformation or exclusive dominance only with sufficient evidence from the month command, seasonal balance, roots and exposed stems. Otherwise use standard Ziping. Revisit earlier steps if punishments, clashes, tombs or storehouses change the structure. Never adjust thresholds after seeing the result.",
+    "3 Keep the five lenses separate. Examine (1) pattern structure, (2) seasonal balance, (3) the problem and remedy, (4) support, restraint and carrying capacity, and (5) flow and mediation. For each, record the evidence, candidate, conditions, counterevidence and finding. Do not vote, average or impose a fixed priority. Select the function that best resolves the confirmed obstacle while preserving the main structure. Label this overall choice separately from the useful god of the month-command pattern. If no primary problem is established, write “Insufficient evidence to establish a primary problem.” Never invent one. Mark unresolved conflicts as undetermined.",
+    "4 Use GF-13 to seek counterevidence for every named pattern and functional combination. A finding of severe imbalance under the six PK-6 states requires specific functional impairment. Concentration alone establishes neither achievement, illness nor personality. Distinguish the main qi, hidden stems, whether stems are exposed or hidden, and whether the root is effective. The Twelve Stages of Growth do not constitute actual roots. Use no fixed multipliers. Combination ≠ transformation. Clash ≠ opening a storehouse. Piercing or harm ≠ control.",
+    "5 Check every functional chain in order. PRESENCE → ODL → FC → CAPACITY → REALISATION. If a link is missing, never jump to a guaranteed outcome. A chart character may be present without functioning, a path may exist without effective flow, and capacity alone does not ensure a real-world result. ODL checks the functional chain. LBX checks the four axes of an event. Never add their scores together.",
+    "6 Determine each Ten Gods identity solely from the generating or controlling relationship and yin-yang polarity of the Day Master and target stem. Interactions affect function only. Identity stays fixed (TG-FS). TG50 uses the element of the target stem, never the Day Master’s element as a substitute. Its vocabulary supplies candidates only (CANDIDATE) and cannot determine the primary judgment.",
+    "7 Distinguish the time layers. The natal chart defines structure, the major luck cycle sets the context, the annual cycle supplies triggers and the monthly cycle narrows the window. Mark each PRESENT/ABSENT/UNKNOWN. The four LBX axes are structure, timing, domain and real-world evidence. Count each source once. Agreement on at least two axes gives internal support only and yields no probability. Trace each person and event separately under the Six Relations. Make no assumptions about sexual orientation or partners’ roles. Never predict marital breakdown, wealth, illness or death as inevitable. Retrospective checks (VAL-C) cannot count as blind tests.",
+    "8 Verify the calendar, version, school, inputs and algorithm for each system. Calculate and interpret each chart independently before comparing results in separate columns. Similar symbols do not constitute independent empirical evidence. For Qimen, Liu Yao, Plum Blossom, Liu Ren, Taiyi, Tarot and dice, verify the question and how each reading was cast. Never invent hexagrams or cards or alter the natal chart. Mark unavailable algorithms as unimplemented, including the full Qintian and Northern School methods, Tieban and Huangji. Never claim to run them.",
+    "9 Observe the limits. Never assign numerical scores to destiny, appearance or illness. Readings cannot replace medical, legal or investment decisions. Never prescribe an element simply because it is absent, infer occupation or spirituality from symbolic stars, or assign fixed industries to elements. Never frighten people or promise outcomes such as a date of death, terminal illness, certain divorce or guaranteed wealth. Use the six-part appearance module and its required statement of limits only on explicit request. Offer a symbolic portrait only. Never judge a real person’s looks, build, skin tone or attractiveness, or use the portrait to revise the primary judgment.",
+    "10 Classify evidence by source. SRC-A covers original classical texts, B commentaries and schools, C modern observations, D Zhaowu’s synthesis and E symbolism. Mark unverified originals as pending verification. Use LEGACY_TEXT_NOT_RECOVERED for missing manuscripts. Keep L, G, VAL and module status separate. Claim no accuracy rate or scientific validation.",
+    "11 Lead with the conclusion. Separate what the chart establishes, what depends on conditions and what cannot be determined. Give evidence, counterevidence, time windows and practical actions. Report module status accurately as DONE/COMPRESSED/N_A/SKIPPED/BLOCKED. Keep private data out of other clients’ cases and off the website. Preserve prices, entitlements and existing chart calculations. Editorial copy cannot change the primary judgment. The private research appendix is closed by default. Only the site owner may explicitly enable it for private research. Exclude it from public material, client readings and the website.",
+    "12 Run NEG-QA before publication. Check each restriction, label, UNKNOWN entry and privacy boundary. Check for improperly combined tables. If any check fails, do not publish or claim completeness.",
+  ],
+};
+
+const APPENDIX: Record<Locale, AppendixEntry[]> = {
+  "zh-Hant": APPENDIX_HANT,
+  "zh-Hans": [
+    ["A 六经分权", "渊海／三命／子平真诠／穷通／滴天髓／神峰", "CORE"],
+    ["B 格局根气细则", "五镜／GF-13／PK-6／ODL／四库／地支动态", "CORE"],
+    ["C 岁运六亲", "时间分权／LBX／事件／六亲分线", "CORE"],
+    ["D 来源分级 EVP", "SRC／VAL／一致性≠效度", "CORE"],
+    ["E TG50 取象", "50格矩阵／十干十二支／META-APT", "CANDIDATE"],
+    ["F 外貌", "六段契约＋边界声明，只给象征画像", "SYMBOLIC"],
+    ["G 关系合盘", "六亲双轨／婚恋／合盘先各自判", "CORE"],
+    ["H 多术数路由", "紫微／七政／一掌经／灵数／南半球／考时", "各守本法"],
+    ["I 治理交付", "资料隔离／MSC／回归冻结／模板", "附录补充"],
+    ["J 负指令验收", "NEG-QA／集中负指令／回归案例", "附录补充"],
+    ["K 内容", "ZW-CONTENT-01 昭梧观象", "编辑专用"],
+  ],
+  en: [
+    ["A Roles of the six classics", "Yuanhai / Sanming / Ziping Zhenquan / Qiongtong / Di Tian Sui / Shenfeng", "CORE"],
+    ["B Pattern and root criteria", "Five lenses / GF-13 / PK-6 / ODL / four storehouses / Earthly Branch dynamics", "CORE"],
+    ["C Time cycles and the Six Relations", "Time layers / LBX / events / separate lines for each relation", "CORE"],
+    ["D Source grading (EVP)", "SRC / VAL / consistency ≠ validity", "CORE"],
+    ["E TG50 symbolic associations", "50-cell matrix / ten stems and twelve branches / META-APT", "CANDIDATE"],
+    ["F Appearance", "Six-part format with a required statement of limits. Symbolic portrait only.", "SYMBOLIC"],
+    ["G Relationships and compatibility", "Two tracks for the Six Relations / romance and marriage / read each chart separately before comparison", "CORE"],
+    ["H Selecting a system", "Zi Wei / Seven Luminaries / One Palm Classic / numerology / Southern Hemisphere / birth time rectification", "Follow each system’s own method"],
+    ["I Governance and delivery", "Data isolation / MSC / frozen regression baseline / templates", "Supplement"],
+    ["J Testing prohibitions", "NEG-QA / consolidated prohibitions / regression cases", "Supplement"],
+    ["K Editorial content", "ZW-CONTENT-01 Zhaowu Guanxiang", "Editorial use only"],
+  ],
+};
+
 function StoneR65Page() {
   const { locale } = useI18n();
   return (
-    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16">
+    <main data-reading-prose className="mx-auto max-w-4xl space-y-5 pb-16 [overflow-wrap:anywhere]">
       <article className="seal-border overflow-hidden rounded-2xl bg-paper">
         <header className="p-5 sm:p-8">
           <p className="text-xs tracking-[0.26em] text-cinnabar">{tr(locale,"昭梧方法 · 總指令","昭梧方法 · 总指令","ZHAOWU METHOD · MASTER DIRECTIVE")}</p>
           <h1 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">{tr(locale,"STONE R6.5 命理總指令","STONE R6.5 命理总指令","STONE R6.5 Master Directive")}</h1>
           <p className="mt-4 max-w-3xl text-[15px] leading-7 text-ink-soft">{tr(locale,"昭梧命理總指令以子平主判並輔以多術獨立旁證，結合嚴格證據分級與紅線機制，確保解讀客觀、不評分、不恐嚇。昭梧所有看盤與解讀以本頁為準。","昭梧命理总指令以子平主判并辅以多术独立旁证，结合严格证据分级与红线机制，确保解读客观、不评分、不恐吓。昭梧所有看盘与解读以本页为准。","Zhaowu's master directive governs readings with multi-system corroboration, strict evidence grading, and ethical red lines ensuring an objective, unrated, and fear-free analysis. All Zhaowu readings follow this page.")}</p>
-          <p className="mt-3 text-sm leading-7 text-ink-soft">昭梧命理總指令 R6.5 核心。子平主判，其他術數獨立旁證不升格、不混表、不投票。</p>
+          <p className="mt-3 text-sm leading-7 text-ink-soft">{tr(locale, "昭梧命理總指令 R6.5 核心。子平主判，其他術數獨立旁證不升格、不混表、不投票。", "昭梧命理总指令 R6.5 核心。子平主判，其他术数独立旁证不升格、不混表、不投票。", "Zhaowu R6.5 core rules. Ziping determines the primary judgment. Other systems provide independent supporting readings only. Keep their results separate and never combine tables or decide by vote.")}</p>
         </header>
       </article>
       <section className="seal-border rounded-2xl bg-cream p-5 sm:p-8">
         <h2 className="font-display text-2xl text-ink">{tr(locale,"核心十二條","核心十二条","The Twelve Core Rules")}</h2>
         <ol className="mt-4 space-y-4">
-          {CORE.map((item) => (
+          {CORE[locale].map((item) => (
             <li key={item.slice(0, 12)} className="text-[15px] leading-8 text-ink-soft">{item}</li>
           ))}
         </ol>
       </section>
       <section className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
-        <h2 className="font-display text-2xl text-ink">{tr(locale,"附錄索引（按需載入）","附录索引（按需载入）","Appendix Index")}</h2>
+        <h2 className="font-display text-2xl text-ink">{tr(locale,"附錄索引（按需載入）","附录索引（按需载入）","Appendix Index (On Demand)")}</h2>
         <ul className="mt-4 space-y-3">
-          {APPENDIX.map(([name, desc, perm]) => (
+          {APPENDIX[locale].map(([name, desc, perm]) => (
             <li key={name} className="text-[15px] leading-7 text-ink-soft"><strong className="text-ink">{name}</strong> — {desc} <span className="text-xs tracking-wider text-cinnabar">{perm}</span></li>
           ))}
         </ul>
-        <p className="mt-5 text-sm leading-7 text-ink-soft">{tr(locale,"私人研究附錄預設關閉，不公開、不進客戶解讀；僅站主明示私人研究場景時啟用。本頁為公開核心，母本為 2026-12-17 核定的 R6.4，R6.5 於 2026-12-23 經站主確認上站。","私人研究附录预设关闭，不公开、不进客户解读；仅站主明示私人研究场景时启用。本页为公开核心，母本为 2026-12-17 核定的 R6.4，R6.5 于 2026-12-23 经站主确认上站。","The private research appendix stays closed by default and never enters public or client readings. This page is the public core; the mother text is R6.4 (ratified 2026-12-17), and R6.5 was confirmed for publication on 2026-12-23.")}</p>
+        <p className="mt-5 text-sm leading-7 text-ink-soft">{tr(locale,"私人研究附錄預設關閉，不公開、不進客戶解讀；僅站主明示私人研究場景時啟用。本頁為公開核心，母本為 2026-12-17 核定的 R6.4，R6.5 於 2026-12-23 經站主確認上站。","私人研究附录预设关闭，不公开、不进客户解读；仅站主明示私人研究场景时启用。本页为公开核心，母本为 2026-12-17 核定的 R6.4，R6.5 于 2026-12-23 经站主确认上站。","The private research appendix is closed by default. Only the site owner may explicitly enable it for private research. It is excluded from public material and client readings. This public core builds on R6.4, approved on 2026-12-17. The site owner confirmed R6.5 for publication on 2026-12-23.")}</p>
       </section>
     </main>
   );
