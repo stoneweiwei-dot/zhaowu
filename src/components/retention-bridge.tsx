@@ -46,8 +46,8 @@ export function TurningPointBridge({ chart, locale }: { chart: Chart; locale: Lo
       </div>
       <ul className="mt-4 space-y-2 rounded-2xl border border-line/50 bg-paper-clean/70 p-4 text-sm leading-6 text-ink-soft" data-locked-preview>
         {[
-          pick(locale, next ? `${next.startYear} 年交入 ${next.ganZhi} 大運前後，哪些年份要提前佈局` : "下個大運交替前後，哪些年份要提前佈局", next ? `${next.startYear} 年交入 ${next.ganZhi} 大运前后，哪些年份要提前布局` : "下个大运交替前后，哪些年份要提前布局", next ? `Which years to prepare before the ${next.startYear} shift into ${next.ganZhi}` : "Which years to prepare before the next cycle shift"),
-          pick(locale, useful ? `用神${useful}在事業、財運、感情上各自怎麼用` : "用神在事業、財運、感情上各自怎麼用", useful ? `用神${useful}在事业、财运、感情上各自怎么用` : "用神在事业、财运、感情上各自怎么用", useful ? `How to use ${useful} across career, money and relationships` : "How to use your favourable elements in each area"),
+          pick(locale, next ? `點破盲點：${next.startYear} 年交入 ${next.ganZhi} 大運，轉機往往藏在交替前最卡的那幾年——哪幾年要提前佈局` : "點破盲點：大運交替的轉機往往藏在最卡的那幾年——哪幾年要提前佈局", next ? `点破盲点：${next.startYear} 年交入 ${next.ganZhi} 大运，转机往往藏在交替前最卡的那几年——哪几年要提前布局` : "点破盲点：大运交替的转机往往藏在最卡的那几年——哪几年要提前布局", next ? `The ${next.startYear} blindspot: your breakthrough hides in the stuck years before the ${next.ganZhi} shift — which years to prepare` : "The blindspot: your breakthrough hides in the stuck years before the shift"),
+          pick(locale, useful ? `用神${useful}落地指南：事業、財運、感情各自怎麼用，知道用神不等於會用` : "用神落地指南：事業、財運、感情各自怎麼用", useful ? `用神${useful}落地指南：事业、财运、感情各自怎么用，知道用神不等于会用` : "用神落地指南：事业、财运、感情各自怎么用", useful ? `Your ${useful} action plan: how to actually use it in career, money and relationships` : "Your favourable-element action plan for career, money and relationships"),
           pick(locale, "未來十年流年逐年節奏與應對順序", "未来十年流年逐年节奏与应对顺序", "Year-by-year rhythm and order of moves for the next decade"),
         ].map((line) => (
           <li key={line} className="flex items-start gap-2">
@@ -56,6 +56,9 @@ export function TurningPointBridge({ chart, locale }: { chart: Chart; locale: Lo
           </li>
         ))}
       </ul>
+      <p className="mt-4 text-sm font-medium leading-6 text-ink">
+        {pick(locale, "免費版給你地圖，完整版給你走法。八字完整解讀 A$24.90 一次付清、永久重讀，不訂閱、不自動扣款。", "免费版给你地图，完整版给你走法。八字完整解读 A$24.90 一次付清、永久重读，不订阅、不自动扣款。", "The free chart is the map; the full reading is the route. Full BaZi reading A$24.90, one payment, re-read forever — no subscription, no auto-charge.")}
+      </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <a href="#unlock-gate" className="rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream hover:opacity-90" data-bridge-cta>
           {pick(locale, "看完整轉折解讀", "看完整转折解读", "See the full turning-point reading")}
