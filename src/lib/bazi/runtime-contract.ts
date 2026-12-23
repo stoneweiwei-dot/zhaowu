@@ -11,6 +11,14 @@ export const BAZI_RUNTIME_PATCH_SOURCES = [
  * intentionally remains R6.2.1 (see docs/STONE-R6.2.2-CURRENT-MASTER.md §8).
  */
 export const BAZI_GOVERNANCE_MASTER_VERSION = 'R6.2.2' as const;
+
+/**
+ * R6.5 is the owner-approved interpretation instruction standard
+ * (2026-12-23, public page /knowledge/stone-r65/): readings follow R6.5;
+ * deterministic calculation truth remains the R6.2.1 engine above.
+ */
+export const BAZI_INSTRUCTION_MASTER_VERSION = 'R6.5' as const;
+export const BAZI_INSTRUCTION_MASTER_SOURCE = '/knowledge/stone-r65/' as const;
 export const BAZI_GOVERNANCE_MASTER_SOURCE = 'docs/STONE-R6.2.2-CURRENT-MASTER.md' as const;
 export const BAZI_SIX_MINIMUM_PATCHES_SOURCE = 'docs/STONE-R6.2.2-SIX-PATCHES.md' as const;
 export const BAZI_MASTER_DECLARATION_SOURCE =
