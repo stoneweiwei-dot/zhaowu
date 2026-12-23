@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { isValidOwnerSecret, ownerSetCookie } from "../lib/owner-session-cookie.js";
+import { ownerSetCookie } from "../lib/owner-session-cookie.js";
+import { verifyOwnerPassword } from "../lib/owner-password-store.js";
 import { isPublicTestCredential } from "../lib/owner-test-account.js";
 
 function isValidOwnerAccount(value) {
@@ -95,7 +96,8 @@ export default async function handler(req, res) {
       return json(res, 429, { ok: false, error: "RATE_LIMITED" }, { "Retry-After": String(Math.max(1, Math.ceil((until - now) / 1000))) });
     }
     const validAccount = isValidOwnerAccount(account);
-    const validSecret = isValidOwnerSecret(secret);
+    // Stored in-site password wins; env hash is only the pre-change fallback.
+    const validSecret = (await verifyOwnerPassword(secret)).ok;
     if (!validAccount || !validSecret) {
       failures.set(address, { count: (entry?.count ?? 0) + 1, until: entry?.until ?? now + loginWindowMs });
       return json(res, 401, { ok: false, error: "INVALID_OWNER_CREDENTIAL" });

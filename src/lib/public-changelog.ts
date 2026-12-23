@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-24-owner-password",
+    date: "2026-12-24",
+    zhHant: { title: "站主改密碼頁", summary: "站主登入後可在站內設定新密碼，不必只靠 Face ID；舊密碼改完即時失效。" },
+    zhHans: { title: "站主改密码页", summary: "站主登录后可在站内设置新密码，不必只靠 Face ID；旧密码改完即时失效。" },
+    en: { title: "Owner password page", summary: "The owner can now set a new password in-site after signing in, instead of relying only on Face ID; the old password stops working immediately." },
+  },
+  {
     id: "2026-12-24-r65-trilingual-music",
     date: "2026-12-24",
     zhHant: { title: "R6.5 三語與音樂音量", summary: "R6.5 公開頁支援繁簡英切換並加入搜尋索引；背景音樂預設音量調低，舊的高音量設定自動重置。" },
