@@ -152,5 +152,19 @@
       "title": "Yunyi Shenxiang gallery",
       "description": "Browse portraits from the Investiture of the Gods, Nine Songs and four seasons."
     }
+  },
+  "/owner-password": {
+    "zh-Hant": {
+      "title": "設定站主密碼",
+      "description": "昭梧站主改密碼頁。登入後設定新站主密碼。"
+    },
+    "zh-Hans": {
+      "title": "设置站主密码",
+      "description": "昭梧站主改密码页。登录后设置新站主密码。"
+    },
+    "en": {
+      "title": "Set owner password",
+      "description": "Zhaowu owner password page. Sign in, then set a new owner password."
+    }
   }
 }

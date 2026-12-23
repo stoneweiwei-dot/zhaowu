@@ -29,6 +29,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MemberRouteImport } from './routes/member'
 import { Route as MythicAtlasRouteImport } from './routes/mythic-atlas'
 import { Route as NumerologyRouteImport } from './routes/numerology'
+import { Route as OwnerPasswordRouteImport } from './routes/owner-password'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QizhengRouteImport } from './routes/qizheng'
@@ -51,13 +52,13 @@ import { Route as FunTestsEarthOnlineRouteImport } from './routes/fun-tests.eart
 import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benming-gua'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
 import { Route as KnowledgeGanzhiGearRouteImport } from './routes/knowledge.ganzhi-gear'
-import { Route as KnowledgeStoneR65RouteImport } from './routes/knowledge.stone-r65'
 import { Route as KnowledgeGuanmingLessonsRouteImport } from './routes/knowledge.guanming-lessons'
 import { Route as KnowledgeGuanmingPodcastRouteImport } from './routes/knowledge.guanming-podcast'
 import { Route as KnowledgeNineHeavensLampsRouteImport } from './routes/knowledge.nine-heavens-lamps'
 import { Route as KnowledgeQingyinJingxinRouteImport } from './routes/knowledge.qingyin-jingxin'
 import { Route as KnowledgeShushuBoundaryRouteImport } from './routes/knowledge.shushu-boundary'
 import { Route as KnowledgeSouthernHemisphereBaziRouteImport } from './routes/knowledge.southern-hemisphere-bazi'
+import { Route as KnowledgeStoneR65RouteImport } from './routes/knowledge.stone-r65'
 import { Route as KnowledgeSystemMapRouteImport } from './routes/knowledge.system-map'
 import { Route as KnowledgeTrueSolarTimeRouteImport } from './routes/knowledge.true-solar-time'
 import { Route as KnowledgeXiuxianCultivationRouteImport } from './routes/knowledge.xiuxian-cultivation'
@@ -167,6 +168,11 @@ const MythicAtlasRoute = MythicAtlasRouteImport.update({
 const NumerologyRoute = NumerologyRouteImport.update({
   id: '/numerology',
   path: '/numerology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OwnerPasswordRoute = OwnerPasswordRouteImport.update({
+  id: '/owner-password',
+  path: '/owner-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -280,11 +286,6 @@ const KnowledgeGanzhiGearRoute = KnowledgeGanzhiGearRouteImport.update({
   path: '/ganzhi-gear',
   getParentRoute: () => KnowledgeRoute,
 } as any)
-const KnowledgeStoneR65Route = KnowledgeStoneR65RouteImport.update({
-  id: '/stone-r65',
-  path: '/stone-r65',
-  getParentRoute: () => KnowledgeRoute,
-} as any)
 const KnowledgeGuanmingLessonsRoute =
   KnowledgeGuanmingLessonsRouteImport.update({
     id: '/guanming-lessons',
@@ -319,6 +320,11 @@ const KnowledgeSouthernHemisphereBaziRoute =
     path: '/southern-hemisphere-bazi',
     getParentRoute: () => KnowledgeRoute,
   } as any)
+const KnowledgeStoneR65Route = KnowledgeStoneR65RouteImport.update({
+  id: '/stone-r65',
+  path: '/stone-r65',
+  getParentRoute: () => KnowledgeRoute,
+} as any)
 const KnowledgeSystemMapRoute = KnowledgeSystemMapRouteImport.update({
   id: '/system-map',
   path: '/system-map',
@@ -394,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/owner-password': typeof OwnerPasswordRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
@@ -416,13 +423,13 @@ export interface FileRoutesByFullPath {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
-  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
@@ -455,6 +462,7 @@ export interface FileRoutesByTo {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/owner-password': typeof OwnerPasswordRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
@@ -477,13 +485,13 @@ export interface FileRoutesByTo {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
-  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/member': typeof MemberRoute
   '/mythic-atlas': typeof MythicAtlasRoute
   '/numerology': typeof NumerologyRoute
+  '/owner-password': typeof OwnerPasswordRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
@@ -539,13 +548,13 @@ export interface FileRoutesById {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
-  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
   '/knowledge/southern-hemisphere-bazi': typeof KnowledgeSouthernHemisphereBaziRoute
+  '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
@@ -580,6 +589,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/owner-password'
     | '/pricing'
     | '/privacy'
     | '/qizheng'
@@ -602,13 +612,13 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
-    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
     | '/knowledge/southern-hemisphere-bazi'
+    | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/xiuxian-cultivation'
@@ -641,6 +651,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/owner-password'
     | '/pricing'
     | '/privacy'
     | '/qizheng'
@@ -663,13 +674,13 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
-    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
     | '/knowledge/southern-hemisphere-bazi'
+    | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/xiuxian-cultivation'
@@ -702,6 +713,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/mythic-atlas'
     | '/numerology'
+    | '/owner-password'
     | '/pricing'
     | '/privacy'
     | '/qizheng'
@@ -724,13 +736,13 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
-    | '/knowledge/stone-r65'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
     | '/knowledge/southern-hemisphere-bazi'
+    | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/xiuxian-cultivation'
@@ -764,6 +776,7 @@ export interface RootRouteChildren {
   MemberRoute: typeof MemberRoute
   MythicAtlasRoute: typeof MythicAtlasRoute
   NumerologyRoute: typeof NumerologyRoute
+  OwnerPasswordRoute: typeof OwnerPasswordRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   QizhengRoute: typeof QizhengRoute
@@ -931,6 +944,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NumerologyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/owner-password': {
+      id: '/owner-password'
+      path: '/owner-password'
+      fullPath: '/owner-password'
+      preLoaderRoute: typeof OwnerPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -1085,13 +1105,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeGanzhiGearRouteImport
       parentRoute: typeof KnowledgeRoute
     }
-    '/knowledge/stone-r65': {
-      id: '/knowledge/stone-r65'
-      path: '/stone-r65'
-      fullPath: '/knowledge/stone-r65'
-      preLoaderRoute: typeof KnowledgeStoneR65RouteImport
-      parentRoute: typeof KnowledgeRoute
-    }
     '/knowledge/guanming-lessons': {
       id: '/knowledge/guanming-lessons'
       path: '/guanming-lessons'
@@ -1132,6 +1145,13 @@ declare module '@tanstack/react-router' {
       path: '/southern-hemisphere-bazi'
       fullPath: '/knowledge/southern-hemisphere-bazi'
       preLoaderRoute: typeof KnowledgeSouthernHemisphereBaziRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
+    '/knowledge/stone-r65': {
+      id: '/knowledge/stone-r65'
+      path: '/stone-r65'
+      fullPath: '/knowledge/stone-r65'
+      preLoaderRoute: typeof KnowledgeStoneR65RouteImport
       parentRoute: typeof KnowledgeRoute
     }
     '/knowledge/system-map': {
@@ -1223,13 +1243,13 @@ interface KnowledgeRouteChildren {
   KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeGanzhiGearRoute: typeof KnowledgeGanzhiGearRoute
-  KnowledgeStoneR65Route: typeof KnowledgeStoneR65Route
   KnowledgeGuanmingLessonsRoute: typeof KnowledgeGuanmingLessonsRoute
   KnowledgeGuanmingPodcastRoute: typeof KnowledgeGuanmingPodcastRoute
   KnowledgeNineHeavensLampsRoute: typeof KnowledgeNineHeavensLampsRoute
   KnowledgeQingyinJingxinRoute: typeof KnowledgeQingyinJingxinRoute
   KnowledgeShushuBoundaryRoute: typeof KnowledgeShushuBoundaryRoute
   KnowledgeSouthernHemisphereBaziRoute: typeof KnowledgeSouthernHemisphereBaziRoute
+  KnowledgeStoneR65Route: typeof KnowledgeStoneR65Route
   KnowledgeSystemMapRoute: typeof KnowledgeSystemMapRoute
   KnowledgeTrueSolarTimeRoute: typeof KnowledgeTrueSolarTimeRoute
   KnowledgeXiuxianCultivationRoute: typeof KnowledgeXiuxianCultivationRoute
@@ -1239,13 +1259,13 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeGanzhiGearRoute: KnowledgeGanzhiGearRoute,
-  KnowledgeStoneR65Route: KnowledgeStoneR65Route,
   KnowledgeGuanmingLessonsRoute: KnowledgeGuanmingLessonsRoute,
   KnowledgeGuanmingPodcastRoute: KnowledgeGuanmingPodcastRoute,
   KnowledgeNineHeavensLampsRoute: KnowledgeNineHeavensLampsRoute,
   KnowledgeQingyinJingxinRoute: KnowledgeQingyinJingxinRoute,
   KnowledgeShushuBoundaryRoute: KnowledgeShushuBoundaryRoute,
   KnowledgeSouthernHemisphereBaziRoute: KnowledgeSouthernHemisphereBaziRoute,
+  KnowledgeStoneR65Route: KnowledgeStoneR65Route,
   KnowledgeSystemMapRoute: KnowledgeSystemMapRoute,
   KnowledgeTrueSolarTimeRoute: KnowledgeTrueSolarTimeRoute,
   KnowledgeXiuxianCultivationRoute: KnowledgeXiuxianCultivationRoute,
@@ -1289,6 +1309,7 @@ const rootRouteChildren: RootRouteChildren = {
   MemberRoute: MemberRoute,
   MythicAtlasRoute: MythicAtlasRoute,
   NumerologyRoute: NumerologyRoute,
+  OwnerPasswordRoute: OwnerPasswordRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   QizhengRoute: QizhengRoute,
