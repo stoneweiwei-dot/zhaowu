@@ -125,6 +125,10 @@ function MemberPage() {
         <p className="mt-3 text-sm leading-7 text-ink-soft">
           {tx("排盤與試讀免登入，深入內容依項目付費。跨裝置同步尚未開放；註冊或登入不會備份或還原既有報告與購買權限，請保留原瀏覽器資料。註冊不需要收驗證信。", "排盘与试读免登录，深入内容按项目付费。跨设备同步尚未开放；注册或登录不会备份或恢复已有报告与购买权限，请保留原浏览器数据。注册不需要收验证邮件。", "Charting and previews need no sign-in; deeper content is purchased separately. Cross-device sync is not available yet. Signing up or in does not back up or restore existing reports or purchases. Keep your original browser data. No confirmation email is needed.")}
         </p>
+        <p className="mt-2 text-sm leading-7 text-ink-soft">
+          {tx("小說卷一買過但看不到？先回購買時的瀏覽器，到卷一頁用「恢復購買」，不要重複付款。", "小说卷一买过但看不到？先回购买时的浏览器，到卷一页用「恢复购买」，不要重复付款。", "Bought Volume 1 but cannot see it? Return to the purchase browser and use Restore purchase on the Volume 1 page. Do not pay again.")}{" "}
+          <a className="underline underline-offset-4" href="https://novel.zhao-wu.com/vol1/#buy">{tx("前往卷一恢復", "前往卷一恢复", "Restore Volume 1")}</a>
+        </p>
         {error ? <p ref={errorRef} id="member-form-error" role="alert" tabIndex={-1} className="mt-4 rounded-md border border-cinnabar/30 bg-cinnabar/5 px-4 py-3 text-sm text-cinnabar-deep">{error}</p> : null}
         {busy ? <p role="status" aria-live="polite" className="mt-4 text-sm text-ink-soft">{tx("處理中…", "处理中…", "Working…")}</p> : null}
         {notice ? <p role="status" className="mt-4 rounded-lg border border-line bg-paper/60 px-4 py-3 text-sm leading-6 text-ink-soft">{notice}</p> : null}
