@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-24-r65-core-instruction",
+    date: "2026-12-24",
+    zhHant: { title: "核心指令更新 R6.5", summary: "後台與健康端點主顯示 R6.5 指令版（看盤解讀依據）；計算引擎維持 R6.2.1 並在副行標明，不假標版號。" },
+    zhHans: { title: "核心指令更新 R6.5", summary: "后台与健康端点主显示 R6.5 指令版（看盘解读依据）；计算引擎维持 R6.2.1 并在副行标明，不假标版号。" },
+    en: { title: "Core instruction updated to R6.5", summary: "The owner console and health endpoints now lead with the R6.5 instruction standard used for readings; the calculation engine stays R6.2.1 and is labelled as such." },
+  },
+  {
     id: "2026-12-24-owner-password-entry",
     date: "2026-12-24",
     zhHant: { title: "後台改密碼入口", summary: "站主後台「外觀與安全」新增「設定站主密碼」按鈕，Face ID 登入後點按即可設定新密碼。" },

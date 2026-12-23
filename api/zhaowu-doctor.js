@@ -1,5 +1,5 @@
 import { fetchMingshuJson, jsonResponse, mingshuOrigin } from "../lib/mingshu-client.js";
-import { ZHAOWU_ENGINE_VERSION, ZHAOWU_RELEASE } from "../lib/zhaowu-verification.js";
+import { ZHAOWU_ENGINE_VERSION, ZHAOWU_INSTRUCTION_SOURCE, ZHAOWU_INSTRUCTION_VERSION, ZHAOWU_RELEASE } from "../lib/zhaowu-verification.js";
 import { ZHAOWU_BUILD_RELEASE } from "../lib/release-id.js";
 
 export default async function handler(req, res) {
@@ -27,6 +27,8 @@ export default async function handler(req, res) {
     local: {
       status: "reachable",
       engineVersion: ZHAOWU_ENGINE_VERSION,
+      instructionVersion: ZHAOWU_INSTRUCTION_VERSION,
+      instructionSource: ZHAOWU_INSTRUCTION_SOURCE,
       calculationTruthReady: true,
     },
     sideChannels: {

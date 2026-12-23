@@ -2,6 +2,8 @@ import { jsonResponse } from "../lib/mingshu-client.js";
 import {
   SOURCE_KINDS,
   ZHAOWU_ENGINE_VERSION,
+  ZHAOWU_INSTRUCTION_SOURCE,
+  ZHAOWU_INSTRUCTION_VERSION,
   ZHAOWU_RELEASE,
 } from "../lib/zhaowu-verification.js";
 import { ZHAOWU_BUILD_RELEASE } from "../lib/release-id.js";
@@ -71,6 +73,8 @@ export default async function handler(req, res) {
       name: "Zhaowu BaZi",
       version: ZHAOWU_ENGINE_VERSION,
       calculationTruth: "STONE ZiPing R6.2.1",
+      instructionVersion: ZHAOWU_INSTRUCTION_VERSION,
+      instructionSource: ZHAOWU_INSTRUCTION_SOURCE,
     },
     sourceKinds: SOURCE_KINDS,
     capabilities: {

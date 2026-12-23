@@ -14,6 +14,8 @@ export type ZhaowuCapabilitiesResult = {
     name: string;
     version: string;
     calculationTruth: string;
+    instructionVersion: string;
+    instructionSource: string;
   };
   sourceKinds: Record<string, string>;
   capabilities: Record<string, unknown>;
@@ -27,6 +29,8 @@ export type ZhaowuDoctorResult = {
   local: {
     status: "reachable";
     engineVersion: string;
+    instructionVersion: string;
+    instructionSource: string;
     calculationTruthReady: true;
   };
   sideChannels: {

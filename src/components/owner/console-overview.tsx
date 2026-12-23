@@ -10,6 +10,7 @@ type HealthSnapshot = {
   builtAt: string | null;
   doctorOk: boolean | null;
   engineVersion: string | null;
+  instructionVersion: string | null;
   localStatus: string | null;
   activeMusic: string | null;
   trackCount: number | null;
@@ -24,6 +25,7 @@ const EMPTY_HEALTH: HealthSnapshot = {
   builtAt: null,
   doctorOk: null,
   engineVersion: null,
+  instructionVersion: null,
   localStatus: null,
   activeMusic: null,
   trackCount: null,
@@ -109,6 +111,7 @@ export function ConsoleOverview({
       builtAt: typeof release?.builtAt === "string" ? release.builtAt : null,
       doctorOk: typeof doctor?.ok === "boolean" ? doctor.ok : null,
       engineVersion: typeof local?.engineVersion === "string" ? local.engineVersion : null,
+      instructionVersion: typeof local?.instructionVersion === "string" ? local.instructionVersion : null,
       localStatus: typeof local?.status === "string" ? local.status : null,
       activeMusic: typeof activeTrack?.name === "string" ? activeTrack.name : null,
       trackCount: tracks ? tracks.length : null,
@@ -161,9 +164,9 @@ export function ConsoleOverview({
             <p className="mt-0.5 text-[11px] text-ink-mute">{formatSydneyTime(health.builtAt, locale)}</p>
           </div>
           <div className="rounded-lg border border-line bg-paper/65 p-3">
-            <dt className="text-[11px] text-ink-mute">{tr(locale, "核心引擎", "核心引擎", "Engine")}</dt>
-            <dd className="mt-1 font-display text-base font-semibold text-ink">{health.engineVersion ?? "—"}</dd>
-            <p className="mt-0.5 text-[11px] text-ink-mute">{health.localStatus ?? "—"}</p>
+            <dt className="text-[11px] text-ink-mute">{tr(locale, "核心指令", "核心指令", "Core instruction")}</dt>
+            <dd className="mt-1 font-display text-base font-semibold text-ink">{health.instructionVersion ?? "—"}</dd>
+            <p className="mt-0.5 text-[11px] text-ink-mute">{tr(locale, "計算引擎", "计算引擎", "Calculation engine")} {health.engineVersion ?? "—"} · {health.localStatus ?? "—"}</p>
           </div>
         </dl>
 
