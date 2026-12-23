@@ -76,6 +76,16 @@ function UpdatesPage() {
         <p className="zhaowu-updates-lead">{latestChangeSummary}</p>
       </section>
 
+      <nav className="zhaowu-updates-card" aria-label={displayText(language, "小說與訂閱", "小说与订阅", "Novel and subscribe", "小説と購読", "소설과 구독", "उपन्यास और सदस्यता")} data-updates-cta>
+        <p>
+          <a href="https://novel.zhao-wu.com/vol1/#buy">{displayText(language, "《九天破妄記》卷一 · 前三章免費 · 全本 A$9.90", "《九天破妄记》卷一 · 前三章免费 · 全本 A$9.90", "Volume 1 · First 3 chapters free · Complete A$9.90", "第一巻 · 最初の3章無料 · 全本 A$9.90", "1권 · 처음 3장 무료 · 전권 A$9.90", "खंड 1 · पहले 3 अध्याय मुफ़्त · पूरा A$9.90")}</a>
+          {" · "}
+          <a href="/feed.xml">{displayText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS購読", "RSS 구독", "RSS सदस्यता")}</a>
+          {" · "}
+          <a href="https://www.royalroad.com/profile/1155232" target="_blank" rel="noopener noreferrer">Royal Road</a>
+        </p>
+      </nav>
+
       <section className="zhaowu-updates-card" aria-labelledby="current-release-title">
         <p className="zhaowu-updates-label" id="current-release-title">{currentLabel}</p>
         <div className="zhaowu-updates-version-row">

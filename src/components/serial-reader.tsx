@@ -504,6 +504,7 @@ function SerialBuyoutCard({
     <section id={id} className="serial-paper-card mt-8 p-5 sm:p-6" data-novel-vol1-buy>
       <h2 className="serial-heading-font text-xl font-semibold">{heading ?? copy.buyTitle}</h2>
       <p className="mt-2 text-sm leading-7 text-ink-soft">{body ?? copy.buyDesc}</p>
+      <p className="mt-1 text-xs leading-6 text-ink-soft">{locale === "en" ? "First 3 chapters free · Chapters 4 onward in Volume 1 · One payment, no auto-renewal. Bought before? Use Restore purchase below — do not pay again. Refunded orders lose access." : locale === "zh-Hans" ? "前三章免费 · 第四章起收录于卷一 · 一次付款，不自动续费。买过请用下方恢复购买，勿重复付款；退款订单将取消权限。" : "前三章免費 · 第四章起收錄於卷一 · 一次付款，不自動續費。買過請用下方恢復購買，勿重複付款；退款訂單將取消權限。"}</p>
       {paid ? (
         <p role="status" className="mt-3 text-sm font-medium text-[#2c584b]">{copy.unlockedStatus}</p>
       ) : canBuy ? (
@@ -722,9 +723,7 @@ export function SerialVol1TocView({ showCopyright = true }: { showCopyright?: bo
         </div>
       </section>
 
-      {paid ? (
-        <p role="status" className="mt-6 text-sm font-medium text-[#2c584b]">{copy.unlockedStatus}</p>
-      ) : null}
+      <SerialBuyoutCard locale={locale} paid={paid} canBuy={chapter?.state === "locked" || chapter?.state === "unavailable"} id="buy" />
       {showCopyright ? <SerialAttributionAndCopyright locale={locale} /> : null}
     </main>
   );
@@ -827,7 +826,7 @@ export function SerialChapterView({ chapterSlug }: { chapterSlug: string }) {
   const prev = index > 0 ? visibleChapters[index - 1] : null;
   const next = index >= 0 && index < visibleChapters.length - 1 ? visibleChapters[index + 1] : null;
   const paid = chapter?.state === "ready";
-  const canBuy = chapter?.state === "locked";
+  const canBuy = chapter?.state === "locked" || chapter?.state === "unavailable";
   const freeContent = meta.free ? FREE_CHAPTER_BODIES[meta.slug] : null;
   const freeContentEn = meta.free ? FREE_CHAPTER_BODIES_EN[meta.slug] : null;
   const paidHasEnglish = paid && Boolean(chapter.paragraphsEn?.length);

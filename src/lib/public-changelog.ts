@@ -15,6 +15,20 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-24-vol1-product-path",
+    date: "2026-12-24",
+    zhHant: { title: "卷一購買路徑補齊", summary: "卷一目錄頁顯示 A$9.90 全本價格與購買入口，更新頁加卷一、RSS 與 Royal Road 連結。" },
+    zhHans: { title: "卷一购买路径补齐", summary: "卷一目录页显示 A$9.90 全本价格与购买入口，更新页加卷一、RSS 与 Royal Road 链接。" },
+    en: { title: "Volume 1 purchase path completed", summary: "The Volume 1 page now shows the A$9.90 complete-volume price and checkout entry; Updates links to Volume 1, RSS and Royal Road." },
+  },
+  {
+    id: "2026-12-23-stone-r65",
+    date: "2026-12-23",
+    zhHant: { title: "STONE R6.5 上線", summary: "昭梧看盤標準 R6.5 整合版公開於知識庫。" },
+    zhHans: { title: "STONE R6.5 上线", summary: "昭梧看盘标准 R6.5 整合版公开于知识库。" },
+    en: { title: "STONE R6.5 published", summary: "The STONE R6.5 chart-reading standard is now public in the knowledge base." },
+  },
+  {
     id: "2026-12-19-home-simplify",
     date: "2026-12-19",
     zhHant: { title: "首頁精簡", summary: "首頁精簡主視覺與出生表單，加快首屏載入。" },
