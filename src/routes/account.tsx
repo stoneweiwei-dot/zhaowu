@@ -609,6 +609,18 @@ function AccountPage() {
       </div>
 
       <div id="console-panel-settings" role="region" aria-labelledby="console-tab-settings" hidden={consoleView !== "settings"} className="space-y-4">
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-cream p-4 text-ink sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h3 className="font-display text-lg font-bold text-wood">{tr(locale, "站主密碼", "站主密码", "Owner password")}</h3>
+            <p className="text-sm leading-6 text-ink-soft">{tr(locale, "Face ID 登入後設定新密碼，之後可用帳號密碼登入，不必只靠 Face ID。", "Face ID 登录后设置新密码，之后可用账号密码登录，不必只靠 Face ID。", "Set a new password after Face ID sign-in, then sign in with account and password instead of Face ID only.")}</p>
+          </div>
+          <Link
+            to="/owner-password"
+            className="flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-wood px-6 py-2.5 font-medium text-cream hover:opacity-95 sm:w-auto"
+          >
+            {tr(locale, "設定站主密碼", "设置站主密码", "Set owner password")}
+          </Link>
+        </div>
         <div className="flex gap-2" role="tablist" aria-label={tr(locale, "設定分項", "设置分项", "Settings")}>
           <button
             type="button"

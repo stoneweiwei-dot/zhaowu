@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-24-owner-password-entry",
+    date: "2026-12-24",
+    zhHant: { title: "後台改密碼入口", summary: "站主後台「外觀與安全」新增「設定站主密碼」按鈕，Face ID 登入後點按即可設定新密碼。" },
+    zhHans: { title: "后台改密码入口", summary: "站主后台「外观与安全」新增「设置站主密码」按钮，Face ID 登录后点击即可设置新密码。" },
+    en: { title: "Password entry in owner console", summary: "The owner console Settings section now has a Set owner password button; tap it after Face ID sign-in to set a new password." },
+  },
+  {
     id: "2026-12-24-owner-password",
     date: "2026-12-24",
     zhHant: { title: "站主改密碼頁", summary: "站主登入後可在站內設定新密碼，不必只靠 Face ID；舊密碼改完即時失效。" },
