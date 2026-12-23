@@ -1,5 +1,5 @@
 /** Quiet gain also works on iOS, where media.volume alone is not reliable. */
-export const QUIET_AUDIO_VOLUME = 0.1;
+export const QUIET_AUDIO_VOLUME = 0.05;
 type AudioGraph = { source: MediaElementAudioSourceNode; gain: GainNode; connected: boolean };
 let context: AudioContext | null = null;
 const graphs = new WeakMap<HTMLMediaElement, AudioGraph>();

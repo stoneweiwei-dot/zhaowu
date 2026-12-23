@@ -15,18 +15,39 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
-    id: "2026-12-24-vol1-product-path",
+    id: "2026-12-24-r65-trilingual-music",
     date: "2026-12-24",
-    zhHant: { title: "卷一購買路徑補齊", summary: "卷一目錄頁顯示 A$9.90 全本價格與購買入口，更新頁加卷一、RSS 與 Royal Road 連結。" },
-    zhHans: { title: "卷一购买路径补齐", summary: "卷一目录页显示 A$9.90 全本价格与购买入口，更新页加卷一、RSS 与 Royal Road 链接。" },
-    en: { title: "Volume 1 purchase path completed", summary: "The Volume 1 page now shows the A$9.90 complete-volume price and checkout entry; Updates links to Volume 1, RSS and Royal Road." },
+    zhHant: { title: "R6.5 三語與音樂音量", summary: "R6.5 公開頁支援繁簡英切換並加入搜尋索引；背景音樂預設音量調低，舊的高音量設定自動重置。" },
+    zhHans: { title: "R6.5 三语与音乐音量", summary: "R6.5 公开页支持繁简英切换并加入搜索索引；背景音乐默认音量调低，旧的高音量设置自动重置。" },
+    en: { title: "R6.5 in three languages, quieter music", summary: "The public R6.5 page now switches between Traditional, Simplified and English and is in the sitemap; background music defaults quieter and old loud settings reset." },
   },
   {
-    id: "2026-12-23-stone-r65",
+    id: "2026-12-23-r65-public",
     date: "2026-12-23",
-    zhHant: { title: "STONE R6.5 上線", summary: "昭梧看盤標準 R6.5 整合版公開於知識庫。" },
-    zhHans: { title: "STONE R6.5 上线", summary: "昭梧看盘标准 R6.5 整合版公开于知识库。" },
-    en: { title: "STONE R6.5 published", summary: "The STONE R6.5 chart-reading standard is now public in the knowledge base." },
+    zhHant: { title: "R6.5 公開頁", summary: "STONE R6.5 核心十二條與公開索引上線；表單、試讀橋接與摘要寄送修復。" },
+    zhHans: { title: "R6.5 公开页", summary: "STONE R6.5 核心十二条与公开索引上线；表单、试读桥接与摘要寄送修复。" },
+    en: { title: "R6.5 public page", summary: "The twelve STONE R6.5 core rules and public index are live; form, preview bridge and summary email fixes shipped." },
+  },
+  {
+    id: "2026-12-22-return-visitor",
+    date: "2026-12-22",
+    zhHant: { title: "返客與音樂修復", summary: "今日個人化、試讀橋接與定價對比上線；音樂切頁改淡出，不再爆音。" },
+    zhHans: { title: "返客与音乐修复", summary: "今日个人化、试读桥接与定价对比上线；音乐切页改淡出，不再爆音。" },
+    en: { title: "Return-visitor batch and music fix", summary: "Personalised today view, preview bridge and pricing comparison shipped; music now fades out on page switch." },
+  },
+  {
+    id: "2026-12-21-gear-topbar",
+    date: "2026-12-21",
+    zhHant: { title: "干支齒輪與頂欄", summary: "干支齒輪模型頁上線；頂欄固定常駐，語言與站主按鈕改高對比。" },
+    zhHans: { title: "干支齿轮与顶栏", summary: "干支齿轮模型页上线；顶栏固定常驻，语言与站主按钮改高对比。" },
+    en: { title: "Stem-branch gear and top bar", summary: "The stem-branch gear page launched; the top bar stays fixed with high-contrast language and owner buttons." },
+  },
+  {
+    id: "2026-12-20-dizang-topbar",
+    date: "2026-12-20",
+    zhHant: { title: "明月地藏圖", summary: "《明月地藏圖》系列入清音靜心閣；首頁導航精簡。" },
+    zhHans: { title: "明月地藏图", summary: "《明月地藏图》系列入清音静心阁；首页导航精简。" },
+    en: { title: "Moonlit Ksitigarbha series", summary: "The Moonlit Ksitigarbha series joined Qingyin Jingxin; homepage navigation simplified." },
   },
   {
     id: "2026-12-19-home-simplify",

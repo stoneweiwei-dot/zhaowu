@@ -166,7 +166,7 @@ function IntroGateScreen({ force }: { force: boolean }) {
         // Comfortable default level, not full blast — matches the site's
         // background-music default so unmuting the intro clip doesn't jump
         // the volume much louder than everything else on the site.
-        video.volume = 0.24;
+        video.volume = 0.08;
         void video.play().then(() => setSoundPlaying(true)).catch(() => { video.muted = true; setSoundPlaying(false); });
       } else {
         setSoundPlaying(false);
@@ -180,7 +180,7 @@ function IntroGateScreen({ force }: { force: boolean }) {
       setSoundPlaying(false);
       return;
     }
-    sound.volume = 0.16;
+    sound.volume = 0.05;
     void sound.play().then(() => setSoundPlaying(true)).catch(() => setSoundPlaying(false));
   }, [resolvedVideoSrc]);
 

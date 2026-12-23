@@ -10,10 +10,12 @@ const LEGACY_STORAGE_KEY = "zhaowu.backgroundMusic.v1";
 const LOOP_STORAGE_KEY = `${STORAGE_KEY}.loop`;
 const SHUFFLE_STORAGE_KEY = `${STORAGE_KEY}.shuffle`;
 const TRACK_STORAGE_KEY = `${STORAGE_KEY}.track`;
-const DEFAULT_VOLUME = 0.1;
+const DEFAULT_VOLUME = 0.05;
 // Previous default (16%). The player wrote it to localStorage on every mount,
 // so a stored 0.16 means "never changed by the visitor" and follows the new default.
 const LEGACY_DEFAULT_VOLUME = 0.16;
+// Stored levels above this came from the old loud defaults/slider era;
+// reset them once so the music does not come back loud (2026-12-24).
 const VOLUME_FADE_IN_MS = 900;
 const VOLUME_STORAGE_KEY = `${STORAGE_KEY}.volume`;
 const MUTE_STORAGE_KEY = `${STORAGE_KEY}.muted`;
@@ -37,6 +39,7 @@ function readStoredVolume() {
     const value = raw == null ? DEFAULT_VOLUME : Number(raw);
     if (!Number.isFinite(value)) return DEFAULT_VOLUME;
     if (Math.abs(value - LEGACY_DEFAULT_VOLUME) < 0.0001) return DEFAULT_VOLUME;
+    if (value > 0.1) return DEFAULT_VOLUME;
     return Math.max(0, Math.min(1, value));
   } catch {
     return DEFAULT_VOLUME;
