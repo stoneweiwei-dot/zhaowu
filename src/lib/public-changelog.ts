@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-24-reading-decision-zone",
+    date: "2026-12-24",
+    zhHant: { title: "閱讀結束後決策區", summary: "免費核心直斷讀完後新增決策區：點出命盤節奏轉折、完整命書展開內容，解鎖與公開示例兩個明確選擇；解鎖頁呼應轉折點，付費成功提示已儲存可隨時回來。" },
+    zhHans: { title: "阅读结束后决策区", summary: "免费核心直断读完后新增决策区：点出命盘节奏转折、完整命书展开内容，解锁与公开示例两个明确选择；解锁页呼应转折点，付费成功提示已保存可随时回来。" },
+    en: { title: "Decision point after the free reading", summary: "After the free core reading, a new decision area names the chart's turning point and what the full Destiny Book unfolds, with clear unlock and sample choices; the unlock page echoes the turning point and payment success confirms it is saved." },
+  },
+  {
     id: "2026-12-24-r65-core-instruction",
     date: "2026-12-24",
     zhHant: { title: "核心指令更新 R6.5", summary: "後台與健康端點主顯示 R6.5 指令版（看盤解讀依據）；計算引擎維持 R6.2.1 並在副行標明，不假標版號。" },
