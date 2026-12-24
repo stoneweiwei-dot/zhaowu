@@ -199,3 +199,22 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Consent inside the dark reading-end decision card needs light text. */
+[data-reading-decision-zone] .zhaowu-purchase-consent { color: #fcfaf5; }
+[data-reading-decision-zone] .zhaowu-purchase-consent a { color: #fcfaf5; background: transparent; }
+[data-reading-decision-zone] .zhaowu-purchase-consent small { color: rgba(252, 250, 245, .72); }
+[data-reading-decision-zone] .zhaowu-purchase-consent .zhaowu-data-grade-notice { border-color: rgba(252, 250, 245, .32); }
+[data-reading-decision-zone] .zhaowu-purchase-consent p[role="alert"] { color: #f2b8ac; }
+[data-reading-decision-zone] .zhaowu-purchase-consent label,
+[data-reading-decision-zone] .zhaowu-purchase-consent label span { color: #fcfaf5 !important; opacity: 1 !important; }
+[data-reading-decision-zone] .zhaowu-purchase-consent a { background: transparent !important; box-shadow: none !important; }
+[data-reading-decision-zone] .zhaowu-purchase-consent a { background-image: none !important; }
+[data-reading-decision-zone] h3 { color: #fcfaf5 !important; }
+[data-reading-decision-zone] [data-decision-primary] { background: #965342 !important; color: #fcfaf5 !important; }
+[data-reading-decision-zone] [data-decision-secondary] { background: transparent !important; color: #fcfaf5 !important; }
+[data-reading-decision-zone] p button { background: transparent !important; color: #fcfaf5 !important; box-shadow: none !important; }
+[data-reading-decision-zone] .zhaowu-purchase-consent a { background-color: transparent !important; }
+div[data-reading-decision-zone] button[data-decision-primary] { background-color: #965342 !important; background-image: none !important; color: #fcfaf5 !important; }
+div[data-reading-decision-zone] p button { background-color: transparent !important; background-image: none !important; }
+div[data-reading-decision-zone] .zhaowu-purchase-consent label a { background-color: transparent !important; background-image: none !important; color: #fcfaf5 !important; }
