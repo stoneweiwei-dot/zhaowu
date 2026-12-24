@@ -110,13 +110,9 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
             <span>{t('今日指引', '今日指引', 'Today')}</span>
           </a>
           <div ref={languageMount} className="wl-language" />
-          <a href="/login/" className="wl-owner-login">{t('站主登入', '站主登录', 'Owner')}</a>
           <details className="wl-menu">
             <summary aria-label={t('網站選單', '网站菜单', 'Site menu')}><HomeLineIcon name="menu" /></summary>
             <nav aria-label={t('主要導覽', '主要导航', 'Main navigation')}>
-              <Link to="/">{t('首頁', '首页', 'Home')}</Link>
-              <a href="#birth-form">{t('免費排盤', '免费排盘', 'Free birth chart')}</a>
-              <a href="#today">{t('今日指引', '今日指引', 'Daily guide')}</a>
               <a href="#quiz">{t('趣味測驗', '趣味测验', 'Quizzes')}</a>
               <a href="#notes">{t('文章與知識', '文章与知识', 'Articles and knowledge')}</a>
               <Link to="/history">{t('我的報告', '我的报告', 'My reports')}</Link>
@@ -224,7 +220,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
       </nav>
       <p className="wl-colophon">{t('山水有相・心自有答','山水有相・心自有答','In quiet landscapes, the heart finds its answer.')}</p>
       </div>
-      <HomeAlmanacSpotlight />
+      <HomeAlmanacSpotlight onOpenToday={() => onOpen('today')} />
       {(seasonalAuto || frostOnly || selectedPhase) && <p className="zw-v2-season">{seasonalAuto ? `${locale === 'en' ? seasonalAuto.term.en : locale === 'zh-Hans' ? seasonalAuto.term.hans : seasonalAuto.term.zh} · ${seasonalAuto.hou[locale]}` : selectedPhase && selectedTerm ? `${locale === 'en' ? selectedTerm.en : locale === 'zh-Hans' ? selectedTerm.hans : selectedTerm.zh} · ${selectedPhase.name[locale]}` : `${t('霜降', '霜降', 'Frost’s Descent')} · ${frostOnly!.name[locale]}`}</p>}
       {selectedPhase && <p className="zw-winter-quote">{selectedPhase.quote[locale]} <span>{locale === "zh-Hant" ? "STONE 原創" : locale === "zh-Hans" ? "STONE 原创" : "STONE ORIGINAL"}</span></p>}
     </div>

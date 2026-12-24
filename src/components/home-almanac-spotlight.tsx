@@ -87,7 +87,7 @@ function sacredDay(date: Date, jieName: string, locale: Locale) {
   return locale === "en" ? `${observance} · ${season}` : `${observance}｜${locale === "zh-Hans" ? "节令" : "節令"}：${season}`;
 }
 
-export function HomeAlmanacSpotlight() {
+export function HomeAlmanacSpotlight({ onOpenToday }: { onOpenToday?: () => void } = {}) {
   useDisplayLanguage((state) => state.language);
   const { locale } = useI18n();
   const t = customerChrome;
@@ -122,7 +122,16 @@ export function HomeAlmanacSpotlight() {
           accessoryArt={null}
         />
       </div>
-      <a href="#today" className="wl-almanac-spot__cta">{t("看我的今日黃曆", "看我的今日黄历", "See my almanac for today")}</a>
+      <button
+        type="button"
+        className="wl-almanac-spot__cta"
+        onClick={() => {
+          if (onOpenToday) onOpenToday();
+          else if (typeof window !== "undefined") window.location.hash = "#today";
+        }}
+      >
+        {t("看我的今日黃曆", "看我的今日黄历", "See my almanac for today")}
+      </button>
     </section>
   );
 }

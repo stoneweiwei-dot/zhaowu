@@ -100,7 +100,7 @@ test("content continuity, share, local bookmark limit note, and RSS links are pr
 test("hero contrast backdrop, almanac placement, HTML cache headers, and CSP Report-Only are configured", () => {
   const home = read("src/components/painted-home.tsx");
   assert.match(home, /className="wl-hero__card"/);
-  assert.ok(home.indexOf("zw-home-birth-desk-container") < home.indexOf("<HomeAlmanacSpotlight />"), "Almanac should appear after the birth desk");
+  assert.ok(home.indexOf("zw-home-birth-desk-container") < home.indexOf("<HomeAlmanacSpotlight"), "Almanac should appear after the birth desk");
 
   const headers = read("public/_headers");
   assert.match(headers, /Content-Security-Policy-Report-Only:[\s\S]*report-uri \/api\/csp-report/);
