@@ -17,8 +17,11 @@ function WutongStudy() {
         {t('依命盤、五行、測驗與文章四條線索整理，點選卡片直接前往對應頁面。', '依命盘、五行、测验与文章四条线索整理，点击卡片直接前往对应页面。', 'Browse charts, five-element guides, self-reflection quizzes and essays in four clear sections.')}
       </p>
     </header>
+    <nav role="tablist" aria-label={t('命理知識分類', '命理知识分类', 'Study sections')} className="flex flex-wrap gap-2">
+      {homeTree(t, engineLocaleFor(language)).map(node => <a key={node.id} role="tab" href={`#wutong-${node.id}`} className="inline-flex min-h-11 items-center rounded-full border border-line/70 bg-cream/85 px-4 py-2 text-sm text-ink transition hover:border-pine/50">{node.title}</a>)}
+    </nav>
     <div className="grid gap-5 md:grid-cols-2">
-      {homeTree(t, engineLocaleFor(language)).map(node => <section key={node.id} className="seal-border rounded-2xl bg-paper/90 p-5 sm:p-6">
+      {homeTree(t, engineLocaleFor(language)).map(node => <section key={node.id} id={`wutong-${node.id}`} className="seal-border rounded-2xl bg-paper/90 p-5 sm:p-6">
         <h2 className="border-b border-line pb-2.5 font-display text-2xl text-ink">{node.title}</h2>
         <p className="mt-2 text-xs leading-5 text-ink-mute">{node.hint}</p>
         {node.groups.map(group => <div key={group.id} className="mt-4">

@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-25-seo-batch",
+    date: "2026-12-25",
+    zhHant: { title: "搜尋與條款資訊補齊", summary: "小說免費前三章正文可被搜尋引擎直接讀取；服務條款退款承諾與價格結構化資料補齊，知識導覽新增分類頁籤，城市搜尋標籤與訂閱資訊同步整理。" },
+    zhHans: { title: "搜索与条款信息补齐", summary: "小说免费前三章正文可被搜索引擎直接读取；服务条款退款承诺与价格结构化数据补齐，知识导览新增分类页签，城市搜索标签与订阅信息同步整理。" },
+    en: { title: "Search and terms information completed", summary: "The free first three novel chapters are now directly readable by search engines; refund terms and price structured data are completed, the study directory gains section tabs, and city-search labels and feed information are tidied." },
+  },
+  {
     id: "2026-12-24-reading-decision-zone",
     date: "2026-12-24",
     zhHant: { title: "閱讀結束後決策區", summary: "免費核心直斷讀完後新增決策區：點出命盤節奏轉折、完整命書展開內容，解鎖與公開示例兩個明確選擇；解鎖頁呼應轉折點，付費成功提示已儲存可隨時回來。" },
