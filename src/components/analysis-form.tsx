@@ -1109,6 +1109,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                 <div key={item.key} data-plain-item={item.key}><strong>{item.title}</strong><p>{item.body}</p></div>
               )) : null}
             </section>
+            {!readingUnlocked ? <BaziReadingUnlock locale={locale} grade={rememberedGrade} freeResults={plainItems.slice(0, 2).map(item => item.body)} pending={readingPaymentPending} /> : null}
             <section data-result-section="04" aria-labelledby="bazi-title-04">
               <h2 id="bazi-title-04"><span className="zw-result-number">04</span>{copy.atlas}</h2>
               <FreeStemBranchAtlas chart={previewChart} embedded />
@@ -1127,14 +1128,14 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
                   </dl>
                 } /> : null}
                 <ChartTrustPanel chart={previewChart} locale={locale} />
-              </> : <BaziReadingUnlock locale={locale} grade={rememberedGrade} freeResults={plainItems.slice(0, 2).map(item => item.body)} pending={readingPaymentPending} />}
+              </> : null}
               <BaziChart chart={previewChart} showHeader={false} expandDetails={false} referenceOnly />
             </section>
             <section data-result-section="06" aria-labelledby="bazi-title-06">
               <h2 id="bazi-title-06"><span className="zw-result-number">06</span>{copy.nextSteps}</h2>
               <div className="zw-result-actions">
                 <button type="button" className="zw-flow-next" onClick={() => selectStep(3)}>{copy.ask}</button>
-                <a href="#bazi-reading">{copy.full}</a>
+                <a href={readingUnlocked ? "#bazi-reading" : "#bazi-decision"}>{copy.full}</a>
                 <button type="button" onClick={() => void handleChartAction("share")}>{copy.share}</button>
                 <button type="button" onClick={() => void handleChartAction("copy")}>{copy.copyChart}</button>
               </div>

@@ -241,6 +241,7 @@ export function ReportAccessGate({
       <header>
         <h6>{copy.title}</h6>
         <p className="zhaowu-report-distinction">{copy.distinction}</p>
+        <p className="zhaowu-report-distinction" data-unlock-echo>{locale === "en" ? "The turning point you just saw — its full reading is here." : locale === "zh-Hans" ? "你刚才看到的转折点，完整内容在这里。" : "你剛才看到的轉折點，完整內容在這裡。"}</p>
       </header>
       <PaywallTeaser locale={locale} freeResults={[preview?.trim() || (typeof quick === "string" ? quick : "")]} />
       <div className="zhaowu-report-pricing" role="list">
