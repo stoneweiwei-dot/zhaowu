@@ -839,7 +839,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
           </details>
         ) : null}
-        {!isWutongStudy && <p className="text-sm leading-7"><Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center rounded-full bg-pine px-5 font-medium text-white" onClick={() => trackConversion("content_cta_clicked", { source: "site_footer", destination: "birth_form" })}>{displayShellText(language, "免費排盤，先看核心解讀", "免费排盘，先看核心解读", "Create my free chart", "無料で命盤を作る", "무료 명반 만들기", "मुफ़्त चार्ट बनाएँ")}</Link></p>}
+        {!isWutongStudy && !isHome && <p className="text-sm leading-7"><Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center rounded-full bg-pine px-5 font-medium text-white" onClick={() => trackConversion("content_cta_clicked", { source: "site_footer", destination: "birth_form" })}>{displayShellText(language, "免費排盤，先看核心解讀", "免费排盘，先看核心解读", "Create my free chart", "無料で命盤を作る", "무료 명반 만들기", "मुफ़्त चार्ट बनाएँ")}</Link></p>}
         <ul className="zhaowu-footer-legal" aria-label={displayShellText(language, "法律資訊", "法律信息", "Legal", "法的情報", "법적 고지", "कानूनी")}>
           <li><Link to="/about">{displayShellText(language, "關於昭梧", "关于昭梧", "About ZHAOWU", "昭梧について", "ZHAOWU 소개", "ZHAOWU के बारे में")}</Link></li>
           <li><Link to="/privacy">{displayShellText(language, "隱私權政策", "隐私权政策", "Privacy", "プライバシー", "개인정보", "गोपनीयता")}</Link></li>
@@ -847,7 +847,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <li><Link to="/copyright">{displayShellText(language, "版權聲明", "版权声明", "Copyright", "著作権", "저작권", "कॉपीराइट")}</Link></li>
         </ul>
         {!user?.isOwner ? <p className="zhaowu-member-link text-sm leading-7"><Link to="/member" className="inline-flex min-h-11 items-center rounded-full border border-line bg-cream/80 px-5 font-medium text-ink underline-offset-4" data-member-entry>{displayShellText(language, "會員登入／註冊", "会员登录／注册", "Sign in / Sign up", "ログイン／登録", "로그인／가입", "साइन इन／साइन अप")}</Link></p> : null}
-        <p className="text-xs leading-6 text-ink-mute">{!isWutongStudy && <><Link to="/history" className="underline underline-offset-4">{displayShellText(language, "我的報告", "我的报告", "My reports", "履歴", "내 보고서", "मेरी रिपोर्ट")}</Link> · </>}{displayShellText(language, "無需註冊，報告會加密保存在這台裝置的瀏覽器", "无需注册，报告会加密保存在这台设备的浏览器", "No registration required. Reports are stored in this browser on this device.", "登録不要。レポートはこの端末のブラウザに保存されます。", "가입 없이 이 기기의 브라우저에 저장됩니다.", "पंजीकरण की आवश्यकता नहीं; रिपोर्ट इस ब्राउज़र में सहेजी जाती हैं।")}</p>
+        <p className="text-xs leading-6 text-ink-mute">{!isWutongStudy && !isHome && <><Link to="/history" className="underline underline-offset-4">{displayShellText(language, "我的報告", "我的报告", "My reports", "履歴", "내 보고서", "मेरी रिपोर्ट")}</Link> · </>}{displayShellText(language, "無需註冊，報告會加密保存在這台裝置的瀏覽器", "无需注册，报告会加密保存在这台设备的浏览器", "No registration required. Reports are stored in this browser on this device.", "登録不要。レポートはこの端末のブラウザに保存されます。", "가입 없이 이 기기의 브라우저에 저장됩니다.", "पंजीकरण की आवश्यकता नहीं; रिपोर्ट इस ब्राउज़र में सहेजी जाती हैं।")}</p>
         {isSerialVol1 ? (
           <p className="mx-auto my-2 max-w-md px-2 text-xs leading-6 text-ink-mute" data-serial-footer-copyright>
             {serialCopyrightNotice(locale)}
@@ -863,10 +863,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
             serialCopyrightData.siteFooter.en,
             serialCopyrightData.siteFooter.en,
           )}
-          <span aria-hidden="true"> · </span>
-          <a href="/feed.xml" className="inline-flex min-h-11 items-center underline underline-offset-4">
-            {displayShellText(language, "訂閱 RSS", "订阅 RSS", "Subscribe via RSS", "RSS で購読", "RSS 구독", "RSS से सदस्यता लें")}
-          </a>
         </p>
       </footer> : null}
     </div>
