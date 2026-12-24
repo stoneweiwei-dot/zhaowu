@@ -17,9 +17,9 @@ export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
     id: "2026-12-25-bazi-role-card",
     date: "2026-12-25",
-    zhHant: { title: "八字角色卡", summary: "輸入生日即可生成日干角色卡：十天干各有昭梧原創吉祥物、一句比喻與三個標籤，結果可一鍵分享。" },
-    zhHans: { title: "八字角色卡", summary: "输入生日即可生成日干角色卡：十天干各有昭梧原创吉祥物、一句比喻与三个标签，结果可一键分享。" },
-    en: { title: "BaZi role card", summary: "Enter a birthday to generate a day-stem role card: ten original ZHAOWU mascots, one metaphor and three tags each, shareable in one tap." },
+    zhHant: { title: "八字角色卡重做中", summary: "舊版吉祥物未達美術標準，已即時下線；十天干角色重新繪製並通過手機版驗收後才重新開放。" },
+    zhHans: { title: "八字角色卡重做中", summary: "旧版吉祥物未达美术标准，已即时下线；十天干角色重新绘制并通过手机版验收后才重新开放。" },
+    en: { title: "BaZi role card being redrawn", summary: "The first mascot set did not meet the art standard and has been taken offline; the ten day-stem characters will return only after a redraw passes mobile visual review." },
   },
   {
     id: "2026-12-25-seo-batch",
