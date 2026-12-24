@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-25-owner-password-fix",
+    date: "2026-12-25",
+    zhHant: { title: "站主改密碼修復", summary: "修正站內設定新密碼一直失敗的問題：密碼雜湊迭代次數改為平台支援上限，登入後即可正常設定新密碼。" },
+    zhHans: { title: "站主改密码修复", summary: "修正站内设置新密码一直失败的问题：密码哈希迭代次数改为平台支持上限，登录后即可正常设置新密码。" },
+    en: { title: "Owner password change fixed", summary: "In-site owner password changes no longer fail: the password hash iteration count now matches the platform limit, so a new password can be set after signing in." },
+  },
+  {
     id: "2026-12-25-bazi-role-card",
     date: "2026-12-25",
     zhHant: { title: "八字角色卡", summary: "輸入生日即可生成日干角色卡：十天干各有昭梧原創吉祥物、一句比喻與三個標籤，結果可一鍵分享。" },
