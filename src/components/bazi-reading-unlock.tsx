@@ -49,7 +49,7 @@ export function BaziReadingUnlock({ locale, freeResults = [], reportId, grade, p
       </ul>
       <p className="mt-5 text-sm opacity-80">{text("免費部分到此結束。", "免费部分到此结束。", "The free reading ends here.")}</p>
       <p className="mt-1 text-sm opacity-80" data-unlock-echo>{text("你剛才看到的轉折點，完整內容在這裡。", "你刚才看到的转折点，完整内容在这里。", "The turning point you just saw — its full reading is here.")}</p>
-      <div className="mt-6 [&_a]:underline">
+      <div className="mt-6 [&_.zhaowu-purchase-consent]:text-cream [&_.zhaowu-purchase-consent_a]:bg-transparent [&_.zhaowu-purchase-consent_a]:text-cream [&_.zhaowu-purchase-consent_small]:text-cream/70 [&_.zhaowu-data-grade-notice]:border-cream/30">
         <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} grade={grade} gradeAck={consent.gradeAck} gradeNeeded={consent.gradeNeeded} onGradeChange={consent.toggleGrade} />
       </div>
       <div className="mt-4 flex flex-col gap-3">
