@@ -33,6 +33,7 @@ import { Route as OwnerPasswordRouteImport } from './routes/owner-password'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QizhengRouteImport } from './routes/qizheng'
+import { Route as RoleCardRouteImport } from './routes/role-card'
 import { Route as SampleReportRouteImport } from './routes/sample-report'
 import { Route as SerialRouteImport } from './routes/serial'
 import { Route as SkyEventsRouteImport } from './routes/sky-events'
@@ -188,6 +189,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const QizhengRoute = QizhengRouteImport.update({
   id: '/qizheng',
   path: '/qizheng',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoleCardRoute = RoleCardRouteImport.update({
+  id: '/role-card',
+  path: '/role-card',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SampleReportRoute = SampleReportRouteImport.update({
@@ -404,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
+  '/role-card': typeof RoleCardRoute
   '/sample-report': typeof SampleReportRoute
   '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
@@ -466,6 +473,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
+  '/role-card': typeof RoleCardRoute
   '/sample-report': typeof SampleReportRoute
   '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
@@ -529,6 +537,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/qizheng': typeof QizhengRoute
+  '/role-card': typeof RoleCardRoute
   '/sample-report': typeof SampleReportRoute
   '/serial': typeof SerialRouteWithChildren
   '/sky-events': typeof SkyEventsRoute
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/qizheng'
+    | '/role-card'
     | '/sample-report'
     | '/serial'
     | '/sky-events'
@@ -655,6 +665,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/qizheng'
+    | '/role-card'
     | '/sample-report'
     | '/serial'
     | '/sky-events'
@@ -717,6 +728,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/qizheng'
+    | '/role-card'
     | '/sample-report'
     | '/serial'
     | '/sky-events'
@@ -780,6 +792,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   QizhengRoute: typeof QizhengRoute
+  RoleCardRoute: typeof RoleCardRoute
   SampleReportRoute: typeof SampleReportRoute
   SerialRoute: typeof SerialRouteWithChildren
   SkyEventsRoute: typeof SkyEventsRoute
@@ -970,6 +983,13 @@ declare module '@tanstack/react-router' {
       path: '/qizheng'
       fullPath: '/qizheng'
       preLoaderRoute: typeof QizhengRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/role-card': {
+      id: '/role-card'
+      path: '/role-card'
+      fullPath: '/role-card'
+      preLoaderRoute: typeof RoleCardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sample-report': {
@@ -1313,6 +1333,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   QizhengRoute: QizhengRoute,
+  RoleCardRoute: RoleCardRoute,
   SampleReportRoute: SampleReportRoute,
   SerialRoute: SerialRouteWithChildren,
   SkyEventsRoute: SkyEventsRoute,

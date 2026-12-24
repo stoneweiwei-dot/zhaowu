@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-25-bazi-role-card",
+    date: "2026-12-25",
+    zhHant: { title: "八字角色卡", summary: "輸入生日即可生成日干角色卡：十天干各有昭梧原創吉祥物、一句比喻與三個標籤，結果可一鍵分享。" },
+    zhHans: { title: "八字角色卡", summary: "输入生日即可生成日干角色卡：十天干各有昭梧原创吉祥物、一句比喻与三个标签，结果可一键分享。" },
+    en: { title: "BaZi role card", summary: "Enter a birthday to generate a day-stem role card: ten original ZHAOWU mascots, one metaphor and three tags each, shareable in one tap." },
+  },
+  {
     id: "2026-12-25-seo-batch",
     date: "2026-12-25",
     zhHant: { title: "搜尋與條款資訊補齊", summary: "小說免費前三章正文可被搜尋引擎直接讀取（子站章節頁同步）；服務條款退款承諾與價格結構化資料補齊，知識導覽新增分類頁籤，城市搜尋標籤與訂閱資訊同步整理。" },

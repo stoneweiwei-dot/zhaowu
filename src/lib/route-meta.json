@@ -2016,6 +2016,48 @@
         "title": "STONE R6.5 Master Directive | ZHAOWU",
         "description": "Zhaowu's governing directive for chart readings: Ziping as primary judgment, other systems as independent corroboration, evidence grading and ethical red lines."
       }
+    },
+    "/role-card": {
+      "zh-Hant": {
+        "title": "八字角色卡｜昭梧",
+        "description": "輸入生日，找出你的日干角色：一句比喻、三個標籤，一張可以分享的卡。"
+      },
+      "zh-Hans": {
+        "title": "八字角色卡｜昭梧",
+        "description": "输入生日，找出你的日干角色：一句比喻、三个标签，一张可以分享的卡。"
+      },
+      "en": {
+        "title": "BaZi Role Card | ZHAOWU",
+        "description": "Enter your birthday to meet your day-stem character: one metaphor, three tags, one shareable card."
+      },
+      "ja": {
+        "title": "八字キャラカード | ZHAOWU",
+        "description": "誕生日を入れて日干キャラに会おう。たとえ一つ、タグ三つ、シェアできるカード。"
+      },
+      "ko": {
+        "title": "사주 캐릭터 카드 | ZHAOWU",
+        "description": "생일을 입력해 일간 캐릭터를 만나세요. 비유 하나, 태그 세 개, 공유 카드 하나."
+      },
+      "hi": {
+        "title": "बाज़ी रोल कार्ड | ZHAOWU",
+        "description": "जन्मदिन डालें और अपने दिन-स्तंभ चरित्र से मिलें: एक रूपक, तीन टैग, एक साझा कार्ड।"
+      },
+      "th": {
+        "title": "การ์ดตัวละครปาจื้อ | ZHAOWU",
+        "description": "ใส่วันเกิดเพื่อพบตัวละครก้านวันของคุณ หนึ่งอุปมา สามแท็ก หนึ่งการ์ดแชร์ได้"
+      },
+      "id": {
+        "title": "Kartu Peran BaZi | ZHAOWU",
+        "description": "Masukkan tanggal lahir untuk bertemu karakter batang harimu: satu metafora, tiga tag, satu kartu."
+      },
+      "vi": {
+        "title": "Thẻ nhân vật Bát Tự | ZHAOWU",
+        "description": "Nhập ngày sinh để gặp nhân vật can ngày của bạn: một ẩn dụ, ba thẻ, một thẻ chia sẻ."
+      },
+      "fil": {
+        "title": "BaZi Role Card | ZHAOWU",
+        "description": "Ilagay ang kaarawan para makilala ang day-stem character mo: isang metapora, tatlong tag, isang card."
+      }
     }
   }
 }
