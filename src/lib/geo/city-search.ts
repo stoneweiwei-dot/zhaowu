@@ -125,12 +125,13 @@ async function photon(q: string, signal: AbortSignal): Promise<CityHit[]> {
     const coords = feature.geometry?.coordinates;
     if (!p.name || !coords) continue;
     if (p.osm_key && !PHOTON_PLACE_KEYS.has(p.osm_key)) continue;
-    const parts = [p.name, p.district, p.city, p.county, p.state, p.country]
+    const country = p.country && /^(Taiwan|臺灣|台灣|台湾)$/.test(p.country) ? "臺灣" : p.country;
+    const parts = [p.name, p.district, p.city, p.county, p.state, country]
       .filter((part): part is string => Boolean(part))
       .filter((part, index, list) => list.indexOf(part) === index);
     rows.push({
       name: p.name,
-      country: p.country ?? "",
+      country: country ?? "",
       display: parts.join("，"),
       latitude: coords[1],
       longitude: coords[0],

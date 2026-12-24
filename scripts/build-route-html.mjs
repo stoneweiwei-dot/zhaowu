@@ -292,12 +292,41 @@ function renderSerialStatic(origin, language) {
   return { main: localizeStaticLinks(main, language).replace(`href="${languagePath("/feed.xml", language)}"`, 'href="/feed.xml"'), jsonLd };
 }
 
+function chapterStatic(slug) {
+  return (origin, language) => {
+    const en = language === "en";
+    const raw = readFileSync(join(ROOT, `src/content/serial-vol1/${slug}${en ? "-en" : ""}.md`), "utf8").trim();
+    const paras = raw.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+    const title = paras[0] ?? slug;
+    const body = paras.slice(1).map((s) => `<p>${esc(s)}</p>`).join("\n");
+    const url = `${origin}${seoPath(languagePath(`/serial/vol1/${slug}`, language))}`;
+    const main = `<main class="zw-static-shell" lang="${language}"><nav><a href="/serial/vol1">${en ? "Volume 1 chapters" : "卷一章節目錄"}</a></nav><article><h1>${esc(title)}</h1>${body}</article></main>`;
+    return { main: localizeStaticLinks(main, language), jsonLd: { "@context": "https://schema.org", "@type": "Chapter", name: title, inLanguage: en ? "en" : "zh-Hant", url, isAccessibleForFree: true, isPartOf: { "@type": "Book", name: en ? "The Ninefold Empyrean" : "九天破妄記" } } };
+  };
+}
+
+function renderTermsStatic(origin, language) {
+  const entry = readRouteMeta().routes["/terms"][language] ?? readRouteMeta().routes["/terms"].en;
+  const refund = {
+    "zh-Hant": ["付款、交付與退款", "付費報告以澳幣（AUD）標價，由 Stripe 處理付款，不自動續費、非訂閱制。報告為數位內容，付款成功後即時開通。若你已付款但因技術故障而無法取得報告，請聯絡我們，我們會還原權限或退款。本條款不排除你依《澳洲消費者法》或所在地強制性消費者法律享有的任何權利，包括服務未達合理品質、不符合描述或出現重大問題時的救濟。"],
+    "zh-Hans": ["付款、交付与退款", "付费报告以澳元（AUD）标价，由 Stripe 处理付款，不自动续费、非订阅制。报告为数字内容，付款成功后即时开通。若你已付款但因技术故障而无法取得报告，请联系我们，我们会还原权限或退款。本条款不排除你依《澳洲消费者法》或所在地强制性消费者法律享有的任何权利，包括服务未达合理品质、不符合描述或出现重大问题时的救济。"],
+    en: ["Payment, delivery and refunds", "Paid reports are priced in AUD and processed by Stripe, with no auto-renewal and no subscription. Reports are digital content unlocked immediately after payment. If you paid but cannot receive your report because of a technical fault, contact us and we will restore access or refund you. Nothing in these terms excludes rights under the Australian Consumer Law or mandatory consumer law where you live, including remedies where a service is not of acceptable quality, does not match its description, or has a major problem."],
+  }[language] ?? null;
+  const section = refund ? `<section id="refund-policy"><h2>${esc(refund[0])}</h2><p>${esc(refund[1])}</p></section>` : "";
+  const main = `<main class="zw-static-shell" lang="${language}"><h1>${esc(entry.title)}</h1><p>${esc(entry.description)}</p>${section}</main>`;
+  return { main: localizeStaticLinks(main, language), jsonLd: buildRouteJsonLd(origin, "/terms", entry, language) };
+}
+
 /** Route path -> renderer returning { main, jsonLd }. Other routes get their localized summary. */
 export const STATIC_PAGES = {
   "/pricing": renderPricingStatic,
   "/updates": renderUpdatesStatic,
   "/serial": renderSerialIndexStatic,
   "/serial/vol1": renderSerialStatic,
+  "/serial/vol1/ch01": chapterStatic("ch01"),
+  "/serial/vol1/ch02": chapterStatic("ch02"),
+  "/serial/vol1/ch03": chapterStatic("ch03"),
+  "/terms": renderTermsStatic,
   "/yunyi-shenxiang": (_origin, language) => {
     const story = JSON.parse(readFileSync(join(ROOT, "src/lib/yunyi-story.json"), "utf8"));
     const entry = clientRouteMeta["/yunyi-shenxiang"][language];
@@ -370,7 +399,7 @@ function renderCompactHomeStatic(language) {
 
 /** Replaces the homepage static shell with the route's own body and appends its JSON-LD to <head>. */
 export function injectStaticPage(html, routePath, origin, language = "zh-Hant") {
-  const render = (["zh-Hant", "zh-Hans", "en"].includes(language) || routePath === "/serial/vol1" || routePath === "/serial") && STATIC_PAGES[routePath];
+  const render = (["zh-Hant", "zh-Hans", "en"].includes(language) || routePath.startsWith("/serial")) && STATIC_PAGES[routePath];
   const { main, jsonLd } = render ? render(origin, language) : renderRouteSummary(routePath, language, origin);
   const shellPattern = /<main class="zw-static-shell"[\s\S]*?<\/main>/;
   if (!shellPattern.test(html)) throw new Error(`static shell not found in built index.html for ${routePath}`);
@@ -493,6 +522,16 @@ export function buildRouteJsonLd(origin, routePath, entry, language = "zh-Hant")
       ],
     };
   }
+  if (routePath === "/pricing") {
+    const offers = REPORT_PRICES.systems.map(({ path, name, amount }) => ({
+      "@type": "Product",
+      name: name[language] ?? name.en,
+      url: `${origin}${seoPath(languagePath(path, language))}`,
+      offers: { "@type": "Offer", price: amount.replace(/[^0-9.]/g, ""), priceCurrency: "AUD", availability: "https://schema.org/InStock", url },
+    }));
+    offers.push({ "@type": "Product", name: language === "en" ? "Six-system bundle" : "六系統套裝", url, offers: { "@type": "Offer", price: REPORT_PRICES.bundle.replace(/[^0-9.]/g, ""), priceCurrency: "AUD", availability: "https://schema.org/InStock", url } });
+    return { "@context": "https://schema.org", "@graph": [{ "@type": "WebPage", name: entry.title, description: entry.description, url, inLanguage: language, publisher }, ...offers] };
+  }
   if (routePath === "/sky-events") {
     return {
       "@context": "https://schema.org",
@@ -612,7 +651,8 @@ export function buildRouteHtml(distDir = join(ROOT, "dist")) {
   const { origin, routes } = readRouteMeta();
   const shell = readFileSync(indexPath, "utf8");
   const written = [];
-  for (const [route, entries] of Object.entries({ ...clientRouteMeta, ...routes })) {
+  const chapterEntries = Object.fromEntries(["ch01", "ch02", "ch03"].map((slug) => [`/serial/vol1/${slug}`, routes["/serial/vol1"]]));
+  for (const [route, entries] of Object.entries({ ...clientRouteMeta, ...routes, ...chapterEntries })) {
     if (canonicalRoute(route) !== route) continue;
     for (const language of LANGUAGES) {
       const path = languagePath(route, language);

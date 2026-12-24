@@ -17,7 +17,7 @@ writeFileSync(resolve(out, "calendar.ics"), ["BEGIN:VCALENDAR", "VERSION:2.0", "
 
 const routeMeta = JSON.parse(readFileSync(resolve(root, "src/lib/route-meta.json"), "utf8"));
 const changelog = readFileSync(resolve(root, "src/lib/public-changelog.ts"), "utf8");
-const items = [...changelog.matchAll(/\{\s*id:\s*"([^"]+)"[\s\S]*?date:\s*"([^"]+)"[\s\S]*?zhHant:\s*\{\s*title:\s*"((?:[^"\\]|\\.)*)",\s*summary:\s*"((?:[^"\\]|\\.)*)"/g)].slice(0, 20).map((m) => ({ id: m[1], date: m[2], title: m[3].replaceAll('\\"', '"'), summary: m[4].replaceAll('\\"', '"'), link: `https://zhao-wu.com/updates#${m[1]}` }));
+const items = [...changelog.matchAll(/\{\s*id:\s*"([^"]+)"[\s\S]*?date:\s*"([^"]+)"[\s\S]*?zhHant:\s*\{\s*title:\s*"((?:[^"\\]|\\.)*)",\s*summary:\s*"((?:[^"\\]|\\.)*)"/g)].filter((m) => !/後台|后台|站主.*密碼|站主.*密码|改密碼|改密码|owner password|owner console/i.test(m[3] + m[4])).slice(0, 20).map((m) => ({ id: m[1], date: m[2], title: m[3].replaceAll('\\"', '"'), summary: m[4].replaceAll('\\"', '"'), link: `https://zhao-wu.com/updates#${m[1]}` }));
 if (!items.length) throw new Error("No public changelog items found");
 const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 const siteTitle = routeMeta.routes["/"]["zh-Hant"].title;
