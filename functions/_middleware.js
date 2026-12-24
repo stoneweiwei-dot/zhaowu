@@ -126,7 +126,7 @@ async function fetchInternalAsset(env, origin, internalPath) {
   const candidatePath =
     internalPath === "/serial" ||
     internalPath === "/serial/vol1" ||
-    /^\/(?:zh-hans|en|ja|ko|hi|th|id|vi|fil)\/serial(?:\/vol1)?$/.test(internalPath)
+    /^\/(?:zh-hans|en|ja|ko|hi|th|id|vi|fil)\/serial(?:\/vol1(?:\/ch0[1-3])?)?$/.test(internalPath) || /^\/serial\/vol1\/ch0[1-3]$/.test(internalPath)
       ? `${internalPath}/`
       : internalPath;
 
