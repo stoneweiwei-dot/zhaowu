@@ -1,6 +1,7 @@
 import { pageHead } from "@/lib/route-meta";
 import { useDisplayLanguage } from "@/lib/display-language";
 import { QuizShareButton } from "@/components/quiz-share-button";
+import { QuizPaywall } from "@/components/quiz-paywall";
 import { customerChrome } from "@/lib/customer-chrome";
 import { pickElementArt } from "@/lib/quiz-result-art";
 import { useMemo, useState } from "react";
@@ -345,6 +346,7 @@ function FunTestsIndex() {
 
           <AnimalTotemArt locale={locale} animal={animalResultKey ?? "eagle"} title={`${inner.name} · ${inner.subtitle}`} />
 
+          <QuizPaywall quizId="animal">
           {guardian && relation ? (
             <article className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
               <p className="text-xs tracking-[0.25em] text-cinnabar">INNATE GUARDIAN BEAST</p>
@@ -364,6 +366,7 @@ function FunTestsIndex() {
           )}
 
           <SongBeastPromptDisclosure locale={locale} innerAnimal={animalResultKey ?? "eagle"} guardianElement={guardian?.element} />
+          </QuizPaywall>
           <QuizShareButton quizId="animal" quizName={locale === "en" ? "Inner Animal × Guardian Beast" : locale === "zh-Hans" ? "内在动物 × 命局瑞兽" : "內在動物 × 命局瑞獸"} resultLabel={inner.name} description={inner.desire} traits={[inner.subtitle, ...inner.powers].slice(0, 3)} />
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -399,6 +402,7 @@ function FunTestsIndex() {
 
           <ConcealedSacredResultArt locale={locale} seed={`element:${elementScore.primary}`} title={`${elementResult.name}｜${elementResult.title}`} kind="element" imageSrc={pickElementArt(elementScore.primary, elementAnswers, elementScore.secondary)} />
 
+          <QuizPaywall quizId="element">
           <article className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
             <h3 className="font-display text-xl text-ink">{elementUi.actionsTitle}</h3>
             <ol className="mt-3 grid gap-2 text-sm leading-6 text-ink-soft">{elementResult.actions.map((action, index) => <li key={action}><b className="mr-2 text-cinnabar">{index + 1}.</b>{action}</li>)}</ol>
@@ -415,6 +419,7 @@ function FunTestsIndex() {
             <p className="mt-3 text-sm leading-7 text-ink-soft">{elementResult.aura.text}</p>
             <p className="mt-5 border-t border-line pt-4 text-xs leading-6 text-ink-mute">{elementUi.disclaimer}</p>
           </article>
+          </QuizPaywall>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={startElement} className="min-h-12 rounded-full border border-line bg-cream px-5 py-3 text-sm text-ink">{elementUi.restart}</button>

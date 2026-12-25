@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { RealmEmblemArt } from "@/components/realm-emblem-art";
 import { QuizShareButton } from "@/components/quiz-share-button";
+import { QuizPaywall } from "@/components/quiz-paywall";
 import { useI18n } from "@/lib/i18n";
 import { SIX_REALM_QUESTIONS, SIX_REALM_RESULTS, scoreSixRealmAnswers, type SixRealmKey } from "@/lib/fun-tests/six-realms";
 
@@ -110,8 +111,6 @@ function SixRealmsQuiz() {
       <div key={`${level}-${key}`} className={`rounded-xl border bg-paper p-4 sm:p-5 ${level === "primary" ? "border-cinnabar/35" : "border-line"}`}>
         <h2 className="font-display text-2xl text-ink">{key} · {result.name}</h2>
         <p className="mt-3 text-sm leading-7 text-ink-soft">{result.summary}</p>
-        <p className="mt-4 text-sm leading-7 text-ink-soft"><b className="text-ink">{copy.watch}：</b>{result.watch}</p>
-        <p className="mt-2 text-sm leading-7 text-ink-soft"><b className="text-ink">{copy.practice}：</b>{result.practice}</p>
       </div>
     );
   }
@@ -176,6 +175,20 @@ function SixRealmsQuiz() {
                 </div>
               </div>
             ) : null}
+
+            <div className="mt-6">
+              <QuizPaywall quizId="six-realms">
+                <div className="grid gap-4">
+                  {[...finalScore.primary, ...finalScore.secondary].map((key) => (
+                    <div key={`deep-${key}`} className="rounded-xl border border-line bg-paper p-4 sm:p-5">
+                      <h3 className="font-display text-xl text-ink">{key} · {results[key].name}</h3>
+                      <p className="mt-3 text-sm leading-7 text-ink-soft"><b className="text-ink">{copy.watch}：</b>{results[key].watch}</p>
+                      <p className="mt-2 text-sm leading-7 text-ink-soft"><b className="text-ink">{copy.practice}：</b>{results[key].practice}</p>
+                    </div>
+                  ))}
+                </div>
+              </QuizPaywall>
+            </div>
 
             <p className="mt-5 text-sm text-ink-soft"><b className="text-ink">{copy.score}：</b>{(["A", "B", "C", "D", "E", "F"] as SixRealmKey[]).map((key) => `${key} ${finalScore.counts[key]}`).join(" · ")}</p>
           </article>

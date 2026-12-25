@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { formatSharedBirthRecord, readSharedBirthRecord, type SharedBirthRecord } from "@/lib/shared-birth";
 import { deriveCultivationDestiny, type CultivationDestiny } from "@/lib/fun-tests/cultivation-destiny";
 import { QuizShareButton } from "@/components/quiz-share-button";
+import { QuizPaywall } from "@/components/quiz-paywall";
 
 export const Route = createFileRoute("/quiz/cultivation-destiny")({ head: pageHead, component: CultivationDestinyQuiz });
 
@@ -408,6 +409,8 @@ function CultivationDestinyQuiz() {
             </div>
           </article>
 
+          <QuizPaywall quizId="cultivation-destiny">
+          <div className="space-y-5">
           <article className="seal-border rounded-2xl bg-paper p-5 sm:p-7">
             <h3 className="font-display text-2xl text-ink">{copy.paths}</h3>
             <p className="mt-3 text-sm leading-7 text-ink-soft"><b className="text-ink">{locale === "en" ? "Main" : locale === "zh-Hans" ? "主修" : "主修"}：</b>{result.mainPath.label} · {result.mainPath.score}/10</p>
@@ -459,6 +462,8 @@ function CultivationDestinyQuiz() {
             <h3 className="font-display text-2xl text-ink">{copy.final}</h3>
             <p className="mt-4 text-[15px] leading-8 text-ink">{result.finalReading}</p>
           </article>
+          </div>
+          </QuizPaywall>
 
           <article className="seal-border rounded-2xl bg-paper p-4 sm:p-6">
             <h3 className="font-display text-xl text-ink">{copy.evidence}</h3>

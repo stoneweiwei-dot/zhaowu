@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { pickDivineArt } from "@/lib/quiz-result-art";
 import { QuizShareButton } from "@/components/quiz-share-button";
+import { QuizPaywall } from "@/components/quiz-paywall";
 
 export const Route = createFileRoute("/quiz/divine-affinity")({ head: pageHead, component: DivineAffinityQuiz });
 
@@ -340,6 +341,8 @@ function DivineAffinityQuiz() {
 
           <AffinityArt family={finalScore.primary} label={copy.art} note={copy.artNote} locale={locale} src={artSrc} />
 
+          <QuizPaywall quizId="divine-affinity">
+          <div className="space-y-4">
           <article className="seal-border rounded-2xl bg-paper p-5 sm:p-8">
             <p className="text-xs tracking-[0.22em] text-cinnabar">{copy.blueprint}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -363,6 +366,8 @@ function DivineAffinityQuiz() {
             <h3 className="mt-2 font-display text-2xl text-ink">{primary.pattern} · {primary.ancientSymbol}</h3>
             <p className="mt-3 text-sm leading-7 text-ink-soft">{primary.patternText}</p>
           </article>
+          </div>
+          </QuizPaywall>
 
           <article className="seal-border rounded-2xl bg-paper p-5 sm:p-7">
             <p className="text-sm leading-7 text-ink-soft"><b className="text-ink">{copy.score}：</b>{KEYS.map((key) => `${profiles[key].name} ${finalScore.counts[key]}`).join(" · ")}</p>
