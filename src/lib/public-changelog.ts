@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-25-five-elements-talent",
+    date: "2026-12-25",
+    zhHant: { title: "五行天賦知識文章", summary: "知識庫新增〈八字裡最多的五行，看你的天賦落在哪一型〉：木成長、火表達、土守護、金判斷、水智慧，雙天賦與缺行怎麼看，並講清常見說法的邊界。" },
+    zhHans: { title: "五行天赋知识文章", summary: "知识库新增〈八字里最多的五行，看你的天赋落在哪一型〉：木成长、火表达、土守护、金判断、水智慧，双天赋与缺行怎么看，并讲清常见说法的边界。" },
+    en: { title: "Five-Element talent article", summary: "A new knowledge article, “The Most Frequent Element in Your BaZi: Where Your Talent Sits” — Wood grows, Fire expresses, Earth guards, Metal judges, Water understands, plus double talents, missing elements, and the limits of the folk reading." },
+  },
+  {
     id: "2026-12-25-quiz-result-unlock",
     date: "2026-12-25",
     zhHant: { title: "測驗完整結果解鎖", summary: "全部趣味測驗基本結果維持免費；深度解析（盲點、練習與下一步）改為一次解鎖全部測驗，單一價格 A$14.90，付款成功後即時開通。" },

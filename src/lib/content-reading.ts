@@ -2,6 +2,7 @@ export const KNOWLEDGE_ARTICLES = [
   "/knowledge/true-solar-time",
   "/knowledge/southern-hemisphere-bazi",
   "/knowledge/five-elements-tone-qi",
+  "/knowledge/five-elements-talent",
   "/knowledge/system-map",
   "/knowledge/shushu-boundary",
   "/knowledge/nine-heavens-lamps",
