@@ -1,6 +1,7 @@
 import { pageHead } from "@/lib/route-meta";
 import { useMemo, useState } from "react";
 import { QuizShareButton } from "@/components/quiz-share-button";
+import { QuizPaywall } from "@/components/quiz-paywall";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n, type Locale } from "@/lib/i18n";
 
@@ -178,12 +179,28 @@ function FiveElementOverdriveQuiz() {
                     <h2 className="font-display text-3xl text-ink">{result.name}｜{result.title}</h2>
                     <div className="mt-5 space-y-4 text-sm leading-7 text-ink-soft">
                       <p><strong className="text-ink">{copy.strength}：</strong>{result.strength}</p>
-                      <p><strong className="text-ink">{copy.overdrive}：</strong>{result.overdrive}</p>
-                      <p><strong className="text-ink">{copy.next}：</strong>{result.next}</p>
                     </div>
                   </article>
                 );
               })}
+            </div>
+            <div className="mt-6">
+              <QuizPaywall quizId="five-element-overdrive">
+                <div className="grid gap-4">
+                  {scored.leaders.map((key) => {
+                    const result = RESULTS[locale][key];
+                    return (
+                      <article key={`deep-${key}`} className="rounded-3xl border border-line bg-cream p-5 sm:p-6">
+                        <h3 className="font-display text-2xl text-ink">{result.name}｜{result.title}</h3>
+                        <div className="mt-4 space-y-4 text-sm leading-7 text-ink-soft">
+                          <p><strong className="text-ink">{copy.overdrive}：</strong>{result.overdrive}</p>
+                          <p><strong className="text-ink">{copy.next}：</strong>{result.next}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </QuizPaywall>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" onClick={restart} className="min-h-11 rounded-full bg-ink px-5 py-2 text-sm text-paper">{copy.restart}</button>

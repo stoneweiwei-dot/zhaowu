@@ -72,12 +72,18 @@ const BUNDLE_PAYMENT_LINK = "https://buy.stripe.com/28EcN55OL5731tN1SW2sM0K"; //
 
 const NOVEL_VOL1_PAYMENT_LINK = "https://buy.stripe.com/bJe00jgtp2YV6O7fJM2sM0L";
 
+// 2026-12-25 測驗完整結果解鎖：single tier A$14.90 AUD (prod_Vs7RWz3z9fnmx0).
+export const QUIZ_RESULT_PRODUCT_ID = "quiz-result";
+export const QUIZ_RESULT_PRICE_LABEL = "A$14.90";
+const QUIZ_RESULT_PAYMENT_LINK = "https://buy.stripe.com/eVq9AT7WTgPL3BVaps2sM0M"; // plink_1UqNCWFAzopdCCaxvG7nYSPM
+
 type Verification = {
   ok?: boolean;
   paid?: boolean;
   pending?: boolean;
   revoked?: boolean;
-  product?: ReportAccessProduct | "bundle" | "novel-vol1";
+  product?: ReportAccessProduct | "bundle" | "novel-vol1" | "quiz-result";
+  capability?: boolean;
   system?: ReportSystemId | null;
   createdAt?: string;
   updatedAt?: string;
@@ -144,7 +150,7 @@ async function verifySession(sessionId: string): Promise<Verification> {
   return payloadOf(response);
 }
 
-async function verifyLatestEntitlement(accessKey: string, product?: "novel-vol1"): Promise<Verification> {
+async function verifyLatestEntitlement(accessKey: string, product?: "novel-vol1" | "quiz-result"): Promise<Verification> {
   const url = new URL(ACCESS_ENDPOINT);
   url.searchParams.set("access_key", accessKey);
   if (product) url.searchParams.set("product", product);
@@ -203,7 +209,7 @@ function levelFor(verification: Verification, system: ReportSystemId): ReportAcc
   if (!verification.paid || !verification.product) return "none";
   // Legacy bundle grants are returned by the live promo service with system: null.
   if (verification.product === "bundle" && verification.system === null) return "system";
-  if (verification.system !== system || verification.product === "bundle" || verification.product === "novel-vol1") return "none";
+  if (verification.system !== system || verification.product === "bundle" || verification.product === "novel-vol1" || verification.product === "quiz-result") return "none";
   return verification.product;
 }
 
@@ -440,5 +446,63 @@ export async function startNovelVol1Checkout() {
     currency: "aud",
     has_report_id: false,
   });
+  window.location.assign(url.toString());
+}
+
+
+/** Quiz deep-result unlock (A$14.90, one tier for every quiz). Basic results stay free.
+ * Server entitlement is the only grant: a session id or local marker alone never unlocks. */
+export async function resolveQuizResultAccess() {
+  if (await readOwnerSession()) return { paid: true, pending: false, owner: true, revoked: false };
+  const accessKey = typeof window === "undefined" ? "" : reportAccessKey();
+  const query = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("session_id") || "";
+  if (query) rememberSession(query);
+  let paid = false;
+  let pending = false;
+  let revoked = false;
+  for (const sessionId of [...new Set([query, ...storedSessions()].filter(Boolean))]) {
+    try {
+      const verification = await verifySession(sessionId);
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.paid && !verification.revoked) paid = true;
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.revoked) revoked = true;
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.pending && !verification.paid) pending = true;
+    } catch {
+      if (sessionId === query) pending = true;
+    }
+  }
+  if (accessKey) {
+    try {
+      const verification = await verifyLatestEntitlement(accessKey, QUIZ_RESULT_PRODUCT_ID);
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.paid && !verification.revoked) paid = true;
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.revoked) revoked = true;
+      if (verification.product === QUIZ_RESULT_PRODUCT_ID && verification.pending && !verification.paid) pending = true;
+    } catch {
+      /* A missing quiz entitlement is unpaid, not an in-flight payment. */
+    }
+  }
+  if (paid && oncePerSession("confirmed:quiz-result")) {
+    trackConversion("quiz_result_unlocked", { product: QUIZ_RESULT_PRODUCT_ID });
+  }
+  return { paid, pending: paid ? false : pending, owner: false, revoked: paid ? false : revoked };
+}
+
+export async function startQuizResultCheckout(quizId: string) {
+  const accessKey = requireCheckoutReady();
+  // Capability gate: never take money before the webhook + entitlement schema
+  // for quiz-result are deployed. The stripe-checkout function answers
+  // ?capability=quiz-result only once that backend is live.
+  try {
+    const url = new URL(ACCESS_ENDPOINT);
+    url.searchParams.set("capability", QUIZ_RESULT_PRODUCT_ID);
+    const response = await fetch(url, { headers: apiHeaders(), cache: "no-store" });
+    const payload = await response.json().catch(() => ({})) as Verification;
+    if (!response.ok || payload.capability !== true) throw new Error("QUIZ_PAYMENT_NOT_READY");
+  } catch (error) {
+    if (error instanceof Error && error.message === "QUIZ_PAYMENT_NOT_READY") throw error;
+    throw new Error("QUIZ_PAYMENT_NOT_READY");
+  }
+  const url = new URL(QUIZ_RESULT_PAYMENT_LINK);
+  url.searchParams.set("client_reference_id", accessKey);
+  trackConversion("quiz_checkout_clicked", { quiz_id: quizId, product: QUIZ_RESULT_PRODUCT_ID, currency: "aud" });
   window.location.assign(url.toString());
 }

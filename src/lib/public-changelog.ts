@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-25-quiz-result-unlock",
+    date: "2026-12-25",
+    zhHant: { title: "測驗完整結果解鎖", summary: "全部趣味測驗基本結果維持免費；深度解析（盲點、練習與下一步）改為一次解鎖全部測驗，單一價格 A$14.90，付款成功後即時開通。" },
+    zhHans: { title: "测验完整结果解锁", summary: "全部趣味测验基本结果维持免费；深度解析（盲点、练习与下一步）改为一次解锁全部测验，单一价格 A$14.90，付款成功后即时开通。" },
+    en: { title: "Full quiz result unlock", summary: "Basic results stay free for every fun quiz; the in-depth reading (blind spots, practice and next steps) is now one unlock for all quizzes at a single A$14.90, opened as soon as payment succeeds." },
+  },
+  {
     id: "2026-12-25-owner-password-fix",
     date: "2026-12-25",
     zhHant: { title: "站主改密碼修復", summary: "修正站內設定新密碼一直失敗的問題：密碼雜湊迭代次數改為平台支援上限，登入後即可正常設定新密碼。" },

@@ -77,6 +77,11 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
   if (req.method !== "GET") return json(req, env, { ok: false, error: { code: "PAYMENT_LINKS_ONLY" } }, 405);
 
   const url = new URL(req.url);
+  // Capability probe: the quiz paywall only sends buyers to Stripe once this
+  // backend (with quiz-result entitlement support) is deployed.
+  if (url.searchParams.get("capability") === "quiz-result") {
+    return json(req, env, { ok: true, capability: true, product: "quiz-result" });
+  }
   const sessionId = url.searchParams.get("session_id") || "";
   const accessKey = url.searchParams.get("access_key") || "";
   const byAccessKey = !sessionId && /^[A-Za-z0-9-]{20,100}$/.test(accessKey);
@@ -95,9 +100,9 @@ export async function handle(req: Request, env: Runtime = runtimeFromDeno(), adm
     ? entitlementQuery.eq("access_key", accessKey)
     : entitlementQuery.eq("checkout_session_id", sessionId);
   if (byAccessKey) {
-    entitlementQuery = productFilter === "novel-vol1"
-      ? entitlementQuery.eq("product_id", "novel-vol1")
-      : entitlementQuery.neq("product_id", "novel-vol1");
+    entitlementQuery = productFilter === "novel-vol1" || productFilter === "quiz-result"
+      ? entitlementQuery.eq("product_id", productFilter)
+      : entitlementQuery.neq("product_id", "novel-vol1").neq("product_id", "quiz-result");
     entitlementQuery = entitlementQuery.order("created_at", { ascending: false }).limit(1);
   }
   const { data: rows, error } = byAccessKey

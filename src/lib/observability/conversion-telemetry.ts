@@ -86,6 +86,9 @@ export type ConversionEvent =
   | "follow_up_submitted"
   | "follow_up_answer_shown"
   | "quiz_shared"
+  | "quiz_paywall_viewed"
+  | "quiz_checkout_clicked"
+  | "quiz_result_unlocked"
   | "calendar_subscribe_clicked";
 
 /** 上报一个漏斗事件。fire-and-forget，永不抛错、永不 await。 */

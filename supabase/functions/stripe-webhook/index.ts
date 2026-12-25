@@ -29,6 +29,8 @@ const PAYMENT_LINKS = Object.freeze({
   plink_1UNcoYFAzopdCCaxtjG131VI: { product: "system", system: "indian", amount: 499 },
   plink_1UNcohFAzopdCCaxHJvn5hZv: { product: "system", system: "palm", amount: 499 },
   plink_1UNcooFAzopdCCaxtCLspxXX: { product: "system", system: "numerology", amount: 499 },
+  // 2026-12-25 測驗完整結果解鎖 A$14.90 AUD only.
+  plink_1UqNCWFAzopdCCaxvG7nYSPM: { product: "quiz-result", system: null, amount: 1490, amounts: { aud: 1490, usd: [] } },
 } as const);
 
 const NOVEL_VOL1_PAYMENT_LINK_ID = "plink_1UjqpvFAzopdCCaxMnbC1mGM";
