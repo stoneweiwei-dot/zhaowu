@@ -295,6 +295,48 @@
         "description": "Ang ugnayan ng kulay, tono at qi ay tradisyonal na simbolo ng mga tungkulin, hindi pisikal na sukat o tuwirang paraan ng pagbabago ng kapalaran."
       }
     },
+    "/knowledge/five-elements-talent": {
+      "zh-Hant": {
+        "title": "八字裡最多的五行，看你的天賦落在哪一型｜昭梧",
+        "description": "數一數八字八個字的五行個數：木成長、火表達、土守護、金判斷、水智慧。常見說法重寫，邊界一併講清。"
+      },
+      "zh-Hans": {
+        "title": "八字里最多的五行，看你的天赋落在哪一型｜昭梧",
+        "description": "数一数八字八个字的五行个数：木成长、火表达、土守护、金判断、水智慧。常见说法重写，边界一并讲清。"
+      },
+      "en": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "ja": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "ko": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "hi": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "th": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "id": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "vi": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      },
+      "fil": {
+        "title": "The Most Frequent Element in Your BaZi: Where Your Talent Sits | ZHAOWU",
+        "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
+      }
+    },
     "/knowledge/shushu-boundary": {
       "zh-Hant": {
         "title": "術數的邊界：資料求真，規則求明｜昭梧研究札記",

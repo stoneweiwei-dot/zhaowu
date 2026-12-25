@@ -98,6 +98,7 @@ function KnowledgePage() {
         <h2 className="font-display text-xl text-ink">{tr(locale,"知識文章","知识文章","Knowledge articles")}</h2>
         <ul className="space-y-1 text-sm leading-7 text-ink-soft">
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/five-elements-tone-qi">{tr(locale,"五行五色、五音與五氣","五行五色、五音与五气","Five Elements, colours, tones and qi")}</Link></li>
+          <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/five-elements-talent">{tr(locale,"八字裡最多的五行，看你的天賦落在哪一型","八字里最多的五行，看你的天赋落在哪一型","The most frequent element in your BaZi: where your talent sits")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/southern-hemisphere-bazi">{tr(locale,"南半球八字怎麼排：節氣、真太陽時與季節環境校正","南半球八字怎么排：节气、真太阳时与季节环境校正","Southern Hemisphere BaZi: solar terms, true solar time and seasonal calibration")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/nine-heavens-lamps">{tr(locale,"九重天外，無人掌燈 · 緣起四境","九重天外，无人掌灯 · 缘起四境","Beyond Nine Heavens · Four lamps and dependent origination")}</Link></li>
           <li><Link className="inline-flex min-h-7 items-center py-0.5 underline underline-offset-4" to="/knowledge/shushu-boundary">{tr(locale,"術數的邊界","术数的边界","The boundary of the divination arts")}</Link></li>

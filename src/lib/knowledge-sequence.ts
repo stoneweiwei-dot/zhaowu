@@ -31,6 +31,14 @@ export const KNOWLEDGE_SEQUENCE: KnowledgeArticleEntry[] = [
     },
   },
   {
+    path: "/knowledge/five-elements-talent",
+    title: {
+      "zh-Hant": "八字裡最多的五行，看你的天賦落在哪一型",
+      "zh-Hans": "八字里最多的五行，看你的天赋落在哪一型",
+      en: "The most frequent element in your BaZi: where your talent sits",
+    },
+  },
+  {
     path: "/knowledge/system-map",
     title: {
       "zh-Hant": "昭梧命理系統能力地圖",
