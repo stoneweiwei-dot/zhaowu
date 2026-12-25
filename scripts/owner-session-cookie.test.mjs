@@ -15,11 +15,10 @@ const isValid = (value) => value === SECRET;
 const env = { ZHAOWU_OWNER_BRIDGE_SECRET: "bridge-secret-for-tests-0123456789" };
 const now = 1_800_000_000_000;
 
-test("sealed cookie never contains the owner secret and round-trips", () => {
+test("signed cookie uses v2 HMAC token format without raw secret and round-trips", () => {
   const value = ownerCookieValue(SECRET, { env, now });
-  assert.ok(value.startsWith("v3."));
+  assert.match(value, /^v2\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
   assert.ok(!value.includes(SECRET));
-  assert.ok(!Buffer.from(value.slice(3), "base64url").includes(Buffer.from(SECRET)));
   assert.equal(ownerSecretFromCookieValue(value, { env, now, isValid }), SECRET);
 });
 
@@ -35,12 +34,18 @@ test("sealed cookie expires after the max age", () => {
   assert.equal(ownerSecretFromCookieValue(value, { env, now: after, isValid }), "");
 });
 
-test("tampered, truncated or wrong-key cookies are rejected", () => {
+test("tampered, truncated, malformed or wrong-key cookies are rejected", () => {
   const value = ownerCookieValue(SECRET, { env, now });
-  const flipped = value.slice(0, -2) + (value.endsWith("A") ? "BB" : "AA");
-  assert.equal(ownerSecretFromCookieValue(flipped, { env, now, isValid }), "");
+  const [, payloadPart, tagPart] = value.split(".");
+  const flippedTag = tagPart.slice(0, -2) + (tagPart.endsWith("A") ? "BB" : "AA");
+  const forgedPayload = Buffer.from(JSON.stringify({ s: SECRET, exp: Math.floor(now / 1000) + 999999 }), "utf8").toString("base64url");
+  assert.equal(ownerSecretFromCookieValue(`v2.${payloadPart}.${flippedTag}`, { env, now, isValid }), "");
+  assert.equal(ownerSecretFromCookieValue(`v2.${forgedPayload}.${tagPart}`, { env, now, isValid }), "");
+  assert.equal(ownerSecretFromCookieValue(`${value}.extra`, { env, now, isValid }), "");
   assert.equal(ownerSecretFromCookieValue(value.slice(0, 20), { env, now, isValid }), "");
-  assert.equal(ownerSecretFromCookieValue("v1.", { env, now, isValid }), "");
+  for (const bad of ["v1.", "v2.", "v2..tag", "v2.payload.", `v3.${payloadPart}.${tagPart}`]) {
+    assert.equal(ownerSecretFromCookieValue(bad, { env, now, isValid }), "");
+  }
   assert.equal(ownerSecretFromCookieValue(value, { env: { ZHAOWU_OWNER_BRIDGE_SECRET: "another-bridge-secret-0123456789" }, now, isValid }), "");
 });
 
@@ -102,4 +107,63 @@ test("rotating the configured hash invalidates an existing password session", as
   assert.ok(ownerSecretFromCookieValue(cookie, { env: config, now }) === credential);
   config.ZHAOWU_OWNER_KEY_SHA256 = randomBytes(32).toString("hex");
   assert.equal(ownerSecretFromCookieValue(cookie, { env: config, now }), "");
+});
+
+test("session cookie module avoids node:crypto AES-GCM ciphers unsupported by Cloudflare Pages Functions", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../lib/owner-session-cookie.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /createCipheriv|createDecipheriv/);
+  assert.match(source, /createHmac\("sha256"/);
+  assert.match(source, /timingSafeEqual/);
+});
+
+test("owner-login issues a v2 HMAC session cookie and fails closed on bad input or missing bridge secret", async () => {
+  const { createHash } = await import("node:crypto");
+  const { default: ownerLogin } = await import("../api/owner-login.js");
+  const { setOwnerKv } = await import("../lib/owner-password-store.js");
+  const sha = (v) => createHash("sha256").update(v, "utf8").digest("hex");
+  const account = "synthetic-owner@example.invalid";
+  const secret = "synthetic-owner-password-for-login-test";
+  const keys = ["ZHAOWU_OWNER_ACCOUNT_SHA256", "ZHAOWU_OWNER_KEY_SHA256", "ZHAOWU_OWNER_BRIDGE_SECRET"];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  setOwnerKv(null);
+  process.env.ZHAOWU_OWNER_ACCOUNT_SHA256 = sha(account);
+  process.env.ZHAOWU_OWNER_KEY_SHA256 = sha(secret);
+  process.env.ZHAOWU_OWNER_BRIDGE_SECRET = env.ZHAOWU_OWNER_BRIDGE_SECRET;
+
+  const post = (body, ip = "198.51.100.1") => ownerLogin(new Request("https://zhao-wu.com/api/owner-login", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://zhao-wu.com",
+      "x-forwarded-host": "zhao-wu.com",
+      "cf-connecting-ip": ip,
+    },
+    body: JSON.stringify(body),
+  }));
+
+  try {
+    const okRes = await post({ email: account, secret });
+    assert.equal(okRes.status, 200);
+    assert.deepEqual(await okRes.json(), { ok: true });
+    const setCookie = okRes.headers.get("set-cookie") ?? "";
+    assert.match(setCookie, /^__Host-zhaowu_owner_session=v2\./);
+    assert.equal(ownerSecretFromRequest({ headers: { cookie: setCookie.split(";")[0] } }), secret);
+
+    const badRes = await post({ email: account, secret: "wrong-password" }, "198.51.100.2");
+    assert.equal(badRes.status, 401);
+    assert.deepEqual(await badRes.json(), { ok: false, error: "INVALID_OWNER_CREDENTIAL" });
+    assert.equal(badRes.headers.get("set-cookie"), null);
+
+    delete process.env.ZHAOWU_OWNER_BRIDGE_SECRET;
+    const unconfiguredRes = await post({ email: account, secret }, "198.51.100.3");
+    assert.equal(unconfiguredRes.status, 503);
+    assert.deepEqual(await unconfiguredRes.json(), { ok: false, error: "OWNER_LOGIN_UNAVAILABLE" });
+    assert.equal(unconfiguredRes.headers.get("set-cookie"), null);
+  } finally {
+    for (const key of keys) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  }
 });
