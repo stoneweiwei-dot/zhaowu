@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-26-ten-stems-role-card-recrop",
+    date: "2026-12-26",
+    zhHant: { title: "十天干角色卡精裁重做", summary: "十張角色卡逐張精確裁切、統一尺寸並修正比例，不再拉長變形，圖鑑與抽卡畫面更乾淨精緻。" },
+    zhHans: { title: "十天干角色卡精裁重做", summary: "十张角色卡逐张精确裁切、统一尺寸并修正比例，不再拉长变形，图鉴与抽卡画面更干净精致。" },
+    en: { title: "Ten day-stem role cards re-cropped", summary: "All ten role cards were precisely re-cropped to a uniform size with correct proportions — no more stretched artwork in the gallery or draw result." },
+  },
+  {
     id: "2026-12-26-ten-stems-role-card",
     date: "2026-12-26",
     zhHant: { title: "十天干角色卡上線", summary: "命書小分區新增十天干角色卡：輸入生日命中你的日干小夥伴（大樹、花靈、烈焰、星火、山石、金果、甲士、白雲、海浪、水滴），附武器、技能與十位圖鑑，免費抽卡。" },
