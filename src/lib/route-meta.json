@@ -2100,6 +2100,174 @@
         "title": "BaZi Role Card | ZHAOWU",
         "description": "Ilagay ang kaarawan para makilala ang day-stem character mo: isang metapora, tatlong tag, isang card."
       }
+    },
+    "/knowledge/zhunti-method": {
+      "zh-Hant": {
+        "title": "準提法：一面鏡子，一個咒，九品成就｜昭梧",
+        "description": "一面鏡子一個準提咒九品成就：《顯密圓通成佛心要集》的結構與邊界，修法須依具格上師。"
+      },
+      "zh-Hans": {
+        "title": "准提法：一面镜子，一个咒，九品成就｜昭梧",
+        "description": "一面镜子一个准提咒九品成就：《显密圆通成佛心要集》的结构与边界，修法须依具格上师。"
+      },
+      "en": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "ja": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "ko": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "hi": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "th": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "id": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "vi": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      },
+      "fil": {
+        "title": "The Zhunti Method: One Mirror, One Mantra, Nine Grades | ZHAOWU",
+        "description": "One mirror, one Zhunti mantra, nine grades: the structure and boundary of Daoji's method. Practice requires a qualified teacher."
+      }
+    },
+    "/knowledge/tummo-inner-alchemy": {
+      "zh-Hant": {
+        "title": "拙火與內丹：古人如何用身體對抗熵增｜昭梧",
+        "description": "拙火與內丹並排拆原理：身體作爐、火要歸位，1981哈佛實測說了什麼。只講原理不教方法。"
+      },
+      "zh-Hans": {
+        "title": "拙火与内丹：古人如何用身体对抗熵增｜昭梧",
+        "description": "拙火与内丹并排拆原理：身体作炉、火要归位，1981哈佛实测说了什么。只讲原理不教方法。"
+      },
+      "en": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "ja": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "ko": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "hi": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "th": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "id": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "vi": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      },
+      "fil": {
+        "title": "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body | ZHAOWU",
+        "description": "Tummo and inner alchemy side by side: the body as furnace, fire returned to its place, and what the 1981 Harvard measurements show. Principles only."
+      }
+    },
+    "/knowledge/hungry-ghost-realm": {
+      "zh-Hant": {
+        "title": "餓鬼道：生一個，吃一個——佛教宇宙裡的飢餓｜昭梧",
+        "description": "餓鬼道胎生與化生、鬼子母的轉變：六道照見的是「永遠不夠」的心。"
+      },
+      "zh-Hans": {
+        "title": "饿鬼道：生一个，吃一个——佛教宇宙里的饥饿｜昭梧",
+        "description": "饿鬼道胎生与化生、鬼子母的转变：六道照见的是“永远不够”的心。"
+      },
+      "en": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "ja": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "ko": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "hi": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "th": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "id": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "vi": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      },
+      "fil": {
+        "title": "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos | ZHAOWU",
+        "description": "Birth in the hungry ghost realm and Hariti's transformation: a mirror for the mind that never has enough."
+      }
+    },
+    "/knowledge/dao-gives-birth-to-one": {
+      "zh-Hant": {
+        "title": "道生一：一生二，二生三，三生萬物｜昭梧",
+        "description": "道德經第四十二章生成鏈：一二三是什麼、怎麼接八字五行、負陰抱陽的判讀底線。"
+      },
+      "zh-Hans": {
+        "title": "道生一：一生二，二生三，三生万物｜昭梧",
+        "description": "道德经第四十二章生成链：一二三是什么、怎么接八字五行、负阴抱阳的判读底线。"
+      },
+      "en": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "ja": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "ko": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "hi": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "th": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "id": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "vi": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      },
+      "fil": {
+        "title": "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things | ZHAOWU",
+        "description": "Daodejing chapter 42: what One, Two and Three are, how they connect to the Five Elements, and carrying yin while embracing yang."
+      }
     }
   }
 }
