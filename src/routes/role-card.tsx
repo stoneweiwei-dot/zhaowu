@@ -54,7 +54,7 @@ function RoleCardPage() {
       {mine && (
         <section className="rc-result" aria-live="polite">
           <p className="rc-i-am">你的日干是{mine.stem} · {mine.element}</p>
-          <img className="rc-mascot" src={mine.img} alt={`${mine.stem} · ${mine.name}角色卡`} width={300} height={675} />
+          <img className="rc-mascot" src={mine.img} alt={`${mine.stem} · ${mine.name}角色卡`} width={426} height={744} />
           <h2>{mine.stem} · {mine.name}</h2>
           <div className="rc-tags">{mine.keywords.split(" · ").map((k) => <span key={k}>{k}</span>)}</div>
           <div className="rc-rows">
@@ -70,7 +70,7 @@ function RoleCardPage() {
       <section className="rc-gallery">
         {CARDS.map((c) => (
           <figure key={c.stem} className={mine?.stem === c.stem ? "rc-figure rc-mine" : "rc-figure"}>
-            <img src={c.img} alt={`${c.stem} · ${c.name}角色卡`} loading="lazy" width={300} height={675} />
+            <img src={c.img} alt={`${c.stem} · ${c.name}角色卡`} loading="lazy" width={426} height={744} />
             <figcaption>{c.stem} · {c.name}<small>{c.element} · {c.skill}</small></figcaption>
           </figure>
         ))}
