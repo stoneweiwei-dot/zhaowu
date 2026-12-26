@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-27-podcast-filter-today-branch",
+    date: "2026-12-27",
+    zhHant: { title: "觀命 Podcast 新集篩選與今日指引修正", summary: "Podcast 篩選現在認得「昭梧觀命每週一集」等標題寫法，新集不再被誤篩掉；報告的今日日運改為同時讀當日天干與地支五行，不再只看天干。" },
+    zhHans: { title: "观命 Podcast 新集筛选与今日指引修正", summary: "Podcast 筛选现在认得「昭梧观命每周一集」等标题写法，新集不再被误筛掉；报告的今日日运改为同时读当日天干与地支五行，不再只看天干。" },
+    en: { title: "Guanming podcast filter and today-guide fix", summary: "The podcast filter now recognises weekly-episode title spellings such as “Zhaowu Guanming weekly”, so new episodes are no longer filtered out; the report's today guidance now reads both the day stem and branch elements instead of the stem alone." },
+  },
+  {
     id: "2026-12-27-remove-ganzhi-gear",
     date: "2026-12-27",
     zhHant: { title: "干支齒輪模型頁下線", summary: "依站主裁決，干支齒輪模型頁與知識庫入口已移除，網站其餘內容不受影響。" },

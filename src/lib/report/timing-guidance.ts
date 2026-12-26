@@ -531,7 +531,7 @@ export function buildTimingGuide(chart: Chart, now: Date, lang: TimingLang, loca
   const dg = godsOf(chart.dayMaster, dayGz);
   const dayFavor = combineFavor(
     favorOfElement(chart, STEM_ELEMENT[dg.stem]),
-    favorOfElement(chart, STEM_ELEMENT[dg.stem]),
+    favorOfElement(chart, BRANCH_ELEMENT[dg.branch]),
   );
   const dayGroup = godGroup(dg.stemGod);
   const dc = copy[dayGroup];
