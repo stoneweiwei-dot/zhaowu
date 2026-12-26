@@ -456,7 +456,7 @@ export function buildRouteJsonLd(origin, routePath, entry, language = "zh-Hant")
       ],
     };
   }
-  const knowledgeList = ["/knowledge/true-solar-time", "/knowledge/southern-hemisphere-bazi", "/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map", "/knowledge/xiuxian-cultivation", "/knowledge/nine-heavens-lamps", "/knowledge/benming-gua", "/knowledge/qingyin-jingxin", "/knowledge/ganzhi-gear", "/knowledge/stone-r65"];
+  const knowledgeList = ["/knowledge/true-solar-time", "/knowledge/southern-hemisphere-bazi", "/knowledge/five-elements-tone-qi", "/knowledge/shushu-boundary", "/knowledge/system-map", "/knowledge/xiuxian-cultivation", "/knowledge/nine-heavens-lamps", "/knowledge/benming-gua", "/knowledge/qingyin-jingxin", "/knowledge/stone-r65"];
   if (routePath === "/knowledge") {
     const routes = readRouteMeta().routes;
     return {
