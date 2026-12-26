@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-26-seo-closeout",
+    date: "2026-12-26",
+    zhHant: { title: "搜尋索引與條款語言說明補齊", summary: "站點地圖補上五行天賦等近期新頁的十語網址與更新日期；隱私、條款與版權頁在日、韓、印地、泰、印尼、越南、菲律賓語介面下顯示當地語言標題與「英文版為準」說明，不再無聲混排。" },
+    zhHans: { title: "搜索索引与条款语言说明补齐", summary: "站点地图补上五行天赋等近期新页的十语网址与更新日期；隐私、条款与版权页在日、韩、印地、泰、印尼、越南、菲律宾语界面下显示当地语言标题与「英文版为准」说明，不再无声混排。" },
+    en: { title: "Search index and legal-language notices completed", summary: "The sitemap now lists the ten-language URLs and update dates for recent pages such as the five-element talent article; privacy, terms and copyright pages show a localized title and an “English version prevails” notice in Japanese, Korean, Hindi, Thai, Indonesian, Vietnamese and Filipino interfaces." },
+  },
+  {
     id: "2026-12-25-five-elements-talent",
     date: "2026-12-25",
     zhHant: { title: "五行天賦知識文章", summary: "知識庫新增〈八字裡最多的五行，看你的天賦落在哪一型〉：木成長、火表達、土守護、金判斷、水智慧，雙天賦與缺行怎麼看，並講清常見說法的邊界。" },

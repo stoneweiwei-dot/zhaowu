@@ -10,23 +10,42 @@ const NAV: ReadonlyArray<{ key: LegalDocKey; to: "/privacy" | "/terms" | "/copyr
   { key: "copyright", to: "/copyright", hant: "版權聲明", hans: "版权声明", en: "Copyright Notice" },
 ];
 
+
+/**
+ * Legal copy is approved in zh-Hant / zh-Hans / en only (see legal-content.ts).
+ * Other display languages get a localized title, nav and an explicit notice
+ * that the English text below is the operative version — never a silent
+ * unapproved legal translation.
+ */
+const LOCALIZED: Partial<Record<string, { notice: string; titles: Record<LegalDocKey, string> }>> = {
+  ja: { notice: "この文書の正式版は下記の英語版です。日本語の見出しは案内用です。", titles: { privacy: "プライバシーポリシー", terms: "利用規約", copyright: "著作権について" } },
+  ko: { notice: "이 문서의 공식본은 아래 영어본입니다. 한국어 제목은 안내용입니다.", titles: { privacy: "개인정보 처리방침", terms: "이용약관", copyright: "저작권 안내" } },
+  hi: { notice: "इस दस्तावेज़ का आधिकारिक संस्करण नीचे दिया गया अंग्रेज़ी पाठ है। हिंदी शीर्षक केवल मार्गदर्शन के लिए है।", titles: { privacy: "गोपनीयता नीति", terms: "सेवा की शर्तें", copyright: "कॉपीराइट सूचना" } },
+  th: { notice: "ฉบับทางการของเอกสารนี้คือข้อความภาษาอังกฤษด้านล่าง หัวข้อภาษาไทยมีไว้เพื่อเป็นแนวทางเท่านั้น", titles: { privacy: "นโยบายความเป็นส่วนตัว", terms: "ข้อกำหนดการใช้บริการ", copyright: "ประกาศลิขสิทธิ์" } },
+  id: { notice: "Versi resmi dokumen ini adalah teks bahasa Inggris di bawah. Judul bahasa Indonesia hanya sebagai panduan.", titles: { privacy: "Kebijakan Privasi", terms: "Ketentuan Layanan", copyright: "Pemberitahuan Hak Cipta" } },
+  vi: { notice: "Bản chính thức của tài liệu này là văn bản tiếng Anh bên dưới. Tiêu đề tiếng Việt chỉ để tham khảo.", titles: { privacy: "Chính sách quyền riêng tư", terms: "Điều khoản dịch vụ", copyright: "Thông báo bản quyền" } },
+  fil: { notice: "Ang opisyal na bersyon ng dokumentong ito ay ang tekstong Ingles sa ibaba. Gabay lamang ang pamagat sa Filipino.", titles: { privacy: "Patakaran sa Pagkapribado", terms: "Mga Tuntunin ng Serbisyo", copyright: "Paunawa sa Karapatang-ari" } },
+};
+
 export function LegalPage({ doc }: { doc: LegalDocKey }) {
   const { language } = useDisplayLanguage();
   const locale: LegalLocale = language === "zh-Hant" ? "zh-Hant" : language === "zh-Hans" ? "zh-Hans" : "en";
   const content = LEGAL_DOCS[doc][locale];
   const t = (hant: string, hans: string, en: string) => displayText(locale, hant, hans, en, en, en);
+  const localized = LOCALIZED[language];
 
   return (
     <main className="zhaowu-updates-page zhaowu-legal-page" data-legal-page={doc}>
       <section className="zhaowu-updates-hero seal-border">
         <p className="zhaowu-updates-kicker">{content.kicker}</p>
-        <h1>{content.title}</h1>
+        <h1>{localized ? localized.titles[doc] : content.title}</h1>
+        {localized ? <p className="zhaowu-updates-lead" data-legal-locale-notice={language}>{localized.notice}</p> : null}
         <p className="zhaowu-updates-lead">{content.lead}</p>
         <p className="zhaowu-legal-meta">{t("最後更新", "最后更新", "Last updated")}：<time dateTime={LEGAL_LAST_UPDATED}>{LEGAL_LAST_UPDATED}</time></p>
         <ul className="zhaowu-legal-nav" aria-label={t("法律文件", "法律文件", "Legal documents")}>
           {NAV.map((item) => (
             <li key={item.key}>
-              <Link to={item.to} aria-current={item.key === doc ? "page" : undefined}>{t(item.hant, item.hans, item.en)}</Link>
+              <Link to={item.to} aria-current={item.key === doc ? "page" : undefined}>{localized ? localized.titles[item.key] : t(item.hant, item.hans, item.en)}</Link>
             </li>
           ))}
         </ul>
