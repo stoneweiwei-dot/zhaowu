@@ -49,3 +49,10 @@ test('known birth time yields dayun with two halves',()=>{
   const g=buildTimingGuide(buildChart(input),NOW,'zh');
   if(g.dayun){ assert.ok(g.dayun.first&&g.dayun.second); }
 });
+
+test('today favour reads both day stem and branch elements (2000-01-01 戊午: stem 土 drain, branch 火 favour => neutral)',()=>{
+  const chart={...buildChart(input),useful:['火'],drain:['土']};
+  const g=buildTimingGuide(chart,new Date(2000,0,1,12),'zh');
+  assert.equal(g.today.ganZhi,'戊午');
+  assert.equal(g.today.favor,'neutral');
+});

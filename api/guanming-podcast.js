@@ -105,7 +105,7 @@ function parseRssItems(xmlText) {
     const rawTitle = extractTagContent(itemContent, "title");
     const title = decodeXmlEntities(rawTitle).trim();
 
-    if (!/^觀命(第.+課|每週一集)/.test(title)) {
+    if (!/^(?:昭梧)?[觀观]命\s*[・·:：|｜-]?\s*(?:第.+[課课]|[每每][週周]一集)/.test(title)) {
       continue;
     }
 

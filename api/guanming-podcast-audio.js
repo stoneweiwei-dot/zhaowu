@@ -32,7 +32,7 @@ export default async function handler(req, res) {
       const title = titleMatch
         ? decodeXml(titleMatch[1]).trim()
         : "";
-      if (!/^觀命(第.+課|每週一集)/.test(title)) continue;
+      if (!/^(?:昭梧)?[觀观]命\s*[・·:：|｜-]?\s*(?:第.+[課课]|[每每][週周]一集)/.test(title)) continue;
       const encMatch = item.match(/<enclosure\b[^>]*\burl=["']([^"']+)["']/i);
       if (!encMatch) continue;
       const audioUrl = decodeXml(encMatch[1]).trim();
