@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-26-ten-stems-role-card",
+    date: "2026-12-26",
+    zhHant: { title: "十天干角色卡上線", summary: "命書小分區新增十天干角色卡：輸入生日命中你的日干小夥伴（大樹、花靈、烈焰、星火、山石、金果、甲士、白雲、海浪、水滴），附武器、技能與十位圖鑑，免費抽卡。" },
+    zhHans: { title: "十天干角色卡上线", summary: "命书小分区新增十天干角色卡：输入生日命中你的日干小伙伴（大树、花灵、烈焰、星火、山石、金果、甲士、白云、海浪、水滴），附武器、技能与十位图鉴，免费抽卡。" },
+    en: { title: "Ten day-stem role cards live", summary: "A new Destiny Book corner: enter your birth date to meet your day-stem companion — Tree, Flower Spirit, Blaze, Starfire, Mountain, Golden Fruit, Knight, White Cloud, Wave and Droplet — with weapons, skills and a full gallery. Free to draw." },
+  },
+  {
     id: "2026-12-26-xingjun-knowledge",
     date: "2026-12-26",
     zhHant: { title: "知識庫新增四篇：準提法、拙火與內丹、餓鬼道、道生一", summary: "知識庫新增〈準提法：一面鏡子，一個咒，九品成就〉、〈拙火與內丹：古人如何用身體對抗熵增〉、〈餓鬼道：生一個，吃一個〉、〈道生一：一生二，二生三，三生萬物〉，昭梧觀點重寫，修法邊界一併講清。" },
