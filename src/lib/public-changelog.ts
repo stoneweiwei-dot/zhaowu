@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-27-remove-ganzhi-gear",
+    date: "2026-12-27",
+    zhHant: { title: "干支齒輪模型頁下線", summary: "依站主裁決，干支齒輪模型頁與知識庫入口已移除，網站其餘內容不受影響。" },
+    zhHans: { title: "干支齿轮模型页下线", summary: "依站主裁决，干支齿轮模型页与知识库入口已移除，网站其余内容不受影响。" },
+    en: { title: "Stem-Branch Gear Model page retired", summary: "By the owner's decision, the Stem-Branch Gear Model page and its knowledge-base entry have been removed; the rest of the site is unaffected." },
+  },
+  {
     id: "2026-12-26-ten-stems-role-card-recrop",
     date: "2026-12-26",
     zhHant: { title: "十天干角色卡精裁重做", summary: "十張角色卡逐張精確裁切、統一尺寸並修正比例，不再拉長變形，圖鑑與抽卡畫面更乾淨精緻。" },

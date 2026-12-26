@@ -54,7 +54,6 @@ import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benm
 import { Route as KnowledgeDaoGivesBirthToOneRouteImport } from './routes/knowledge.dao-gives-birth-to-one'
 import { Route as KnowledgeFiveElementsTalentRouteImport } from './routes/knowledge.five-elements-talent'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
-import { Route as KnowledgeGanzhiGearRouteImport } from './routes/knowledge.ganzhi-gear'
 import { Route as KnowledgeGuanmingLessonsRouteImport } from './routes/knowledge.guanming-lessons'
 import { Route as KnowledgeGuanmingPodcastRouteImport } from './routes/knowledge.guanming-podcast'
 import { Route as KnowledgeHungryGhostRealmRouteImport } from './routes/knowledge.hungry-ghost-realm'
@@ -304,11 +303,6 @@ const KnowledgeFiveElementsToneQiRoute =
     path: '/five-elements-tone-qi',
     getParentRoute: () => KnowledgeRoute,
   } as any)
-const KnowledgeGanzhiGearRoute = KnowledgeGanzhiGearRouteImport.update({
-  id: '/ganzhi-gear',
-  path: '/ganzhi-gear',
-  getParentRoute: () => KnowledgeRoute,
-} as any)
 const KnowledgeGuanmingLessonsRoute =
   KnowledgeGuanmingLessonsRouteImport.update({
     id: '/guanming-lessons',
@@ -465,7 +459,6 @@ export interface FileRoutesByFullPath {
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
-  '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
@@ -533,7 +526,6 @@ export interface FileRoutesByTo {
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
-  '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
@@ -602,7 +594,6 @@ export interface FileRoutesById {
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
-  '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
   '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
@@ -672,7 +663,6 @@ export interface FileRouteTypes {
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
-    | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/hungry-ghost-realm'
@@ -740,7 +730,6 @@ export interface FileRouteTypes {
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
-    | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/hungry-ghost-realm'
@@ -808,7 +797,6 @@ export interface FileRouteTypes {
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
-    | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
     | '/knowledge/hungry-ghost-realm'
@@ -1196,13 +1184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeFiveElementsToneQiRouteImport
       parentRoute: typeof KnowledgeRoute
     }
-    '/knowledge/ganzhi-gear': {
-      id: '/knowledge/ganzhi-gear'
-      path: '/ganzhi-gear'
-      fullPath: '/knowledge/ganzhi-gear'
-      preLoaderRoute: typeof KnowledgeGanzhiGearRouteImport
-      parentRoute: typeof KnowledgeRoute
-    }
     '/knowledge/guanming-lessons': {
       id: '/knowledge/guanming-lessons'
       path: '/guanming-lessons'
@@ -1363,7 +1344,6 @@ interface KnowledgeRouteChildren {
   KnowledgeDaoGivesBirthToOneRoute: typeof KnowledgeDaoGivesBirthToOneRoute
   KnowledgeFiveElementsTalentRoute: typeof KnowledgeFiveElementsTalentRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
-  KnowledgeGanzhiGearRoute: typeof KnowledgeGanzhiGearRoute
   KnowledgeGuanmingLessonsRoute: typeof KnowledgeGuanmingLessonsRoute
   KnowledgeGuanmingPodcastRoute: typeof KnowledgeGuanmingPodcastRoute
   KnowledgeHungryGhostRealmRoute: typeof KnowledgeHungryGhostRealmRoute
@@ -1384,7 +1364,6 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeDaoGivesBirthToOneRoute: KnowledgeDaoGivesBirthToOneRoute,
   KnowledgeFiveElementsTalentRoute: KnowledgeFiveElementsTalentRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
-  KnowledgeGanzhiGearRoute: KnowledgeGanzhiGearRoute,
   KnowledgeGuanmingLessonsRoute: KnowledgeGuanmingLessonsRoute,
   KnowledgeGuanmingPodcastRoute: KnowledgeGuanmingPodcastRoute,
   KnowledgeHungryGhostRealmRoute: KnowledgeHungryGhostRealmRoute,
