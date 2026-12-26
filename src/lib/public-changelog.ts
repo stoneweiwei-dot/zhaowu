@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-26-xingjun-knowledge",
+    date: "2026-12-26",
+    zhHant: { title: "知識庫新增四篇：準提法、拙火與內丹、餓鬼道、道生一", summary: "知識庫新增〈準提法：一面鏡子，一個咒，九品成就〉、〈拙火與內丹：古人如何用身體對抗熵增〉、〈餓鬼道：生一個，吃一個〉、〈道生一：一生二，二生三，三生萬物〉，昭梧觀點重寫，修法邊界一併講清。" },
+    zhHans: { title: "知识库新增四篇：准提法、拙火与内丹、饿鬼道、道生一", summary: "知识库新增〈准提法：一面镜子，一个咒，九品成就〉、〈拙火与内丹：古人如何用身体对抗熵增〉、〈饿鬼道：生一个，吃一个〉、〈道生一：一生二，二生三，三生万物〉，昭梧观点重写，修法边界一并讲清。" },
+    en: { title: "Four new knowledge articles: Zhunti Method, Tummo and Inner Alchemy, Hungry Ghost Realm, The Dao Gives Birth to One", summary: "Four new knowledge articles in Zhaowu's own words, with practice boundaries stated: the Zhunti Method, tummo and inner alchemy, the hungry ghost realm, and Daodejing chapter 42." },
+  },
+  {
     id: "2026-12-26-seo-closeout",
     date: "2026-12-26",
     zhHant: { title: "搜尋索引與條款語言說明補齊", summary: "站點地圖補上五行天賦等近期新頁的十語網址與更新日期；隱私、條款與版權頁在日、韓、印地、泰、印尼、越南、菲律賓語介面下顯示當地語言標題與「英文版為準」說明，不再無聲混排。" },

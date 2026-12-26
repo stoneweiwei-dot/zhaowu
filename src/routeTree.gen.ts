@@ -51,11 +51,13 @@ import { Route as ZiweiRouteImport } from './routes/ziwei'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FunTestsEarthOnlineRouteImport } from './routes/fun-tests.earth-online'
 import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benming-gua'
+import { Route as KnowledgeDaoGivesBirthToOneRouteImport } from './routes/knowledge.dao-gives-birth-to-one'
 import { Route as KnowledgeFiveElementsTalentRouteImport } from './routes/knowledge.five-elements-talent'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
 import { Route as KnowledgeGanzhiGearRouteImport } from './routes/knowledge.ganzhi-gear'
 import { Route as KnowledgeGuanmingLessonsRouteImport } from './routes/knowledge.guanming-lessons'
 import { Route as KnowledgeGuanmingPodcastRouteImport } from './routes/knowledge.guanming-podcast'
+import { Route as KnowledgeHungryGhostRealmRouteImport } from './routes/knowledge.hungry-ghost-realm'
 import { Route as KnowledgeNineHeavensLampsRouteImport } from './routes/knowledge.nine-heavens-lamps'
 import { Route as KnowledgeQingyinJingxinRouteImport } from './routes/knowledge.qingyin-jingxin'
 import { Route as KnowledgeShushuBoundaryRouteImport } from './routes/knowledge.shushu-boundary'
@@ -63,7 +65,9 @@ import { Route as KnowledgeSouthernHemisphereBaziRouteImport } from './routes/kn
 import { Route as KnowledgeStoneR65RouteImport } from './routes/knowledge.stone-r65'
 import { Route as KnowledgeSystemMapRouteImport } from './routes/knowledge.system-map'
 import { Route as KnowledgeTrueSolarTimeRouteImport } from './routes/knowledge.true-solar-time'
+import { Route as KnowledgeTummoInnerAlchemyRouteImport } from './routes/knowledge.tummo-inner-alchemy'
 import { Route as KnowledgeXiuxianCultivationRouteImport } from './routes/knowledge.xiuxian-cultivation'
+import { Route as KnowledgeZhuntiMethodRouteImport } from './routes/knowledge.zhunti-method'
 import { Route as QuizCultivationDestinyRouteImport } from './routes/quiz.cultivation-destiny'
 import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-affinity'
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
@@ -282,6 +286,12 @@ const KnowledgeBenmingGuaRoute = KnowledgeBenmingGuaRouteImport.update({
   path: '/benming-gua',
   getParentRoute: () => KnowledgeRoute,
 } as any)
+const KnowledgeDaoGivesBirthToOneRoute =
+  KnowledgeDaoGivesBirthToOneRouteImport.update({
+    id: '/dao-gives-birth-to-one',
+    path: '/dao-gives-birth-to-one',
+    getParentRoute: () => KnowledgeRoute,
+  } as any)
 const KnowledgeFiveElementsTalentRoute =
   KnowledgeFiveElementsTalentRouteImport.update({
     id: '/five-elements-talent',
@@ -309,6 +319,12 @@ const KnowledgeGuanmingPodcastRoute =
   KnowledgeGuanmingPodcastRouteImport.update({
     id: '/guanming-podcast',
     path: '/guanming-podcast',
+    getParentRoute: () => KnowledgeRoute,
+  } as any)
+const KnowledgeHungryGhostRealmRoute =
+  KnowledgeHungryGhostRealmRouteImport.update({
+    id: '/hungry-ghost-realm',
+    path: '/hungry-ghost-realm',
     getParentRoute: () => KnowledgeRoute,
   } as any)
 const KnowledgeNineHeavensLampsRoute =
@@ -348,12 +364,23 @@ const KnowledgeTrueSolarTimeRoute = KnowledgeTrueSolarTimeRouteImport.update({
   path: '/true-solar-time',
   getParentRoute: () => KnowledgeRoute,
 } as any)
+const KnowledgeTummoInnerAlchemyRoute =
+  KnowledgeTummoInnerAlchemyRouteImport.update({
+    id: '/tummo-inner-alchemy',
+    path: '/tummo-inner-alchemy',
+    getParentRoute: () => KnowledgeRoute,
+  } as any)
 const KnowledgeXiuxianCultivationRoute =
   KnowledgeXiuxianCultivationRouteImport.update({
     id: '/xiuxian-cultivation',
     path: '/xiuxian-cultivation',
     getParentRoute: () => KnowledgeRoute,
   } as any)
+const KnowledgeZhuntiMethodRoute = KnowledgeZhuntiMethodRouteImport.update({
+  id: '/zhunti-method',
+  path: '/zhunti-method',
+  getParentRoute: () => KnowledgeRoute,
+} as any)
 const QuizCultivationDestinyRoute = QuizCultivationDestinyRouteImport.update({
   id: '/quiz/cultivation-destiny',
   path: '/quiz/cultivation-destiny',
@@ -435,11 +462,13 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
+  '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -447,7 +476,9 @@ export interface FileRoutesByFullPath {
   '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
+  '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
+  '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
@@ -499,11 +530,13 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
+  '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -511,7 +544,9 @@ export interface FileRoutesByTo {
   '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
+  '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
+  '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
@@ -564,11 +599,13 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/fun-tests/earth-online': typeof FunTestsEarthOnlineRoute
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
+  '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/ganzhi-gear': typeof KnowledgeGanzhiGearRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
+  '/knowledge/hungry-ghost-realm': typeof KnowledgeHungryGhostRealmRoute
   '/knowledge/nine-heavens-lamps': typeof KnowledgeNineHeavensLampsRoute
   '/knowledge/qingyin-jingxin': typeof KnowledgeQingyinJingxinRoute
   '/knowledge/shushu-boundary': typeof KnowledgeShushuBoundaryRoute
@@ -576,7 +613,9 @@ export interface FileRoutesById {
   '/knowledge/stone-r65': typeof KnowledgeStoneR65Route
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
+  '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
+  '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
@@ -630,11 +669,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
+    | '/knowledge/hungry-ghost-realm'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
@@ -642,7 +683,9 @@ export interface FileRouteTypes {
     | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
+    | '/knowledge/tummo-inner-alchemy'
     | '/knowledge/xiuxian-cultivation'
+    | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
@@ -694,11 +737,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
+    | '/knowledge/hungry-ghost-realm'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
@@ -706,7 +751,9 @@ export interface FileRouteTypes {
     | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
+    | '/knowledge/tummo-inner-alchemy'
     | '/knowledge/xiuxian-cultivation'
+    | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
@@ -758,11 +805,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/fun-tests/earth-online'
     | '/knowledge/benming-gua'
+    | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/ganzhi-gear'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
+    | '/knowledge/hungry-ghost-realm'
     | '/knowledge/nine-heavens-lamps'
     | '/knowledge/qingyin-jingxin'
     | '/knowledge/shushu-boundary'
@@ -770,7 +819,9 @@ export interface FileRouteTypes {
     | '/knowledge/stone-r65'
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
+    | '/knowledge/tummo-inner-alchemy'
     | '/knowledge/xiuxian-cultivation'
+    | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
@@ -1124,6 +1175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeBenmingGuaRouteImport
       parentRoute: typeof KnowledgeRoute
     }
+    '/knowledge/dao-gives-birth-to-one': {
+      id: '/knowledge/dao-gives-birth-to-one'
+      path: '/dao-gives-birth-to-one'
+      fullPath: '/knowledge/dao-gives-birth-to-one'
+      preLoaderRoute: typeof KnowledgeDaoGivesBirthToOneRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/five-elements-talent': {
       id: '/knowledge/five-elements-talent'
       path: '/five-elements-talent'
@@ -1157,6 +1215,13 @@ declare module '@tanstack/react-router' {
       path: '/guanming-podcast'
       fullPath: '/knowledge/guanming-podcast'
       preLoaderRoute: typeof KnowledgeGuanmingPodcastRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
+    '/knowledge/hungry-ghost-realm': {
+      id: '/knowledge/hungry-ghost-realm'
+      path: '/hungry-ghost-realm'
+      fullPath: '/knowledge/hungry-ghost-realm'
+      preLoaderRoute: typeof KnowledgeHungryGhostRealmRouteImport
       parentRoute: typeof KnowledgeRoute
     }
     '/knowledge/nine-heavens-lamps': {
@@ -1208,11 +1273,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeTrueSolarTimeRouteImport
       parentRoute: typeof KnowledgeRoute
     }
+    '/knowledge/tummo-inner-alchemy': {
+      id: '/knowledge/tummo-inner-alchemy'
+      path: '/tummo-inner-alchemy'
+      fullPath: '/knowledge/tummo-inner-alchemy'
+      preLoaderRoute: typeof KnowledgeTummoInnerAlchemyRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/xiuxian-cultivation': {
       id: '/knowledge/xiuxian-cultivation'
       path: '/xiuxian-cultivation'
       fullPath: '/knowledge/xiuxian-cultivation'
       preLoaderRoute: typeof KnowledgeXiuxianCultivationRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
+    '/knowledge/zhunti-method': {
+      id: '/knowledge/zhunti-method'
+      path: '/zhunti-method'
+      fullPath: '/knowledge/zhunti-method'
+      preLoaderRoute: typeof KnowledgeZhuntiMethodRouteImport
       parentRoute: typeof KnowledgeRoute
     }
     '/quiz/cultivation-destiny': {
@@ -1281,11 +1360,13 @@ const FunTestsRouteWithChildren = FunTestsRoute._addFileChildren(
 
 interface KnowledgeRouteChildren {
   KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
+  KnowledgeDaoGivesBirthToOneRoute: typeof KnowledgeDaoGivesBirthToOneRoute
   KnowledgeFiveElementsTalentRoute: typeof KnowledgeFiveElementsTalentRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeGanzhiGearRoute: typeof KnowledgeGanzhiGearRoute
   KnowledgeGuanmingLessonsRoute: typeof KnowledgeGuanmingLessonsRoute
   KnowledgeGuanmingPodcastRoute: typeof KnowledgeGuanmingPodcastRoute
+  KnowledgeHungryGhostRealmRoute: typeof KnowledgeHungryGhostRealmRoute
   KnowledgeNineHeavensLampsRoute: typeof KnowledgeNineHeavensLampsRoute
   KnowledgeQingyinJingxinRoute: typeof KnowledgeQingyinJingxinRoute
   KnowledgeShushuBoundaryRoute: typeof KnowledgeShushuBoundaryRoute
@@ -1293,16 +1374,20 @@ interface KnowledgeRouteChildren {
   KnowledgeStoneR65Route: typeof KnowledgeStoneR65Route
   KnowledgeSystemMapRoute: typeof KnowledgeSystemMapRoute
   KnowledgeTrueSolarTimeRoute: typeof KnowledgeTrueSolarTimeRoute
+  KnowledgeTummoInnerAlchemyRoute: typeof KnowledgeTummoInnerAlchemyRoute
   KnowledgeXiuxianCultivationRoute: typeof KnowledgeXiuxianCultivationRoute
+  KnowledgeZhuntiMethodRoute: typeof KnowledgeZhuntiMethodRoute
 }
 
 const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
+  KnowledgeDaoGivesBirthToOneRoute: KnowledgeDaoGivesBirthToOneRoute,
   KnowledgeFiveElementsTalentRoute: KnowledgeFiveElementsTalentRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeGanzhiGearRoute: KnowledgeGanzhiGearRoute,
   KnowledgeGuanmingLessonsRoute: KnowledgeGuanmingLessonsRoute,
   KnowledgeGuanmingPodcastRoute: KnowledgeGuanmingPodcastRoute,
+  KnowledgeHungryGhostRealmRoute: KnowledgeHungryGhostRealmRoute,
   KnowledgeNineHeavensLampsRoute: KnowledgeNineHeavensLampsRoute,
   KnowledgeQingyinJingxinRoute: KnowledgeQingyinJingxinRoute,
   KnowledgeShushuBoundaryRoute: KnowledgeShushuBoundaryRoute,
@@ -1310,7 +1395,9 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeStoneR65Route: KnowledgeStoneR65Route,
   KnowledgeSystemMapRoute: KnowledgeSystemMapRoute,
   KnowledgeTrueSolarTimeRoute: KnowledgeTrueSolarTimeRoute,
+  KnowledgeTummoInnerAlchemyRoute: KnowledgeTummoInnerAlchemyRoute,
   KnowledgeXiuxianCultivationRoute: KnowledgeXiuxianCultivationRoute,
+  KnowledgeZhuntiMethodRoute: KnowledgeZhuntiMethodRoute,
 }
 
 const KnowledgeRouteWithChildren = KnowledgeRoute._addFileChildren(

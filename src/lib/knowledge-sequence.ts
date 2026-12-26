@@ -39,6 +39,38 @@ export const KNOWLEDGE_SEQUENCE: KnowledgeArticleEntry[] = [
     },
   },
   {
+    path: "/knowledge/zhunti-method",
+    title: {
+      "zh-Hant": "準提法：一面鏡子，一個咒，九品成就",
+      "zh-Hans": "准提法：一面镜子，一个咒，九品成就",
+      en: "The Zhunti Method: One Mirror, One Mantra, Nine Grades",
+    },
+  },
+  {
+    path: "/knowledge/tummo-inner-alchemy",
+    title: {
+      "zh-Hant": "拙火與內丹：古人如何用身體對抗熵增",
+      "zh-Hans": "拙火与内丹：古人如何用身体对抗熵增",
+      en: "Tummo and Inner Alchemy: How the Ancients Fought Entropy with the Body",
+    },
+  },
+  {
+    path: "/knowledge/hungry-ghost-realm",
+    title: {
+      "zh-Hant": "餓鬼道：生一個，吃一個——佛教宇宙裡的飢餓",
+      "zh-Hans": "饿鬼道：生一个，吃一个——佛教宇宙里的饥饿",
+      en: "The Hungry Ghost Realm: Hunger in the Buddhist Cosmos",
+    },
+  },
+  {
+    path: "/knowledge/dao-gives-birth-to-one",
+    title: {
+      "zh-Hant": "道生一：一生二，二生三，三生萬物",
+      "zh-Hans": "道生一：一生二，二生三，三生万物",
+      en: "The Dao Gives Birth to One: One, Two, Three, and the Ten Thousand Things",
+    },
+  },
+  {
     path: "/knowledge/system-map",
     title: {
       "zh-Hant": "昭梧命理系統能力地圖",
