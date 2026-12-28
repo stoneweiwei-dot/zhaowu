@@ -86,7 +86,7 @@ export async function searchCities({ data }: { data: string }): Promise<CityHit[
   } catch {
     const query = String(data ?? "").trim();
     const local = filterFeatured(query);
-    return query ? local : FEATURED_CITIES.slice(0, 6);
+    return query ? local : FEATURED_CITIES.slice(0, 12);
   }
 }
 

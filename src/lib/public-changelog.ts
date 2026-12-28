@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-29-birthplace-cities-expanded",
+    date: "2026-12-29",
+    zhHant: { title: "出生地城市庫擴充至 330 城", summary: "出生地搜尋新增中國各省省會與主要城市、臺灣各縣市、海外華人城市與全球主要城市，連同原有城市共 330 城可離線搜尋，每城附經緯度與時區供真太陽時校正；打字即可篩選，原有城市全部保留。" },
+    zhHans: { title: "出生地城市库扩充至 330 城", summary: "出生地搜索新增中国各省省会与主要城市、台湾各县市、海外华人城市与全球主要城市，连同原有城市共 330 城可离线搜索，每城附经纬度与时区供真太阳时校正；打字即可筛选，原有城市全部保留。" },
+    en: { title: "Birthplace library expanded to 330 cities", summary: "Birthplace search now covers Chinese provincial capitals and major cities, Taiwan counties and cities, overseas-Chinese cities and major world cities — 330 cities searchable offline in total, each with coordinates and timezone for true-solar-time correction. Type to filter; all original cities are kept." },
+  },
+  {
     id: "2026-12-27-podcast-filter-today-branch",
     date: "2026-12-27",
     zhHant: { title: "觀命 Podcast 新集篩選與今日指引修正", summary: "Podcast 篩選現在認得「昭梧觀命每週一集」等標題寫法，新集不再被誤篩掉；報告的今日日運改為同時讀當日天干與地支五行，不再只看天干。" },

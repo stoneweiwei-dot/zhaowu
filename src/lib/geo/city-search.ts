@@ -144,7 +144,7 @@ async function photon(q: string, signal: AbortSignal): Promise<CityHit[]> {
 export async function searchBirthPlaces(query: string, signal?: AbortSignal): Promise<CityHit[]> {
   const q = String(query ?? "").trim().slice(0, 60);
   const local = searchLocalPlaces(q);
-  if (q.length < 2) return local.length ? local : FEATURED_CITIES.slice(0, 8);
+  if (q.length < 2) return local.length ? local : FEATURED_CITIES.slice(0, 12);
   const key = normalize(q);
   const cached = cache.get(key);
   if (cached) return cached;
