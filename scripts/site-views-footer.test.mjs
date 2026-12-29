@@ -29,21 +29,13 @@ function loadVisitFormatters(tsSource) {
   )(legacyBase);
 }
 
-test("footer always shows cumulative visits (confirmed 2444 legacy base + new DB count) as a cumulative-only badge without today visits in footer or header", () => {
-  assert.match(shell, /data-site-views/);
-  assert.match(shell, /data-site-views-number/);
-  assert.match(shell, /data-site-views-label/);
-  assert.match(shell, /getDisplayedTotalVisits\(stats\.totalVisits\)/);
-  assert.match(shell, /formatCumulativeVisitsNumber\(displayedTotal,\s*language\)/);
-  assert.match(shell, /formatCumulativeVisitsLabel\(language\)/);
-  assert.doesNotMatch(shell, /stats\.totalVisits > 0 \?\s*\(\s*<p[^>]*data-site-views/);
-  assert.doesNotMatch(shell, /data-site-views-today/);
-  assert.doesNotMatch(shell, /stats\.todayVisits/);
-  assert.doesNotMatch(shell, /今日瀏覽|Views today/);
+test("footer no longer shows cumulative visits and header has no owner sign-in entry", () => {
+  assert.doesNotMatch(shell, /data-site-views/);
+  assert.doesNotMatch(shell, /zhaowu-header-owner-login/);
+  assert.match(shell, /recordVisit\(\)/);
   const statusStripMatch = shell.match(/<div[^>]*data-footer-status-strip>[\s\S]*?<\/div>/);
   assert.ok(statusStripMatch, "footer status strip must exist");
   assert.doesNotMatch(shell, /data-site-status-strip/);
-  assert.doesNotMatch(statusStripMatch[0], /cumulativeVisits|todayVisits|totalVisits/);
 });
 
 test("LEGACY_VISITS_BASE is confirmed as 2444 and visit number/label formatters format thousands in zh-Hant, zh-Hans, and en naturally", () => {
