@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-30-stem-yinyang-element-colors",
+    date: "2026-12-30",
+    zhHant: { title: "天干陰陽五行配色", summary: "十天干角色卡依五行陰陽換色：甲木深綠、乙木翠綠、丙火橘紅、丁火紫紅、戊土赭黃、己土米黃、庚金銀白、辛金珍珠白、壬水深藍、癸水湖藍，陽干深、陰干淺；抽卡結果的卡面、名牌、標籤與圖鑑同步上色，淺色卡配深字確保可讀。" },
+    zhHans: { title: "天干阴阳五行配色", summary: "十天干角色卡依五行阴阳换色：甲木深绿、乙木翠绿、丙火橘红、丁火紫红、戊土赭黄、己土米黄、庚金银白、辛金珍珠白、壬水深蓝、癸水湖蓝，阳干深、阴干浅；抽卡结果的卡面、名牌、标签与图鉴同步上色，浅色卡配深字确保可读。" },
+    en: { title: "Day-stem yin-yang element colours", summary: "The ten day-stem role cards now wear their element colours — Jia deep green, Yi emerald, Bing orange-red, Ding magenta-red, Wu ochre, Ji pale cream-yellow, Geng silver, Xin pearl white, Ren deep blue and Gui lake blue, yang stems deeper and yin stems paler. Card face, name badge, tags and gallery all match, with dark text on pale cards for readability." },
+  },
+  {
     id: "2026-12-30-header-footer-cleanup",
     date: "2026-12-30",
     zhHant: { title: "頂欄與頁腳清場", summary: "頂欄移除站主登入入口（登入頁本身保留），頁腳移除總瀏覽量、改實底深字確保可讀，導覽改左對齊並移除白框；定價頁移除地區幣別說法，套裝與連載單章仍為個別販售。" },
