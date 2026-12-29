@@ -1,3 +1,4 @@
+import { chartBoundaries } from "@/lib/report/chart-boundaries";
 import { foodPreferenceAnswer } from "@/lib/report/food-preference-answer";
 import { FEATURED_CITIES, filterFeatured } from "@/lib/bazi/cities";
 import { searchBirthPlaces } from "@/lib/geo/city-search";
@@ -103,7 +104,10 @@ function finishReading(question: string, chart: AnalysisResult["chart"], reading
   const food = foodPreferenceAnswer(question, effectiveLocale);
   if (food) return { ...reading, directAnswer: food.answer, action: food.nextAction };
   const auxiliaryReading = applyThreeYuanAuxiliaryPolicy(question, chart, reading, effectiveLocale);
-  return localizeReading(enforceDirectAnswerGuard(question, chart, auxiliaryReading, effectiveLocale), effectiveLocale);
+  const localized = localizeReading(enforceDirectAnswerGuard(question, chart, auxiliaryReading, effectiveLocale), effectiveLocale);
+  const boundary = chartBoundaries(question, chart, effectiveLocale);
+  if (!boundary) return localized;
+  return { ...localized, directAnswer: [boundary.verdict, ...boundary.basis].join("\n"), action: boundary.action };
 }
 
 export async function analyzeLife({ data: raw }: { data: AnalyzeInput }): Promise<AnalysisResult> {

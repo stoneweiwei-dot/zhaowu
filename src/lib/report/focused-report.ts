@@ -1,3 +1,4 @@
+import { chartBoundaries } from "@/lib/report/chart-boundaries";
 import { foodPreferenceAnswer } from "@/lib/report/food-preference-answer";
 import type { AnalysisResult, AppLocale, Chart, Reading } from "@/lib/bazi/types";
 import { composeCustomerAnswer } from "@/lib/report/customer-answer";
@@ -271,6 +272,15 @@ export function composeFocusedReport(result: AnalysisResult): ReportSection[] {
       { sectionNo: 1, pageNo: 1, key: "summary", title: locale === "en" ? "Taste preference" : "口味偏好", body: [food.answer], evidence },
       { sectionNo: 2, pageNo: 2, key: "body", title: locale === "en" ? "Flavour and texture" : locale === "zh-Hans" ? "风味与口感" : "風味與口感", body: food.detail, evidence },
       { sectionNo: 3, pageNo: 3, key: "action", title: titles.action, body: [food.nextAction], evidence },
+    ];
+  }
+  const boundary = chartBoundaries(question, chart, locale);
+  if (boundary) {
+    const { verdict, action, basis, evidence } = boundary;
+    return [
+      { sectionNo: 1, pageNo: 1, key: "summary", title: titles.verdict, body: [verdict], evidence },
+      { sectionNo: 2, pageNo: 2, key: "action", title: titles.action, body: [action], evidence },
+      { sectionNo: 3, pageNo: 3, key: "basis", title: titles.basis, body: basis, evidence },
     ];
   }
   const req = inspectAnswerRequirements(question);
