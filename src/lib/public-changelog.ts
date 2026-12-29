@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-30-header-footer-cleanup",
+    date: "2026-12-30",
+    zhHant: { title: "頂欄與頁腳清場", summary: "頂欄移除站主登入入口（登入頁本身保留），頁腳移除總瀏覽量、改實底深字確保可讀，導覽改左對齊並移除白框；定價頁移除地區幣別說法，套裝與連載單章仍為個別販售。" },
+    zhHans: { title: "顶栏与页脚清场", summary: "顶栏移除站主登录入口（登录页本身保留），页脚移除总浏览量、改实底深字确保可读，导航改左对齐并移除白框；定价页移除地区币种说法，套装与连载单章仍为单独销售。" },
+    en: { title: "Header and footer cleanup", summary: "The owner sign-in entry is removed from the header (the sign-in page itself stays), the footer drops the total-visits counter and now sits on a solid ground with dark, readable text, and navigation is left-aligned without the pale box. The pricing page no longer claims regional-currency pricing; the bundle and serial chapter remain sold separately." },
+  },
+  {
     id: "2026-12-29-birthplace-cities-expanded",
     date: "2026-12-29",
     zhHant: { title: "出生地城市庫擴充至 330 城", summary: "出生地搜尋新增中國各省省會與主要城市、臺灣各縣市、海外華人城市與全球主要城市，連同原有城市共 330 城可離線搜尋，每城附經緯度與時區供真太陽時校正；打字即可篩選，原有城市全部保留。" },

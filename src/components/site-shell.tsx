@@ -18,10 +18,7 @@ import {
 } from "@/lib/display-language";
 import { SORTED_PUBLIC_CHANGELOG, publicChangeText } from "@/lib/public-changelog";
 import {
-  formatCumulativeVisitsLabel,
-  formatCumulativeVisitsNumber,
   getPublicSiteStats,
-  getDisplayedTotalVisits,
   recordVisit,
   SITE_RELEASE_FALLBACK,
   type PublicSiteStats,
@@ -396,7 +393,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const isLogin = pathname === "/login" || pathname === "/auth/callback";
   const isOwnerWorkspace = Boolean(user?.isOwner && (pathname === "/account" || pathname === "/gallery" || pathname === "/social"));
   const [stats, setStats] = useState<PublicSiteStats>(EMPTY_STATS);
-  const [statsLoaded, setStatsLoaded] = useState(false);
   const [deployedDate, setDeployedDate] = useState<string>(() => SORTED_PUBLIC_CHANGELOG[0]?.date ?? "");
   const didLoadSiteStatsRef = useRef(false);
   const [wallpaperUrl, setWallpaperUrl] = useState("");
@@ -512,7 +508,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       })
       .catch(() => undefined);
     void recordVisit().catch(() => undefined).finally(() => {
-      void getPublicSiteStats().then((value) => { if (alive) { setStats(value); setStatsLoaded(true); } }).catch(() => undefined);
+      void getPublicSiteStats().then((value) => { if (alive) { setStats(value); } }).catch(() => undefined);
     });
     return () => { alive = false; };
   }, [isLogin, isSerial]);
@@ -528,12 +524,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
   ];
 
   const versionLabel = displayShellText(language, "正式版本", "正式版本", "Release", "正式版", "정식 버전", "रिलीज़");
-  // Owner 2026-10-01 / 2026-11-11: cumulative visit counts must always be visible in the footer as legacy base + new DB count.
-  const displayedTotal = getDisplayedTotalVisits(stats.totalVisits);
-  const cumulativeVisitsNumber = formatCumulativeVisitsNumber(displayedTotal, language);
-  const displayedVisitsNumber = statsLoaded ? cumulativeVisitsNumber : "—";
-  const todayDate = formatIsoDate(new Date());
-  const cumulativeVisitsLabel = formatCumulativeVisitsLabel(language);
   const latestLabel = displayShellText(language, "最新更新", "最新更新", "Latest update", "最新更新", "최신 업데이트", "नवीनतम अपडेट");
   const siteControlsLabel = displayShellText(language, "網站控制", "网站控制", "Site controls", "サイト操作", "사이트 메뉴", "साइट नियंत्रण");
   const galleryLabel = displayShellText(language, "素材管理", "素材管理", "Media", "素材管理", "미디어", "मीडिया");
@@ -740,7 +730,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
             <nav className={`zhaowu-header-nav${isHome ? " is-home-entry-row" : ""}`} aria-label={siteControlsLabel}>
               {isHome && languageMount ? createPortal(languagePicker, languageMount) : languagePicker}
-              {!user?.isOwner && !isHome ? <a href="/login/" className="zhaowu-header-owner-login" style={{marginLeft:"auto"}}>{language === "en" ? "Owner sign-in" : "站主登入"}</a> : null}
 
               {NIGHT_MODE_ENABLED ? <div className="zhaowu-header-mode-toggle" role="group" aria-label={language === "en" ? "Appearance" : "日夜模式"}>
                 <button type="button" onClick={() => applyBrandTheme("day")} aria-pressed={!night} aria-label={dayModeLabel} data-active={!night ? "true" : "false"}>{displayShellText(language, "日", "日", "Day", "日", "낮", "दिन")}</button>
@@ -804,17 +793,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span data-site-release-version className="min-w-0 max-w-full break-words">{versionLabel} · {deployedDate}</span>
           </div>
         ) : null}
-        <p
-          className="zhaowu-site-views"
-          data-site-views
-          aria-label={`${cumulativeVisitsLabel} ${displayedVisitsNumber}`}
-        >
-          <span className="zhaowu-site-views__total">
-            <strong className="zhaowu-site-views__number" data-site-views-number>{displayedVisitsNumber}</strong>
-            <span className="zhaowu-site-views__label" data-site-views-label>{cumulativeVisitsLabel}</span>
-            <span className="zhaowu-site-views__date">{todayDate}</span>
-          </span>
-        </p>
         {isHome ? (
           <details className="zhaowu-why" data-why-zhaowu>
             <summary>{displayShellText(language, "為何做昭梧", "为何做昭梧", "Why ZHAOWU exists", "昭梧をつくる理由", "昭梧를 만든 이유")}</summary>

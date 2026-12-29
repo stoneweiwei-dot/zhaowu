@@ -87,3 +87,10 @@ html body .zhaowu-answer-meta.zhaowu-answer-meta--line > span { display: inline;
 /* evidence fold: one padding layer, so the reading uses the full card width */
 html body [data-evidence-chart-detail] > div { padding: 0 !important; border-top: 0 !important; }
 html body [data-free-decree] { border-radius: 12px !important; }
+
+/* 2026-12-30 T3: nav left-aligned, no pale box; footer solid paper, dark text. */
+html body #root .zw-journey-nav { background: transparent !important; background-image: none !important; box-shadow: none !important; border-bottom: 0; justify-content: flex-start; }
+html body .zw-journey-nav a, html body .zw-journey-nav .zw-journey-help { justify-content: flex-start; text-align: left; }
+@media (max-width: 420px) { html body .zw-journey-nav a, html body .zw-journey-nav .zw-journey-help { flex: 0 1 auto; } }
+html body #root .zhaowu-site-footer { background: var(--zws-surface, #f7f3ea) !important; background-image: none !important; color: var(--zws-ink, #23302d); border-radius: 24px 24px 0 0; }
+html body #root .zhaowu-site-footer :is(p, a, summary, span, strong, li, label):not(.bg-pine) { color: var(--zws-ink, #23302d); }
