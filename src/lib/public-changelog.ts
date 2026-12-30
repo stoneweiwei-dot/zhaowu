@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2026-12-31-legal-contact-pricing-clarity",
+    date: "2026-12-31",
+    zhHant: { title: "聯絡信箱與定價說明補齊", summary: "法律頁補上聯絡信箱，退款與權限問題有管道可找；定價頁講清單系統命書依地區幣別結帳（澳幣、人民幣、美元金額並列），連載 A$9.90 更正為卷一全本一次開通。" },
+    zhHans: { title: "联系邮箱与定价说明补齐", summary: "法律页补上联系邮箱，退款与权限问题有渠道可找；定价页讲清单系统命书依地区币种结账（澳元、人民币、美元金额并列），连载 A$9.90 更正为卷一全本一次开通。" },
+    en: { title: "Contact email and pricing clarity", summary: "Legal pages now show a contact email for refunds and access help; the pricing page states single-system regional-currency checkout amounts (AUD, CNY and USD), and corrects the A$9.90 serial to Volume 1 complete, unlocked once." },
+  },
+  {
     id: "2026-12-30-stem-yinyang-element-colors",
     date: "2026-12-30",
     zhHant: { title: "天干陰陽五行配色", summary: "十天干角色卡依五行陰陽換色：甲木深綠、乙木翠綠、丙火橘紅、丁火紫紅、戊土赭黃、己土米黃、庚金銀白、辛金珍珠白、壬水深藍、癸水湖藍，陽干深、陰干淺；抽卡結果的卡面、名牌、標籤與圖鑑同步上色，淺色卡配深字確保可讀。" },
