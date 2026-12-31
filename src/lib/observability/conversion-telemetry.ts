@@ -1,9 +1,11 @@
 /**
  * conversion-telemetry.ts — Issue #1 §6「推廣前的工程前置」转化漏斗埋点
  *
- * 漏斗事件序列（在 PostHog 里按此建 funnel）：
- *   進站 zhaowu_visit → 送出出生資料 zhaowu_birth_submitted → 產盤 chart_completed
- *   → 點擊解鎖 unlock_clicked → 確認付款 zhaowu_purchase_confirmed
+ * 漏斗事件序列（在 PostHog 里按此建 funnel，2027-01-01 框架）：
+ *   造訪 zhaowu_visit → 開始排盤 zhaowu_form_opened／chart_started
+ *   → 完成免費盤 chart_completed → 看到付費點 zhaowu_paywall_viewed
+ *   → 點解鎖 unlock_clicked／zhaowu_checkout_clicked → 付款 zhaowu_purchase_confirmed
+ *   價目頁與內容入口點擊另記 content_cta_clicked（source 區分）。
  *
  * 设计与 answer-quality-telemetry 保持同一契约：
  *   - 同一 PostHog project / host、同一 session id（复用 zhaowu:qa-session-id），

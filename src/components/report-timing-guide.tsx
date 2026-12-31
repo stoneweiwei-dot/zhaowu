@@ -17,7 +17,7 @@ const L = {
     today: "今日日運", todayDo: "宜", todayAvoid: "忌",
     lockedTitle: "完整表格為深批內容", lockedLead: "目前顯示當前流年與當月概況。解鎖後可見：",
     lockedItems: ["大運前五年／後五年的事業線與守財線", "未來三年流年上半年／下半年宜忌", "當年十二流月逐月「宜／忌」行動表", "每日日運（宜／忌、工作、錢財）"],
-    cta: "前往解鎖完整殿堂", hookYear: "流年交界（立春換年）後的下一段，完整宜忌在深批內容。", hookMonth: "流月交界（換節氣）後的下一個月，逐月行動表在深批內容。",
+    cta: "解鎖完整命書", hookYear: "流年交界（立春換年）後的下一段，完整宜忌在深批內容。", hookMonth: "流月交界（換節氣）後的下一個月，逐月行動表在深批內容。",
     favor: { favor: "偏順", neutral: "持平", drain: "偏耗" } as Record<Favor, string>,
   },
   en: {

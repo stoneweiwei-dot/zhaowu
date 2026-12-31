@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2027-01-01-three-cuts-funnel-cta",
+    date: "2027-01-01",
+    zhHant: { title: "首頁收口、價目買點置頂與繁中優先", summary: "首頁表單下方五連橫幅收成公開命書示例與命書價目兩個入口，連載、今日星象與命理知識移入選單；價目頁置頂「八字完整命書 · A$24.90 · 單次 · 無訂閱」，主按鈕統一「解鎖完整命書」、免費入口統一「免費排盤」，幣別說明移到價格表下方小字；繁中語系預設落繁中，英文版保留切換。價格與付款條件不變。" },
+    zhHans: { title: "首页收口、价目买点置顶与繁中优先", summary: "首页表单下方五连横幅收成公开命书示例与命书价目两个入口，连载、今日星象与命理知识移入菜单；价目页置顶「八字完整命书 · A$24.90 · 单次 · 无订阅」，主按钮统一「解锁完整命书」、免费入口统一「免费排盘」，币种说明移到价格表下方小字；繁中语系默认落繁中，英文版保留切换。价格与付款条件不变。" },
+    en: { title: "Homepage entries trimmed, pricing proposition first, Traditional Chinese first", summary: "The five homepage banners below the form are now two entries — sample report and report prices — with the serial, today's sky and Chinese astrology moved into the menu. Pricing now leads with “Full BaZi report · A$24.90 · one payment · no subscription”, one “Unlock the full report” primary action, “Free chart” for free entries, and the currency note as small print below the price table. Traditional-Chinese browsers land in Traditional Chinese; English remains switchable. Prices and payment terms are unchanged." },
+  },
+  {
     id: "2026-12-31-legal-contact-pricing-clarity",
     date: "2026-12-31",
     zhHant: { title: "聯絡信箱與定價說明補齊", summary: "法律頁補上聯絡信箱，退款與權限問題有管道可找；定價頁講清單系統命書依地區幣別結帳（澳幣、人民幣、美元金額並列），連載 A$9.90 更正為卷一全本一次開通。" },

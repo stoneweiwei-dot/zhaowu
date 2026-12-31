@@ -262,7 +262,7 @@ const TABLE = {
     "用途｜查看前四世四宮、十二星、六道習氣與本命主軸",
     "用途｜查看前四世四宫、十二星、六道习气与本命主轴",
   ],
-  palmToolButton: ["開始免費排盤", "开始免费排盘"],
+  palmToolButton: ["免費排盤", "免费排盘"],
   proofBoundaryTitle: ["未接入不亂編", "未接入不乱编"],
   proofBoundaryBody: [
     "紫微、西占、六爻等沒有獨立排盤前，只標示資料未接入。",
@@ -511,12 +511,22 @@ type I18nState = {
 export function detectBrowserLanguage(): Locale | "ja" | "ko" | "hi" | "th" | "id" | "vi" | "fil" {
   if (typeof navigator === "undefined") return "en";
   const candidates = [...(navigator.languages ?? []), navigator.language];
-  for (const candidate of candidates) {
+  // 繁中優先 (2027-01-01): when English leads but a Traditional-Chinese
+  // signal (zh-Hant / TW / HK / MO, not zh-Hans-*) follows in the browser
+  // language list, land on zh-Hant; a saved manual choice still wins in
+  // the readers and English stays switchable. A non-English primary
+  // language (fil/ja/ko/…) or an explicit zh-Hans still wins as before.
+  const isHantSignal = (candidate?: string) => {
+    const tag = candidate?.toLowerCase();
+    return !!tag && tag.startsWith("zh") && !tag.includes("hans") &&
+      (tag.includes("hant") || /-(tw|hk|mo)(-|$)/.test(tag));
+  };
+  for (const [index, candidate] of candidates.entries()) {
     const tag = candidate?.toLowerCase();
     if (!tag) continue;
     const primary = tag.split("-")[0];
     if (primary === "fil" || primary === "tl") return "fil";
-    if (primary === "en") return "en";
+    if (primary === "en") return candidates.slice(index + 1).some(isHantSignal) ? "zh-Hant" : "en";
     if (primary === "ja" || primary === "ko" || primary === "hi" || primary === "th" || primary === "id" || primary === "vi") return primary;
     if (primary !== "zh") continue;
     if (tag.includes("hans")) return "zh-Hans";
