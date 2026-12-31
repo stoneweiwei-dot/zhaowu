@@ -53,7 +53,7 @@ export function BaziReadingUnlock({ locale, freeResults = [], reportId, grade, p
         <PurchaseConsent locale={locale} checked={consent.checked} needed={consent.needed} onChange={consent.toggle} grade={grade} gradeAck={consent.gradeAck} gradeNeeded={consent.gradeNeeded} onGradeChange={consent.toggleGrade} />
       </div>
       <div className="mt-4 flex flex-col gap-3">
-        <button type="button" disabled={busy} onClick={() => void unlock()} data-decision-primary className="min-h-14 w-full rounded-full bg-cinnabar px-8 text-lg font-semibold text-cream transition hover:bg-cinnabar-deep disabled:opacity-50">{busy ? "…" : text("解鎖完整命書", "解锁完整命书", "Unlock the full Destiny Book") + " · " + deepPrice}</button>
+        <button type="button" disabled={busy} onClick={() => void unlock()} data-decision-primary className="min-h-14 w-full rounded-full bg-cinnabar px-8 text-lg font-semibold text-cream transition hover:bg-cinnabar-deep disabled:opacity-50">{busy ? "…" : text("解鎖完整命書", "解锁完整命书", "Unlock the full report") + " · " + deepPrice}</button>
         <a href="/sample-report" data-decision-secondary className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-cream/40 px-8 text-base text-cream transition hover:border-cream/80">{text("先看公開示例", "先看公开示例", "Read the public sample first")}</a>
       </div>
       <p className="mt-4 text-center text-xs leading-5 opacity-80">{text("一次付清，永不自動續費。解鎖後可隨時回來查看。", "一次付清，永不自动续费。解锁后可随时回来查看。", "One payment, never auto-renewed. Come back and read it any time after unlocking.")}</p>

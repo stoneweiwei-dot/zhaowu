@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import priceList from "@/lib/public-report-prices.json";
 import { pageHead } from "@/lib/route-meta";
 import { MingShiXuanLink } from "@/components/ming-shi-xuan-link";
+import { trackConversion } from "@/lib/observability/conversion-telemetry";
 
 export const Route = createFileRoute("/pricing")({ head: pageHead, component: PricingPage });
 
@@ -22,11 +23,12 @@ function PricingPage() {
   };
   return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10" data-pricing-page>
     <h1 className="text-3xl">{t("命書價目", "命书价目", "Report prices")}</h1>
+    <p className="font-display text-xl font-semibold text-ink" data-pricing-proposition>{t("八字完整命書 · A$24.90 · 單次 · 無訂閱", "八字完整命书 · A$24.90 · 单次 · 无订阅", "Full BaZi report · A$24.90 · one payment · no subscription")}</p>
     <p>{t("先免費排盤。想讀完整版時，再到對應的系統頁單次付費解鎖，不自動續費。", "先免费排盘。想读完整版时，再到对应的系统页单次付费解锁，不自动续费。", "Start with a free chart. When you want the full report, unlock it on the system page with a single payment. There is no automatic renewal.")}</p>
-    <p className="text-sm leading-6 text-ink-soft">{t("單系統命書依地區幣別結帳：澳洲 A$24.90／A$14.90、中國 ¥108／¥68、其他地區 US$16.90／US$9.90（八字、紫微為前者，其餘系統為後者）；結帳頁顯示的幣別與金額即實際扣款。六系統套裝與連載卷一全本以澳幣結帳。","单系统命书依地区币种结账：澳洲 A$24.90／A$14.90、中国 ¥108／¥68、其他地区 US$16.90／US$9.90（八字、紫微为前者，其余系统为后者）；结账页显示的币种与金额即实际扣款。六系统套装与连载卷一全本以澳元结账。","Single-system reports check out in regional currency: Australia A$24.90/A$14.90, China ¥108/¥68, elsewhere US$16.90/US$9.90 (BaZi and Zi Wei are the first figure, other systems the second); the currency and amount on the checkout page are what you are charged. The six-system bundle and serial Volume 1 check out in AUD.")}</p>
     <nav className="flex flex-wrap gap-3" aria-label={t("主要入口", "主要入口", "Quick links")}>
-      <Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center justify-center rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition hover:opacity-90" data-pricing-primary-cta>{t("先免費排盤", "先免费排盘", "Create a free chart")}</Link>
-      <Link to="/sample-report" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-cream/90 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-pine/50" data-pricing-secondary-cta>{t("先看公開命書示例", "先看公开命书示例", "Read a sample report")}</Link>
+      <Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center justify-center rounded-full bg-cinnabar px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition hover:opacity-90" data-pricing-primary-cta onClick={() => trackConversion("content_cta_clicked", { source: "pricing_primary", destination: "birth_form" })}>{t("解鎖完整命書", "解锁完整命书", "Unlock the full report")}</Link>
+      <Link to="/" hash="birth-form" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-cream/90 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-pine/50" data-pricing-secondary-cta onClick={() => trackConversion("content_cta_clicked", { source: "pricing_secondary", destination: "birth_form" })}>{t("免費排盤", "免费排盘", "Free chart")}</Link>
+      <Link to="/sample-report" className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-cream/90 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-pine/50" data-pricing-sample-cta onClick={() => trackConversion("content_cta_clicked", { source: "pricing_sample", destination: "sample_report" })}>{t("公開命書示例", "公开命书示例", "Sample report")}</Link>
     </nav>
     <MingShiXuanLink locale={locale} />
     <section aria-labelledby="pricing-systems-heading" className="space-y-3">
@@ -46,12 +48,14 @@ function PricingPage() {
               <p className="text-sm leading-6 text-ink-soft">{contents[path]}</p>
             </div>
             <Link to={path} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90" data-pricing-card-cta>
-              {t("前往解鎖", "前往解锁", "Open & unlock")}
+              {t("解鎖完整命書", "解锁完整命书", "Unlock the full report")}
             </Link>
           </article>;
         })}
       </div>
     </section>
+    <p className="text-xs leading-5 text-ink-soft" data-pricing-currency-note>{t("結帳依地區顯示 A$／US$／¥，金額以結帳頁為準。", "结账依地区显示 A$／US$／¥，金额以结账页为准。", "Checkout shows A$, US$ or ¥ by region; the checkout page amount is final.")}</p>
+    <p className="text-xs leading-5 text-ink-soft">{t("單系統命書依地區幣別結帳：澳洲 A$24.90／A$14.90、中國 ¥108／¥68、其他地區 US$16.90／US$9.90（八字、紫微為前者，其餘系統為後者）；結帳頁顯示的幣別與金額即實際扣款。六系統套裝與連載卷一全本以澳幣結帳。","单系统命书依地区币种结账：澳洲 A$24.90／A$14.90、中国 ¥108／¥68、其他地区 US$16.90／US$9.90（八字、紫微为前者，其余系统为后者）；结账页显示的币种与金额即实际扣款。六系统套装与连载卷一全本以澳元结账。","Single-system reports check out in regional currency: Australia A$24.90/A$14.90, China ¥108/¥68, elsewhere US$16.90/US$9.90 (BaZi and Zi Wei are the first figure, other systems the second); the currency and amount on the checkout page are what you are charged. The six-system bundle and serial Volume 1 check out in AUD.")}</p>
     <section className="seal-border rounded-3xl bg-cream/90 p-6 space-y-2" data-bundle-compare>
       <h2 className="text-xl">{t("一次付清，永不自動續費","一次付清，永不自动续费","One payment. Never auto-renewed.")}</h2>
       <p className="text-sm leading-7 text-ink-soft">{t("光是八字（A$24.90）加紫微斗數（A$24.90）單買就要 A$49.80；六系統藏書套裝只要 A$39.90，比單買兩套還省 A$9.90，其餘系統等於免費附上。所有命書都是單次解鎖、永久重讀，沒有訂閱、沒有自動扣款。","光是八字（A$24.90）加紫微斗数（A$24.90）单买就要 A$49.80；六系统藏书套装只要 A$39.90，比单买两套还省 A$9.90，其余系统等于免费附上。所有命书都是单次解锁、永久重读，没有订阅、没有自动扣款。","BaZi (A$24.90) plus Zi Wei (A$24.90) alone cost A$49.80 bought separately. The six-system bundle is A$39.90 — A$9.90 less than those two, with the rest included. Every report is a one-time unlock you can re-read forever: no subscription, no auto-charge.")}</p>

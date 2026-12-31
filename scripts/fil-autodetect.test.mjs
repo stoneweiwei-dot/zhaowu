@@ -23,7 +23,7 @@ test('browser detector maps phone/browser language tags to a display language', 
     [['zh-CN'], 'zh-Hans'], [['zh'], 'zh-Hans'], [['zh-Hans'], 'zh-Hans'], [['zh-Hant'], 'zh-Hant'],
     ...['ja', 'ko', 'hi', 'th', 'id', 'vi'].map(tag => [[tag + '-XX', 'en'], tag]),
     [['tl-PH'], 'fil'], [['zh-SG'], 'zh-Hans'], [['fil-PH', 'zh-TW'], 'fil'], [['TL', 'en'], 'fil'],
-    [['en-AU', 'zh-CN'], 'en'], [['fr', 'tl-PH'], 'fil'], [['zh-HK', 'fil'], 'zh-Hant'], [['fr', 'de'], 'en'],
+    [['en-AU', 'zh-CN'], 'en'], [['en-AU', 'zh-TW'], 'zh-Hant'], [['en', 'zh-HK'], 'zh-Hant'], [['fr', 'tl-PH'], 'fil'], [['zh-HK', 'fil'], 'zh-Hant'], [['fr', 'de'], 'en'],
     [['FIL', 'zh-CN'], 'fil'], [['filipino', 'zhuang'], 'en'], [[], 'fil'],
   ]) {
     browser(tags);

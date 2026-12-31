@@ -12,7 +12,6 @@ import { homeImageDimensions } from '@/lib/home-image-sizes';
 import { HomeAlmanacSpotlight } from '@/components/home-almanac-spotlight';
 import { CuratedVideoShelf } from '@/components/curated-video-shelf';
 import { startBundleCheckout } from '@/lib/report-access';
-import { dailyWatchOneLiner, LOCAL_DAILY_WATCH_EVENT, readLocalDailyWatch, type LocalDailyWatchProfile } from '@/lib/local-daily-watch';
 import { PurchaseConsent, usePurchaseConsent, consentNeededText } from './purchase-consent';
 import { AnalysisForm } from '@/components/analysis-form';
 import '@/home-mobile-v2.css';
@@ -48,17 +47,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
-  const [dailyWatch, setDailyWatch] = useState<LocalDailyWatchProfile | null>(null);
-  useEffect(() => {
-    setDailyWatch(readLocalDailyWatch());
-    const syncWatch = () => setDailyWatch(readLocalDailyWatch());
-    window.addEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
-    window.addEventListener('storage', syncWatch);
-    return () => {
-      window.removeEventListener(LOCAL_DAILY_WATCH_EVENT, syncWatch);
-      window.removeEventListener('storage', syncWatch);
-    };
-  }, []);
   useEffect(() => {
     if (!koiScene) return;
     let active = true;
@@ -113,6 +101,9 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           <details className="wl-menu">
             <summary aria-label={t('網站選單', '网站菜单', 'Site menu')}><HomeLineIcon name="menu" /></summary>
             <nav aria-label={t('主要導覽', '主要导航', 'Main navigation')}>
+              <a href={locale === 'en' ? 'https://zhao-wu.com/novel-handoff/?to=/en/' : locale === 'zh-Hans' ? 'https://zhao-wu.com/novel-handoff/?to=/zh-hans/' : 'https://zhao-wu.com/novel-handoff/?to=/'}>{t('九天破妄記連載', '九天破妄记连载', 'The Ninefold Empyrean serial')}</a>
+              <a href="/#sky-events">{t('今日星象', '今日星象', 'Today’s sky')}</a>
+              <Link to="/wutong-study">{t('命理知識', '命理知识', 'Chinese Astrology')}</Link>
               <a href="#quiz">{t('趣味測驗', '趣味测验', 'Quizzes')}</a>
               <a href="#notes">{t('文章與知識', '文章与知识', 'Articles and knowledge')}</a>
               <Link to="/history">{t('我的報告', '我的报告', 'My reports')}</Link>
@@ -153,7 +144,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           </h1>
           <p className="wl-motto">{t('免登入免費排盤，先讀你的核心直斷', '免登录免费排盘，先读你的核心直断', 'Free birth chart, no sign-in · Read your core reading first')}</p>
           <div className="mt-5 flex flex-col items-center justify-center gap-3" data-home-entry-actions>
-            <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('開始免費排盤','开始免费排盘','Start free chart')} <HomeLineIcon name="next" /></button>
+            <button type="button" className="wl-explore" onClick={() => onOpen('form')}>{t('免費排盤','免费排盘','Free chart')} <HomeLineIcon name="next" /></button>
           </div>
         </div>
       </section>
@@ -172,27 +163,8 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
               ['/wuling-art/mengdie-lianxin-560.svg', t('夢蝶蓮心水墨線稿', '梦蝶莲心水墨线稿', 'Ink drawing of butterflies and lotus')],
             ],
             links: [
-              ['/sample-report', t('深度解讀','深度解读','In-depth reading'), t('翻閱命書示例，先看完整閱讀結構','翻阅命书示例，先看完整阅读结构','Open a sample report and preview its full structure')],
+              ['/sample-report', t('公開命書示例','公开命书示例','Sample report'), t('翻閱命書示例，先看完整閱讀結構','翻阅命书示例，先看完整阅读结构','Open a sample report and preview its full structure')],
             ],
-          },
-          {
-            key: 'serial-vol1',
-            artwork: [['/home-tiles/serial-jiutian.webp', t('《九天破妄記》崖頂引雷插畫', '《九天破妄记》崖顶引雷插画', 'Cliffside lightning scene from The Ninefold Empyrean')]],
-            links: [[
-              locale === 'en' ? 'https://zhao-wu.com/novel-handoff/?to=/en/' : locale === 'zh-Hans' ? 'https://zhao-wu.com/novel-handoff/?to=/zh-hans/' : 'https://zhao-wu.com/novel-handoff/?to=/',
-              t('九天破妄記', '九天破妄记', 'The Ninefold Empyrean'),
-              t('昭梧・S 原創連載・前三章免費試讀', '昭梧・S 原创连载・前三章免费试读', 'Zhaowu · S original serial · Chapters 1–3 free'),
-            ]],
-          },
-          {
-            key: 'sky-events',
-            artwork: [['/theme-skins/moon-lotus-boat-art.webp', t('明月照夜舟山水插畫', '明月照夜舟山水插画', 'Song-style ink painting of moonlit peaks and a lotus boat')]],
-            links: [['/#sky-events', t('今日星象','今日星象','Today’s sky'), dailyWatch ? dailyWatchOneLiner(dailyWatch, locale) : t('本週天象・占星解讀','本周天象・占星解读','This week’s sky and astrology notes')]],
-          },
-          {
-            key: 'wutong-study',
-            artwork: [['/theme-skins/verdant-mist-art.webp', t('蒼翠雲霧山嵐插畫', '苍翠云雾山岚插画', 'Misty green mountain ridge painting')]],
-            links: [['/wutong-study', t('命理知識','命理知识','Chinese Astrology'), t('命盤、五行、測驗與文章','命盘、五行、测验与文章','Charts, elements, quizzes and readings')]],
           },
           {
             key: 'pricing',
