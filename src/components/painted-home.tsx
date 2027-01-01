@@ -44,7 +44,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const showOriginal = !skin || id === SITE_DEFAULT_SKIN || !!seasonalAuto;
   const dark = skin?.mode === 'dark';
   const art = skin?.hero || (dark ? '/theme-skins/reference-dragon.webp' : '/theme-skins/reference-koi.webp');
-  const editorialArt = !skin || (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
+  const editorialArt = !skin || id === SITE_DEFAULT_SKIN ? '/theme-skins/hero-binghuo-cranes.webp' : (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
   useEffect(() => {
@@ -137,7 +137,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
         </div>
       </header>
       <section className="wl-hero" aria-labelledby="zw-v2-title">
-        {showOriginal && <img className="wl-original" src="/wuling-art/yunlong-tingtian.svg" width="941" height="1672" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
+        {showOriginal && <img className="wl-original" src="/theme-skins/hero-binghuo-cranes.webp" width="748" height="1000" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
         <div className="wl-hero__card">
           <h1 id="zw-v2-title">
             {t('昭梧','昭梧','Zhaowu')}
@@ -159,8 +159,8 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
           {
             key: 'sample-report',
             artwork: [
-              ['/theme-skins/verdant-pavilion-art.webp', t('青綠山水亭閣插畫', '青绿山水亭阁插画', 'Green-and-azure mountain pavilion painting')],
-              ['/wuling-art/mengdie-lianxin-560.svg', t('夢蝶蓮心水墨線稿', '梦蝶莲心水墨线稿', 'Ink drawing of butterflies and lotus')],
+              ['/theme-skins/hero-dragon-flute.webp', t('青龍環繞吹笛雲海山水', '青龙环绕吹笛云海山水', 'Azure dragon encircling a flute player over a sea of clouds')],
+              ['/theme-skins/dinghuo-star-isle.webp', t('丁火星渚絹本星圖', '丁火星渚绢本星图', 'Ding Fire star-isle silk star chart')],
             ],
             links: [
               ['/sample-report', t('公開命書示例','公开命书示例','Sample report'), t('翻閱命書示例，先看完整閱讀結構','翻阅命书示例，先看完整阅读结构','Open a sample report and preview its full structure')],

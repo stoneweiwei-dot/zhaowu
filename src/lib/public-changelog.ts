@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2027-01-02-homepage-dragon-flute-hero",
+    date: "2027-01-02",
+    zhHant: { title: "首頁換上丙火赫日雙鶴新畫", summary: "首頁預設背景換成丙火赫日雙鶴新畫，取代原人物背影；公開命書示例入口換上青龍吹笛與丁火星渚絹本星圖。排盤、價格與功能不變。" },
+    zhHans: { title: "首页换上丙火赫日双鹤新画", summary: "首页默认背景换成丙火赫日双鹤新画，取代原人物背影；公开命书示例入口换上青龙吹笛与丁火星渚绢本星图。排盘、价格与功能不变。" },
+    en: { title: "New Bing Fire cranes painting on the homepage", summary: "The homepage default background is now the Bing Fire sun with two cranes, replacing the former figure-from-behind artwork; the sample-report entry now carries the azure-dragon flute painting and the Ding Fire star-isle silk star chart. Charts, prices and features are unchanged." },
+  },
+  {
     id: "2027-01-01-aud-only-checkout-alipay-wechat",
     date: "2027-01-01",
     zhHant: { title: "單系統命書結帳改澳幣，支付寶微信回來了", summary: "八字、紫微等單系統命書結帳全面改以澳幣計價（深度 A$24.90、標準 A$14.90），不再依地區切美元或人民幣；澳幣結帳下支付寶與微信支付重新出現在付款頁，信用卡照常可用。" },
