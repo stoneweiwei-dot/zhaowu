@@ -33,7 +33,7 @@ type Section = "form" | "today" | "quiz" | "notes";
 /* ── Trilingual copy ───────────────────────────────────────── */
 /* Quiz cards come from the single catalog (dedup 5A); only the mythic-atlas
    card is home-specific. Order preserves the previous home layout. */
-const HOME_QUIZ_ORDER = ["divine-affinity", "cultivation-destiny", "brand-archetypes", "earth-online", "animal", "element", "six-realms", "five-element-overdrive"];
+const HOME_QUIZ_ORDER = ["divine-affinity", "cultivation-destiny", "brand-archetypes", "earth-online", "animal", "element", "six-realms", "five-element-overdrive", "soul-flower"];
 function homeQuizCards(locale: Locale, mythic: { href: string; title: string; hint: string }) {
   return [
     ...HOME_QUIZ_ORDER.map((id) => {

@@ -87,4 +87,13 @@ export const QUIZ_CATALOG: readonly QuizEntry[] = [
       en: { title: "Five-Element Overuse Test · Strength overused", hint: "10 everyday situations: which strength you overuse into friction" },
     },
   },
+  {
+    id: "soul-flower",
+    href: "/quiz/soul-flower",
+    text: {
+      "zh-Hant": { title: "你的靈魂，會開成什麼花？", hint: "按住畫面憑直覺停下，十二花讀你的近期指引與幸運任務" },
+      "zh-Hans": { title: "你的灵魂，会开成什么花？", hint: "按住画面凭直觉停下，十二花读你的近期指引与幸运任务" },
+      en: { title: "What flower will your soul bloom into?", hint: "Press, hold and release on instinct — twelve flowers, guidance and a lucky task" },
+    },
+  },
 ];

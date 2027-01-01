@@ -53,7 +53,6 @@ import { Route as FunTestsEarthOnlineRouteImport } from './routes/fun-tests.eart
 import { Route as KnowledgeBenmingGuaRouteImport } from './routes/knowledge.benming-gua'
 import { Route as KnowledgeDaoGivesBirthToOneRouteImport } from './routes/knowledge.dao-gives-birth-to-one'
 import { Route as KnowledgeFiveElementsTalentRouteImport } from './routes/knowledge.five-elements-talent'
-import { Route as KnowledgeTwelveGrowthStagesRouteImport } from './routes/knowledge.twelve-growth-stages'
 import { Route as KnowledgeFiveElementsToneQiRouteImport } from './routes/knowledge.five-elements-tone-qi'
 import { Route as KnowledgeGuanmingLessonsRouteImport } from './routes/knowledge.guanming-lessons'
 import { Route as KnowledgeGuanmingPodcastRouteImport } from './routes/knowledge.guanming-podcast'
@@ -72,6 +71,7 @@ import { Route as QuizCultivationDestinyRouteImport } from './routes/quiz.cultiv
 import { Route as QuizDivineAffinityRouteImport } from './routes/quiz.divine-affinity'
 import { Route as QuizFiveElementOverdriveRouteImport } from './routes/quiz.five-element-overdrive'
 import { Route as QuizSixRealmsRouteImport } from './routes/quiz.six-realms'
+import { Route as QuizSoulFlowerRouteImport } from './routes/quiz.soul-flower'
 import { Route as SerialVol1RouteImport } from './routes/serial.vol1'
 import { Route as SerialVol1ChapterRouteImport } from './routes/serial.vol1_.$chapter'
 import { Route as MythXianhuiChronicleCreaturesKaiMingBeastRouteImport } from './routes/myth.xianhui-chronicle.creatures.kai-ming-beast'
@@ -298,12 +298,6 @@ const KnowledgeFiveElementsTalentRoute =
     path: '/five-elements-talent',
     getParentRoute: () => KnowledgeRoute,
   } as any)
-const KnowledgeTwelveGrowthStagesRoute =
-  KnowledgeTwelveGrowthStagesRouteImport.update({
-    id: '/twelve-growth-stages',
-    path: '/twelve-growth-stages',
-    getParentRoute: () => KnowledgeRoute,
-  } as any)
 const KnowledgeFiveElementsToneQiRoute =
   KnowledgeFiveElementsToneQiRouteImport.update({
     id: '/five-elements-tone-qi',
@@ -403,6 +397,11 @@ const QuizSixRealmsRoute = QuizSixRealmsRouteImport.update({
   path: '/quiz/six-realms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuizSoulFlowerRoute = QuizSoulFlowerRouteImport.update({
+  id: '/quiz/soul-flower',
+  path: '/quiz/soul-flower',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SerialVol1Route = SerialVol1RouteImport.update({
   id: '/vol1',
   path: '/vol1',
@@ -465,7 +464,6 @@ export interface FileRoutesByFullPath {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
-  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
@@ -484,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/quiz/soul-flower': typeof QuizSoulFlowerRoute
   '/serial/vol1': typeof SerialVol1Route
   '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
@@ -533,7 +532,6 @@ export interface FileRoutesByTo {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
-  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
@@ -552,6 +550,7 @@ export interface FileRoutesByTo {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/quiz/soul-flower': typeof QuizSoulFlowerRoute
   '/serial/vol1': typeof SerialVol1Route
   '/serial/vol1/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
@@ -602,7 +601,6 @@ export interface FileRoutesById {
   '/knowledge/benming-gua': typeof KnowledgeBenmingGuaRoute
   '/knowledge/dao-gives-birth-to-one': typeof KnowledgeDaoGivesBirthToOneRoute
   '/knowledge/five-elements-talent': typeof KnowledgeFiveElementsTalentRoute
-  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/five-elements-tone-qi': typeof KnowledgeFiveElementsToneQiRoute
   '/knowledge/guanming-lessons': typeof KnowledgeGuanmingLessonsRoute
   '/knowledge/guanming-podcast': typeof KnowledgeGuanmingPodcastRoute
@@ -621,6 +619,7 @@ export interface FileRoutesById {
   '/quiz/divine-affinity': typeof QuizDivineAffinityRoute
   '/quiz/five-element-overdrive': typeof QuizFiveElementOverdriveRoute
   '/quiz/six-realms': typeof QuizSixRealmsRoute
+  '/quiz/soul-flower': typeof QuizSoulFlowerRoute
   '/serial/vol1': typeof SerialVol1Route
   '/serial/vol1_/$chapter': typeof SerialVol1ChapterRoute
   '/myth/xianhui-chronicle/creatures/kai-ming-beast': typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
@@ -672,7 +671,6 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
-    | '/knowledge/twelve-growth-stages'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
@@ -691,6 +689,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/quiz/soul-flower'
     | '/serial/vol1'
     | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -740,7 +739,6 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
-    | '/knowledge/twelve-growth-stages'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
@@ -759,6 +757,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/quiz/soul-flower'
     | '/serial/vol1'
     | '/serial/vol1/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -808,7 +807,6 @@ export interface FileRouteTypes {
     | '/knowledge/benming-gua'
     | '/knowledge/dao-gives-birth-to-one'
     | '/knowledge/five-elements-talent'
-    | '/knowledge/twelve-growth-stages'
     | '/knowledge/five-elements-tone-qi'
     | '/knowledge/guanming-lessons'
     | '/knowledge/guanming-podcast'
@@ -827,6 +825,7 @@ export interface FileRouteTypes {
     | '/quiz/divine-affinity'
     | '/quiz/five-element-overdrive'
     | '/quiz/six-realms'
+    | '/quiz/soul-flower'
     | '/serial/vol1'
     | '/serial/vol1_/$chapter'
     | '/myth/xianhui-chronicle/creatures/kai-ming-beast'
@@ -877,6 +876,7 @@ export interface RootRouteChildren {
   QuizDivineAffinityRoute: typeof QuizDivineAffinityRoute
   QuizFiveElementOverdriveRoute: typeof QuizFiveElementOverdriveRoute
   QuizSixRealmsRoute: typeof QuizSixRealmsRoute
+  QuizSoulFlowerRoute: typeof QuizSoulFlowerRoute
   MythXianhuiChronicleCreaturesKaiMingBeastRoute: typeof MythXianhuiChronicleCreaturesKaiMingBeastRoute
 }
 
@@ -1190,13 +1190,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeFiveElementsTalentRouteImport
       parentRoute: typeof KnowledgeRoute
     }
-    '/knowledge/twelve-growth-stages': {
-      id: '/knowledge/twelve-growth-stages'
-      path: '/twelve-growth-stages'
-      fullPath: '/knowledge/twelve-growth-stages'
-      preLoaderRoute: typeof KnowledgeTwelveGrowthStagesRouteImport
-      parentRoute: typeof KnowledgeRoute
-    }
     '/knowledge/five-elements-tone-qi': {
       id: '/knowledge/five-elements-tone-qi'
       path: '/five-elements-tone-qi'
@@ -1323,6 +1316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizSixRealmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quiz/soul-flower': {
+      id: '/quiz/soul-flower'
+      path: '/quiz/soul-flower'
+      fullPath: '/quiz/soul-flower'
+      preLoaderRoute: typeof QuizSoulFlowerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/serial/vol1': {
       id: '/serial/vol1'
       path: '/vol1'
@@ -1363,7 +1363,6 @@ interface KnowledgeRouteChildren {
   KnowledgeBenmingGuaRoute: typeof KnowledgeBenmingGuaRoute
   KnowledgeDaoGivesBirthToOneRoute: typeof KnowledgeDaoGivesBirthToOneRoute
   KnowledgeFiveElementsTalentRoute: typeof KnowledgeFiveElementsTalentRoute
-  KnowledgeTwelveGrowthStagesRoute: typeof KnowledgeTwelveGrowthStagesRoute
   KnowledgeFiveElementsToneQiRoute: typeof KnowledgeFiveElementsToneQiRoute
   KnowledgeGuanmingLessonsRoute: typeof KnowledgeGuanmingLessonsRoute
   KnowledgeGuanmingPodcastRoute: typeof KnowledgeGuanmingPodcastRoute
@@ -1384,7 +1383,6 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeBenmingGuaRoute: KnowledgeBenmingGuaRoute,
   KnowledgeDaoGivesBirthToOneRoute: KnowledgeDaoGivesBirthToOneRoute,
   KnowledgeFiveElementsTalentRoute: KnowledgeFiveElementsTalentRoute,
-  KnowledgeTwelveGrowthStagesRoute: KnowledgeTwelveGrowthStagesRoute,
   KnowledgeFiveElementsToneQiRoute: KnowledgeFiveElementsToneQiRoute,
   KnowledgeGuanmingLessonsRoute: KnowledgeGuanmingLessonsRoute,
   KnowledgeGuanmingPodcastRoute: KnowledgeGuanmingPodcastRoute,
@@ -1463,6 +1461,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuizDivineAffinityRoute: QuizDivineAffinityRoute,
   QuizFiveElementOverdriveRoute: QuizFiveElementOverdriveRoute,
   QuizSixRealmsRoute: QuizSixRealmsRoute,
+  QuizSoulFlowerRoute: QuizSoulFlowerRoute,
   MythXianhuiChronicleCreaturesKaiMingBeastRoute:
     MythXianhuiChronicleCreaturesKaiMingBeastRoute,
 }
