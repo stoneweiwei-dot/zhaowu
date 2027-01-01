@@ -110,6 +110,7 @@ export function homeTree(t: T, locale: Locale = 'zh-Hant'): TreeNode[] {
             quizLeaf('six-realms'),
             quizLeaf('element'),
             quizLeaf('five-element-overdrive'),
+            quizLeaf('soul-flower'),
           ],
         },
       ],

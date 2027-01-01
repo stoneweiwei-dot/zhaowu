@@ -22,6 +22,13 @@ export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
     en: { title: "New knowledge article: The Twelve Growth Stages", summary: "The knowledge base gains “The Twelve Growth Stages: One Seed, One Full Circle”, explaining the twelve stations of waxing and waning through a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration, how to find your day master's station, and why rhythm is not a verdict. Charts, prices and features are unchanged." },
   },
   {
+    id: "2027-01-02-soul-flower-quiz",
+    date: "2027-01-02",
+    zhHant: { title: "新測驗：你的靈魂，會開成什麼花？", summary: "測驗板塊新增十二花免費測驗：按住畫面憑直覺放開（或直接點一朵），白山茶、勿忘草、鬱金香、鳶尾、向日葵、櫻花、蓮花、玫瑰、雛菊、蘭花、茉莉、梅花各配水晶、花的往事、近期指引與幸運任務，結尾導免費排盤看本命花。付費牆與價格不變。" },
+    zhHans: { title: "新测验：你的灵魂，会开成什么花？", summary: "测验板块新增十二花免费测验：按住画面凭直觉放开（或直接点一朵），白山茶、勿忘草、郁金香、鸢尾、向日葵、樱花、莲花、玫瑰、雏菊、兰花、茉莉、梅花各配水晶、花的往事、近期指引与幸运任务，结尾导免费排盘看本命花。付费墙与价格不变。" },
+    en: { title: "New quiz: What flower will your soul bloom into?", summary: "A new free twelve-flower quiz joins the tests: press, hold and release on instinct (or tap a flower) — camellia, forget-me-not, tulip, iris, sunflower, cherry blossom, lotus, rose, daisy, orchid, jasmine and plum, each with a crystal, the flower's story, guidance for now and a lucky task, ending at the free chart. Paywall and prices unchanged." },
+  },
+  {
     id: "2027-01-02-homepage-dragon-flute-hero",
     date: "2027-01-02",
     zhHant: { title: "首頁換上丙火赫日雙鶴新畫", summary: "首頁預設背景換成丙火赫日雙鶴新畫，取代原人物背影；公開命書示例入口換上青龍吹笛與丁火星渚絹本星圖。排盤、價格與功能不變。" },
