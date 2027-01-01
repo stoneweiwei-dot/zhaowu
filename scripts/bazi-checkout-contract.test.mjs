@@ -149,7 +149,7 @@ test("BaZi checkout preserves report ID and passes only opaque reference to Stri
     assert.equal(checkoutUrl.searchParams.get("client_reference_id"), "12345678-1234-4234-8234-123456789abc");
     assert.equal(browser.data.get("zhaowu.pending-bazi-report.v1"), id);
     assert.equal(browser.data.get("zhaowu.pending-bazi-return.v1"), "bazi");
-    assert.ok(browser.redirected().includes("9B600ja510QNgoH5582sM0C"));
+    assert.ok(browser.redirected().includes("dRmcN57WT5733BVcxA2sM0N"));
   } finally { clearPurchaseConsent(); browser.restore(); }
 });
 

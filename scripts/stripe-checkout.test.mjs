@@ -89,7 +89,7 @@ test("BaZi and all six specialist systems use the new live Stripe Payment Links"
     assert.match(client, new RegExp(`${system}:`));
   }
   assert.equal((client.split("const BUNDLE_PAYMENT_LINK")[0].match(/https:\/\/buy\.stripe\.com\//g) || []).length, 7);
-  assert.match(client, /9B600ja510QNgoH5582sM0C/);
+  assert.match(client, /dRmcN57WT5733BVcxA2sM0N/);
   assert.match(client, /9B69AT0urbvr6O77dg2sM0B/);
   assert.match(client, /dRm00jgtpgPL1tN2X02sM0w/);
   assert.match(startCheckoutFn, /url\.searchParams\.set\("client_reference_id", accessKey\)/);

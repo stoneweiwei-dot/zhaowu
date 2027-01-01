@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2027-01-01-aud-only-checkout-alipay-wechat",
+    date: "2027-01-01",
+    zhHant: { title: "單系統命書結帳改澳幣，支付寶微信回來了", summary: "八字、紫微等單系統命書結帳全面改以澳幣計價（深度 A$24.90、標準 A$14.90），不再依地區切美元或人民幣；澳幣結帳下支付寶與微信支付重新出現在付款頁，信用卡照常可用。" },
+    zhHans: { title: "单系统命书结账改澳元，支付宝微信回来了", summary: "八字、紫微等单系统命书结账全面改以澳元计价（深度 A$24.90、标准 A$14.90），不再依地区切美元或人民币；澳元结账下支付宝与微信支付重新出现在付款页，信用卡照常可用。" },
+    en: { title: "Single-system report checkout now in AUD, Alipay and WeChat Pay are back", summary: "BaZi, Zi Wei and the other single-system reports now check out in Australian dollars for everyone (deep A$24.90, standard A$14.90) instead of switching currency by region, so Alipay and WeChat Pay appear on the payment page again alongside cards." },
+  },
+  {
     id: "2027-01-01-three-cuts-funnel-cta",
     date: "2027-01-01",
     zhHant: { title: "首頁收口、價目買點置頂與繁中優先", summary: "首頁表單下方五連橫幅收成公開命書示例與命書價目兩個入口，連載、今日星象與命理知識移入選單；價目頁置頂「八字完整命書 · A$24.90 · 單次 · 無訂閱」，主按鈕統一「解鎖完整命書」、免費入口統一「免費排盤」，幣別說明移到價格表下方小字；繁中語系預設落繁中，英文版保留切換。價格與付款條件不變。" },

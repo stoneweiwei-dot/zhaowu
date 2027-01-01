@@ -15,29 +15,27 @@ const [client, gate, specialist, palm, numerology, unified, personalComponent, p
   read("src/report-access.css"),
 ]);
 
-// 2026-10-19: quick remains free. Paid prices are fixed manually in
-// USD/AUD/CNY; no live exchange-rate calculation is performed.
-test("the report catalogue keeps quick free and exposes the new canonical USD prices", async () => {
+// 2027-01-01: quick remains free. Single-system reports are AUD-only so
+// Alipay/WeChat Pay show on the AU Stripe account; no USD/CNY checkout.
+test("the report catalogue keeps quick free and exposes AUD-only prices", async () => {
   assert.match(client, /quick: \{ amountCents: 0, price: "\$0" \}/);
-  assert.match(client, /system: FIXED_REPORT_PRICES\.standard\.usd/);
-  assert.match(client, /usd: \{ amountCents: 990, price: "US\$9\.90" \}/);
+  assert.match(client, /system: FIXED_REPORT_PRICES\.standard\.aud/);
+  assert.doesNotMatch(client, /US\$9\.90|US\$16\.90/);
   assert.match(gate, /freeBody: "Basic chart and calculated placements"/);
   assert.match(gate, /<PaymentNote locale=\{locale\} price=/);
   assert.match(await read("src/components/paywall-teaser.tsx"), /一次性、不續訂/);
 });
 
-test("standard and deep tiers use fixed AUD and CNY amounts", () => {
+test("standard and deep tiers use fixed AUD amounts", () => {
   assert.match(client, /aud: \{ amountCents: 1490, price: "A\$14\.90" \}/);
-  assert.match(client, /cny: \{ amountCents: 6800, price: "¥68" \}/);
   assert.match(client, /aud: \{ amountCents: 2490, price: "A\$24\.90" \}/);
-  assert.match(client, /cny: \{ amountCents: 10800, price: "¥108" \}/);
+  assert.doesNotMatch(client, /¥68|¥108/);
   assert.match(client, /DEEP_REPORT_SYSTEMS[^\n]*\["bazi", "ziwei"\]/);
 });
 
-test("browser price detection selects only fixed configured currencies", () => {
+test("price currency is always AUD", () => {
   assert.match(client, /detectReportPriceCurrency/);
-  assert.match(client, /timeZone\.startsWith\("Australia\/"\)/);
-  assert.match(client, /hasRegion\("CN"\)/);
+  assert.match(client, /return "aud";/);
   const detector = client.match(/export function detectReportPriceCurrency[\s\S]*?\n}/)?.[0] ?? "";
   assert.ok(detector, "detectReportPriceCurrency not found");
   assert.doesNotMatch(detector, /fetch\(|exchange|rate/i);
