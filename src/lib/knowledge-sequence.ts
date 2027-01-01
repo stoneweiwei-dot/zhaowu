@@ -39,6 +39,14 @@ export const KNOWLEDGE_SEQUENCE: KnowledgeArticleEntry[] = [
     },
   },
   {
+    path: "/knowledge/twelve-growth-stages",
+    title: {
+      "zh-Hant": "十二長生：一顆種子的一圈旅程",
+      "zh-Hans": "十二长生：一颗种子的一圈旅程",
+      en: "The Twelve Growth Stages: one seed, one full circle",
+    },
+  },
+  {
     path: "/knowledge/zhunti-method",
     title: {
       "zh-Hant": "準提法：一面鏡子，一個咒，九品成就",
