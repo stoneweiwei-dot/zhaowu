@@ -337,6 +337,44 @@
         "description": "Count the Five Elements in your eight BaZi characters: Wood grows, Fire expresses, Earth guards, Metal judges, Water understands. A folk reading, with its limits stated."
       }
     },
+    "/knowledge/twelve-growth-stages": {
+      "zh-Hant": {
+        "title": "十二長生：一顆種子的一圈旅程｜昭梧",
+        "description": "用種子發芽、鼎盛、落葉、入土積蓄的循環，講清十二長生十二格旺衰，附種子金線循環圖，並說明怎麼看日主落在哪一格。"
+      },
+      "zh-Hans": {
+        "title": "十二长生：一颗种子的一圈旅程｜昭梧",
+        "description": "用种子发芽、鼎盛、落叶、入土积蓄的循环，讲清十二长生十二格旺衰，附种子金线循环图，并说明怎么看日主落在哪一格。"
+      },
+      "en": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "ja": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "ko": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "hi": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "id": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "vi": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      },
+      "th": {
+        "title": "The Twelve Growth Stages: One Seed, One Full Circle | ZHAOWU",
+        "description": "The twelve stations of waxing and waning told as a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration and how to find your day master's station."
+      }
+    },
     "/knowledge/shushu-boundary": {
       "zh-Hant": {
         "title": "術數的邊界：資料求真，規則求明｜昭梧研究札記",
