@@ -65,6 +65,7 @@ import { Route as KnowledgeStoneR65RouteImport } from './routes/knowledge.stone-
 import { Route as KnowledgeSystemMapRouteImport } from './routes/knowledge.system-map'
 import { Route as KnowledgeTrueSolarTimeRouteImport } from './routes/knowledge.true-solar-time'
 import { Route as KnowledgeTummoInnerAlchemyRouteImport } from './routes/knowledge.tummo-inner-alchemy'
+import { Route as KnowledgeTwelveGrowthStagesRouteImport } from './routes/knowledge.twelve-growth-stages'
 import { Route as KnowledgeXiuxianCultivationRouteImport } from './routes/knowledge.xiuxian-cultivation'
 import { Route as KnowledgeZhuntiMethodRouteImport } from './routes/knowledge.zhunti-method'
 import { Route as QuizCultivationDestinyRouteImport } from './routes/quiz.cultivation-destiny'
@@ -365,6 +366,12 @@ const KnowledgeTummoInnerAlchemyRoute =
     path: '/tummo-inner-alchemy',
     getParentRoute: () => KnowledgeRoute,
   } as any)
+const KnowledgeTwelveGrowthStagesRoute =
+  KnowledgeTwelveGrowthStagesRouteImport.update({
+    id: '/twelve-growth-stages',
+    path: '/twelve-growth-stages',
+    getParentRoute: () => KnowledgeRoute,
+  } as any)
 const KnowledgeXiuxianCultivationRoute =
   KnowledgeXiuxianCultivationRouteImport.update({
     id: '/xiuxian-cultivation',
@@ -476,6 +483,7 @@ export interface FileRoutesByFullPath {
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
+  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
   '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
@@ -544,6 +552,7 @@ export interface FileRoutesByTo {
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
+  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
   '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
@@ -613,6 +622,7 @@ export interface FileRoutesById {
   '/knowledge/system-map': typeof KnowledgeSystemMapRoute
   '/knowledge/true-solar-time': typeof KnowledgeTrueSolarTimeRoute
   '/knowledge/tummo-inner-alchemy': typeof KnowledgeTummoInnerAlchemyRoute
+  '/knowledge/twelve-growth-stages': typeof KnowledgeTwelveGrowthStagesRoute
   '/knowledge/xiuxian-cultivation': typeof KnowledgeXiuxianCultivationRoute
   '/knowledge/zhunti-method': typeof KnowledgeZhuntiMethodRoute
   '/quiz/cultivation-destiny': typeof QuizCultivationDestinyRoute
@@ -683,6 +693,7 @@ export interface FileRouteTypes {
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/tummo-inner-alchemy'
+    | '/knowledge/twelve-growth-stages'
     | '/knowledge/xiuxian-cultivation'
     | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
@@ -751,6 +762,7 @@ export interface FileRouteTypes {
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/tummo-inner-alchemy'
+    | '/knowledge/twelve-growth-stages'
     | '/knowledge/xiuxian-cultivation'
     | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
@@ -819,6 +831,7 @@ export interface FileRouteTypes {
     | '/knowledge/system-map'
     | '/knowledge/true-solar-time'
     | '/knowledge/tummo-inner-alchemy'
+    | '/knowledge/twelve-growth-stages'
     | '/knowledge/xiuxian-cultivation'
     | '/knowledge/zhunti-method'
     | '/quiz/cultivation-destiny'
@@ -1274,6 +1287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KnowledgeTummoInnerAlchemyRouteImport
       parentRoute: typeof KnowledgeRoute
     }
+    '/knowledge/twelve-growth-stages': {
+      id: '/knowledge/twelve-growth-stages'
+      path: '/twelve-growth-stages'
+      fullPath: '/knowledge/twelve-growth-stages'
+      preLoaderRoute: typeof KnowledgeTwelveGrowthStagesRouteImport
+      parentRoute: typeof KnowledgeRoute
+    }
     '/knowledge/xiuxian-cultivation': {
       id: '/knowledge/xiuxian-cultivation'
       path: '/xiuxian-cultivation'
@@ -1375,6 +1395,7 @@ interface KnowledgeRouteChildren {
   KnowledgeSystemMapRoute: typeof KnowledgeSystemMapRoute
   KnowledgeTrueSolarTimeRoute: typeof KnowledgeTrueSolarTimeRoute
   KnowledgeTummoInnerAlchemyRoute: typeof KnowledgeTummoInnerAlchemyRoute
+  KnowledgeTwelveGrowthStagesRoute: typeof KnowledgeTwelveGrowthStagesRoute
   KnowledgeXiuxianCultivationRoute: typeof KnowledgeXiuxianCultivationRoute
   KnowledgeZhuntiMethodRoute: typeof KnowledgeZhuntiMethodRoute
 }
@@ -1395,6 +1416,7 @@ const KnowledgeRouteChildren: KnowledgeRouteChildren = {
   KnowledgeSystemMapRoute: KnowledgeSystemMapRoute,
   KnowledgeTrueSolarTimeRoute: KnowledgeTrueSolarTimeRoute,
   KnowledgeTummoInnerAlchemyRoute: KnowledgeTummoInnerAlchemyRoute,
+  KnowledgeTwelveGrowthStagesRoute: KnowledgeTwelveGrowthStagesRoute,
   KnowledgeXiuxianCultivationRoute: KnowledgeXiuxianCultivationRoute,
   KnowledgeZhuntiMethodRoute: KnowledgeZhuntiMethodRoute,
 }

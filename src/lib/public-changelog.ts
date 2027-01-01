@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2027-01-02-twelve-growth-stages-article",
+    date: "2027-01-02",
+    zhHant: { title: "知識庫新文章：十二長生", summary: "知識庫新增《十二長生：一顆種子的一圈旅程》，用種子發芽、鼎盛、落葉、入土積蓄的循環講清十二格旺衰，附種子金線循環圖，並說明怎麼看日主落在哪一格、旺衰是節奏不是判決。排盤、價格與功能不變。" },
+    zhHans: { title: "知识库新文章：十二长生", summary: "知识库新增《十二长生：一颗种子的一圈旅程》，用种子发芽、鼎盛、落叶、入土积蓄的循环讲清十二格旺衰，附种子金线循环图，并说明怎么看日主落在哪一格、旺衰是节奏不是判决。排盘、价格与功能不变。" },
+    en: { title: "New knowledge article: The Twelve Growth Stages", summary: "The knowledge base gains “The Twelve Growth Stages: One Seed, One Full Circle”, explaining the twelve stations of waxing and waning through a seed sprouting, peaking, shedding leaves and storing force in the soil, with a gold-line seed-circle illustration, how to find your day master's station, and why rhythm is not a verdict. Charts, prices and features are unchanged." },
+  },
+  {
     id: "2027-01-02-soul-flower-quiz",
     date: "2027-01-02",
     zhHant: { title: "新測驗：你的靈魂，會開成什麼花？", summary: "測驗板塊新增十二花免費測驗：按住畫面憑直覺放開（或直接點一朵），白山茶、勿忘草、鬱金香、鳶尾、向日葵、櫻花、蓮花、玫瑰、雛菊、蘭花、茉莉、梅花各配水晶、花的往事、近期指引與幸運任務，結尾導免費排盤看本命花。付費牆與價格不變。" },
