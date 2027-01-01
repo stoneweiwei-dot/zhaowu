@@ -19,7 +19,7 @@ for (const [locale, chart, update, sample] of cases) {
   });
 }
 
-test("the homepage hero keeps only one primary free-chart action, sample and pricing stay in portals", () => {
+test("the homepage hero keeps only one primary free-chart action, sample stays in portals", () => {
   const painted = readFileSync(new URL("../src/components/painted-home.tsx", import.meta.url), "utf8");
   const source = painted.split("data-home-entry-actions>")[1].split("</div>")[0];
   assert.match(source, /onOpen\('form'\)/);
@@ -29,5 +29,5 @@ test("the homepage hero keeps only one primary free-chart action, sample and pri
   assert.doesNotMatch(source, /checkout|startBundle/i);
   const portals = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
   assert.match(portals, /'\/sample-report'/);
-  assert.match(portals, /'\/pricing'/);
+  assert.doesNotMatch(portals, /'\/pricing'/);
 });

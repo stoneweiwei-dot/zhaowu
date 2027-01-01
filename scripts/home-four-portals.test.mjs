@@ -5,15 +5,16 @@ import { test } from "node:test";
 const root = new URL("../", import.meta.url);
 const source = (path) => readFile(new URL(path, root), "utf8");
 
-test("homepage renders two portal cards below the form (2027-01-01 three cuts), rest in menu", async () => {
+test("homepage renders the sample report portal below the form (2027-01-01 three cuts), rest in menu", async () => {
   const home = await source("src/routes/index.tsx");
 
   const painted = await source("src/components/painted-home.tsx");
   assert.match(painted, /id="wl-portals"/);
   const cards = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
-  assert.equal([...cards.matchAll(/key: '/g)].length, 2);
+  assert.equal([...cards.matchAll(/key: '/g)].length, 1);
   assert.doesNotMatch(cards, /'#birth-form'/);
-  assert.match(cards, /'\/sample-report'[\s\S]*公開命書示例[\s\S]*'\/pricing', t\('命書價目'/);
+  assert.match(cards, /'\/sample-report'[\s\S]*公開命書示例/);
+  assert.doesNotMatch(cards, /pricing|命書價目|命书价目|Report prices/);
   assert.doesNotMatch(cards, /serial-vol1|sky-events|wutong-study/);
   assert.match(painted, /novel-handoff[\s\S]*#sky-events[\s\S]*\/wutong-study/);
   assert.match(home, /activeSection === null && <PaintedHome/);

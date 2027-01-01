@@ -2,7 +2,6 @@ import { pageHead } from "@/lib/route-meta";
 import { ChartTable } from "@/components/specialist-chart";
 import { ReportAccessGate } from "@/components/report-access-gate";
 import { oncePerSession, trackConversion } from "@/lib/observability/conversion-telemetry";
-import { PersonalPaidProfile } from "@/components/personal-paid-profile";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
@@ -41,7 +40,6 @@ function NumerologyPage(){
       birth={birth}
       poeticContext={{ conclusion: `${tx(locale,p.core)} ${tx(locale,p.lesson)}`, action: tx(locale,p.action) }}
       quick={<section data-reading-prose className="seal-border rounded-2xl bg-paper p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.who}</h3><p className="mt-3 text-[15px] leading-7 text-ink-soft first-letter:font-display first-letter:text-xl first-letter:text-cinnabar">{tx(locale,p.core)}</p></section>}
-      personal={<PersonalPaidProfile birth={birth} locale={locale} />}
       full={<div data-reading-prose className="space-y-5">
         <section className="seal-border rounded-2xl bg-[#f7efdc] p-5 sm:p-8" data-numerology-soul><p className="text-xs tracking-[0.22em] text-cinnabar">{c.soul}</p><blockquote className="mt-4 border-l-2 border-cinnabar pl-5 font-display text-[26px] leading-relaxed text-ink">{tx(locale,p.soul)}</blockquote></section>
         <section className="seal-border rounded-2xl bg-cream p-5 sm:p-8"><h3 className="font-display text-xl text-ink">{c.role}</h3><p className="mt-3 text-[15px] leading-7 text-ink-soft first-letter:font-display first-letter:text-xl first-letter:text-cinnabar">{tx(locale,p.role)}</p></section>

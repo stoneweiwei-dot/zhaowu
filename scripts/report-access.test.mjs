@@ -3,16 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const [client, gate, specialist, palm, numerology, unified, personalComponent, personalModel, reportCss] = await Promise.all([
+const [client, gate, specialist, palm, numerology, unified, personalModel] = await Promise.all([
   read("src/lib/report-access.ts"),
   read("src/components/report-access-gate.tsx"),
   read("src/components/specialist-system-page.tsx"),
   read("src/components/palm-standalone.tsx"),
   read("src/routes/numerology.tsx"),
   read("src/components/unified-birth-report.tsx"),
-  read("src/components/personal-paid-profile.tsx"),
   read("src/lib/report/personal-paid-profile.ts"),
-  read("src/report-access.css"),
 ]);
 
 // 2027-01-01: quick remains free. Single-system reports are AUD-only so
@@ -62,35 +60,17 @@ test("browser state never grants access without server verification", () => {
 });
 
 
-test("full paid reports include a customer-specific birth profile without changing the quick tier", () => {
-  assert.match(gate, /personal\?: ReactNode/);
-  assert.match(gate, /level === "system"[\s\S]*\{personal\}\{full\}/);
-  const quickBranch = gate.slice(gate.indexOf('level === "quick"'), gate.indexOf("<header>"));
-  assert.doesNotMatch(quickBranch, /\{personal\}/);
-
-  for (const surface of [specialist, palm, numerology]) {
-    assert.match(surface, /PersonalPaidProfile/);
-    assert.match(surface, /personal=\{/);
+test("report access keeps the full and quick readings without the personal card", () => {
+  assert.match(gate, /level === "system"[^\n]*\{full\}/);
+  for (const surface of [gate, specialist, palm, numerology]) {
+    assert.doesNotMatch(surface, /PersonalPaidProfile|personal[=?]/);
   }
   assert.match(unified, /<Link className="zhaowu-specialist-free-link" to=\{entry\.route\}/);
   assert.doesNotMatch(unified, /<ReportAccessGate|<PersonalPaidProfile/);
 });
 
-test("the paid personal page is derived from each customer's saved birth data, never the owner's chart", () => {
+test("the shared personal model is derived from each customer's saved birth data, never the owner's chart", () => {
   assert.match(personalModel, /buildChart\(\{ \.\.\.birth, question: "personal-paid-profile", locale \}\)/);
-  assert.match(personalComponent, /data-personal-source="customer-birth-only"/);
-  assert.match(personalComponent, /birth: SharedBirthRecord/);
   assert.match(personalModel, /不引用任何他人命盤/);
   assert.doesNotMatch(personalModel, /壬辰|金水結構|金水结构|辰辰自刑/);
-});
-
-test("the customer profile keeps the approved three-page wardrobe/editorial structure", () => {
-  assert.match(personalComponent, /1\/3|page \+ 1/);
-  assert.match(personalComponent, /專屬穿衣/);
-  assert.match(personalComponent, /合沖刑害/);
-  assert.match(personalComponent, /colorSwatches/);
-  assert.match(personalComponent, /currentCycle/);
-  assert.match(reportCss, /\.zhaowu-paid-personal-profile/);
-  assert.match(reportCss, /#173f35/);
-  assert.match(reportCss, /Songti TC/);
 });
