@@ -3,6 +3,7 @@ export const KNOWLEDGE_ARTICLES = [
   "/knowledge/southern-hemisphere-bazi",
   "/knowledge/five-elements-tone-qi",
   "/knowledge/five-elements-talent",
+  "/knowledge/twelve-growth-stages",
   "/knowledge/zhunti-method",
   "/knowledge/tummo-inner-alchemy",
   "/knowledge/hungry-ghost-realm",
