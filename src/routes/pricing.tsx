@@ -54,7 +54,7 @@ function PricingPage() {
         })}
       </div>
     </section>
-    <p className="text-xs leading-5 text-ink-soft" data-pricing-currency-note>{t("結帳依地區顯示 A$／US$／¥，金額以結帳頁為準。", "结账依地区显示 A$／US$／¥，金额以结账页为准。", "Checkout shows A$, US$ or ¥ by region; the checkout page amount is final.")}</p>
+    <p className="text-xs leading-5 text-ink-soft" data-pricing-currency-note>{t("結帳以澳幣 A$ 計價，支援支付寶與微信支付，金額以結帳頁為準。", "结账以澳元 A$ 计价，支持支付宝与微信支付，金额以结账页为准。", "Checkout is priced in Australian dollars (A$) with Alipay and WeChat Pay available; the checkout page amount is final.")}</p>
     <p className="text-xs leading-5 text-ink-soft">{t("單系統命書依地區幣別結帳：澳洲 A$24.90／A$14.90、中國 ¥108／¥68、其他地區 US$16.90／US$9.90（八字、紫微為前者，其餘系統為後者）；結帳頁顯示的幣別與金額即實際扣款。六系統套裝與連載卷一全本以澳幣結帳。","单系统命书依地区币种结账：澳洲 A$24.90／A$14.90、中国 ¥108／¥68、其他地区 US$16.90／US$9.90（八字、紫微为前者，其余系统为后者）；结账页显示的币种与金额即实际扣款。六系统套装与连载卷一全本以澳元结账。","Single-system reports check out in regional currency: Australia A$24.90/A$14.90, China ¥108/¥68, elsewhere US$16.90/US$9.90 (BaZi and Zi Wei are the first figure, other systems the second); the currency and amount on the checkout page are what you are charged. The six-system bundle and serial Volume 1 check out in AUD.")}</p>
     <section className="seal-border rounded-3xl bg-cream/90 p-6 space-y-2" data-bundle-compare>
       <h2 className="text-xl">{t("一次付清，永不自動續費","一次付清，永不自动续费","One payment. Never auto-renewed.")}</h2>

@@ -12,44 +12,29 @@ export type ReportAccessLevel = "none" | "quick" | "system";
 export type ReportPriceCurrency = "usd" | "aud" | "cny";
 type FixedReportPrice = { amountCents: number; price: string };
 
+// 2027-01-01 AUD-only: USD checkout hid Alipay/WeChat Pay on the AU Stripe
+// account, so single-system reports now price and settle in AUD for everyone.
 const FIXED_REPORT_PRICES = {
-  standard: {
-    usd: { amountCents: 990, price: "US$9.90" },
-    aud: { amountCents: 1490, price: "A$14.90" },
-    cny: { amountCents: 6800, price: "¥68" },
-  },
-  deep: {
-    usd: { amountCents: 1690, price: "US$16.90" },
-    aud: { amountCents: 2490, price: "A$24.90" },
-    cny: { amountCents: 10800, price: "¥108" },
-  },
-} as const satisfies Record<"standard" | "deep", Record<ReportPriceCurrency, FixedReportPrice>>;
+  standard: { aud: { amountCents: 1490, price: "A$14.90" } },
+  deep: { aud: { amountCents: 2490, price: "A$24.90" } },
+} as const satisfies Record<"standard" | "deep", Record<"aud", FixedReportPrice>>;
 
-// Canonical USD values remain exported for contracts that need a stable base.
-// Customer-facing labels use reportAccessPrice(), which selects one of the
-// manually fixed Stripe currencies; it never calculates a live exchange rate.
+// Customer-facing labels use reportAccessPrice(); AUD is the only checkout
+// currency, so labels never need a live exchange rate.
 export const REPORT_ACCESS_PRODUCTS = {
   quick: { amountCents: 0, price: "$0" },
-  system: FIXED_REPORT_PRICES.standard.usd,
+  system: FIXED_REPORT_PRICES.standard.aud,
 } as const;
 
 const DEEP_REPORT_SYSTEMS: ReadonlySet<ReportSystemId> = new Set<ReportSystemId>(["bazi", "ziwei"]);
 
 export function detectReportPriceCurrency(): ReportPriceCurrency {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return "usd";
-  const locales = navigator.languages?.length ? navigator.languages : [navigator.language];
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  const hasRegion = (region: string) => locales.some((locale) => new RegExp(`[-_]${region}(?:$|[-_])`, "i").test(locale));
-
-  if (hasRegion("AU") || timeZone.startsWith("Australia/") || timeZone === "Antarctica/Macquarie") return "aud";
-  if (hasRegion("CN") || ["Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin"].includes(timeZone)) return "cny";
-  return "usd";
+  return "aud";
 }
 
 export function reportAccessPrice(product: ReportAccessProduct, system: ReportSystemId): FixedReportPrice {
   if (product === "quick") return REPORT_ACCESS_PRODUCTS.quick;
-  const currency = detectReportPriceCurrency();
-  return FIXED_REPORT_PRICES[DEEP_REPORT_SYSTEMS.has(system) ? "deep" : "standard"][currency];
+  return FIXED_REPORT_PRICES[DEEP_REPORT_SYSTEMS.has(system) ? "deep" : "standard"].aud;
 }
 
 const ACCESS_KEY_STORAGE = "zhaowu.report-access-key.v1";
@@ -59,13 +44,13 @@ const ACCESS_ENDPOINT = `${SUPABASE_URL}/functions/v1/stripe-checkout`;
 const PROMO_ENDPOINT = `${SUPABASE_URL}/functions/v1/promo-code`;
 
 const PAYMENT_LINKS: Record<ReportSystemId, string> = {
-  bazi: "https://buy.stripe.com/9B600ja510QNgoH5582sM0C", // 2026-10-19 fixed deep price
-  ziwei: "https://buy.stripe.com/9B69AT0urbvr6O77dg2sM0B", // 2026-10-19 fixed deep price
-  qizheng: "https://buy.stripe.com/14A6oH7WTdDz4FZ7dg2sM0o",
-  western: "https://buy.stripe.com/00w3cvb95gPL6O70OS2sM0q",
-  indian: "https://buy.stripe.com/7sY14ncd9arn1tNgNQ2sM0s",
-  palm: "https://buy.stripe.com/bJeaEXdhdarn5K3eFI2sM0u",
-  numerology: "https://buy.stripe.com/dRm00jgtpgPL1tN2X02sM0w",
+  bazi: "https://buy.stripe.com/dRmcN57WT5733BVcxA2sM0N", // 2027-01-01 AUD-only (plink_1UsuqBFAzopdCCaxIF8TD5o6)
+  ziwei: "https://buy.stripe.com/cNi6oHcd95736O7cxA2sM0O", // 2027-01-01 AUD-only (plink_1UsuqFFAzopdCCaxGGn0QYp3)
+  qizheng: "https://buy.stripe.com/9B65kD7WT7fb5K39lo2sM0P", // 2027-01-01 AUD-only (plink_1UsuqJFAzopdCCaxihza6S4p)
+  western: "https://buy.stripe.com/4gMcN53GD0QNb4n4142sM0Q", // 2027-01-01 AUD-only (plink_1UsuqNFAzopdCCaxLbxIifpT)
+  indian: "https://buy.stripe.com/dRm5kDb957fb6O71SW2sM0R", // 2027-01-01 AUD-only (plink_1UsuqQFAzopdCCaxwDoaYsDu)
+  palm: "https://buy.stripe.com/eVqbJ11yv42Z6O70OS2sM0S", // 2027-01-01 AUD-only (plink_1UsuqUFAzopdCCax7JnXAuhP)
+  numerology: "https://buy.stripe.com/9B64gz5OL7fb5K35582sM0T", // 2027-01-01 AUD-only (plink_1UsuqYFAzopdCCaxhKCPo6aQ)
 };
 
 const BUNDLE_PAYMENT_LINK = "https://buy.stripe.com/28EcN55OL5731tN1SW2sM0K"; // 藏書六系統套裝 A$39.90 (plink_1UgCyHFAzopdCCaxmKlvAkVT), 2026-11-27; replaces the US$26.90 link 3cI5kD6SP42Zc8rfJM2sM0J
