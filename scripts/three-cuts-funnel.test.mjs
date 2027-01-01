@@ -3,11 +3,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
-test("cut 1: homepage portals below form are only sample + pricing, rest in menu", () => {
+test("cut 1: homepage portals below form are sample only, rest in menu", () => {
   const painted = read("src/components/painted-home.tsx");
   const cards = painted.match(/id="wl-portals"[\s\S]*?<\/nav>/)?.[0] ?? "";
-  assert.equal([...cards.matchAll(/key: '/g)].length, 2);
-  assert.match(cards, /'\/sample-report'[\s\S]*公開命書示例[\s\S]*'\/pricing', t\('命書價目'/);
+  assert.equal([...cards.matchAll(/key: '/g)].length, 1);
+  assert.match(cards, /'\/sample-report'[\s\S]*公開命書示例/);
+  assert.doesNotMatch(cards, /pricing|命書價目|命书价目|Report prices/);
   assert.doesNotMatch(cards, /serial-vol1|sky-events|wutong-study/);
   const menu = painted.match(/wl-menu[\s\S]*?<\/nav>/)?.[0] ?? "";
   assert.match(menu, /novel-handoff/); assert.match(menu, /#sky-events/); assert.match(menu, /\/wutong-study/);

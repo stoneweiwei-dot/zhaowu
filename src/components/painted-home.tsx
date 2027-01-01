@@ -166,11 +166,6 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
               ['/sample-report', t('公開命書示例','公开命书示例','Sample report'), t('翻閱命書示例，先看完整閱讀結構','翻阅命书示例，先看完整阅读结构','Open a sample report and preview its full structure')],
             ],
           },
-          {
-            key: 'pricing',
-            artwork: [['/art/zhaowu-koi-paper-v1.webp', t('命書價目宋風案几插畫', '命书价目宋风案几插画', 'Song-style study desk illustration for report pricing')]],
-            links: [['/pricing', t('命書價目','命书价目','Report prices'), t('先免費排盤試讀，再按需要了解完整解讀方案','先免费排盘试读，再按需要了解完整解读方案','Start with a free chart; view reading options anytime')]],
-          },
         ] as Array<{
           key: string;
           artwork: [string, string][];

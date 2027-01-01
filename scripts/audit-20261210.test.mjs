@@ -87,9 +87,8 @@ test("#13 /hepan inputs use symmetric minmax(0, 1fr) two-column grids", () => {
 test("#15 / 2B mask copy uses 今日人格面相 and Persona", () => {
   const board = read("src/components/almanac-ink-board.tsx");
   const widget = read("src/components/daily-almanac-widget.tsx");
-  const paidProfile = read("src/components/personal-paid-profile.tsx");
   const chrome = read("src/lib/customer-chrome.ts");
-  for (const src of [board, widget, paidProfile]) {
+  for (const src of [board, widget]) {
     assert.match(src, /今日人格面相/);
     assert.doesNotMatch(src, /Persona mask/);
   }

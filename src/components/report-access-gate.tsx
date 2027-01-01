@@ -148,7 +148,6 @@ export function ReportAccessGate({
   locale,
   quick,
   full,
-  personal,
   birth,
   preview,
   poeticContext,
@@ -157,7 +156,6 @@ export function ReportAccessGate({
   locale: Locale;
   quick: ReactNode;
   full: ReactNode;
-  personal?: ReactNode;
   birth?: SharedBirthRecord | null;
   preview?: string;
   poeticContext?: PremiumPoeticContext;
@@ -233,7 +231,7 @@ export function ReportAccessGate({
   }
 
   if (checking) return <div className="zhaowu-report-access-loading" aria-live="polite">{locale === "en" ? "Checking access…" : locale === "zh-Hans" ? "正在确认读取权限……" : "正在確認讀取權限……"}</div>;
-  if (level === "system") return <section className="zhaowu-report-access-content" data-report-access={level}><p className="zhaowu-report-access-status">{owner ? (locale === "en" ? "Owner access · Full report, no payment" : locale === "zh-Hans" ? "站主权限 · 完整报告免费阅读" : "站主權限 · 完整報告免費閱讀") : copy.unlocked}</p>{personal}{full}<FiveToneGift birth={birth} locale={locale} level={level} /><DataGradeFooter grade={grade} locale={locale} />{poeticContext ? <PremiumPoeticAfterword locale={locale} context={poeticContext} /> : null}{!owner ? <ReportCompletionPanel system={system} locale={locale} /> : null}</section>;
+  if (level === "system") return <section className="zhaowu-report-access-content" data-report-access={level}><p className="zhaowu-report-access-status">{owner ? (locale === "en" ? "Owner access · Full report, no payment" : locale === "zh-Hans" ? "站主权限 · 完整报告免费阅读" : "站主權限 · 完整報告免費閱讀") : copy.unlocked}</p>{full}<FiveToneGift birth={birth} locale={locale} level={level} /><DataGradeFooter grade={grade} locale={locale} />{poeticContext ? <PremiumPoeticAfterword locale={locale} context={poeticContext} /> : null}{!owner ? <ReportCompletionPanel system={system} locale={locale} /> : null}</section>;
 
   return (
     <section className="zhaowu-report-paywall" data-report-paywall={system}>
