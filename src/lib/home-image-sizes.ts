@@ -30,9 +30,9 @@ export const HOME_IMAGE_SIZES: Readonly<Record<string, readonly [width: number, 
   "/bajinggong/01-hanhai-cangming.webp": [941, 1672],
   "/brand-ui/header-logo-g1-144.webp": [144, 144],
   "/brand-ui/header-logo-g1-288.webp": [288, 288],
-  "/theme-skins/hero-dragon-flute.webp": [828, 354],
-  "/theme-skins/dinghuo-star-isle.webp": [673, 900],
-  "/theme-skins/hero-binghuo-cranes.webp": [748, 1000],
+  "/theme-skins/hero-dragon-flute.svg": [828, 354],
+  "/theme-skins/dinghuo-star-isle.svg": [673, 900],
+  "/theme-skins/hero-binghuo-cranes.svg": [748, 1000],
 };
 
 export function homeImageDimensions(src: string): { width: number; height: number } | undefined {
