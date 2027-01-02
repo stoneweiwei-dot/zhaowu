@@ -10,6 +10,7 @@ import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
 import type { QizhengBody, QizhengBodyKey, QizhengResult } from "./engine";
 import {
   BODY_TRAIT,
+  DIGNITY_BY_BODY,
   DIGNITY_DESC,
   ELEMENT_TEMPERAMENT,
   MANSION_GROUP_TONE,
@@ -135,11 +136,23 @@ function buildLifeSection(
       ? `命宮無七曜直駐，而對宮${oppPalace}宮坐${oppInLife.join("、")}遙照，對外表現易在互動與處境中被引動。`
       : `命宮與對宮${oppPalace}宮皆無七曜直駐，立身處事更仰賴命度主${lifeMansion.lordLabel}的落宮導引。`;
 
+  const lordHostRel = lordMansion.lordKey === lord.key
+    ? `正坐本曜所管宿度，氣機格外純一`
+    : (() => {
+      const r = elementRelationToSelf(BODY_ELEMENT[lord.key], lordMansion.lordElement);
+      const desc = r === "生我" ? `得宿度主${lordMansion.lordLabel}生助`
+        : r === "剋我" ? `受宿度主${lordMansion.lordLabel}約束，步調宜穩`
+          : r === "我生" ? `氣勢向宿度主${lordMansion.lordLabel}輸洩`
+            : r === "我剋" ? `對宿度主${lordMansion.lordLabel}需費神駕馭`
+              : `與宿度主${lordMansion.lordLabel}同氣相應`;
+      return `該宿由${lordMansion.lordLabel}掌管，${desc}`;
+    })();
+
   return [
-    `以出生當刻東方上升點定命宮於${lifePalace}宮 ${fmtDeg(lifePalDeg)}，落${lifeMansion.group}「${lifeMansion.name}宿」${fmtDeg(lifeMansion.degree)}（本宿跨幅約 ${fmtDeg(lifeMansion.width)}，距星${lifeMansion.starName}），${MANSION_GROUP_TONE[lifeMansion.group]}；${lifeMansion.name}宿${MANSION_IMAGE[lifeMansion.name] ?? ""}。`,
+    `以出生當刻東方上升點定命宮於${lifePalace}宮 ${fmtDeg(lifePalDeg)}，落${lifeMansion.group}「${lifeMansion.name}宿」${fmtDeg(lifeMansion.degree)}（本宿寬約 ${fmtDeg(lifeMansion.width)}），${MANSION_GROUP_TONE[lifeMansion.group]}；${lifeMansion.name}宿${MANSION_IMAGE[lifeMansion.name] ?? ""}。`,
     `${lifeMansion.name}宿屬${lifeMansion.lordLabel}度，故以${lifeMansion.lordLabel}為本盤命度主，五行歸「${lifeMansion.lordElement}」，${ELEMENT_TEMPERAMENT[lifeMansion.lordElement]}。`,
-    `命度主${lifeMansion.lordLabel}落${lord.palace}宮 ${fmtDeg(lord.palaceDegree)}、${lordMansion.name}宿 ${fmtDeg(lordMansion.degree)}，運行呈${motionWord(lord)}，論宮位狀態為「${lordDignity}」——${DIGNITY_DESC[lordDignity]}。`,
-    `該落宿${lordMansion.name}宿亦${MANSION_IMAGE[lordMansion.name] ?? ""}；${relText}，對應「${PALACE_SCENE[lord.palace] ?? lord.palace}」一類處事節奏。${lifeGuardText}`,
+    `命度主${lifeMansion.lordLabel}落${lord.palace}宮 ${fmtDeg(lord.palaceDegree)}、${lordMansion.name}宿 ${fmtDeg(lordMansion.degree)}，運行呈${motionWord(lord)}，論宮位狀態為「${lordDignity}」，${DIGNITY_DESC[lordDignity]}。`,
+    `${lordHostRel}；${relText}，對應「${PALACE_SCENE[lord.palace] ?? lord.palace}」一類處事節奏。${lifeGuardText}`,
   ].join("");
 }
 
@@ -191,15 +204,27 @@ function buildBodySection(
           ? `太陽居${sun.palace}宮、太陰居${moon.palace}宮，公開角色與私人節奏各有所重。`
           : `太陽居${sun.palace}宮、太陰居${moon.palace}宮，呈${sunMoonRel}呼應，公開角色與私人節奏各有所重。`;
 
+  const bodyLordBrief: Record<typeof bodyLordDignity, string> = {
+    入廟: "坐守本位、節奏篤定",
+    同氣: "與宮勢合拍、呼應自然",
+    得生: "得環境助力、銜接平順",
+    洩氣: "付出偏多、回收宜看長線",
+    耗力: "需多費心經營、留住餘力",
+    受制: "外部框架較明、宜先定界線",
+  };
   return [
-    `身度以太陰所臨宿位為據：太陰落${moon.palace}宮 ${fmtDeg(moon.palaceDegree)}（${moonDignity}），入${bodyMansion.group}「${bodyMansion.name}宿」${fmtDeg(bodyMansion.degree)}（本宿跨幅約 ${fmtDeg(bodyMansion.width)}），${bodyMansion.name}宿${MANSION_IMAGE[bodyMansion.name] ?? ""}。`,
-    `${bodyMansion.name}宿配${bodyMansion.lordLabel}度，故身度主為${bodyMansion.lordLabel}（五行屬${bodyMansion.lordElement}），現居${bodyLord.palace}宮 ${fmtDeg(bodyLord.palaceDegree)}、${bodyLordMansion.name}宿 ${fmtDeg(bodyLordMansion.degree)}，運行${motionWord(bodyLord)}，狀態為「${bodyLordDignity}」——${DIGNITY_DESC[bodyLordDignity]}。`,
+    `身度以太陰所臨宿位為據：太陰落${moon.palace}宮 ${fmtDeg(moon.palaceDegree)}（${moonDignity}），入${bodyMansion.group}「${bodyMansion.name}宿」${fmtDeg(bodyMansion.degree)}（本宿寬約 ${fmtDeg(bodyMansion.width)}），${bodyMansion.name}宿${MANSION_IMAGE[bodyMansion.name] ?? ""}。`,
+    `${bodyMansion.name}宿配${bodyMansion.lordLabel}度，故身度主為${bodyMansion.lordLabel}（五行屬${bodyMansion.lordElement}），現居${bodyLord.palace}宮 ${fmtDeg(bodyLord.palaceDegree)}、${bodyLordMansion.name}宿 ${fmtDeg(bodyLordMansion.degree)}，運行${motionWord(bodyLord)}，狀態為「${bodyLordDignity}」，意指在該宮位${bodyLordBrief[bodyLordDignity]}。`,
     linkLine,
     sunMoonLine,
   ].join("");
 }
 
-function buildSevenLuminariesSection(chart: QizhengResult, boundaries: MansionBoundary[]): string {
+function buildSevenLuminariesSection(
+  chart: QizhengResult,
+  boundaries: MansionBoundary[],
+  priorMansionNames: Set<string>,
+): string {
   const keys: QizhengBodyKey[] = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"];
   const palaceGroups = new Map<string, string[]>();
   for (const k of keys) {
@@ -223,32 +248,26 @@ function buildSevenLuminariesSection(chart: QizhengResult, boundaries: MansionBo
   const motionClause = (b: QizhengBody) => (b.retrograde ? BODY_TRAIT[b.key].retroHint : BODY_TRAIT[b.key].directHint);
   const palScene = (b: QizhengBody) => PALACE_SCENE[b.palace] ?? b.palace;
 
-  const seenDignity = new Set<string>();
-  const dignityNote = (b: QizhengBody) => {
-    const d = dig(b);
-    if (seenDignity.has(d)) {
-      if (d === "入廟") return "坐穩本位，主軸清晰";
-      if (d === "同氣") return "宮氣相投，順勢發揮";
-      if (d === "得生") return "得宮氣相助，較為省力";
-      if (d === "洩氣") return "心力多外放，宜看長線";
-      if (d === "耗力") return "經營費神，宜分配餘力";
-      return "環境帶牽制，宜留緩衝";
-    }
-    seenDignity.add(d);
-    return DIGNITY_DESC[d];
+  const seenMansions = new Set<string>(priorMansionNames);
+  const mansionText = (b: QizhengBody) => {
+    const mName = sm(b).name;
+    if (seenMansions.has(mName)) return `與前文${mName}宿之象彼此呼應`;
+    seenMansions.add(mName);
+    return `${mName}宿${MANSION_IMAGE[mName] ?? ""}`;
   };
+  const starDig = (b: QizhengBody) => DIGNITY_BY_BODY[b.key as keyof typeof DIGNITY_BY_BODY][dig(b)];
 
   const lines = [
     // 日月雙曜
-    `太陽駐${sun.palace}宮 ${fmtDeg(sun.palaceDegree)}，臨${sm(sun).name}宿 ${fmtDeg(sm(sun).degree)}（屬${sm(sun).lordLabel}度，${dig(sun)}），${BODY_TRAIT.sun.theme}；${sm(sun).name}宿${MANSION_IMAGE[sm(sun).name] ?? ""}，${dignityNote(sun)}，著力於「${palScene(sun)}」。`,
-    `太陰駐${moon.palace}宮 ${fmtDeg(moon.palaceDegree)}，臨${sm(moon).name}宿 ${fmtDeg(sm(moon).degree)}（屬${sm(moon).lordLabel}度，${dig(moon)}），${BODY_TRAIT.moon.theme}；${dignityNote(moon)}，情緒重心落在「${palScene(moon)}」。`,
+    `太陽駐${sun.palace}宮 ${fmtDeg(sun.palaceDegree)}，臨${sm(sun).name}宿 ${fmtDeg(sm(sun).degree)}（屬${sm(sun).lordLabel}度，${dig(sun)}），${BODY_TRAIT.sun.theme}；${mansionText(sun)}，${starDig(sun)}，著力於「${palScene(sun)}」。`,
+    `太陰駐${moon.palace}宮 ${fmtDeg(moon.palaceDegree)}，臨${sm(moon).name}宿 ${fmtDeg(sm(moon).degree)}（屬${sm(moon).lordLabel}度，${dig(moon)}），${BODY_TRAIT.moon.theme}；${starDig(moon)}，情緒重心落在「${palScene(moon)}」。`,
     // 水金內星
-    `水曜司思辨與溝通，落${mercury.palace}宮、${sm(mercury).name}宿 ${fmtDeg(sm(mercury).degree)}（${sm(mercury).lordLabel}度・${motionWord(mercury)}・${dig(mercury)}），${sm(mercury).name}宿${MANSION_IMAGE[sm(mercury).name] ?? ""}；${motionClause(mercury)}，${dignityNote(mercury)}，在「${palScene(mercury)}」處格外善用條理。`,
-    `金曜重關係與取捨，居${venus.palace}宮、${sm(venus).name}宿 ${fmtDeg(sm(venus).degree)}（${sm(venus).lordLabel}度・${motionWord(venus)}・${dig(venus)}），${sm(venus).name}宿${MANSION_IMAGE[sm(venus).name] ?? ""}；${motionClause(venus)}，${dignityNote(venus)}。`,
+    `水曜司思辨與溝通，落${mercury.palace}宮、${sm(mercury).name}宿 ${fmtDeg(sm(mercury).degree)}（${sm(mercury).lordLabel}度・${motionWord(mercury)}・${dig(mercury)}），${mansionText(mercury)}；${motionClause(mercury)}，${starDig(mercury)}，在「${palScene(mercury)}」處格外善用條理。`,
+    `金曜重關係與取捨，居${venus.palace}宮、${sm(venus).name}宿 ${fmtDeg(sm(venus).degree)}（${sm(venus).lordLabel}度・${motionWord(venus)}・${dig(venus)}），${mansionText(venus)}；${motionClause(venus)}，${starDig(venus)}。`,
     // 火木土外星
-    `火曜主攻堅推進，現落${mars.palace}宮、${sm(mars).name}宿 ${fmtDeg(sm(mars).degree)}（${sm(mars).lordLabel}度・${motionWord(mars)}・${dig(mars)}），${sm(mars).name}宿${MANSION_IMAGE[sm(mars).name] ?? ""}；${motionClause(mars)}，${dignityNote(mars)}，對應「${palScene(mars)}」。`,
-    `木曜司長線擴展，臨${jupiter.palace}宮、${sm(jupiter).name}宿 ${fmtDeg(sm(jupiter).degree)}（${sm(jupiter).lordLabel}度・${motionWord(jupiter)}・${dig(jupiter)}），${sm(jupiter).name}宿${MANSION_IMAGE[sm(jupiter).name] ?? ""}；${motionClause(jupiter)}，${dignityNote(jupiter)}，利於耕耘「${palScene(jupiter)}」。`,
-    `土曜守界築基，居${saturn.palace}宮、${sm(saturn).name}宿 ${fmtDeg(sm(saturn).degree)}（${sm(saturn).lordLabel}度・${motionWord(saturn)}・${dig(saturn)}），${sm(saturn).name}宿${MANSION_IMAGE[sm(saturn).name] ?? ""}；${motionClause(saturn)}，${dignityNote(saturn)}，把耐心落在「${palScene(saturn)}」。`,
+    `火曜主攻堅推進，現落${mars.palace}宮、${sm(mars).name}宿 ${fmtDeg(sm(mars).degree)}（${sm(mars).lordLabel}度・${motionWord(mars)}・${dig(mars)}），${mansionText(mars)}；${motionClause(mars)}，${starDig(mars)}，對應「${palScene(mars)}」。`,
+    `木曜司長線擴展，臨${jupiter.palace}宮、${sm(jupiter).name}宿 ${fmtDeg(sm(jupiter).degree)}（${sm(jupiter).lordLabel}度・${motionWord(jupiter)}・${dig(jupiter)}），${mansionText(jupiter)}；${motionClause(jupiter)}，${starDig(jupiter)}，利於耕耘「${palScene(jupiter)}」。`,
+    `土曜守界築基，居${saturn.palace}宮、${sm(saturn).name}宿 ${fmtDeg(sm(saturn).degree)}（${sm(saturn).lordLabel}度・${motionWord(saturn)}・${dig(saturn)}），${mansionText(saturn)}；${motionClause(saturn)}，${starDig(saturn)}，把耐心落在「${palScene(saturn)}」。`,
   ];
 
   // 七曜落宮之宮主五行分布
@@ -371,9 +390,9 @@ function buildRelationsAndNoteSection(
     ? `因缺出生時辰無命度，本段改以身度主${BODY_NAME_ZH[anchorKey]}（五行屬${anchorEl}）為「我」衡量十一曜生剋。`
     : `以命度主${BODY_NAME_ZH[anchorKey]}（五行屬${anchorEl}）為「我」，依五行生剋檢視十一曜配置：`;
 
-  const methodNote = "排盤說明：採回歸黃道十二等宮與「距星定界、當日黃道」二十八宿（已計歲差與章動修正），古法宿度與今盤宿界會有差異；參宿（獵戶δ）與觜宿（獵戶λ）因歲差與黃赤座標之別，當日黃經呈參先觜後，依黃經遞增序定界。計都為真北交點、羅睺為其對點，順逆皆按當日瞬時黃經變化判斷；廟旺採通行七政宮主入廟口徑，供相對強弱參考。";
+  const methodNote = "排盤說明：以二十八宿距星定宿界，按出生當日的位置計算並計入歲差，古法曆書的宿度與今盤可能略有差異。計都與羅睺依當日實際運行方向標示順逆，廟旺則依通行宮主入廟口徑作相對參考。";
 
-  return `${anchorIntro}${grouped}。實盤位置檢核：${highlightParts.join("；")}。${balanceLine}${methodNote}`;
+  return `${anchorIntro}${grouped}。落到本盤位置來看，${highlightParts.join("，")}。${balanceLine}${methodNote}`;
 }
 
 function buildTraditionalQizhengPaid(ctx: QizhengPaidContext): QizhengPaidReading {
@@ -420,7 +439,11 @@ function buildTraditionalQizhengPaid(ctx: QizhengPaidContext): QizhengPaidReadin
     },
     {
       title: "七政落宮落宿與廟旺",
-      body: buildSevenLuminariesSection(ctx.chart, boundaries),
+      body: buildSevenLuminariesSection(
+        ctx.chart,
+        boundaries,
+        new Set([lifeMansion?.name, bodyMansion.name].filter((x): x is string => Boolean(x))),
+      ),
     },
     {
       title: "四餘入宮入宿",
@@ -483,7 +506,7 @@ function buildEnglishQizhengPaid(ctx: QizhengPaidContext): QizhengPaidReading {
       { title: "Body degree & lord", body: `Moon in ${moon.palace}, ${bodyMansion.name} ${fmtDeg(bodyMansion.degree)}, lord ${bodyMansion.lordKey}.` },
       { title: "Seven luminaries", body: sevenList },
       { title: "Four surplus points", body: surplusList },
-      { title: "Method note", body: "Tropical twelve equal palaces paired with 28 lunar mansions defined by determinative stars on the true ecliptic of date (precession and nutation included; Shen precedes Zui in modern ecliptic longitude)." },
+      { title: "Method note", body: "Tropical twelve equal palaces paired with 28 lunar mansions defined by determinative stars at the birth-date ecliptic (precession included; classical almanac degrees may differ slightly)." },
     ],
     meta: {
       hasLifeDegree: lifeMansion !== null,

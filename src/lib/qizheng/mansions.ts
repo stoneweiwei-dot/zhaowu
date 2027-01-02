@@ -4,16 +4,14 @@
  * relations (恩難仇用 / 生我・剋我・我剋・我生・同我) for Qizheng Siyu.
  *
  * Coordinate convention:
- * - Determinative star list follows Wikipedia 「距星」.
+ * - Determinative star list follows Wikipedia 「距星」 / 「二十八宿」 (post-1752 Qianlong 17th-year
+ *   《儀象考成》 revision: 觜 = λ Ori, 參 = ζ Ori Alnitak, restoring 觜前參後).
  * - J2000.0 ICRS RA/Dec coordinates come from SIMBAD / Hipparcos catalogs (via Wikipedia star pages).
  * - Proper motion is neglected (typically < 0.005°/century for bright determinative stars).
  * - Boundaries are converted to true ecliptic longitude of date using Astronomy Engine's
  *   `Ecliptic(...)` (includes precession + nutation).
- * - Astronomical note: at current epochs (including J2000 / 1900 / 2027), 參 (δ Ori, ~82.7° at 2027)
- *   precedes 觜 (λ Ori, ~84.1° at 2027) in ecliptic longitude due to precession and the difference
- *   between equatorial RA and ecliptic coordinates. Boundaries are therefore sorted strictly by
- *   increasing ecliptic longitude of date (參 precedes 觜) so intervals partition [0°, 360°) cleanly
- *   with zero overlap or gap.
+ * - Traditional ring order (角→亢→…→畢→觜→參→井→…→軫) is verified strictly without silent
+ *   reordering; `computeMansionBoundaries` throws if any adjacent pair inverts.
  *
  * Planetary domicile / dignity convention (通行七政宮主入廟口徑，不杜撰書名):
  * - 宮主：子丑土、寅亥木、卯戌火、辰酉金、巳申水、午日、未月。
@@ -87,8 +85,8 @@ export const MANSION_DEFS: readonly MansionDef[] = [
   { name: "胃", group: "西方白虎", starName: "白羊座35", starId: "35 Ari", raDeg: ra(2, 43, 27.11), decDeg: dec(1, 27, 42, 25.7), lordKey: "saturn", lordShort: "土", element: "土" },
   { name: "昴", group: "西方白虎", starName: "金牛座17", starId: "17 Tau", raDeg: ra(3, 44, 52.54), decDeg: dec(1, 24, 6, 48.0), lordKey: "sun", lordShort: "日", element: "火" },
   { name: "畢", group: "西方白虎", starName: "金牛座ε", starId: "eps Tau", raDeg: ra(4, 28, 37.0), decDeg: dec(1, 19, 10, 49.6), lordKey: "moon", lordShort: "月", element: "水" },
-  { name: "觜", group: "西方白虎", starName: "獵戶座λ", starId: "lam Ori", raDeg: ra(5, 35, 8.28), decDeg: dec(1, 9, 56, 3.0), lordKey: "mars", lordShort: "火", element: "火" },
-  { name: "參", group: "西方白虎", starName: "獵戶座δ（參宿三）", starId: "del Ori", raDeg: ra(5, 32, 0.4), decDeg: dec(-1, 0, 17, 56.7), lordKey: "mercury", lordShort: "水", element: "水" },
+  { name: "觜", group: "西方白虎", starName: "獵戶座λ（觜宿一）", starId: "lam Ori", raDeg: ra(5, 35, 8.28), decDeg: dec(1, 9, 56, 3.0), lordKey: "mars", lordShort: "火", element: "火" },
+  { name: "參", group: "西方白虎", starName: "獵戶座ζ（參宿一）", starId: "HIP 26727", raDeg: ra(5, 40, 45.53), decDeg: dec(-1, 1, 56, 34.3), lordKey: "mercury", lordShort: "水", element: "水" },
   // 南方朱雀七宿
   { name: "井", group: "南方朱雀", starName: "雙子座μ", starId: "mu Gem", raDeg: ra(6, 22, 57.63), decDeg: dec(1, 22, 30, 48.9), lordKey: "jupiter", lordShort: "木", element: "木" },
   { name: "鬼", group: "南方朱雀", starName: "巨蟹座θ", starId: "the Cnc", raDeg: ra(8, 31, 35.73), decDeg: dec(1, 18, 5, 39.9), lordKey: "venus", lordShort: "金", element: "金" },
@@ -174,13 +172,23 @@ export function computeMansionBoundaries(api: QizhengAstronomyApi, date: Date): 
   const computed = MANSION_DEFS.map((def) => ({
     ...def,
     startLon: starTrueEclipticLongitude(api, def.raDeg, def.decDeg, date),
-  })).sort((a, b) => a.startLon - b.startLon);
+  }));
 
-  return computed.map((item, i) => {
+  const boundaries: MansionBoundary[] = computed.map((item, i) => {
     const next = computed[(i + 1) % computed.length];
     const width = norm360(next.startLon - item.startLon);
+    // Strict traditional-order guard: never silently reorder inverted determinative stars.
+    if (!(width > 0 && width < 180)) {
+      throw new Error(`Mansion boundary order inverted between ${item.name} (${item.startLon.toFixed(4)}°) and ${next.name} (${next.startLon.toFixed(4)}°)`);
+    }
     return { ...item, endLon: next.startLon, width };
   });
+
+  const totalWidth = boundaries.reduce((sum, b) => sum + b.width, 0);
+  if (Math.abs(totalWidth - 360) > 1e-4) {
+    throw new Error(`Mansion boundaries do not span 360° cleanly (got ${totalWidth.toFixed(6)}°)`);
+  }
+  return boundaries;
 }
 
 export function locateMansion(longitude: number, boundaries: MansionBoundary[]): MansionPlacement {

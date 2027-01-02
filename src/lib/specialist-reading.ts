@@ -463,13 +463,29 @@ export function buildQizhengReading(
       sections: [],
     };
   }
-  const api = astronomyApi ?? getSyncAstronomy();
+  const api = astronomyApi === undefined ? getSyncAstronomy() : astronomyApi;
+  if (!api) {
+    return {
+      title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
+      lead: locale === "en"
+        ? "Astronomical ephemeris data is not ready yet. Chart and full reading wait until it finishes loading."
+        : locale === "zh-Hans"
+          ? "星历资料尚未就绪，待载入完成后再排盘与显示完整解读。"
+          : "星曆資料尚未就緒，待載入完成後再排盤與顯示完整解讀。",
+      warning: locale === "en"
+        ? "Ephemeris data is unavailable right now. Please retry."
+        : locale === "zh-Hans"
+          ? "星历资料暂时无法载入，请稍后重试。"
+          : "星曆資料暫時無法載入，請稍後重試。",
+      sections: [],
+    };
+  }
   const chart = calculateQizheng(
     {
       year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute,
       timezone: birth.city.timezone,
     },
-    api ? { ephemeris: "astronomy-engine", astronomy: api } : undefined,
+    { ephemeris: "astronomy-engine", astronomy: api },
   );
   if (!chart) {
     return {
@@ -479,24 +495,23 @@ export function buildQizhengReading(
     };
   }
   const summary = buildQizhengPlainSummary(chart, locale);
-  const paid = api
-    ? buildQizhengPaidReading(
-      {
-        chart,
-        latitude: birth.city.latitude,
-        longitude: birth.city.longitude,
-        timeUnknown: false,
-        astronomy: api,
-      },
-      locale,
-    )
-    : null;
+  const paid = buildQizhengPaidReading(
+    {
+      chart,
+      latitude: birth.city.latitude,
+      longitude: birth.city.longitude,
+      timeUnknown: false,
+      astronomy: api,
+    },
+    locale,
+  );
   return {
     title: summary.title,
     chart: { kind: "qizheng", data: chart },
     lead: summary.lead,
     sections: summary.sections.map((section) => ({ title: section.title, body: section.body })),
-    ...(paid ? { paidOverview: paid.overview, paidSections: paid.sections } : {}),
+    paidOverview: paid.overview,
+    paidSections: paid.sections,
   };
 }
 
