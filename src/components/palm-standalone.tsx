@@ -8,8 +8,10 @@ import { CityPicker } from "@/components/city-picker";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { parentRelationship } from "@/lib/palm/parent-relationship";
 import { buildPalm } from "@/lib/yizhangjing/engine";
-import { buildPalmSynthesis, palmDaoTone, palmMissingHour, presentLunarLabel, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
-import { saveSpecialistHistory } from "@/lib/specialist-history";
+import { buildPalmSynthesis, palmDaoTone, palmMissingHour, presentLunarLabel, presentPalmPalace } from "@/lib/palm/standalone-presentation";
+import { buildPalmPaidReading } from "@/lib/palm/paid-reading";
+import { resolveReportAccess } from "@/lib/report-access";
+import { buildPalmHistoryPayload, saveSpecialistHistory } from "@/lib/specialist-history";
 import type { CityHit, Gender } from "@/lib/bazi/types";
 import type { PalmReading } from "@/lib/core/types";
 import { readSharedBirthRecord, writeSharedBirthRecord } from "@/lib/shared-birth";
@@ -71,8 +73,21 @@ export function PalmStandalone() {
   const [error, setError] = useState<"" | "required" | "invalid" | "invalidTime">("");
   const [result, setResult] = useState<PalmReading | null>(null);
   const [historySaved, setHistorySaved] = useState(false);
+  const [palmUnlocked, setPalmUnlocked] = useState(false);
   const resultRef = useRef<HTMLElement>(null);
   const maxYear = new Date().getFullYear();
+
+  useEffect(() => {
+    let active = true;
+    void resolveReportAccess("palm")
+      .then((access) => {
+        if (active) setPalmUnlocked(access.level === "system");
+      })
+      .catch(() => {
+        if (active) setPalmUnlocked(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const record = readSharedBirthRecord();
@@ -137,29 +152,17 @@ export function PalmStandalone() {
       });
     }
 
-    const savedSynthesis = buildPalmSynthesis(reading.palaces, locale);
     const timeLabel = timeUnknown ? copy.timeUnknown : `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
     const cityLabel = city?.display ? ` · ${city.display}` : "";
-    const savedEntry = saveSpecialistHistory({
-      kind: "yizhangjing",
+    const savedEntry = saveSpecialistHistory(buildPalmHistoryPayload({
+      reading,
       locale,
-      sourcePath: "/yizhangjing",
       title: name.trim() ? `${name.trim()}${copy.resultFor}` : reading.ready ? copy.palaces : copy.threePalaces,
       inputSummary: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} · ${timeLabel}${cityLabel}`,
-      sections: [
-        ...reading.palaces.map((palace) => {
-          const item = presentPalmPalace(palace, locale);
-          const meaning = splitPalmMeaning(item.meaning, locale);
-          return { title: `${item.lifeLabel} · ${item.dao}`, body: `${copy.traitLabel}：${meaning.trait}\n${copy.storyLabel}：${meaning.habit}` };
-        }),
-        ...(savedSynthesis ? [
-          { title: savedSynthesis.repeatedTitle, body: savedSynthesis.repeatedBody },
-          { title: savedSynthesis.presentTitle, body: savedSynthesis.presentBody },
-          { title: savedSynthesis.directionTitle, body: savedSynthesis.directionBody },
-        ] : []),
-      ],
-      closing: reading.ready ? copy.boundary : `${palmMissingHour(locale)}\n${copy.boundary}`,
-    });
+      isPaidUnlocked: palmUnlocked,
+      boundary: copy.boundary,
+      missingHourNote: reading.ready ? undefined : palmMissingHour(locale),
+    }));
     setHistorySaved(Boolean(savedEntry));
     setError("");
     setResult(reading);
@@ -175,6 +178,7 @@ export function PalmStandalone() {
   };
 
   const synthesis = result ? buildPalmSynthesis(result.palaces, locale) : null;
+  const paidReading = result ? buildPalmPaidReading(result, locale) : null;
   const parents = result ? parentRelationship(result, locale) : null;
   const personalBirth = result ? readSharedBirthRecord() : null;
 
@@ -316,50 +320,22 @@ export function PalmStandalone() {
               {result.ready && <p className="mt-4 text-xs leading-6 text-ink-soft sm:text-sm">{copy.traceHint}</p>}
             </article>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {result.palaces.map((palace) => {
-                const item = presentPalmPalace(palace, locale);
-                const meaning = splitPalmMeaning(item.meaning, locale);
-                const tone = palmDaoTone(palace.dao);
-                return (
-                  <article key={palace.key} className="relative overflow-hidden rounded-2xl border bg-[#fffaf2] p-5" style={{ borderColor: `${tone}55`, boxShadow: `inset 4px 0 0 ${tone}` }}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div><p className="text-[11px] font-semibold tracking-[0.18em] text-ink-mute">{item.lifeLabel}</p><p className="mt-1 text-xs text-ink-soft">{item.range}</p></div>
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border font-display text-xl" style={{ borderColor: `${tone}66`, color: tone, backgroundColor: `${tone}10` }}>{item.zhi}</span>
-                    </div>
-                    <h3 className="mt-5 font-display text-xl font-semibold tracking-[0.06em] text-ink">{item.star}</h3>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-mute">{copy.realmFrom}</p>
-                    <p className="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-semibold" style={{ color: tone, backgroundColor: `${tone}12` }}>{item.dao}</p>
-                    <p className="mt-4 text-[10px] font-semibold tracking-[0.15em] text-cinnabar">{copy.traitLabel}</p>
-                    <p className="mt-2 text-sm leading-7 text-ink-soft">{meaning.trait}</p>
-                    <p className="mt-4 text-[10px] font-semibold tracking-[0.15em] text-cinnabar">{copy.storyLabel}</p>
-                    <p className="mt-2 text-sm leading-7 text-ink-soft">{meaning.habit}</p>
-                    <div className="mt-4 border-t border-line/60 pt-3">
-                      <p className="font-display text-xs leading-6 text-ink-mute"><span className="mr-2 text-[10px] font-sans tracking-[0.12em]">{copy.verseLabel}</span>{item.verse}</p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {result.ready && <article className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-5">
-              <h3 className="font-display text-xl font-semibold tracking-[0.06em] text-ink">{copy.readingTitle}</h3>
-              <p className="mt-3 text-sm leading-7 text-ink-soft">{copy.readingBody}</p>
-            </article>}
-
-            {synthesis ? (
-              <div className="palm-synthesis-grid">
-                {([
-                  [synthesis.repeatedTitle, synthesis.repeatedBody],
-                  [synthesis.presentTitle, synthesis.presentBody],
-                  [synthesis.directionTitle, synthesis.directionBody],
-                ] as const).map(([title, body], index) => (
-                  <article key={title} className="palm-synthesis-card">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </article>
-                ))}
+            {paidReading ? (
+              <div className="space-y-4" data-palm-paid-reading>
+                {paidReading.sections.map((section) => {
+                  const highlightLabel = locale === "en" ? "Key takeaway" : locale === "zh-Hans" ? "核心优势" : "核心優勢";
+                  const cautionLabel = locale === "en" ? "Watch point" : locale === "zh-Hans" ? "留意之处" : "留意之處";
+                  const actionLabel = locale === "en" ? "Practice" : locale === "zh-Hans" ? "实际建议" : "實際建議";
+                  return (
+                    <article key={section.number} className="rounded-2xl border border-[#b99755]/35 bg-[#fffaf2] p-5" data-palm-paid-section={section.number}>
+                      <h3 className="font-display text-xl font-semibold tracking-[0.06em] text-ink">{section.title}</h3>
+                      <p className="mt-3 text-sm leading-7 text-ink-soft">{section.body}</p>
+                      <p className="mt-3 text-sm leading-7 text-ink-soft"><strong className="text-cinnabar">{highlightLabel}：</strong>{section.highlight}</p>
+                      <p className="mt-2 text-sm leading-7 text-ink-soft"><strong className="text-cinnabar">{cautionLabel}：</strong>{section.caution}</p>
+                      <p className="mt-2 text-sm leading-7 text-ink-soft"><strong className="text-cinnabar">{actionLabel}：</strong>{section.action}</p>
+                    </article>
+                  );
+                })}
               </div>
             ) : null}
               </>}
