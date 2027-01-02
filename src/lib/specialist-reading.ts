@@ -2,6 +2,8 @@ import { yearMonthPillars } from "@/lib/bazi/calendar";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
 import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
+import { getSyncAstronomy, type QizhengAstronomyApi } from "@/lib/qizheng/astronomy";
+import { buildQizhengPaidReading } from "@/lib/qizheng/paid-reading";
 import { buildQizhengPlainSummary } from "@/lib/qizheng/plain-summary";
 import { buildPalm } from "@/lib/yizhangjing/engine";
 import { buildPalmSynthesis, palmMissingHour, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
@@ -444,7 +446,11 @@ export function buildWesternReading(birth: SharedBirthRecord, locale: Locale): S
   };
 }
 
-export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): SpecialistReading {
+export function buildQizhengReading(
+  birth: SharedBirthRecord,
+  locale: Locale,
+  astronomyApi?: QizhengAstronomyApi | null,
+): SpecialistReading {
   if (birth.timeUnknown) {
     return {
       title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
@@ -457,10 +463,30 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
       sections: [],
     };
   }
-  const chart = calculateQizheng({
-    year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute,
-    timezone: birth.city.timezone,
-  });
+  const api = astronomyApi === undefined ? getSyncAstronomy() : astronomyApi;
+  if (!api) {
+    return {
+      title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
+      lead: locale === "en"
+        ? "Astronomical ephemeris data is not ready yet. Chart and full reading wait until it finishes loading."
+        : locale === "zh-Hans"
+          ? "星历资料尚未就绪，待载入完成后再排盘与显示完整解读。"
+          : "星曆資料尚未就緒，待載入完成後再排盤與顯示完整解讀。",
+      warning: locale === "en"
+        ? "Ephemeris data is unavailable right now. Please retry."
+        : locale === "zh-Hans"
+          ? "星历资料暂时无法载入，请稍后重试。"
+          : "星曆資料暫時無法載入，請稍後重試。",
+      sections: [],
+    };
+  }
+  const chart = calculateQizheng(
+    {
+      year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute,
+      timezone: birth.city.timezone,
+    },
+    { ephemeris: "astronomy-engine", astronomy: api },
+  );
   if (!chart) {
     return {
       title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
@@ -469,11 +495,23 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
     };
   }
   const summary = buildQizhengPlainSummary(chart, locale);
+  const paid = buildQizhengPaidReading(
+    {
+      chart,
+      latitude: birth.city.latitude,
+      longitude: birth.city.longitude,
+      timeUnknown: false,
+      astronomy: api,
+    },
+    locale,
+  );
   return {
     title: summary.title,
     chart: { kind: "qizheng", data: chart },
     lead: summary.lead,
     sections: summary.sections.map((section) => ({ title: section.title, body: section.body })),
+    paidOverview: paid.overview,
+    paidSections: paid.sections,
   };
 }
 

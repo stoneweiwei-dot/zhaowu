@@ -15,6 +15,7 @@ import {
   writeSharedBirthRecord,
   type SharedBirthRecord,
 } from "@/lib/shared-birth";
+import { getSyncAstronomy, loadBrowserAstronomy, type QizhengAstronomyApi } from "@/lib/qizheng/astronomy";
 import {
   buildIndianReading,
   buildPalmReading,
@@ -116,10 +117,15 @@ const COPY_SCOPE = {
   },
 } as const;
 
-function buildReading(id: SpecialistId, birth: SharedBirthRecord, locale: "zh-Hant" | "zh-Hans" | "en"): SpecialistReading {
+function buildReading(
+  id: SpecialistId,
+  birth: SharedBirthRecord,
+  locale: "zh-Hant" | "zh-Hans" | "en",
+  qizhengAstro?: QizhengAstronomyApi | null,
+): SpecialistReading {
   if (id === "western") return buildWesternReading(birth, locale);
   if (id === "ziwei") return buildZiweiReading(birth, locale);
-  if (id === "qizheng") return buildQizhengReading(birth, locale);
+  if (id === "qizheng") return buildQizhengReading(birth, locale, qizhengAstro);
   if (id === "indian") return buildIndianReading(birth, locale);
   return buildPalmReading(birth, locale);
 }
@@ -131,6 +137,28 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
   const { user } = useCurrentUserState();
   const [birth, setBirth] = useState<SharedBirthRecord | null>(() => readSharedBirthRecord());
   const [westernHouseSystem, setWesternHouseSystem] = useState<HouseSystem>("placidus");
+  const [qizhengAstro, setQizhengAstro] = useState<QizhengAstronomyApi | null>(() => (id === "qizheng" ? getSyncAstronomy() : null));
+  const [qizhengAstroError, setQizhengAstroError] = useState(false);
+  const [qizhengRetryKey, setQizhengRetryKey] = useState(0);
+
+  useEffect(() => {
+    if (id !== "qizheng" || qizhengAstro) return;
+    let cancelled = false;
+    setQizhengAstroError(false);
+    loadBrowserAstronomy()
+      .then((api) => {
+        if (!cancelled) {
+          setQizhengAstroError(false);
+          setQizhengAstro(api);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setQizhengAstroError(true);
+      });
+    return () => { cancelled = true; };
+  }, [id, qizhengAstro, qizhengRetryKey]);
+
+  const waitingForQizhengAstro = id === "qizheng" && Boolean(birth) && !birth?.timeUnknown && !qizhengAstro;
 
   useEffect(() => {
     const server = sharedBirthFromUnknown(user?.birthData);
@@ -139,7 +167,10 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
     if (server) writeSharedBirthRecord(server);
   }, [user?.id, user?.birthData]);
 
-  const reading = useMemo(() => birth ? buildReading(id, birth, locale) : null, [birth, id, locale]);
+  const reading = useMemo(
+    () => (birth && !waitingForQizhengAstro ? buildReading(id, birth, locale, qizhengAstro) : null),
+    [birth, id, locale, qizhengAstro, waitingForQizhengAstro],
+  );
   const headlineSystem: HeadlineSystem = id === "past" || id === "dharma" ? "palm" : id;
   useEffect(() => {
     if (reading?.chart && oncePerSession(`chart-completed:${headlineSystem}`)) {
@@ -177,6 +208,36 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
           </div>
         ) : <p className="zhaowu-specialist-warning">{copy.missing}</p>}
 
+        {waitingForQizhengAstro ? (
+          <section className="zhaowu-specialist-warning" data-qizheng-ephemeris-state={qizhengAstroError ? "error" : "loading"} role="status">
+            <p>
+              {qizhengAstroError
+                ? (locale === "en"
+                  ? "Astronomical data could not be loaded right now. Please check your connection and try again."
+                  : locale === "zh-Hans"
+                    ? "星历资料暂时无法载入，请检查网路连线后重试。"
+                    : "星曆資料暫時無法載入，請檢查網路連線後重試。")
+                : (locale === "en"
+                  ? "Loading astronomical data for your chart…"
+                  : locale === "zh-Hans"
+                    ? "正在载入星历资料，完成后即显示排盘与完整解读……"
+                    : "正在載入星曆資料，完成後即顯示排盤與完整解讀……")}
+            </p>
+            {qizhengAstroError ? (
+              <button
+                type="button"
+                className="is-secondary"
+                onClick={() => {
+                  setQizhengAstroError(false);
+                  setQizhengRetryKey((k) => k + 1);
+                }}
+              >
+                {locale === "en" ? "Retry" : locale === "zh-Hans" ? "重新载入" : "重新載入"}
+              </button>
+            ) : null}
+          </section>
+        ) : null}
+
         {reading?.warning ? <p className="zhaowu-specialist-warning">{reading.warning}</p> : null}
 
         <div className="zhaowu-specialist-actions">
@@ -212,13 +273,13 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate depth="quick" reportBirth={d60Birth} /></div> : null}
             </div>}
             full={<div data-reading-prose className="zhaowu-specialist-sections">
-              {(id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead) ? (
+              {((id === "ziwei" || id === "qizheng") && reading.paidOverview ? reading.paidOverview : reading.lead) ? (
                 <article className="zhaowu-specialist-overview">
                   <h2>{copy.overview}</h2>
-                  <p>{id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead}</p>
+                  <p>{(id === "ziwei" || id === "qizheng") && reading.paidOverview ? reading.paidOverview : reading.lead}</p>
                 </article>
               ) : null}
-              {(id === "ziwei" && reading.paidSections ? reading.paidSections : reading.sections).map((section) => (
+              {((id === "ziwei" || id === "qizheng") && reading.paidSections ? reading.paidSections : reading.sections).map((section) => (
                 <ReadingSection key={`${section.title}-${section.body.slice(0, 24)}`} section={section} />
               ))}
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate reportBirth={birth && !birth.timeUnknown && birth.city ? { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute, city: birth.city } : null} /></div> : null}

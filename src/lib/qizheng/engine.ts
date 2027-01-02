@@ -1,3 +1,5 @@
+import { bodyTrueEclipticLongitude, getSyncAstronomy, type QizhengAstronomyApi } from "./astronomy";
+
 export type QizhengInput = {
   year: number;
   month: number;
@@ -6,6 +8,17 @@ export type QizhengInput = {
   minute: number;
   timezone: string;
   timeUnknown?: boolean;
+};
+
+export type QizhengOptions = {
+  /**
+   * "legacy" (default) preserves the original approximate ephemeris so Western
+   * astrology callers remain byte-for-byte unchanged.
+   * "astronomy-engine" uses Astronomy Engine 2.1.19 (geocentric apparent true
+   * ecliptic of date, with light-time, aberration, precession, and nutation).
+   */
+  ephemeris?: "legacy" | "astronomy-engine";
+  astronomy?: QizhengAstronomyApi | null;
 };
 
 export type QizhengBodyKey =
@@ -33,7 +46,7 @@ export type QizhengBody = {
 
 export type QizhengResult = {
   utcIso: string;
-  profile: "ZW-QZ-TROPICAL-0.1";
+  profile: "ZW-QZ-TROPICAL-0.1" | "ZW-QZ-TROPICAL-AE-0.2";
   bodies: QizhengBody[];
 };
 
@@ -282,26 +295,60 @@ function isRetrograde(name: PlanetName, d: number) {
   return angleDelta(after, before) < 0;
 }
 
-export function calculateQizheng(input: QizhengInput): QizhengResult | null {
+// E9 fix: Chinese naming keeps ji = true north node (計都) and luo = opposite point (羅睺);
+// do NOT swap with Indian Rahu/Ketu. Motion direction is evaluated from instantaneous ±6h
+// ecliptic longitude delta — matching the planetary retrograde test — instead of hardcoding true.
+function isNodeRetrograde(d: number) {
+  const before = trueNorthNode(d - 0.25);
+  const after = trueNorthNode(d + 0.25);
+  return angleDelta(after, before) < 0;
+}
+
+const ASTRO_PLANET_MAP: Record<PlanetName | "sun" | "moon", "Sun" | "Moon" | "Mercury" | "Venus" | "Mars" | "Jupiter" | "Saturn"> = {
+  sun: "Sun",
+  moon: "Moon",
+  mercury: "Mercury",
+  venus: "Venus",
+  mars: "Mars",
+  jupiter: "Jupiter",
+  saturn: "Saturn",
+};
+
+function isAstroRetrograde(api: QizhengAstronomyApi, key: PlanetName, utc: Date) {
+  const name = ASTRO_PLANET_MAP[key];
+  const before = bodyTrueEclipticLongitude(api, name, new Date(utc.getTime() - 0.25 * DAY_MS));
+  const after = bodyTrueEclipticLongitude(api, name, new Date(utc.getTime() + 0.25 * DAY_MS));
+  return angleDelta(after, before) < 0;
+}
+
+export function calculateQizheng(input: QizhengInput, options?: QizhengOptions): QizhengResult | null {
   if (input.timeUnknown) return null;
   const utc = localBirthToUtc(input);
   const jd = utc.getTime() / DAY_MS + 2_440_587.5;
   const d = daysFromEpoch(utc);
-  const sun = sunPosition(d).longitude;
-  const moon = moonPosition(d).longitude;
-  const north = trueNorthNode(d);
-  const apogee = lunarApogee(d);
   const planets: PlanetName[] = ["mercury", "venus", "mars", "jupiter", "saturn"];
-  const planetBodies = planets.map((name) => body(name, planetLongitude(name, d), isRetrograde(name, d), "astronomical"));
+  const useAstro = options?.ephemeris === "astronomy-engine";
+  const astro = useAstro ? (options?.astronomy ?? getSyncAstronomy()) : null;
+
+  const sun = astro ? bodyTrueEclipticLongitude(astro, "Sun", utc) : sunPosition(d).longitude;
+  const moon = astro ? bodyTrueEclipticLongitude(astro, "Moon", utc) : moonPosition(d).longitude;
+  const north = trueNorthNode(d);
+  const nodeRetro = isNodeRetrograde(d);
+  const apogee = lunarApogee(d);
+  const planetBodies = planets.map((name) =>
+    astro
+      ? body(name, bodyTrueEclipticLongitude(astro, ASTRO_PLANET_MAP[name], utc), isAstroRetrograde(astro, name, utc), "astronomical")
+      : body(name, planetLongitude(name, d), isRetrograde(name, d), "astronomical"),
+  );
   return {
     utcIso: utc.toISOString(),
-    profile: "ZW-QZ-TROPICAL-0.1",
+    profile: astro ? "ZW-QZ-TROPICAL-AE-0.2" : "ZW-QZ-TROPICAL-0.1",
     bodies: [
       body("sun", sun, false, "astronomical"),
       body("moon", moon, false, "astronomical"),
       ...planetBodies,
-      body("ji", north, true, "derived"),
-      body("luo", rev(north + 180), true, "derived"),
+      body("ji", north, nodeRetro, "derived"),
+      body("luo", rev(north + 180), nodeRetro, "derived"),
       body("bei", apogee, false, "derived"),
       body("ziqi", traditionalZiQi(jd), false, "traditional"),
     ],
