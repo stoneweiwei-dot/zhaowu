@@ -5,7 +5,8 @@ import {
   type WesternAnalysis, type WesternLocale, type WesternPlacement,
 } from "@/lib/astrology/deep-engine";
 import { computeAngles, computeHouses, houseOf, julianDay, ZODIAC_SIGNS, type HouseSystem } from "@/lib/astrology/engine";
-import { buildWesternReportChapters, type WesternReportFacts, type WesternReportConfig } from "@/lib/astrology/report-protocol";
+import { buildWesternPaidReading } from "@/lib/astrology/paid-reading";
+import type { QizhengAstronomyApi } from "@/lib/qizheng/astronomy";
 import { toSimplifiedCustomerText } from "@/lib/report/reading-locale";
 
 function zhFacing(locale: string, hant: string) {
@@ -13,10 +14,7 @@ function zhFacing(locale: string, hant: string) {
   return toSimplifiedCustomerText(hant).replaceAll("宮", "宫").replaceAll("軸", "轴");
 }
 
-type Astronomy = {
-  GeoVector: (body: string, date: Date, aberration: boolean) => unknown;
-  Ecliptic: (vector: unknown) => { elon: number };
-};
+type Astronomy = QizhengAstronomyApi;
 type Snapshot = {
   format: "zhaowu-western-chart-v1";
   signature: string;
@@ -190,6 +188,7 @@ export function WesternDepthSection({ birth, locale, mode, houseSystem, onHouseS
 }) {
   const [confirmed,setConfirmed] = useState(false);
   const [snapshot,setSnapshot] = useState<Snapshot | null>(null);
+  const [astroApi,setAstroApi] = useState<Astronomy | null>(null);
   const [error,setError] = useState("");
   const [importNote,setImportNote] = useState("");
   const key = signature(birth);
@@ -205,8 +204,10 @@ export function WesternDepthSection({ birth, locale, mode, houseSystem, onHouseS
   useEffect(() => {
     let mounted = true;
     setSnapshot(null); setError("");
-    void calculate(birth,houseSystem,confirmed).then(result => {
+    void astronomy().then(async api => {
+      const result = await calculate(birth,houseSystem,confirmed);
       if (!mounted) return;
+      setAstroApi(api);
       setSnapshot(result); saveLocal(result);
     }).catch(reason => {
       if (mounted) setError(reason instanceof Error ? reason.message : "Calculation unavailable");
@@ -217,62 +218,44 @@ export function WesternDepthSection({ birth, locale, mode, houseSystem, onHouseS
   const label=(name:string)=>labels[name][locale];
   const analysis=snapshot?.analysis;
   const groups=analysis?.densities ?? [];
-  const chapters = useMemo(() => {
-    if (!snapshot) return [];
+  const paidReading = useMemo(() => {
+    if (mode !== "paid" || !astroApi) return null;
     try {
-      const facts: WesternReportFacts = {
-        zodiac:"tropical",houseSystem,
-        source:snapshot.source,
-        birthTimeBasis: snapshot.provenance==="confirmed-minute"?"documented-minute":snapshot.provenance,
-        analysis:snapshot.analysis,planets:snapshot.placements,
-        angles:snapshot.angles,
-        houses:snapshot.houseCusps?{cusps:snapshot.houseCusps,system:houseSystem}:undefined,
-      };
-      const config:WesternReportConfig = {
-        locale,style:"direct",targetCharacters:4000,
-        includeBazi:false,includeZiwei:false,includeVedic:false,includeTransits:false,
-      };
-      return buildWesternReportChapters(facts,config);
-    } catch { return []; }
-  },[snapshot,houseSystem,locale]);
+      return buildWesternPaidReading(birth, {
+        houseSystem,
+        locale,
+        astronomy: astroApi,
+      });
+    } catch {
+      return null;
+    }
+  }, [mode, astroApi, birth, houseSystem, locale]);
 
-
-  if (mode === "paid") return <section className="zhaowu-specialist-overview" data-western-depth="paid">
-    <h2>{locale==="en"?"Life themes · evidence and action":locale==="zh-Hans"?"人生主轴・证据与行动":"人生主軸・證據與行動"}</h2>
-    {!analysis ? <p>{error||label("loading")}</p> :
-      analysis.houseCount!==10 ? <p>{label("withheld")}</p> : <>
-        <p>{analysis.leadingGroup
-          ? (locale==="en"?"Convergent dominant group: ":zhFacing(locale,"集中主軸："))+analysis.leadingGroup
-          : (locale==="en"?"Mixed chart: no single group wins both total and density.":zhFacing(locale,"混合盤：總數與每宮密度未同時支持單一主軸，不強判。"))}</p>
-        {groups.map(group=>{
-          const copy=westernGroupNarrative(group.group,locale);
-          return <article key={group.group}>
-            <h3>{group.group} · {copy.label} · {group.count}/10</h3>
-            <p>{copy.foundation}。{copy.strengths}</p>
-            <p>{locale==="en"?"Imbalance: ":zhFacing(locale,"失衡面：")}{copy.risks}</p>
-            <p>{locale==="en"?"Action: ":zhFacing(locale,"行動：")}{copy.action}</p>
-            <small>{locale==="en"?"Evidence: ":zhFacing(locale,"落宮依據：")}{group.occupants.map(k=>planetNames[k][locale]).join("、")||"—"}；{locale==="en"?"seven classical: ":zhFacing(locale,"古典七曜：")}{group.classicalCount}</small>
-          </article>;
-        })}
-        <p>{locale==="en"?"Closest major aspects: ":zhFacing(locale,"主要相位（按容許度）：")}{analysis.aspects.slice(0,3).map(a=>`${planetNames[a.a][locale]}–${planetNames[a.b][locale]} ${a.type} ${a.orb.toFixed(1)}°`).join("；")||"—"}</p>
-        <section aria-label={locale==="en"?"Ten-chapter Western report":zhFacing(locale,"西方占星十章報告")}>
-          <h3>{locale==="en"?"Personal ten-chapter report outline":zhFacing(locale,"個人化十章報告")}</h3>
-          <p>{locale==="en"
-            ?"Each chapter cites actual chart positions. Unsupported techniques and future transits are explicitly withheld. No fabricated 3,000–5,000-character AI expansion is shown."
-            :zhFacing(locale,"每章只使用已有命盤證據；未計算的行運、特殊點與跨系統旁證明確留白，不以模板灌水冒充三至五千字 AI 深讀。")}</p>
-          {chapters.map(ch=><details key={ch.number} style={{marginBlock:12}}>
-            <summary style={{cursor:"pointer",fontWeight:650,paddingBlock:6}}>【{ch.number}｜{ch.title}】{ch.status==="limited"?" · "+(locale==="en"?"unavailable":zhFacing(locale,"未判")):""}</summary>
-            <p>{ch.summary}</p>
-            <p>{ch.action}</p>
-            <p style={{fontSize:"0.9em"}}><strong>{locale==="en"?"Evidence":zhFacing(locale,"依據")}：</strong>{ch.evidence.length
-              ?ch.evidence.slice(0,12).map(item=>item.source+":"+item.text).join("；")
-              :(locale==="en"?"Not calculated":zhFacing(locale,"未計算"))}</p>
-          </details>)}
-        </section>
-        <p>{locale==="en"?"Vedic context is separate: use its D1/D60 reliability rules, never force agreement.":zhFacing(locale,"印度占星只作獨立旁證：須另依 D1／D60 自身精度規則核算，不能為一致而強行互證。")} <a href="/indian-astrology">{locale==="en"?"Indian astrology":"印度占星"}</a></p>
+  if (mode === "paid") {
+    const sectionHeading = locale === "en"
+      ? "Full Western Astrology Reading"
+      : locale === "zh-Hans"
+        ? "西洋占星完整付费命书"
+        : "西洋占星完整付費命書";
+    const highlightLabel = locale === "en" ? "Key strength" : locale === "zh-Hans" ? "核心优势" : "核心優勢";
+    const cautionLabel = locale === "en" ? "Watch point" : locale === "zh-Hans" ? "留意之处" : "留意之處";
+    const actionLabel = locale === "en" ? "Practical step" : locale === "zh-Hans" ? "实际建议" : "實際建議";
+    return <section className="zhaowu-specialist-overview" data-western-depth="paid">
+      <h2>{sectionHeading}</h2>
+      {!paidReading ? <p role="status">{error || label("loading")}</p> : <>
+        {paidReading.chapters.map((chapter) => (
+          <article key={chapter.number} className="mt-4" data-western-paid-chapter={chapter.number}>
+            <h3>{chapter.title}</h3>
+            <p>{chapter.body}</p>
+            <p><strong>{highlightLabel}：</strong>{chapter.highlight}</p>
+            <p><strong>{cautionLabel}：</strong>{chapter.caution}</p>
+            <p><strong>{actionLabel}：</strong>{chapter.action}</p>
+          </article>
+        ))}
       </>}
-    <p><small>{label("disclaimer")}</small></p>
-  </section>;
+      <p><small>{label("disclaimer")}</small></p>
+    </section>;
+  }
 
   return <section className="zhaowu-specialist-overview" data-western-depth="free">
     <h2>{label("header")}</h2>
