@@ -309,3 +309,48 @@ test("夫妻宮重複地支關係合併、全篇無完全相同重複句，且�
   // Sample B current dayun 甲寅 (木木) aligns with finalUseful [金, 木] -> 助用順行
   assert.match(rB.chapters.find((c) => c.key === "timing").body[0], /助用順行/);
 });
+
+test("調候輔助建議若落在忌神清單，同段必有明確調和句，且不含「本站取用次序」內部語氣", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 5, 1) });
+  const eightPlusCharts = [
+    ["A", sampleA],
+    ["B", sampleB],
+    ["C", sampleC],
+    ["W_1992", { ...sampleA, year: 1992, month: 12, day: 10, hour: 16, minute: 30, gender: "male" }],
+    ["S_1998", { ...sampleA, year: 1998, month: 6, day: 28, hour: 19, minute: 15, gender: "male" }],
+    ["Sp_1984", { ...sampleA, year: 1984, month: 3, day: 8, hour: 9, minute: 40, gender: "male" }],
+    ["Au_1978", { ...sampleA, year: 1978, month: 10, day: 12, hour: 11, minute: 0, gender: "male" }],
+    ["Sp_1995", { ...sampleA, year: 1995, month: 4, day: 10, hour: 8, minute: 0, gender: "female" }],
+    ["E1", sampleE1],
+  ];
+  const SUGGEST_PATTERNS = [
+    ["木", /(?:宜取|首重|最重|宜先以|宜借|宜見)[^。]*?(?:木氣|疏通之木|木之條達|木)/],
+    ["火", /(?:宜取|首重|最重|宜先以|宜借|宜見)[^。]*?(?:火氣|火意|微火|暖陽|烘暖|溫陽|升溫)/],
+    ["土", /(?:宜取|首重|最重|宜先以|宜借|宜見)[^。]*?(?:土源|溫潤適中之土|厚土|固土)/],
+    ["金", /(?:宜取|首重|最重|宜先以|宜借|宜見)[^。]*?(?:金氣|細金|清金)/],
+    ["水", /(?:宜取|首重|最重|宜先以|宜借|宜見)[^。]*?(?:水氣|取水|清泉|甘霖|水潤|補水|淘洗)/],
+  ];
+
+  for (const [label, rec] of eightPlusCharts) {
+    const chart = buildChart({ ...rec, question: "", locale: "zh-Hant" });
+    const reading = buildBaziPaidReading(chart, "zh-Hant");
+    const balance = reading.chapters.find((c) => c.key === "balance");
+    const stepTwoPara = balance.body[1];
+    assert.ok(!balance.body.join("").includes("本站取用次序"), `${label} contains internal wording 本站取用次序`);
+    for (const [el, re] of SUGGEST_PATTERNS) {
+      if (reading.yongshenDecision.finalDrain.includes(el) && re.test(stepTwoPara)) {
+        assert.match(
+          stepTwoPara,
+          new RegExp(`惟[^。]*${el}[^。]*屬忌神`),
+          `${label} recommends ${el} while ${el} is in finalDrain without reconciliation: ${stepTwoPara}`,
+        );
+      }
+    }
+    const han = countHan(renderFormal(rec, "zh-Hant").formalBody);
+    assert.ok(han >= 1600 && han <= 2200, `${label} Han count ${han} out of [1600, 2200]`);
+  }
+
+  // Specific check for Sample B: 水 is in finalDrain, so reconciliation must appear right in stepTwoPara
+  const rB = buildBaziPaidReading(buildChart({ ...sampleB, question: "", locale: "zh-Hant" }), "zh-Hant");
+  assert.match(rB.chapters.find((c) => c.key === "balance").body[1], /惟水在本局屬忌神，只宜作少量調節輔助，不宜多用/);
+});

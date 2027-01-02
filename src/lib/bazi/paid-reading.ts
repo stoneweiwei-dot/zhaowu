@@ -156,6 +156,25 @@ function resolveDrainElements(chart: Chart, finalUseful: Element[]): Element[] {
   return [...new Set([...fromChart, ...pool])].slice(0, 2);
 }
 
+function reconcileClimateNoteWithFinal(
+  note: string,
+  climate: { primaryElement: Element; secondaryElement: Element | null },
+  finalUseful: Element[],
+  finalDrain: Element[],
+): string {
+  const candidates = [...new Set([climate.primaryElement, climate.secondaryElement].filter((e): e is Element => Boolean(e)))];
+  const conflicting = candidates.filter((e) => finalDrain.includes(e));
+  const neutralPrimary = !finalUseful.includes(climate.primaryElement) && !finalDrain.includes(climate.primaryElement);
+  const tail: string[] = [];
+  if (conflicting.length) {
+    tail.push(`惟${elementListZh(conflicting)}在本局屬忌神，只宜作少量調節輔助，不宜多用，主軸仍以最終用神「${elementListZh(finalUseful)}」為準。`);
+  }
+  if (neutralPrimary) {
+    tail.push(`${climate.primaryElement}在本局既非用神亦非忌神，屬中性閒神，只作氣候調節輔助，不列為用神。`);
+  }
+  return tail.length ? `${note}${tail.join("")}` : note;
+}
+
 function resolveYongshenDecision(
   chart: Chart,
   pillars: Pillar[],
@@ -670,16 +689,16 @@ function buildTraditionalReading(chart: Chart): BaziPaidReading {
   const climateDetailLine =
     (yongshenDecision.season === "冬" || yongshenDecision.season === "夏") && yongshenDecision.hasClimateRegulator
       ? yongshenDecision.season === "冬"
-        ? "雖生於冬月，因原局火氣透出或有根，寒暖已有緩衝；日常仍宜維持適度暖意與穩定作息，避免長期陰冷閉塞。"
-        : "雖生於夏月，因原局水氣透出或有根，燥熱已有緩衝；日常仍宜留意補水與降溫節奏，避免長時間過度耗熱。"
-      : climate.note;
+        ? `雖生於冬月，因原局火氣透出或有根，寒暖已有緩衝；日常宜維持穩定作息與節奏，避免長期陰冷閉塞${finalDrain.includes("火") ? "（惟火在本局屬忌神，無須額外偏重升溫）" : ""}。`
+        : `雖生於夏月，因原局水氣透出或有根，燥熱已有緩衝；日常宜留意降溫與休息節奏，避免長時間過度耗熱${finalDrain.includes("水") ? "（惟水在本局屬忌神，調節以適度放鬆為主，不宜過度偏寒）" : ""}。`
+      : reconcileClimateNoteWithFinal(climate.note, climate, useful, finalDrain);
 
   const priorityStepText =
     yongshenDecision.priority === "climate"
-      ? `本造生於${yongshenDecision.season}季（${monthBranch}月），檢視${chart.timeUnknown ? "已知前三柱" : "原局四柱"}缺少有力的${regulatorNames}（已透干或本氣有根者），寒暖燥濕偏枯，故依本站取用次序判為「調候優先」，用神先取${elementListZh(yongshenDecision.preliminaryUseful)}（調候參考《窮通寶鑑》《滴天髓》）。${climateDetailLine}`
+      ? `本造生於${yongshenDecision.season}季（${monthBranch}月），檢視${chart.timeUnknown ? "已知前三柱" : "原局四柱"}缺少有力的${regulatorNames}（已透干或本氣有根者），寒暖燥濕偏枯，故判為「調候優先」，用神先取${elementListZh(yongshenDecision.preliminaryUseful)}（調候參考《窮通寶鑑》《滴天髓》）。${climateDetailLine}`
       : yongshenDecision.season === "冬" || yongshenDecision.season === "夏"
         ? `本造生於${yongshenDecision.season}季（${monthBranch}月），但原局已見有力調候之神（${yongshenDecision.climateRegulatorHits.slice(0, 3).join("、")}），寒暖燥濕已有自調基礎，故不判調候優先，改採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）僅作輔助觀察。${climateDetailLine}`
-        : `本造生於${yongshenDecision.season}季（${monthBranch}月），不屬冬夏偏枯急調之令，依本站取用次序採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）作為輔助觀察。${climateDetailLine}`;
+        : `本造生於${yongshenDecision.season}季（${monthBranch}月），不屬冬夏偏枯急調之令，故採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）作為輔助觀察。${climateDetailLine}`;
 
   const balanceBody = [
     `第一步先看月令定季節與旺衰：日主${chart.dayMaster}${dayEl}在${monthBranch}月旺衰判為「${strengthLabel}」（${strengthChecks}），藉以衡量承擔壓力與資源的空間。`,
