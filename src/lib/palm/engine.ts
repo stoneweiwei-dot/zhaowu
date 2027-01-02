@@ -120,7 +120,6 @@ export function buildPalm(input: {
     palaces.push(latest);
   }
 
-  const axis = latest ?? palaces[2];
   const firstSentence = latest
     ? `最近一世落在${latest.dao}，主星是${latest.zhi}・${latest.star}。`
     : `年月日三宮已排定；最近一世（時宮）因缺出生時辰，不作判定。`;
@@ -134,9 +133,9 @@ export function buildPalm(input: {
     palaces,
     latest,
     firstSentence,
-    cause: CAUSE[axis.dao],
-    fruit: FRUIT[axis.dao],
-    seed: SEED[axis.dao],
+    cause: latest ? CAUSE[latest.dao] : "",
+    fruit: latest ? FRUIT[latest.dao] : "",
+    seed: latest ? SEED[latest.dao] : "",
     minggongNote: latest
       ? `時宮作今生命宮：強項是${latest.meaning}。失衡時，${latest.dao}會把同一套本事用過量。`
       : "時宮未定，今生命宮總論留白。",
@@ -156,7 +155,7 @@ export function palmFromChart(chart: Chart, civil: { year: number; month: number
 }
 
 export function composePalmReport(question: string, palm: PalmReading, zipingLine: string): string {
-  const four = palm.palaces
+  const palaces = palm.palaces
     .map((p) => `${p.lifeLabel}｜${p.label}${p.zhi}　${p.star}　${p.dao}\n${p.meaning}`)
     .join("\n\n");
   return [
@@ -168,18 +167,20 @@ export function composePalmReport(question: string, palm: PalmReading, zipingLin
     palm.firstSentence,
     palm.lunarLabel,
     "",
-    "二、四宮",
-    four,
+    palm.palaces.length === 3 ? "二、三宮" : "二、四宮",
+    palaces,
     "",
-    "三、今生命宮",
-    palm.minggongNote,
-    "",
-    "四、前因、今果、後種",
-    palm.cause,
-    palm.fruit,
-    palm.seed,
-    "",
-    "五、子平背景（不替代四宮）",
+    ...(palm.palaces.length === 3 ? ["三、子平背景（不替代三宮）"] : [
+      "三、今生命宮",
+      palm.minggongNote,
+      "",
+      "四、前因、今果、後種",
+      palm.cause,
+      palm.fruit,
+      palm.seed,
+      "",
+      "五、子平背景（不替代四宮）",
+    ]),
     zipingLine,
     "",
     palm.boundary,

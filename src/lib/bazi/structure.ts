@@ -121,16 +121,15 @@ export function analyzeStructure(chart: Chart): StructureSummary {
     .filter((pillar) => pillar.ready !== false && pillar.key !== "day" && Boolean(pillar.gan))
     .map((pillar) => ({ stem: pillar.gan, god: tenGod(chart.dayMaster, pillar.gan), key: pillar.key }));
   const exposedMonthQi = visible.some((item) => item.stem === monthMainStem);
-  const hasOfficer = visible.some((item) => item.god === "正官" || item.god === "七殺");
   const hasSeal = visible.some((item) => item.god === "正印" || item.god === "偏印");
-  const hasOutput = visible.some((item) => item.god === "食神" || item.god === "傷官");
+  const hasFoodGod = visible.some((item) => item.god === "食神");
   const hasKill = visible.some((item) => item.god === "七殺");
   const hasWealth = visible.some((item) => item.god === "正財" || item.god === "偏財");
 
   let supportingPattern: string | null = null;
-  if ((monthTenGod === "正印" || monthTenGod === "偏印") && hasOfficer && hasSeal) {
+  if ((monthTenGod === "正印" || monthTenGod === "偏印") && hasKill && hasSeal) {
     supportingPattern = "殺印相生";
-  } else if (monthTenGod === "七殺" && hasOutput) {
+  } else if (monthTenGod === "七殺" && hasFoodGod) {
     supportingPattern = "食神制殺的可見條件";
   } else if (monthTenGod === "傷官" && hasSeal) {
     supportingPattern = "傷官配印的可見條件";
