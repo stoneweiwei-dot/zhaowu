@@ -189,19 +189,17 @@ test("十二宮明暗並見判定正確、缺時辰不捏造盤面，且七政�
   const en = buildZiweiReading(sampleA, "en");
   assert.ok(en.paidOverview && en.paidOverview.includes("35–44"));
 
-  // 七政、西占輸出結構與內容完整無變動
+  // 西占維持無 paid 欄位；七政免費 quick 段落數維持 6 段，付費版由七政專卷負責（#1420 後疊加七政 PR）
   const qz = buildQizhengReading(sampleA, "zh-Hant");
   const ws = buildWesternReading(sampleA, "zh-Hant");
-  assert.equal(qz.paidOverview, undefined);
-  assert.equal(qz.paidSections, undefined);
   assert.equal(ws.paidOverview, undefined);
   assert.equal(ws.paidSections, undefined);
   assert.equal(qz.sections.length, 6);
   assert.equal(ws.sections.length, 4);
 
-  // 檢查 specialist-system-page 僅在 ziwei 的 full 分支切換 paid 內容
+  // 檢查 specialist-system-page 僅在 ziwei / qizheng 的 full 分支切換 paid 內容
   const page = readFileSync(new URL("../src/components/specialist-system-page.tsx", import.meta.url), "utf8");
-  assert.match(page, /id === "ziwei" && reading\.paidOverview/);
-  assert.match(page, /id === "ziwei" && reading\.paidSections/);
+  assert.match(page, /\(id === "ziwei" \|\| id === "qizheng"\) && reading\.paidOverview/);
+  assert.match(page, /\(id === "ziwei" \|\| id === "qizheng"\) && reading\.paidSections/);
   assert.match(page, /quick=\{<div data-reading-prose className="zhaowu-specialist-sections">[\s\S]*?reading\.lead[\s\S]*?reading\.sections\.slice\(0, 2\)/);
 });

@@ -2,6 +2,8 @@ import { yearMonthPillars } from "@/lib/bazi/calendar";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
 import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
+import { getSyncAstronomy, type QizhengAstronomyApi } from "@/lib/qizheng/astronomy";
+import { buildQizhengPaidReading } from "@/lib/qizheng/paid-reading";
 import { buildQizhengPlainSummary } from "@/lib/qizheng/plain-summary";
 import { buildPalm } from "@/lib/yizhangjing/engine";
 import { buildPalmSynthesis, palmMissingHour, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
@@ -444,7 +446,11 @@ export function buildWesternReading(birth: SharedBirthRecord, locale: Locale): S
   };
 }
 
-export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): SpecialistReading {
+export function buildQizhengReading(
+  birth: SharedBirthRecord,
+  locale: Locale,
+  astronomyApi?: QizhengAstronomyApi | null,
+): SpecialistReading {
   if (birth.timeUnknown) {
     return {
       title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
@@ -457,10 +463,14 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
       sections: [],
     };
   }
-  const chart = calculateQizheng({
-    year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute,
-    timezone: birth.city.timezone,
-  });
+  const api = astronomyApi ?? getSyncAstronomy();
+  const chart = calculateQizheng(
+    {
+      year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute,
+      timezone: birth.city.timezone,
+    },
+    api ? { ephemeris: "astronomy-engine", astronomy: api } : undefined,
+  );
   if (!chart) {
     return {
       title: locale === "en" ? "Seven Luminaries" : locale === "zh-Hans" ? "七政四余" : "七政四餘",
@@ -469,11 +479,24 @@ export function buildQizhengReading(birth: SharedBirthRecord, locale: Locale): S
     };
   }
   const summary = buildQizhengPlainSummary(chart, locale);
+  const paid = api
+    ? buildQizhengPaidReading(
+      {
+        chart,
+        latitude: birth.city.latitude,
+        longitude: birth.city.longitude,
+        timeUnknown: false,
+        astronomy: api,
+      },
+      locale,
+    )
+    : null;
   return {
     title: summary.title,
     chart: { kind: "qizheng", data: chart },
     lead: summary.lead,
     sections: summary.sections.map((section) => ({ title: section.title, body: section.body })),
+    ...(paid ? { paidOverview: paid.overview, paidSections: paid.sections } : {}),
   };
 }
 

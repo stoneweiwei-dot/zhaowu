@@ -15,6 +15,7 @@ import {
   writeSharedBirthRecord,
   type SharedBirthRecord,
 } from "@/lib/shared-birth";
+import { getSyncAstronomy, loadBrowserAstronomy, type QizhengAstronomyApi } from "@/lib/qizheng/astronomy";
 import {
   buildIndianReading,
   buildPalmReading,
@@ -116,10 +117,15 @@ const COPY_SCOPE = {
   },
 } as const;
 
-function buildReading(id: SpecialistId, birth: SharedBirthRecord, locale: "zh-Hant" | "zh-Hans" | "en"): SpecialistReading {
+function buildReading(
+  id: SpecialistId,
+  birth: SharedBirthRecord,
+  locale: "zh-Hant" | "zh-Hans" | "en",
+  qizhengAstro?: QizhengAstronomyApi | null,
+): SpecialistReading {
   if (id === "western") return buildWesternReading(birth, locale);
   if (id === "ziwei") return buildZiweiReading(birth, locale);
-  if (id === "qizheng") return buildQizhengReading(birth, locale);
+  if (id === "qizheng") return buildQizhengReading(birth, locale, qizhengAstro);
   if (id === "indian") return buildIndianReading(birth, locale);
   return buildPalmReading(birth, locale);
 }
@@ -131,6 +137,16 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
   const { user } = useCurrentUserState();
   const [birth, setBirth] = useState<SharedBirthRecord | null>(() => readSharedBirthRecord());
   const [westernHouseSystem, setWesternHouseSystem] = useState<HouseSystem>("placidus");
+  const [qizhengAstro, setQizhengAstro] = useState<QizhengAstronomyApi | null>(() => (id === "qizheng" ? getSyncAstronomy() : null));
+
+  useEffect(() => {
+    if (id !== "qizheng" || qizhengAstro) return;
+    let cancelled = false;
+    loadBrowserAstronomy()
+      .then((api) => { if (!cancelled) setQizhengAstro(api); })
+      .catch(() => { /* Keep graceful legacy fallback if vendored script fails offline. */ });
+    return () => { cancelled = true; };
+  }, [id, qizhengAstro]);
 
   useEffect(() => {
     const server = sharedBirthFromUnknown(user?.birthData);
@@ -139,7 +155,7 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
     if (server) writeSharedBirthRecord(server);
   }, [user?.id, user?.birthData]);
 
-  const reading = useMemo(() => birth ? buildReading(id, birth, locale) : null, [birth, id, locale]);
+  const reading = useMemo(() => birth ? buildReading(id, birth, locale, qizhengAstro) : null, [birth, id, locale, qizhengAstro]);
   const headlineSystem: HeadlineSystem = id === "past" || id === "dharma" ? "palm" : id;
   useEffect(() => {
     if (reading?.chart && oncePerSession(`chart-completed:${headlineSystem}`)) {
@@ -212,13 +228,13 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate depth="quick" reportBirth={d60Birth} /></div> : null}
             </div>}
             full={<div data-reading-prose className="zhaowu-specialist-sections">
-              {(id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead) ? (
+              {((id === "ziwei" || id === "qizheng") && reading.paidOverview ? reading.paidOverview : reading.lead) ? (
                 <article className="zhaowu-specialist-overview">
                   <h2>{copy.overview}</h2>
-                  <p>{id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead}</p>
+                  <p>{(id === "ziwei" || id === "qizheng") && reading.paidOverview ? reading.paidOverview : reading.lead}</p>
                 </article>
               ) : null}
-              {(id === "ziwei" && reading.paidSections ? reading.paidSections : reading.sections).map((section) => (
+              {((id === "ziwei" || id === "qizheng") && reading.paidSections ? reading.paidSections : reading.sections).map((section) => (
                 <ReadingSection key={`${section.title}-${section.body.slice(0, 24)}`} section={section} />
               ))}
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate reportBirth={birth && !birth.timeUnknown && birth.city ? { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute, city: birth.city } : null} /></div> : null}
