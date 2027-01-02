@@ -1597,6 +1597,48 @@
         "description": "Anim na tagpo upang pagmasdan ang nangingibabaw na kalagayan ng isip. Balangkas ng pagtingin ang mga daigdig, hindi hatol sa kabilang buhay."
       }
     },
+    "/quiz/soul-flower": {
+      "zh-Hant": {
+        "title": "你的靈魂，會開成什麼花？｜十二花免費測驗",
+        "description": "按住畫面憑直覺放開，十二花讀你的近期指引與幸運任務，免費測驗導免費排盤看本命花。"
+      },
+      "zh-Hans": {
+        "title": "你的灵魂，会开成什么花？｜十二花免费测验",
+        "description": "按住画面凭直觉放开，十二花读你的近期指引与幸运任务，免费测验导免费排盘看本命花。"
+      },
+      "en": {
+        "title": "What flower will your soul bloom into? | Free twelve-flower quiz",
+        "description": "Press, hold and release on instinct — twelve flowers with guidance and a lucky task, ending at the free chart."
+      },
+      "ja": {
+        "title": "あなたの魂は、どんな花に咲く？｜十二花無料テスト",
+        "description": "画面を押さえて直感で離すだけ。十二の花が今の指針と幸運タスクを伝えます。"
+      },
+      "ko": {
+        "title": "당신의 영혼은 어떤 꽃으로 피어날까요? | 열두 꽃 무료 테스트",
+        "description": "화면을 누르고 직감으로 놓으세요. 열두 꽃이 지금의 지침과 행운 과제를 알려줍니다."
+      },
+      "hi": {
+        "title": "आपकी आत्मा किस फूल में खिलेगी? | बारह फूल मुफ़्त टेस्ट",
+        "description": "स्क्रीन दबाकर सहज भाव से छोड़ें — बारह फूल, मार्गदर्शन और एक भाग्यशाली कार्य।"
+      },
+      "th": {
+        "title": "วิญญาณของคุณจะบานเป็นดอกไม้อะไร? | แบบทดสอบสิบสองดอกไม้ฟรี",
+        "description": "กดค้างแล้วปล่อยตามสัญชาตญาณ สิบสองดอกไม้พร้อมคำแนะนำและภารกิจนำโชค"
+      },
+      "id": {
+        "title": "Jiwamu akan mekar menjadi bunga apa? | Kuis dua belas bunga gratis",
+        "description": "Tekan, tahan, lalu lepas mengikuti insting — dua belas bunga, panduan, dan tugas keberuntungan."
+      },
+      "vi": {
+        "title": "Linh hồn bạn sẽ nở thành hoa gì? | Trắc nghiệm mười hai loài hoa miễn phí",
+        "description": "Nhấn giữ rồi thả theo trực giác — mười hai loài hoa, chỉ dẫn và nhiệm vụ may mắn."
+      },
+      "fil": {
+        "title": "Anong bulaklak mamumukadkad ang iyong kaluluwa? | Libreng labindalawang bulaklak na quiz",
+        "description": "Pindutin, hawakan, at bitawan ayon sa instinct — labindalawang bulaklak, gabay, at masuwerteng gawain."
+      }
+    },
     "/hepan": {
       "zh-Hant": {
         "title": "昭梧合盤・緣分指數｜八字合盤",
