@@ -15,6 +15,13 @@ export type PublicChangeEntry = {
  */
 export const PUBLIC_CHANGELOG: readonly PublicChangeEntry[] = [
   {
+    id: "2027-01-02-homepage-phoenix-nebula-hero",
+    date: "2027-01-02",
+    zhHant: { title: "首頁換上鳳凰星雲主視覺", summary: "首頁預設主視覺換成原創鳳凰星雲穿梭圖：青金星雲展開鳳凰翼，行星軌道斜穿深空，取代丙火赫日雙鶴。排盤、價格與功能不變。" },
+    zhHans: { title: "首页换上凤凰星云主视觉", summary: "首页默认主视觉换成原创凤凰星云穿梭图：青金星云展开凤凰翼，行星轨道斜穿深空，取代丙火赫日双鹤。排盘、价格与功能不变。" },
+    en: { title: "Phoenix nebula hero on the homepage", summary: "The homepage default hero is now an original phoenix-nebula traversal: teal-and-gold nebula wings with planetary orbits sweeping through deep space, replacing the Bing Fire cranes. Charts, prices and features are unchanged." },
+  },
+  {
     id: "2027-01-02-twelve-growth-stages-article",
     date: "2027-01-02",
     zhHant: { title: "知識庫新文章：十二長生", summary: "知識庫新增《十二長生：一顆種子的一圈旅程》，用種子發芽、鼎盛、落葉、入土積蓄的循環講清十二格旺衰，附種子金線循環圖，並說明怎麼看日主落在哪一格、旺衰是節奏不是判決。排盤、價格與功能不變。" },

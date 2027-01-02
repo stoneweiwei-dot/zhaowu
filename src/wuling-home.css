@@ -1227,3 +1227,9 @@ html body #root .wl-mast .wl-brand .wl-brand-mark{mix-blend-mode:normal!importan
 html body #root .wl-mast .wl-today-pill{background:#d4af37!important;color:#0a2f23!important;-webkit-text-fill-color:#0a2f23!important;border:1px solid #e8cf8f!important;font-weight:700!important;min-height:44px!important;height:44px!important}
 html body #root .wl-mast .wl-today-pill *{color:#0a2f23!important;-webkit-text-fill-color:#0a2f23!important}
 html body #root .wl-mast .wl-today-pill span{display:inline!important}
+
+/* Phoenix nebula hero (2027-01-02): dark deep-space art, light title */
+.wl-hero:has(.wl-original--phoenix) { background: linear-gradient(to bottom, #0b1a20 88%, transparent); }
+html body #root .wl-scroll .wl-hero:has(.wl-original--phoenix) h1#zw-v2-title { color:#f3e9d2!important; -webkit-text-fill-color:#f3e9d2!important; text-shadow:0 1px 14px rgba(4,18,22,.9), 0 0 26px rgba(4,18,22,.7)!important; }
+html body #root .wl-scroll .wl-hero:has(.wl-original--phoenix) :is(p, .wl-caption, .wl-motto) { color:#e8dfc8!important; -webkit-text-fill-color:#e8dfc8!important; text-shadow:0 1px 12px rgba(4,18,22,.95), 0 0 20px rgba(4,18,22,.76)!important; }
+@media (min-width: 600px) { .wl-hero:has(.wl-original--phoenix) { background: radial-gradient(ellipse, #10262e 40%, transparent 74%); } }

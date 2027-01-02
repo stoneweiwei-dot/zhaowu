@@ -44,7 +44,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
   const showOriginal = !skin || id === SITE_DEFAULT_SKIN || !!seasonalAuto;
   const dark = skin?.mode === 'dark';
   const art = skin?.hero || (dark ? '/theme-skins/reference-dragon.webp' : '/theme-skins/reference-koi.webp');
-  const editorialArt = !skin || id === SITE_DEFAULT_SKIN ? '/theme-skins/hero-binghuo-cranes.svg' : (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
+  const editorialArt = !skin || id === SITE_DEFAULT_SKIN ? '/theme-skins/hero-phoenix-nebula.svg' : (!seasonalAuto && /flute/i.test(skin.id)) ? '/theme-skins/bamboo-falls-art.webp' : art.endsWith('/option-still-valley.webp') ? art.replace('/option-still-valley.webp', '/option-still-valley-home.webp') : art;
   const koiScene = editorialArt === '/theme-skins/reference-koi.webp';
   const [koiSceneReady, setKoiSceneReady] = useState(false);
   useEffect(() => {
@@ -137,7 +137,7 @@ export function PaintedHome({ onOpen, onAnswerReady }: { onOpen: (section: Secti
         </div>
       </header>
       <section className="wl-hero" aria-labelledby="zw-v2-title">
-        {showOriginal && <img className="wl-original" src="/theme-skins/hero-binghuo-cranes.svg" width="748" height="1000" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
+        {showOriginal && <img className="wl-original wl-original--phoenix" src="/theme-skins/hero-phoenix-nebula.svg" width="748" height="1000" alt="" aria-hidden="true" fetchPriority="high" loading="eager" />}
         <div className="wl-hero__card">
           <h1 id="zw-v2-title">
             {t('昭梧','昭梧','Zhaowu')}
