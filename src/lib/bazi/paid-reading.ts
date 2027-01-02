@@ -42,7 +42,10 @@ export type YongshenDecision = {
   climateRegulatorHits: string[];
   preliminaryUseful: Element[];
   finalUseful: Element[];
+  finalDrain: Element[];
   structureAdjusted: boolean;
+  replacedElements: Element[];
+  addedElements: Element[];
   structureCheckNote: string;
 };
 
@@ -97,25 +100,60 @@ function seasonFourOf(monthBranch: string): "春" | "夏" | "秋" | "冬" {
   return "冬";
 }
 
-function findRegulatorHits(pillars: Pillar[], targets: ReadonlySet<string>): string[] {
+function clearStrengthLabel(chart: Chart): string {
+  const raw = chart.strength?.tendency ?? "";
+  if (raw === "偏旺" || raw === "偏弱") return raw;
+  if (raw.includes("或")) {
+    if (chart.strength.deLing) return "中和偏旺";
+    if (chart.strength.deDi) return "中和";
+    return "中和偏弱";
+  }
+  return raw || "中和";
+}
+
+function findStrongRegulatorHits(pillars: Pillar[], targets: ReadonlySet<string>, regulatorElement: Element): string[] {
   const hits: string[] = [];
+  const allHiddenElements = pillars.flatMap((col) => (HIDDEN[col.zhi] ?? []).map((stem) => STEM_ELEMENT[stem]));
+  const totalSameElRoots = allHiddenElements.filter((el) => el === regulatorElement).length;
+
   for (const col of pillars) {
-    if (targets.has(col.gan)) hits.push(`${col.label}天干${col.gan}`);
-    for (const stem of HIDDEN[col.zhi] ?? []) {
-      if (targets.has(stem)) hits.push(`${col.label}藏干${stem}`);
+    // 1. 透出天干：年／月／時干直接見調候之神即算有力；
+    //    孤立無根的日干本身不算已自調，必須地支有同五行根氣才計入。
+    if (targets.has(col.gan)) {
+      if (col.key !== "day") {
+        hits.push(`${col.label}天干${col.gan}`);
+      } else if (totalSameElRoots > 0) {
+        hits.push(`日主${col.gan}（地支有根）`);
+      }
+    }
+    // 2. 地支藏干中為本氣且有根：必須在本氣位，且局中另有同五行根氣或透干呼應。
+    const mainQi = (HIDDEN[col.zhi] ?? [])[0];
+    if (mainQi && targets.has(mainQi)) {
+      const revealedSameEl = pillars.some((p) => p.key !== "day" && STEM_ELEMENT[p.gan] === regulatorElement);
+      if (revealedSameEl || totalSameElRoots >= 2) {
+        hits.push(`${col.label}支本氣${mainQi}`);
+      }
     }
   }
   return hits;
 }
 
-function strengthFallbackUseful(dayEl: Element, tendency: string): Element[] {
-  if (tendency.includes("旺") || tendency.includes("強")) {
+function strengthFallbackUseful(dayEl: Element, strengthLabel: string): Element[] {
+  if (strengthLabel.includes("偏旺") || strengthLabel.includes("旺") || strengthLabel.includes("強")) {
     return [ELEMENT_GENERATES[dayEl], ELEMENT_CONTROLS[dayEl]];
   }
-  if (tendency.includes("弱")) {
+  if (strengthLabel.includes("偏弱") || strengthLabel.includes("弱")) {
     return [ELEMENT_MOTHER[dayEl], dayEl];
   }
   return [];
+}
+
+function resolveDrainElements(chart: Chart, finalUseful: Element[]): Element[] {
+  const fromChart = (chart.drain ?? []).filter(
+    (e): e is Element => Boolean(ELEMENT_DRAIN_STRATEGY[e]) && !finalUseful.includes(e),
+  );
+  const pool = (["木", "火", "土", "金", "水"] as Element[]).filter((e) => !finalUseful.includes(e));
+  return [...new Set([...fromChart, ...pool])].slice(0, 2);
 }
 
 function resolveYongshenDecision(
@@ -125,18 +163,21 @@ function resolveYongshenDecision(
   outcome: ReturnType<typeof classifyOutcome>,
   climate: { primaryElement: Element; secondaryElement: Element | null },
   usefulFromChart: Element[],
+  strengthLabel: string,
 ): YongshenDecision {
   const monthBranch = chart.monthBranch;
   const season = seasonFourOf(monthBranch);
   const isWinter = season === "冬";
   const isSummer = season === "夏";
   const targetStems = isWinter ? new Set(["丙", "丁"]) : isSummer ? new Set(["壬", "癸"]) : new Set<string>();
-  const climateRegulatorHits = isWinter || isSummer ? findRegulatorHits(pillars, targetStems) : [];
+  const regulatorElement: Element | null = isWinter ? "火" : isSummer ? "水" : null;
+  const climateRegulatorHits = (isWinter || isSummer) && regulatorElement
+    ? findStrongRegulatorHits(pillars, targetStems, regulatorElement)
+    : [];
   const hasClimateRegulator = isWinter || isSummer ? climateRegulatorHits.length > 0 : false;
 
-  // 本站採用之取用次序：先看月令定季節旺衰；冬月缺丙丁或夏月缺壬癸則調候優先；其餘採扶抑優先；最後依格局成敗救應驗證或修正。
+  // 本站採用之取用次序：先看月令定季節旺衰；冬月缺有力丙丁或夏月缺有力壬癸則調候優先；其餘採扶抑優先；最後依格局成敗救應驗證或修正。
   const priority: YongshenPriority = (isWinter || isSummer) && !hasClimateRegulator ? "climate" : "strength";
-  const regulatorElement: Element | null = isWinter ? "火" : isSummer ? "水" : null;
 
   let preliminaryUseful: Element[];
   if (priority === "climate" && regulatorElement) {
@@ -145,11 +186,11 @@ function resolveYongshenDecision(
     );
     preliminaryUseful = [regulatorElement, ...new Set(rest)].slice(0, 2);
   } else {
-    const fallback = strengthFallbackUseful(chart.dayMasterElement, chart.strength.tendency);
+    const fallback = strengthFallbackUseful(chart.dayMasterElement, strengthLabel);
     preliminaryUseful = usefulFromChart.length ? [...new Set(usefulFromChart)] : fallback.length ? fallback : [climate.primaryElement];
   }
 
-  // 第 4 步：依《子平真詮》格局成敗救應驗證或修正用神
+  // 第 4 步：依《子平真詮》格局成敗救應驗證或修正用神（明示被換掉的元素、新增元素與最終用神）
   let finalUseful = [...preliminaryUseful];
   let structureAdjusted = false;
   let structureCheckNote = "";
@@ -160,33 +201,46 @@ function resolveYongshenDecision(
   const wealthEl = ELEMENT_CONTROLS[dayEl];
   const sealEl = ELEMENT_MOTHER[dayEl];
 
+  const describeSwap = (before: Element[], after: Element[]) => {
+    const removed = before.filter((e) => !after.includes(e));
+    const added = after.filter((e) => !before.includes(e));
+    return { removed, added };
+  };
+
   if (priority === "climate" && regulatorElement) {
     if (outcome === "broken" && (structure.label === "正官格" || structure.label === "七殺格") && !finalUseful.includes(sealEl) && sealEl !== regulatorElement) {
       finalUseful = [regulatorElement, sealEl];
-      structureAdjusted = true;
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：因局中牽制較重，維持首重調候之${regulatorElement}不變，並將輔助順位修正納入${sealEl}（印星），以兼顧承接與緩衝。`;
+      const { removed, added } = describeSwap(preliminaryUseful, finalUseful);
+      structureAdjusted = removed.length > 0 || added.length > 0;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：因局中牽制較重，維持首重調候之${regulatorElement}不變，${removed.length ? `將原本輔助的${elementListZh(removed)}換為` : "輔助順位改納入"}${elementListZh(added)}（印星）以兼顧承接，最終用神定為「${elementListZh(finalUseful)}」。`;
     } else if ((outcome === "broken" || outcome === "rescued") && (structure.label === "正財格" || structure.label === "偏財格") && !finalUseful.includes(outputEl) && outputEl !== regulatorElement) {
       finalUseful = [regulatorElement, outputEl];
-      structureAdjusted = true;
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：財星局帶拉扯，維持調候之${regulatorElement}為首選，並修正輔佐方向納入${outputEl}以協助流通。`;
+      const { removed, added } = describeSwap(preliminaryUseful, finalUseful);
+      structureAdjusted = removed.length > 0 || added.length > 0;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：財星局帶拉扯，維持調候之${regulatorElement}為首選，${removed.length ? `將原本輔助的${elementListZh(removed)}調整換為` : "輔助順位改納入"}${elementListZh(added)}以協助流通，最終用神定為「${elementListZh(finalUseful)}」。`;
     } else {
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}${structure.established ? "" : "方向"}」（${outcomeLabelZh(outcome)}）：與調候首重之${regulatorElement}無衝突，故維持原定用神不作修正。`;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}${structure.established ? "" : "方向"}」（${outcomeLabelZh(outcome)}）：與調候首重之${regulatorElement}無衝突，故維持最終用神「${elementListZh(finalUseful)}」，不作修正。`;
     }
   } else {
     if ((outcome === "broken" || outcome === "rescued") && structure.label === "七殺格" && !finalUseful.includes(sealEl)) {
       finalUseful = [sealEl, ...finalUseful.filter((e) => e !== sealEl)].slice(0, 2);
-      structureAdjusted = true;
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：因壓力線需要承接，修正優先納入${sealEl}（印星）作為緩衝主軸。`;
+      const { removed, added } = describeSwap(preliminaryUseful, finalUseful);
+      structureAdjusted = removed.length > 0 || added.length > 0;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：因壓力線需要印星承接，${removed.length ? `將原擬的${elementListZh(removed)}換為` : "改納入"}${elementListZh(added)}（印星）並排入首位，最終用神調整為「${elementListZh(finalUseful)}」。`;
     } else if ((outcome === "broken" || outcome === "rescued") && structure.label === "食神格" && !finalUseful.includes(wealthEl)) {
       finalUseful = [wealthEl, ...finalUseful.filter((e) => e !== wealthEl)].slice(0, 2);
-      structureAdjusted = true;
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：為疏通輸出受抑之象，修正納入${wealthEl}（財星）作引導輔助。`;
+      const { removed, added } = describeSwap(preliminaryUseful, finalUseful);
+      structureAdjusted = removed.length > 0 || added.length > 0;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}」成敗：為疏通輸出受抑之象，${removed.length ? `將原擬的${elementListZh(removed)}換為` : "改納入"}${elementListZh(added)}（財星）作引導，最終用神調整為「${elementListZh(finalUseful)}」。`;
     } else if (monthEl && (structure.label === "建祿格" || structure.label === "月刃格") && !structure.established) {
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}」：此類同氣月令須配合局中財、官、食傷運用，驗證後暫維持「${elementListZh(finalUseful)}」方向，不另行改動。`;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}」：此類同氣月令須配合局中財、官、食傷運用，驗證後維持最終用神「${elementListZh(finalUseful)}」，不另行改動。`;
     } else {
-      structureCheckNote = `再依《子平真詮》核對「${structure.label}${structure.established ? "" : "方向"}」（${outcomeLabelZh(outcome)}）：與扶抑參考「${elementListZh(finalUseful)}」方向相符，維持原定用神不作修正。`;
+      structureCheckNote = `再依《子平真詮》核對「${structure.label}${structure.established ? "" : "方向"}」（${outcomeLabelZh(outcome)}）：與扶抑參考相符，維持最終用神「${elementListZh(finalUseful)}」，不作修正。`;
     }
   }
+
+  const { removed: replacedElements, added: addedElements } = describeSwap(preliminaryUseful, finalUseful);
+  const finalDrain = resolveDrainElements(chart, finalUseful);
 
   return {
     season,
@@ -195,7 +249,10 @@ function resolveYongshenDecision(
     climateRegulatorHits,
     preliminaryUseful,
     finalUseful,
+    finalDrain,
     structureAdjusted,
+    replacedElements,
+    addedElements,
     structureCheckNote,
   };
 }
@@ -404,15 +461,34 @@ function describeDayBranchRelations(relations: BranchRelation[], dayBranch: stri
   if (!relevant.length) {
     return `日支${dayBranch}在原局地支中未見明顯的刑、沖、合、害或破，夫妻宮環境相對安靜穩定，互動變化多隨個人經營與歲運節奏逐步展開。`;
   }
-  const items = relevant.slice(0, 3).map((rel) => {
-    const others = rel.participants
+  // 同一種地支關係涉及多柱時合併為一句，避免重複整段解說。
+  const grouped = new Map<string, { kind: string; label: string; others: string[] }>();
+  for (const rel of relevant) {
+    const key = `${rel.kind}|${rel.label}`;
+    const otherLabels = rel.participants
       .filter((p) => p.id !== "natal:day")
-      .map((p) => `${p.label ?? ""}${p.branch}`)
-      .join("、");
-    const note = BRANCH_RELATION_NOTE[rel.kind] ?? "";
-    return `與${others}形成「${rel.label}」——${note}`;
+      .map((p) => `${p.label ?? ""}${p.branch}`);
+    const existing = grouped.get(key);
+    if (existing) {
+      for (const item of otherLabels) {
+        if (!existing.others.includes(item)) existing.others.push(item);
+      }
+    } else {
+      grouped.set(key, { kind: rel.kind, label: rel.label, others: [...otherLabels] });
+    }
+  }
+  const usedKinds = new Set<string>();
+  const items = [...grouped.values()].slice(0, 3).map((group) => {
+    const sameBranch = group.others.length > 1 && group.others.every((x) => x.at(-1) === group.others[0].at(-1));
+    const prefix = sameBranch
+      ? `與${group.others.slice(0, -1).map((x) => x.slice(0, -1)).join("、")}、${group.others.at(-1)}形成「${group.label}」`
+      : `與${group.others.join("、")}形成「${group.label}」`;
+    if (usedKinds.has(group.kind)) return prefix;
+    usedKinds.add(group.kind);
+    const note = BRANCH_RELATION_NOTE[group.kind] ?? "";
+    return `${prefix}——${note}`;
   });
-  return `原局日支${dayBranch}並非孤立運作：${items.join("；")}。${relevant.length > 3 ? "其餘地支牽動列於結構參考。" : ""}`;
+  return `原局日支${dayBranch}並非孤立運作：${items.join("；")}。${grouped.size > 3 ? "其餘地支牽動詳列於結構參考。" : ""}`;
 }
 
 function resolveMissingDayunText(chart: Chart): string {
@@ -529,8 +605,8 @@ function buildTraditionalReading(chart: Chart): BaziPaidReading {
     })
     .join("；");
   const threeYuanLine = chart.timeUnknown
-    ? `三垣參考方面，胎元為${chart.taiyuan}（依月柱固定推得）；命宮與身宮因出生時辰未定而留白，不作推測。`
-    : `三垣參考方面，胎元${chart.taiyuan}、命宮${chart.minggong}${chart.shengong ? `、身宮${chart.shengong}` : ""}，作為觀察底蘊的低權重輔助，不蓋過四柱主線。`;
+    ? `三垣參考方面，胎元為${chart.taiyuan}（依月柱固定推得）；命宮與身宮因出生時辰未定而留白。`
+    : `三垣參考方面，胎元${chart.taiyuan}、命宮${chart.minggong}${chart.shengong ? `、身宮${chart.shengong}` : ""}，作為觀察底蘊的輔助線索，主線仍以四柱為準。`;
   const missingTimeBasisNote = chart.timeUnknown
     ? "由於時柱未定，本份命書嚴格只依年、月、日三柱論述結構與性情，凡依賴時柱的細部與大運節奏一律保守標示，不補造假時辰。"
     : "四柱干支已依出生資料排定，閱讀時仍以「原局定結構、大運給背景、流年作觸發」的層次為準。";
@@ -577,30 +653,43 @@ function buildTraditionalReading(chart: Chart): BaziPaidReading {
   // Chapter 3: 日主旺衰、調候與用神（四步取用順序）
   const bucket = climateBucketOf(monthBranch);
   const climate = CLIMATE_TABLE[chart.dayMaster]?.[bucket] ?? CLIMATE_TABLE.甲.春;
+  const strengthLabel = clearStrengthLabel(chart);
   const chartUseful = (chart.useful ?? []).filter((e): e is Element => Boolean(ELEMENT_HELP_STRATEGY[e]));
-  const yongshenDecision = resolveYongshenDecision(chart, pillars, structure, outcome, climate, chartUseful);
+  const yongshenDecision = resolveYongshenDecision(chart, pillars, structure, outcome, climate, chartUseful, strengthLabel);
   const useful = yongshenDecision.finalUseful;
-  const drain = (chart.drain ?? []).filter((e): e is Element => Boolean(ELEMENT_DRAIN_STRATEGY[e]) && !useful.includes(e));
-  const finalDrain = drain.length ? drain : (["木", "火", "土", "金", "水"] as Element[]).filter((e) => !useful.includes(e)).slice(-2);
+  const finalDrain = yongshenDecision.finalDrain;
   const strengthChecks = `得令${chart.strength.deLing ? "成立" : "不足"}、得地${chart.strength.deDi ? "成立" : "不足"}、得勢${chart.strength.deShi ? "成立" : "不足"}`;
 
   const regulatorNames = yongshenDecision.season === "冬" ? "丙、丁火" : "壬、癸水";
+  const climateSummaryLabel =
+    (yongshenDecision.season === "冬" || yongshenDecision.season === "夏") && yongshenDecision.hasClimateRegulator
+      ? yongshenDecision.season === "冬"
+        ? "冬令偏寒，原局已有火氣暖局"
+        : "夏令偏暖，原局已有水氣調劑"
+      : climate.climateLabel;
+  const climateDetailLine =
+    (yongshenDecision.season === "冬" || yongshenDecision.season === "夏") && yongshenDecision.hasClimateRegulator
+      ? yongshenDecision.season === "冬"
+        ? "雖生於冬月，因原局火氣透出或有根，寒暖已有緩衝；日常仍宜維持適度暖意與穩定作息，避免長期陰冷閉塞。"
+        : "雖生於夏月，因原局水氣透出或有根，燥熱已有緩衝；日常仍宜留意補水與降溫節奏，避免長時間過度耗熱。"
+      : climate.note;
+
   const priorityStepText =
     yongshenDecision.priority === "climate"
-      ? `本造生於${yongshenDecision.season}季（${monthBranch}月），檢視${chart.timeUnknown ? "已知前三柱" : "原局四柱"}天干與藏干皆缺${regulatorNames}，寒暖燥濕偏枯，故依本站取用次序判為「調候優先」，用神先取${elementListZh(yongshenDecision.preliminaryUseful)}（調候參考《窮通寶鑑》《滴天髓》）。${climate.note}`
+      ? `本造生於${yongshenDecision.season}季（${monthBranch}月），檢視${chart.timeUnknown ? "已知前三柱" : "原局四柱"}缺少有力的${regulatorNames}（已透干或本氣有根者），寒暖燥濕偏枯，故依本站取用次序判為「調候優先」，用神先取${elementListZh(yongshenDecision.preliminaryUseful)}（調候參考《窮通寶鑑》《滴天髓》）。${climateDetailLine}`
       : yongshenDecision.season === "冬" || yongshenDecision.season === "夏"
-        ? `本造生於${yongshenDecision.season}季（${monthBranch}月），但原局已見${yongshenDecision.climateRegulatorHits.slice(0, 3).join("、")}，寒暖燥濕已有自調基礎，因此不判調候優先，改採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）僅作輔助參考。${climate.note}`
-        : `本造生於${yongshenDecision.season}季（${monthBranch}月），不屬冬夏偏枯急調之令，依本站取用次序採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）作為輔助觀察。${climate.note}`;
+        ? `本造生於${yongshenDecision.season}季（${monthBranch}月），但原局已見有力調候之神（${yongshenDecision.climateRegulatorHits.slice(0, 3).join("、")}），寒暖燥濕已有自調基礎，故不判調候優先，改採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）僅作輔助觀察。${climateDetailLine}`
+        : `本造生於${yongshenDecision.season}季（${monthBranch}月），不屬冬夏偏枯急調之令，依本站取用次序採「扶抑優先」，依旺衰暫取${elementListZh(yongshenDecision.preliminaryUseful)}；調候層面（依《窮通寶鑑》《滴天髓》）作為輔助觀察。${climateDetailLine}`;
 
   const balanceBody = [
-    `第一步先看月令定季節與旺衰：日主${chart.dayMaster}${dayEl}在${monthBranch}月旺衰底盤為「${chart.strength.tendency}」（${strengthChecks}），只衡量承受空間，不採「缺什麼補什麼」。`,
+    `第一步先看月令定季節與旺衰：日主${chart.dayMaster}${dayEl}在${monthBranch}月旺衰判為「${strengthLabel}」（${strengthChecks}），藉以衡量承擔壓力與資源的空間。`,
     `第二步檢視調候與扶抑次序：${priorityStepText}`,
-    `${yongshenDecision.structureCheckNote}${chart.usefulProvisional ? "（仍屬初步參考，請以生活體感核對。）" : ""}`,
+    `${yongshenDecision.structureCheckNote}${chart.usefulProvisional ? "（取用建議仍可搭配自身生活感受核對。）" : ""}`,
   ];
   const balanceNotes: PaidReadingNote[] = [
     {
       key: "helps",
-      title: `對你有幫助的事（${yongshenDecision.priority === "climate" ? "調候優先" : "扶抑優先"}參考：${elementListZh(useful)}）`,
+      title: `對你有幫助的事（最終用神：${elementListZh(useful)}｜${yongshenDecision.priority === "climate" ? "調候優先" : "扶抑優先"}）`,
       body: `${useful.map((el) => ELEMENT_HELP_STRATEGY[el].actions).join("")}日常色系參考：${useful.map((el) => ELEMENT_HELP_STRATEGY[el].color).join("；")}。`,
     },
     {
@@ -620,7 +709,7 @@ function buildTraditionalReading(chart: Chart): BaziPaidReading {
   const dayBranchRelationText = describeDayBranchRelations(relations, dayBranch);
   const dayPillarBody = [
     `日柱「${dayPillar?.ganZhi ?? chart.dayMaster}」，日干${chart.dayMaster}象喻${stemProfile.image}，自坐「${stageName}」。${stemProfile.core}優勢：${stemProfile.strength}留意：${stemProfile.blindspot}${stageBrief}`,
-    `夫妻宮（日支${dayBranch}）本氣「${dayBranchMainStem}」為「${dayBranchGod}」，描繪親密互動傾向且不預設性別角色：${spouseProfile.trait}${spouseProfile.dynamic}建議：${spouseProfile.tip}`,
+    `夫妻宮（日支${dayBranch}）本氣「${dayBranchMainStem}」為「${dayBranchGod}」：${spouseProfile.trait}${spouseProfile.dynamic}建議：${spouseProfile.tip}`,
     `${dayBranchRelationText}關係品質仍取決於持續回應、對等投入與清楚邊界。`,
   ];
 
@@ -671,7 +760,7 @@ function buildTraditionalReading(chart: Chart): BaziPaidReading {
   // Closing pure Ziping wellness & pace observation (replaces legacy Western 6th-house section)
   const drainFirst = finalDrain[0] ?? dayEl;
   const bodyStageLines = [
-    `依寒暖燥濕看，本造屬「${climate.climateLabel}」。${ELEMENT_WELLNESS_NOTE[drainFirst]}${chart.timeUnknown ? "時辰未定，此處僅留日常作息與恢復觀察。" : ""}`,
+    `依寒暖燥濕看，本造屬「${climateSummaryLabel}」。${ELEMENT_WELLNESS_NOTE[drainFirst]}${chart.timeUnknown ? "時辰未定，此處僅留日常作息與恢復觀察。" : ""}`,
     "五行提醒只觀察壓力、睡眠與恢復，不作疾病診斷；不適持續請就醫評估。",
   ];
 
@@ -707,9 +796,10 @@ function buildEnglishReading(chart: Chart): BaziPaidReading {
     (rel) => rel.participants.some((p) => p.id === "natal:month") && (rel.kind === "六沖" || rel.kind === "相刑" || rel.kind === "相破"),
   );
   const outcome = classifyOutcome(structure, directMonthDamage, hasConflict, hasRescue);
-  const yongshenDecision = resolveYongshenDecision(chart, pillars, structure, outcome, climate, usefulFromChart);
+  const strengthLabel = clearStrengthLabel(chart);
+  const yongshenDecision = resolveYongshenDecision(chart, pillars, structure, outcome, climate, usefulFromChart, strengthLabel);
   const useful = yongshenDecision.finalUseful;
-  const drain = (chart.drain ?? []).filter((e) => !useful.includes(e));
+  const drain = yongshenDecision.finalDrain;
   const hasDayun = !chart.timeUnknown && chart.gender !== "unspecified" && chart.dayun.length > 0;
   const currentDayun = chart.currentDayun;
 
@@ -760,7 +850,7 @@ function buildEnglishReading(chart: Chart): BaziPaidReading {
         key: "balance",
         title: "Day master strength, climate and useful elements",
         body: [
-          `Strength baseline: ${chart.strength.tendency} (season ${chart.strength.deLing ? "supported" : "limited"}, root ${chart.strength.deDi ? "supported" : "limited"}, stems ${chart.strength.deShi ? "supported" : "limited"}).`,
+          `Strength baseline: ${strengthLabel} (season ${chart.strength.deLing ? "supported" : "limited"}, root ${chart.strength.deDi ? "supported" : "limited"}, stems ${chart.strength.deShi ? "supported" : "limited"}).`,
           enBalanceLine,
           yongshenDecision.structureAdjusted
             ? "Structure check (Ziping Zhenquan): refined the secondary useful element to better support the natal outcome."
