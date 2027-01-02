@@ -33,6 +33,7 @@ export const HOME_IMAGE_SIZES: Readonly<Record<string, readonly [width: number, 
   "/theme-skins/hero-dragon-flute.svg": [828, 354],
   "/theme-skins/dinghuo-star-isle.svg": [673, 900],
   "/theme-skins/hero-binghuo-cranes.svg": [748, 1000],
+  "/theme-skins/hero-phoenix-nebula.svg": [748, 1000],
 };
 
 export function homeImageDimensions(src: string): { width: number; height: number } | undefined {
