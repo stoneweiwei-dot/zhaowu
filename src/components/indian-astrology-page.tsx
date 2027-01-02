@@ -222,6 +222,25 @@ function ReadingContent({ chart, locale }: { chart: JyotishChartResult; locale: 
   const copy = I18N[locale];
   return <div className="mt-5 space-y-5" data-indian-full-report>
     <h2 className="font-display text-xl text-ink">{copy.deep}</h2>
+    {chart.d9 ? (
+      <section className="rounded-xl border border-line bg-paper/80 p-4" data-indian-d9>
+        <h3 className="font-display text-lg text-ink">{t(locale, "D-9 Navamsa（九分盤）速覽", "D-9 Navamsa（九分盘）速览", "D-9 Navamsa overview")}</h3>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+          <div className="rounded-lg border border-line/60 px-3 py-2">
+            <strong>Lagna</strong> · {indianSign(chart.d9.lagna, locale)}
+            {chart.d1?.lagna.sign === chart.d9.lagna ? <span className="ml-1 text-xs">({t(locale, "同座", "同座", "Vargottama")})</span> : null}
+          </div>
+          {GRAHAS.map((g) => {
+            const s = chart.d9!.planets[g];
+            const h = ((s - chart.d9!.lagna) % 12 + 12) % 12 + 1;
+            const varg = chart.planetsBySign[g] === s;
+            return <div key={g} className="rounded-lg border border-line/60 px-3 py-2">
+              <strong>{indianGraha(g, locale)}</strong> · {indianSign(s, locale)} <span className="text-xs text-ink-soft">H{h}{varg ? ` · ${t(locale, "同座", "同座", "Vargottama")}` : ""}</span>
+            </div>;
+          })}
+        </div>
+      </section>
+    ) : null}
     {report.units.map(unit => <article key={unit.title} className="rounded-xl border border-line bg-paper/80 p-4">
       <h3 className="font-display text-lg text-ink">{unit.title}</h3>
       <dl className="mt-3 space-y-3 text-sm leading-7">

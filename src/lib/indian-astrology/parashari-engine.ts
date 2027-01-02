@@ -31,7 +31,7 @@ export type TimePrecision =
   | 'second' | 'minute' | 'five_minutes' | 'fifteen_minutes'
   | 'two_hours' | 'unknown';
 export type Reliability = 'high' | 'medium' | 'low';
-export type ModuleName = 'D1' | 'D12' | 'D6' | 'SAV' | 'Dasha' | 'Shadbala' | 'D60';
+export type ModuleName = 'D1' | 'D9' | 'D12' | 'D6' | 'SAV' | 'Dasha' | 'Shadbala' | 'D60';
 export type ZodiacSign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 export const SIGNS = [
@@ -227,6 +227,7 @@ export interface JyotishChartResult {
   moduleStatus: Record<ModuleName, ModuleStatus>;
   planetsBySign: Record<Graha, ZodiacSign | null>;
   d1: Chart | null;
+  d9: VargaChart | null;
   d12: VargaChart | null;
   d6: VargaChart | null;
   sav: Sarvashtakavarga | null;
@@ -311,6 +312,37 @@ export function nakshatraOf(longitude: number): NakshatraPosition {
     pada: (Math.floor(fraction * 4) + 1) as 1 | 2 | 3 | 4,
     lord: DASHA_LORDS[index % 9], fraction,
   };
+}
+
+const normPos = (n: number) => {
+  const r = n % 360;
+  return r < 0 ? r + 360 : r;
+};
+
+/**
+ * Standard Parashari D-9 Navamsa (3°20′ = 30/9° per division).
+ * Rule 1: n = floor(normPos(longitude) * 9 / 30), Navamsa sign = n mod 12.
+ * Using `normPos` (without adding 360° to already-positive angles) prevents
+ * IEEE-754 rounding loss at exact 3°20′ boundaries (e.g., 10/3° → Taurus).
+ */
+export function d9Sign(longitude: number): ZodiacSign {
+  if (!finite(longitude)) throw new Error('Invalid D9 longitude');
+  return mod(Math.floor((normPos(longitude) * 9) / 30), 12) as ZodiacSign;
+}
+
+/**
+ * Equivalent Parashari modality rule for D-9 cross-verification:
+ * movable (0,3,6,9) starts from own sign; fixed (1,4,7,10) from 9th (+8);
+ * dual (2,5,8,11) from 5th (+4).
+ */
+export function d9SignByModality(longitude: number): ZodiacSign {
+  if (!finite(longitude)) throw new Error('Invalid D9 longitude');
+  const lon = normPos(longitude);
+  const sign = signOf(lon);
+  const part = Math.floor((mod(lon, 30) * 9) / 30);
+  const modality = sign % 3; // 0 movable, 1 fixed, 2 dual
+  const start = modality === 0 ? sign : modality === 1 ? mod(sign + 8, 12) : mod(sign + 4, 12);
+  return mod(start + part, 12) as ZodiacSign;
 }
 
 /** Parashari: D12 starts from its own sign, then advances by 2°30' units. */
@@ -606,6 +638,7 @@ export async function calculateJyotishChart(
     d1 = { lagna: asc, planets, houseSystem: 'whole-sign' };
   }
   const completeHouseChart = lagnaSign !== null && GRAHAS.every((p) => planetsBySign[p] !== null);
+  const d9 = !lowPrecision && completeHouseChart ? vargaFrom(samples, d9Sign) : null;
   const d12 = !lowPrecision && completeHouseChart ? vargaFrom(samples, d12Sign) : null;
   const d6 = !lowPrecision && completeHouseChart ? vargaFrom(samples, d6Sign) : null;
   let sav: Sarvashtakavarga | null = null;
@@ -649,6 +682,8 @@ export async function calculateJyotishChart(
   const status: JyotishChartResult['moduleStatus'] = {
     D1: reason(!!d1 && lagnaSign !== null,
       lowPrecision ? '出生時辰不足；不上升與宮位。' : precisionWarning),
+    D9: reason(d9 !== null,
+      lowPrecision ? '出生時辰不足；不計算 D-9。' : precisionWarning),
     D12: reason(d12 !== null,
       lowPrecision ? '出生時辰不足；不計算 D-12。' : precisionWarning),
     D6: reason(d6 !== null,
@@ -668,6 +703,6 @@ export async function calculateJyotishChart(
     reliability: TIME_PRECISION_RULES[input.precision].reliability,
     timeNotice: TIME_PRECISION_RULES[input.precision].detail,
     moduleStatus: status,
-    planetsBySign, d1, d12, d6, sav, dasha, shadbala, twelfthLord,
+    planetsBySign, d1, d9, d12, d6, sav, dasha, shadbala, twelfthLord,
   };
 }
