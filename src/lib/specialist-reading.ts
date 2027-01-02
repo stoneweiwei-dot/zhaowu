@@ -8,6 +8,7 @@ import { buildPalmSynthesis, palmMissingHour, presentPalmPalace, splitPalmMeanin
 import { buildZiweiCoreChart } from "@/lib/ziwei/core";
 import { normalizeZiweiCalendarBirth } from "@/lib/ziwei/calendar-normalization";
 import { buildZiweiPlainSummary } from "@/lib/ziwei/plain-summary";
+import { buildZiweiPaidReading } from "@/lib/ziwei/paid-reading";
 import { buildZiweiTruthExtension } from "@/lib/ziwei/horoscope";
 import { ZHAOWU_ZIWEI_CALCULATION_PROFILE } from "@/lib/ziwei/profiles";
 import {
@@ -30,6 +31,8 @@ export type SpecialistReading = {
   lead: string;
   warning?: string;
   sections: SpecialistSection[];
+  paidOverview?: string;
+  paidSections?: SpecialistSection[];
   chart?: { kind: "western"; bodies: NonNullable<ReturnType<typeof calculateQizheng>>["bodies"]; houses?: ReturnType<typeof computeHouses>; angles?: ReturnType<typeof computeAngles> } | { kind: "qizheng"; data: NonNullable<ReturnType<typeof calculateQizheng>> } | { kind: "ziwei"; data: ReturnType<typeof buildZiweiCoreChart> };
 };
 
@@ -524,11 +527,14 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     activeDecadalIndex: extension.activeDecadalIndex,
     targetYear,
   });
+  const paid = buildZiweiPaidReading(chart, extension, locale, targetYear);
   return {
     title: summary.title,
     chart: { kind: "ziwei", data: chart },
     lead: summary.paragraphs[0] ?? "",
     sections: summary.paragraphs.slice(1).map((body, index) => ({ title: `${index + 1}`, body })),
+    paidOverview: paid.overview,
+    paidSections: paid.sections,
   };
 }
 
