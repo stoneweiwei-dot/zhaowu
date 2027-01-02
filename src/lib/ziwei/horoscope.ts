@@ -136,6 +136,7 @@ export type ZiweiTruthExtension = {
   natalStars: ZiweiStarPlacement[];
   natalMutagens: ZiweiMutagenEvent[];
   decadals: ZiweiDecadal[];
+  activeDecadalIndex: number | null;
   yearly: ZiweiYearlyScope | null;
   activationEvents: ZiweiActivationEvent[];
 };
@@ -354,6 +355,7 @@ export function buildZiweiTruthExtension(input: {
   chart: ZiweiCoreChart;
   directionBasis: ZiweiDirectionBasis;
   targetYear?: { year: number; stem: HeavenlyStem; branch: EarthlyBranch } | null;
+  birthYear?: number;
   activeDecadalIndex?: number | null;
 }): ZiweiTruthExtension {
   const natalStars = getNatalStarPlacements(input.chart);
@@ -362,7 +364,11 @@ export function buildZiweiTruthExtension(input: {
   const yearly = input.targetYear
     ? buildYearlyScope(input.chart, input.targetYear.year, input.targetYear.stem, input.targetYear.branch)
     : null;
-  const activeDecadal = input.activeDecadalIndex == null ? null : decadals[input.activeDecadalIndex] ?? null;
+  // 虛歲從出生年算一歲。未入首限或已過末限時，只保留流年。
+  const age = input.targetYear && input.birthYear != null ? input.targetYear.year - input.birthYear + 1 : null;
+  const activeDecadal = age != null
+    ? decadals.find(period => period.ageStart <= age && age <= period.ageEnd)
+    : input.activeDecadalIndex == null ? null : decadals[input.activeDecadalIndex];
   return {
     truthVersion: 'ziwei_truth_extension_v0.5',
     productionReady: ZIWEI_ENGINE_READINESS.calculationDataReady,
@@ -373,7 +379,8 @@ export function buildZiweiTruthExtension(input: {
     natalStars,
     natalMutagens,
     decadals,
+    activeDecadalIndex: activeDecadal?.index ?? null,
     yearly,
-    activationEvents: buildActivationEvents(input.chart, activeDecadal, yearly),
+    activationEvents: buildActivationEvents(input.chart, activeDecadal ?? null, yearly),
   };
 }

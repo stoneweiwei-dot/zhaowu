@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 import { calculateQizheng, localBirthToUtc } from "@/lib/qizheng/engine";
 import { buildQizhengPlainSummary } from "@/lib/qizheng/plain-summary";
 import { buildPalm } from "@/lib/yizhangjing/engine";
-import { buildPalmSynthesis, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
+import { buildPalmSynthesis, palmMissingHour, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
 import { buildZiweiCoreChart } from "@/lib/ziwei/core";
 import { normalizeZiweiCalendarBirth } from "@/lib/ziwei/calendar-normalization";
 import { buildZiweiPlainSummary } from "@/lib/ziwei/plain-summary";
@@ -509,19 +509,20 @@ export function buildZiweiReading(birth: SharedBirthRecord, locale: Locale): Spe
     mutagenProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.mutagen,
     kuiYueProfile: ZHAOWU_ZIWEI_CALCULATION_PROFILE.kuiYue,
   });
-  const yearPillar = yearMonthPillars(new Date(Date.UTC(new Date().getUTCFullYear(), 5, 1)));
+  const targetYear = new Date().getUTCFullYear();
+  const yearPillar = yearMonthPillars(new Date(Date.UTC(targetYear, 5, 1)));
   const extension = buildZiweiTruthExtension({
     chart,
     directionBasis: birth.gender === "female" ? "female" : "male",
-    targetYear: { year: new Date().getUTCFullYear(), stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
-    activeDecadalIndex: 0,
+    targetYear: { year: targetYear, stem: yearPillar.year[0] as "甲", branch: yearPillar.year[1] as "子" },
+    birthYear: birth.year,
   });
   const summary = buildZiweiPlainSummary({
     chart,
     extension,
     locale,
-    activeDecadalIndex: 0,
-    targetYear: new Date().getUTCFullYear(),
+    activeDecadalIndex: extension.activeDecadalIndex,
+    targetYear,
   });
   return {
     title: summary.title,
@@ -548,17 +549,15 @@ export function buildPalmReading(birth: SharedBirthRecord, locale: Locale): Spec
     year: birth.year, month: birth.month, day: birth.day, hour: birth.hour,
     timeUnknown: birth.timeUnknown, gender: birth.gender,
   });
-  const synthesis = palm.palaces.length ? buildPalmSynthesis(palm.palaces, locale) : null;
+  const synthesis = buildPalmSynthesis(palm.palaces, locale);
   return {
     title: locale === "en" ? "Past and present" : locale === "zh-Hans" ? "前世今生" : "前世今生",
-    lead: locale === "en"
+    lead: birth.timeUnknown ? (locale === "en" ? "Year, month and day palaces" : locale === "zh-Hans" ? "年、月、日三宫" : "年、月、日三宮") : locale === "en"
       ? "Four prior-life images show which habits keep repeating, and how to use them in this life."
       : locale === "zh-Hans"
         ? "用前四世的象意，看反复出现的习性，以及今生可以怎么使用它。"
         : "用前四世的象意，看反覆出現的習性，以及今生可以怎麼使用它。",
-    warning: birth.timeUnknown
-      ? (locale === "en" ? "Hour palace stays blank because birth time is unknown." : locale === "zh-Hans" ? "时辰未知，时宫／最近一世暂不判定。" : "時辰未知，時宮／最近一世暫不判定。")
-      : undefined,
+    warning: birth.timeUnknown ? palmMissingHour(locale) : undefined,
     sections: [
       ...palm.palaces.map((palace) => {
         const item = presentPalmPalace(palace, locale);

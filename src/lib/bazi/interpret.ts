@@ -297,7 +297,7 @@ export function interpret(question: string, chart: Chart, relation: RelationPref
         const lives = palm.palaces.map((x) => `${x.lifeLabel}：${x.zhi}・${x.star}｜${x.dao}`).join("；");
         directAnswer = [
           palm.firstSentence,
-          lives ? `四宫：${lives}。` : "",
+          lives ? `${palm.ready ? "四宫" : "三宫"}：${lives}。` : "",
           palm.minggongNote,
           palm.cause,
           palm.fruit,

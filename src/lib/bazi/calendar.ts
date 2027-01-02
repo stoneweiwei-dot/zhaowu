@@ -318,16 +318,19 @@ export function dayunPeriods(input: {
   const forward = (yangYear && input.gender === "male") || (!yangYear && input.gender === "female");
   const { prev, next } = jieqiAround(input.birth);
   const ms = forward ? next.at.getTime() - input.birth.getTime() : input.birth.getTime() - prev.at.getTime();
-  const days = Math.max(0, ms / 86400000);
-  const startAgeYears = days / 3;
-  const startYear = input.birth.getUTCFullYear() + Math.floor(startAgeYears);
-  const startMonthOffset = Math.round((startAgeYears - Math.floor(startAgeYears)) * 12);
-  let cursor = new Date(Date.UTC(startYear, input.birth.getUTCMonth() + startMonthOffset, input.birth.getUTCDate()));
+  // 三日一歲，六小時一月，十二分鐘一日。只取整月，餘數折日後再判斷是否跨年。
+  const elapsed = Math.max(0, ms);
+  const msPerMonth = 6 * 60 * 60 * 1000;
+  const months = Math.floor(elapsed / msPerMonth);
+  const days = Math.floor((elapsed % msPerMonth) / (msPerMonth / 30));
+  const firstYear = new Date(Date.UTC(
+    input.birth.getUTCFullYear(), input.birth.getUTCMonth() + months, input.birth.getUTCDate() + days,
+  )).getUTCFullYear();
   const monthIdx = ganzhiIndex(input.monthGz);
   const out = [];
   for (let i = 0; i < 8; i++) {
     const idx = forward ? monthIdx + 1 + i : monthIdx - 1 - i;
-    const begin = cursor.getUTCFullYear();
+    const begin = firstYear + i * 10;
     const end = begin + 9;
     const age0 = begin - input.birth.getUTCFullYear() + 1;
     out.push({
@@ -337,7 +340,6 @@ export function dayunPeriods(input: {
       startAge: Math.max(1, age0),
       endAge: age0 + 9,
     });
-    cursor = new Date(Date.UTC(end + 1, 0, 1));
   }
   return out;
 }

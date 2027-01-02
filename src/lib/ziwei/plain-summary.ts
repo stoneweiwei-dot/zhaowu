@@ -249,7 +249,7 @@ export function buildZiweiPlainSummary(input: SummaryInput): ZiweiPlainSummary {
   if (extension.yearly) internalEvidence.push({ source:'yearly', signal:`${targetYear}:${extension.yearly.stem}${extension.yearly.branch}:祿→${yearGood?.natalPalaceName ?? 'none'};忌→${yearPressure?.natalPalaceName ?? 'none'}` });
 
   if (locale === 'en') {
-    const phase = decadalNatalName ? PHASE_EN[decadalNatalName] : 'Your current longer phase is more about consolidating what works than adding commitments automatically.';
+    const phase = decadalNatalName ? PHASE_EN[decadalNatalName] : '';
     const goodArea = yearGood?.natalPalaceName ? YEAR_AREA_EN[yearGood.natalPalaceName] : null;
     const pressureArea = yearPressure?.natalPalaceName ? YEAR_AREA_EN[yearPressure.natalPalaceName] : null;
     const paragraphs = [
@@ -258,7 +258,7 @@ export function buildZiweiPlainSummary(input: SummaryInput): ZiweiPlainSummary {
       EN[moneyTone].money,
       EN[relationTone].relation,
       `The part most likely to wear you down is this: ${EN[innerTone].pressure}`,
-      [phase, `For ${targetYear}, that longer theme becomes more immediate.`, goodArea ? `There is easier movement around ${goodArea}, so concentrate effort where momentum is already visible.` : '', pressureArea ? `The pressure point is more likely to show up around ${pressureArea}; clearer limits, timing and responsibilities will stop it becoming a long drain.` : ''].filter(Boolean).join(' '),
+      [phase, phase ? `For ${targetYear}, that longer theme becomes more immediate.` : `Year ${targetYear}.`, goodArea ? `There is easier movement around ${goodArea}, so concentrate effort where momentum is already visible.` : '', pressureArea ? `The pressure point is more likely to show up around ${pressureArea}; clearer limits, timing and responsibilities will stop it becoming a long drain.` : ''].filter(Boolean).join(' '),
     ];
     return { version:'zhaowu_ziwei_plain_summary_v1', locale, title:'Your Zi Wei Summary', paragraphs, closing:'Your best results come from choosing fewer things deliberately, then making those choices difficult to replace.', internalEvidence };
   }
@@ -269,12 +269,10 @@ export function buildZiweiPlainSummary(input: SummaryInput): ZiweiPlainSummary {
   const yearArea = isHans ? YEAR_AREA_HANS : YEAR_AREA_HANT;
   const goodArea = yearGood?.natalPalaceName ? yearArea[yearGood.natalPalaceName] : null;
   const pressureArea = yearPressure?.natalPalaceName ? yearArea[yearPressure.natalPalaceName] : null;
-  const phase = decadalNatalName ? phaseMap[decadalNatalName] : isHans
-    ? '现在这个十年更适合先把已经有效的东西做稳，不必为了变化而增加更多承诺。'
-    : '現在這個十年更適合先把已經有效的東西做穩，不必為了變化而增加更多承諾。';
+  const phase = decadalNatalName ? phaseMap[decadalNatalName] : '';
   const yearly = isHans
-    ? [phase, `${targetYear} 年会把这个十年的主题拉近到眼前。`, goodArea ? `今年在${goodArea}上相对更容易形成推进感，适合把已经有效的方法做得更集中。` : '', pressureArea ? `同时，${pressureArea}更需要主动处理；越早把责任、期限或边界说清楚，越不容易拖成长时间的消耗。` : ''].filter(Boolean).join('')
-    : [phase, `${targetYear} 年會把這個十年的主題拉近到眼前。`, goodArea ? `今年在${goodArea}上相對更容易形成推進感，適合把已經有效的方法做得更集中。` : '', pressureArea ? `同時，${pressureArea}更需要主動處理；越早把責任、期限或邊界說清楚，越不容易拖成長時間的消耗。` : ''].filter(Boolean).join('');
+    ? [phase, phase ? `${targetYear} 年会把这个十年的主题拉近到眼前。` : `${targetYear} 年流年。`, goodArea ? `今年在${goodArea}上相对更容易形成推进感，适合把已经有效的方法做得更集中。` : '', pressureArea ? `同时，${pressureArea}更需要主动处理；越早把责任、期限或边界说清楚，越不容易拖成长时间的消耗。` : ''].filter(Boolean).join('')
+    : [phase, phase ? `${targetYear} 年會把這個十年的主題拉近到眼前。` : `${targetYear} 年流年。`, goodArea ? `今年在${goodArea}上相對更容易形成推進感，適合把已經有效的方法做得更集中。` : '', pressureArea ? `同時，${pressureArea}更需要主動處理；越早把責任、期限或邊界說清楚，越不容易拖成長時間的消耗。` : ''].filter(Boolean).join('');
 
   return {
     version:'zhaowu_ziwei_plain_summary_v1', locale,

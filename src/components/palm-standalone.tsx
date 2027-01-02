@@ -8,7 +8,7 @@ import { CityPicker } from "@/components/city-picker";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { parentRelationship } from "@/lib/palm/parent-relationship";
 import { buildPalm } from "@/lib/yizhangjing/engine";
-import { buildPalmSynthesis, palmDaoTone, presentLunarLabel, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
+import { buildPalmSynthesis, palmDaoTone, palmMissingHour, presentLunarLabel, presentPalmPalace, splitPalmMeaning } from "@/lib/palm/standalone-presentation";
 import { saveSpecialistHistory } from "@/lib/specialist-history";
 import type { CityHit, Gender } from "@/lib/bazi/types";
 import type { PalmReading } from "@/lib/core/types";
@@ -26,7 +26,7 @@ const COPY = {
     city: "出生地（選填，會寫回共用生辰）", cityPh: "搜尋出生城市", optional: "選填", popular: "常用城市",
     submit: "生成我的報告", privacy: "報告會自動保存在這台裝置，可到「我的紀錄」查看或刪除。", required: "請填出生日期，並選擇一掌經順逆。", invalid: "這個日期無法轉換為農曆，請檢查後再試。", invalidTime: "請完整填寫出生時與分；若不知道時間，請勾選「不知道出生時間」。",
     result: "前世今生報告", resultFor: "的前世今生報告", palaces: "前四世・六道習性報告", traceTitle: "前四世來自哪一道", traceHint: "由最遠的前四世讀到最近的前一世。哪一道重複出現，代表那一類性格與反應在今生更容易被加強。", realmFrom: "六道來處", traitLabel: "這一世的特徵", storyLabel: "留到今生的習性", verseLabel: "古訣", readingTitle: "四世合看", readingBody: "四個宮位不是四句互不相關的標籤。年宮看最遠的根，月宮看與人群相處的舊習，日宮看關係與才情，時宮收束成離今生最近的一世。重複的六道要加重讀，最近一世則是最容易在今生被觸發的主軸。",
-    missingHour: "你未提供出生時間，因此時宮／前一世不作判定；目前只顯示年、月、日三宮。", again: "重新排盤", full: "回到昭梧完整分析", history: "查看我的紀錄", saved: "這份報告已保存在本裝置。", saveFailed: "報告已生成，但瀏覽器阻止了本機保存。", boundary: "傳統文化與象徵性解讀僅供自我觀察，不替代醫療、法律、財務或現實決策。",
+    threePalaces: "年、月、日三宮", again: "重新排盤", full: "回到昭梧完整分析", history: "查看我的紀錄", saved: "這份報告已保存在本裝置。", saveFailed: "報告已生成，但瀏覽器阻止了本機保存。", boundary: "傳統文化與象徵性解讀僅供自我觀察，不替代醫療、法律、財務或現實決策。",
   },
   "zh-Hans": {
     kicker: "昭梧 · 前世今生专题", title: "前世今生・达摩一掌经", lead: "一掌经最迷人的地方，不只在四个宫位，而在它把四宫串成一条前世到今生的因果线：从哪一道来、留下什么习气、今生又该怎么把这份本事用好。",
@@ -39,7 +39,7 @@ const COPY = {
     city: "出生地（选填，会写回共用生辰）", cityPh: "搜索出生城市", optional: "选填", popular: "常用城市",
     submit: "生成我的报告", privacy: "报告会自动保存在这台设备，可到“我的记录”查看或删除。", required: "请填出生日期，并选择一掌经顺逆。", invalid: "这个日期无法转换为农历，请检查后再试。", invalidTime: "请完整填写出生时与分；如果不知道时间，请勾选“不知道出生时间”。",
     result: "前世今生报告", resultFor: "的前世今生报告", palaces: "前四世・六道习性报告", traceTitle: "前四世来自哪一道", traceHint: "由最远的前四世读到最近的前一世。哪一道重复出现，代表那一类性格与反应在今生更容易被加强。", realmFrom: "六道來處", traitLabel: "这一世的特征", storyLabel: "留到今生的习性", verseLabel: "古诀", readingTitle: "四世合看", readingBody: "四个宫位不是四句互不相关的标签。年宫看最远的根，月宫看与人群相处的旧习，日宫看关系与才情，时宫收束成离今生最近的一世。重复的六道要加重读，最近一世则是最容易在今生被触发的主轴。",
-    missingHour: "你未提供出生时间，因此时宫／前一世不作判断；目前只显示年、月、日三宫。", again: "重新排盘", full: "回到昭梧完整分析", history: "查看我的记录", saved: "这份报告已保存在本设备。", saveFailed: "报告已生成，但浏览器阻止了本地保存。", boundary: "传统文化与象征性解读仅供自我观察，不替代医疗、法律、财务或现实决定。",
+    threePalaces: "年、月、日三宫", again: "重新排盘", full: "回到昭梧完整分析", history: "查看我的记录", saved: "这份报告已保存在本设备。", saveFailed: "报告已生成，但浏览器阻止了本地保存。", boundary: "传统文化与象征性解读仅供自我观察，不替代医疗、法律、财务或现实决定。",
   },
   en: {
     kicker: "Zhaowu · Past & Present", title: "Dharma Palm · Four-Palace Reading", lead: "The appeal of the Dharma Palm is not only its four palaces, but the way they form a symbolic line from prior lives into the present: the realm a pattern comes from, what it leaves behind, and how that gift is handled now.",
@@ -52,7 +52,7 @@ const COPY = {
     city: "Birthplace (optional; saved back to the shared record)", cityPh: "Search birthplace", optional: "optional", popular: "Popular cities",
     submit: "Generate my report", privacy: "Saved automatically on this device. View or delete it in My history.", required: "Enter a birth date and choose a Palm sequence.", invalid: "This date cannot be converted to a lunar date. Check it and try again.", invalidTime: "Enter both hour and minute, or mark the birth time as unknown.",
     result: "Past & Present report", resultFor: " · Past & Present report", palaces: "Four prior lives and carried patterns", traceTitle: "Where each prior life comes from", traceHint: "Read from the fourth prior life toward the most recent one. A repeated realm means that style of reaction is more strongly reinforced in the present.", realmFrom: "Symbolic realm", traitLabel: "Traits of this life", storyLabel: "Habit carried forward", verseLabel: "Traditional verse", readingTitle: "Read all four lives together", readingBody: "The four palaces are not isolated labels. The year palace is the distant root, the month palace describes older social habits, the day palace brings craft and relationships closer, and the hour palace becomes the pattern nearest to the present. Repetition strengthens a habit; the latest palace is the easiest pattern to trigger now.",
-    missingHour: "Birth time was not provided, so the hour palace and most recent prior-life category remain blank. The year, month and day palaces are shown.", again: "Calculate again", full: "Return to full Zhaowu analysis", history: "View my history", saved: "This report is saved on this device.", saveFailed: "The report is ready, but this browser blocked local storage.", boundary: "Traditional and symbolic interpretation for self-reflection only. It does not replace medical, legal, financial or practical decisions.",
+    threePalaces: "Year, month and day palaces", again: "Calculate again", full: "Return to full Zhaowu analysis", history: "View my history", saved: "This report is saved on this device.", saveFailed: "The report is ready, but this browser blocked local storage.", boundary: "Traditional and symbolic interpretation for self-reflection only. It does not replace medical, legal, financial or practical decisions.",
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
@@ -144,7 +144,7 @@ export function PalmStandalone() {
       kind: "yizhangjing",
       locale,
       sourcePath: "/yizhangjing",
-      title: name.trim() ? `${name.trim()}${copy.resultFor}` : copy.palaces,
+      title: name.trim() ? `${name.trim()}${copy.resultFor}` : reading.ready ? copy.palaces : copy.threePalaces,
       inputSummary: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} · ${timeLabel}${cityLabel}`,
       sections: [
         ...reading.palaces.map((palace) => {
@@ -152,11 +152,13 @@ export function PalmStandalone() {
           const meaning = splitPalmMeaning(item.meaning, locale);
           return { title: `${item.lifeLabel} · ${item.dao}`, body: `${copy.traitLabel}：${meaning.trait}\n${copy.storyLabel}：${meaning.habit}` };
         }),
-        { title: savedSynthesis.repeatedTitle, body: savedSynthesis.repeatedBody },
-        { title: savedSynthesis.presentTitle, body: savedSynthesis.presentBody },
-        { title: savedSynthesis.directionTitle, body: savedSynthesis.directionBody },
+        ...(savedSynthesis ? [
+          { title: savedSynthesis.repeatedTitle, body: savedSynthesis.repeatedBody },
+          { title: savedSynthesis.presentTitle, body: savedSynthesis.presentBody },
+          { title: savedSynthesis.directionTitle, body: savedSynthesis.directionBody },
+        ] : []),
       ],
-      closing: copy.boundary,
+      closing: reading.ready ? copy.boundary : `${palmMissingHour(locale)}\n${copy.boundary}`,
     });
     setHistorySaved(Boolean(savedEntry));
     setError("");
@@ -183,9 +185,9 @@ export function PalmStandalone() {
         <div className="palm-hero-copy relative px-5 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-9 lg:px-10 lg:py-10">
           <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#dfbd78] sm:text-xs">{copy.kicker}</p>
           <h1 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-[1.18] tracking-[0.055em] text-[#fff8e9] sm:text-5xl">{copy.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#e9ddc5]/82 sm:text-base sm:leading-8">{copy.lead}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#e9ddc5]/82 sm:text-base sm:leading-8">{result && !result.ready ? palmMissingHour(locale) : copy.lead}</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[copy.scopeFour, copy.scopeStars, copy.scopeRealms].map((text) => (
+            {[result && !result.ready ? copy.threePalaces : copy.scopeFour, copy.scopeStars, copy.scopeRealms].map((text) => (
               <div key={text} className="rounded-2xl border border-[#e7c981]/18 bg-white/[0.055] p-3.5 backdrop-blur-sm">
                 <p className="text-xs leading-5 text-[#f4ead6]/82">{text}</p>
               </div>
@@ -264,14 +266,14 @@ export function PalmStandalone() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_86%_20%,rgba(47,119,115,.25),transparent_34%),linear-gradient(135deg,rgba(127,47,40,.2),transparent_50%)]" />
             <div className="relative">
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#dfbd78]">{copy.result}</p>
-              <h2 className="mt-1 font-display text-2xl font-semibold tracking-[0.06em] text-[#fff8e9] sm:text-3xl">{name.trim() ? `${name.trim()}${copy.resultFor}` : copy.palaces}</h2>
+              <h2 className="mt-1 font-display text-2xl font-semibold tracking-[0.06em] text-[#fff8e9] sm:text-3xl">{name.trim() ? `${name.trim()}${copy.resultFor}` : result.ready ? copy.palaces : copy.threePalaces}</h2>
               <p className="mt-3 text-sm text-[#e8dcc4]/80">{presentLunarLabel(result.lunarLabel, locale)}</p>
-              {!result.ready ? <p className="mt-3 rounded-xl border border-[#d8b66d]/18 bg-white/[0.05] px-4 py-3 text-sm leading-6 text-[#efe4cf]/78">{copy.missingHour}</p> : null}
+              {!result.ready ? <p className="mt-3 rounded-xl border border-[#d8b66d]/18 bg-white/[0.05] px-4 py-3 text-sm leading-6 text-[#efe4cf]/78">{palmMissingHour(locale)}</p> : null}
             </div>
           </div>
 
           <div className="space-y-5 px-5 pb-5 sm:px-8 sm:pb-8">
-            <div data-natal-chart="past"><ChartTable title={locale === "en" ? "Four-palace chart" : locale === "zh-Hans" ? "一掌经 · 四宫命盘表" : "一掌經 · 四宮命盤表"} headers={[locale === "en" ? "Life" : "世次", locale === "en" ? "Branch" : locale === "zh-Hans" ? "宫支" : "宮支", locale === "en" ? "Star" : "星曜", locale === "en" ? "Path" : "六道"]} rows={result.palaces.map(p => { const item=presentPalmPalace(p,locale);return [item.lifeLabel,item.zhi,item.star,item.dao]; })}/></div>
+            <div data-natal-chart="past"><ChartTable title={!result.ready ? copy.threePalaces : locale === "en" ? "Four-palace chart" : locale === "zh-Hans" ? "一掌经 · 四宫命盘表" : "一掌經 · 四宮命盤表"} headers={[locale === "en" ? "Life" : "世次", locale === "en" ? "Branch" : locale === "zh-Hans" ? "宫支" : "宮支", locale === "en" ? "Star" : "星曜", locale === "en" ? "Path" : "六道"]} rows={result.palaces.map(p => { const item=presentPalmPalace(p,locale);return [item.lifeLabel,item.zhi,item.star,item.dao]; })}/></div>
 
             {parents && (
               <article aria-labelledby="palm-parents-title" className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-4 sm:p-5">
@@ -294,10 +296,10 @@ export function PalmStandalone() {
               locale={locale}
               birth={personalBirth}
               poeticContext={synthesis?.presentBody && synthesis?.directionBody ? { conclusion: synthesis.presentBody, action: synthesis.directionBody } : undefined}
-              quick={<article className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-5"><h3 className="font-display text-xl font-semibold tracking-[0.06em] text-ink">{copy.readingTitle}</h3><p className="mt-3 text-sm leading-7 text-ink-soft">{copy.readingBody}</p></article>}
+              quick={!result.ready ? <p>{palmMissingHour(locale)}</p> : <article className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-5"><h3 className="font-display text-xl font-semibold tracking-[0.06em] text-ink">{copy.readingTitle}</h3><p className="mt-3 text-sm leading-7 text-ink-soft">{copy.readingBody}</p></article>}
               full={<>
             <article className="relative overflow-hidden rounded-2xl border border-[#b99755]/35 p-4 sm:p-5" style={{ background: "linear-gradient(135deg, rgba(255,250,242,.98), rgba(242,231,207,.84))" }}>
-              <h3 className="font-display text-lg font-semibold tracking-[0.06em] text-ink">{copy.traceTitle}</h3>
+              <h3 className="font-display text-lg font-semibold tracking-[0.06em] text-ink">{result.ready ? copy.traceTitle : copy.threePalaces}</h3>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {result.palaces.map((palace) => {
                   const item = presentPalmPalace(palace, locale);
@@ -311,7 +313,7 @@ export function PalmStandalone() {
                   );
                 })}
               </div>
-              <p className="mt-4 text-xs leading-6 text-ink-soft sm:text-sm">{copy.traceHint}</p>
+              {result.ready && <p className="mt-4 text-xs leading-6 text-ink-soft sm:text-sm">{copy.traceHint}</p>}
             </article>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -340,10 +342,10 @@ export function PalmStandalone() {
               })}
             </div>
 
-            <article className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-5">
+            {result.ready && <article className="rounded-2xl border border-[#b99755]/35 bg-paper/65 p-5">
               <h3 className="font-display text-xl font-semibold tracking-[0.06em] text-ink">{copy.readingTitle}</h3>
               <p className="mt-3 text-sm leading-7 text-ink-soft">{copy.readingBody}</p>
-            </article>
+            </article>}
 
             {synthesis ? (
               <div className="palm-synthesis-grid">

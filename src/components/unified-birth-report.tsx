@@ -189,6 +189,7 @@ export function UnifiedBirthReport({ birth, locale, dayMaster, notes, termsLabel
       {
         title: copy.lesson,
         body: unique([
+          birth.timeUnknown && birth.gender !== "unspecified" ? palm.warning ?? "" : "",
           sectionBody(palm, /重複出現|重复出现|Repeated/),
           sectionBody(palm, /今生怎麼用|今生怎么用|How to use/),
           tx(locale, numberProfile.challenge),

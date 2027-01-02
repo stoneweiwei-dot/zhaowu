@@ -178,13 +178,21 @@ export function splitPalmMeaning(meaning: string, locale: Locale): PalmMeaningPa
   return { trait: meaning, habit: meaning };
 }
 
-export function buildPalmSynthesis(palaces: PalmPalace[], locale: Locale): PalmSynthesis {
+export function palmMissingHour(locale: Locale): string {
+  if (locale === "en") return "Only the year, month and day palaces are shown. The most recent prior life (hour palace) cannot be determined without a birth time.";
+  if (locale === "zh-Hans") return "仅显示年、月、日三宫。最近一世（时宫）因缺出生时辰，不作判定。";
+  return "僅顯示年、月、日三宮。最近一世（時宮）因缺出生時辰，不作判定。";
+}
+
+export function buildPalmSynthesis(palaces: PalmPalace[], locale: Locale): PalmSynthesis | null {
+  const latest = palaces.find(palace => palace.key === "time");
+  if (!latest) return null;
+
   const counts = new Map<DaoName, number>();
   for (const palace of palaces) counts.set(palace.dao, (counts.get(palace.dao) ?? 0) + 1);
   const repeated = [...counts.entries()].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1]);
-  const latest = palaces.at(-1);
-  const latestPresentation = latest ? presentPalmPalace(latest, locale) : null;
-  const latestHabit = latestPresentation ? splitPalmMeaning(latestPresentation.meaning, locale).habit : "";
+  const latestPresentation = presentPalmPalace(latest, locale);
+  const latestHabit = splitPalmMeaning(latestPresentation.meaning, locale).habit;
 
   if (locale === "en") {
     const repeatedBody = repeated.length
@@ -194,9 +202,9 @@ export function buildPalmSynthesis(palaces: PalmPalace[], locale: Locale): PalmS
       repeatedTitle: "What repeats becomes stronger",
       repeatedBody,
       presentTitle: "The pattern closest to the present",
-      presentBody: latestPresentation ? `The most recent prior-life palace falls in ${latestPresentation.dao}, under ${latestPresentation.star}. ${latestHabit}` : "Without a birth time, the nearest prior-life palace remains open.",
+      presentBody: `The most recent prior-life palace falls in ${latestPresentation.dao}, under ${latestPresentation.star}. ${latestHabit}`,
       directionTitle: "How to use it now",
-      directionBody: latest ? REALM_DIRECTION[latest.dao].en : "Read the three available palaces as background patterns until the birth time is known.",
+      directionBody: REALM_DIRECTION[latest.dao].en,
     };
   }
 
@@ -210,11 +218,9 @@ export function buildPalmSynthesis(palaces: PalmPalace[], locale: Locale): PalmS
     repeatedTitle: isHans ? "重复出现，习性会加强" : "重複出現，習性會加強",
     repeatedBody,
     presentTitle: isHans ? "离今生最近的一世" : "離今生最近的一世",
-    presentBody: latestPresentation
-      ? `${isHans ? "前一世落在" : "前一世落在"}${latestPresentation.dao}，${isHans ? "主星是" : "主星是"}${latestPresentation.star}。${latestHabit}`
-      : isHans ? "没有出生时辰，前一世这一宫暂不判断。" : "沒有出生時辰，前一世這一宮暫不判斷。",
+    presentBody: `前一世落在${latestPresentation.dao}，主星是${latestPresentation.star}。${latestHabit}`,
     directionTitle: isHans ? "今生怎么用这份习性" : "今生怎麼用這份習性",
-    directionBody: latest ? REALM_DIRECTION[latest.dao][locale] : isHans ? "时辰未定前，先把前三宫当作背景习性阅读。" : "時辰未定前，先把前三宮當作背景習性閱讀。",
+    directionBody: REALM_DIRECTION[latest.dao][locale],
   };
 }
 
