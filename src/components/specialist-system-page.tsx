@@ -212,8 +212,15 @@ export function SpecialistSystemPage({ id }: { id: SpecialistId }) {
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate depth="quick" reportBirth={d60Birth} /></div> : null}
             </div>}
             full={<div data-reading-prose className="zhaowu-specialist-sections">
-              {reading.lead ? <article className="zhaowu-specialist-overview"><h2>{copy.overview}</h2><p>{reading.lead}</p></article> : null}
-              {reading.sections.map((section) => <ReadingSection key={`${section.title}-${section.body.slice(0, 24)}`} section={section} />)}
+              {(id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead) ? (
+                <article className="zhaowu-specialist-overview">
+                  <h2>{copy.overview}</h2>
+                  <p>{id === "ziwei" && reading.paidOverview ? reading.paidOverview : reading.lead}</p>
+                </article>
+              ) : null}
+              {(id === "ziwei" && reading.paidSections ? reading.paidSections : reading.sections).map((section) => (
+                <ReadingSection key={`${section.title}-${section.body.slice(0, 24)}`} section={section} />
+              ))}
               {id === "indian" ? <div className="mt-6"><D60ReliabilityGate reportBirth={birth && !birth.timeUnknown && birth.city ? { year: birth.year, month: birth.month, day: birth.day, hour: birth.hour, minute: birth.minute, city: birth.city } : null} /></div> : null}
               {id === "western" && birth ? <WesternDepthSection birth={birth} locale={locale} mode="paid" houseSystem={westernHouseSystem} onHouseSystemChange={setWesternHouseSystem} /> : null}
             </div>}
