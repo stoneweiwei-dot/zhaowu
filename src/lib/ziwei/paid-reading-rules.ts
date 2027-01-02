@@ -164,6 +164,6 @@ export const BRIGHTNESS_LABEL: Record<string, string> = {
   得: "得（穩定得位）",
   利: "利（順暢協調）",
   平: "平（節奏中性）",
-  不: "不（偏於收斂）",
+  不: "不得地（偏於收斂）",
   陷: "陷（內斂吃力）",
 };

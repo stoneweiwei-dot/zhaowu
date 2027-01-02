@@ -24,7 +24,7 @@ export type ZiweiPaidReading = {
   sections: SpecialistSection[];
 };
 
-type PatternMatch = { name: string; condition: string; meaning: string };
+type PatternMatch = { name: string; loc?: string; condition: string; meaning: string };
 
 const EXTRA_HANS: Array<[string, string]> = [
   ["宮", "宫"],
@@ -126,9 +126,13 @@ function mutagensAtPalace(events: ZiweiMutagenEvent[], palaceName: string): Ziwe
   return events.filter((e) => e.natalPalaceName === palaceName);
 }
 
+function formatBrightnessCode(b: string): string {
+  return b === "不" ? "不得地" : b;
+}
+
 function formatStarWithBrightness(star: string, branch: ZiweiPalace["branch"]): string {
   const b = getMajorStarBrightness(star, branch);
-  return b ? `${star}（${b}）` : star;
+  return b ? `${star}（${formatBrightnessCode(b)}）` : star;
 }
 
 function formatMutagenShort(events: ZiweiMutagenEvent[]): string {
@@ -162,10 +166,12 @@ function detectVerifiedPatterns(chart: ZiweiCoreChart): PatternMatch[] {
   const zifuB = palaceOfStar("天府");
   if (zifuA && zifuB && zifuA.branch === zifuB.branch) {
     const loc = palaceLabel(zifuA.name);
+    const isLife = zifuA.name === "命";
     matches.push({
-      name: zifuA.name === "命" ? "紫府同宮坐命" : `紫府同宮（${loc}）`,
-      condition: `紫微與天府同落${zifuA.branch}位${loc}`,
-      meaning: zifuA.name === "命"
+      name: isLife ? "紫府同宮坐命" : "紫府同宮",
+      loc: isLife ? undefined : loc,
+      condition: `${formatStarWithBrightness("紫微", zifuA.branch)}與${formatStarWithBrightness("天府", zifuB.branch)}同落${zifuA.branch}位${loc}`,
+      meaning: isLife
         ? "兼有統籌遠見與守成底盤，行事講求體面與秩序。"
         : `在${loc}疊合統籌與穩盤之力，相關事務重視架構與長期價值。`,
     });
@@ -175,9 +181,11 @@ function detectVerifiedPatterns(chart: ZiweiCoreChart): PatternMatch[] {
   const ziPoB = palaceOfStar("破軍");
   if (ziPoA && ziPoB && ziPoA.branch === ziPoB.branch) {
     const loc = palaceLabel(ziPoA.name);
+    const isLife = ziPoA.name === "命";
     matches.push({
-      name: ziPoA.name === "命" ? "紫破同宮坐命" : `紫破同宮（${loc}）`,
-      condition: `紫微與破軍同落${ziPoA.branch}位${loc}`,
+      name: isLife ? "紫破同宮坐命" : "紫破同宮",
+      loc: isLife ? undefined : loc,
+      condition: `${formatStarWithBrightness("紫微", ziPoA.branch)}與${formatStarWithBrightness("破軍", ziPoB.branch)}同落${ziPoA.branch}位${loc}`,
       meaning: "同時具備掌舵主見與破舊立新的衝勁，不甘於長期僵化。",
     });
   }
@@ -186,25 +194,37 @@ function detectVerifiedPatterns(chart: ZiweiCoreChart): PatternMatch[] {
   const jiYinB = palaceOfStar("太陰");
   if (jiYinA && jiYinB && jiYinA.branch === jiYinB.branch) {
     const loc = palaceLabel(jiYinA.name);
+    const isLife = jiYinA.name === "命";
     matches.push({
-      name: jiYinA.name === "命" ? "機陰同宮坐命" : `機陰同宮（${loc}）`,
-      condition: `天機與太陰同落${jiYinA.branch}位${loc}`,
+      name: isLife ? "機陰同宮坐命" : "機陰同宮",
+      loc: isLife ? undefined : loc,
+      condition: `${formatStarWithBrightness("天機", jiYinA.branch)}與${formatStarWithBrightness("太陰", jiYinB.branch)}同落${jiYinA.branch}位${loc}`,
       meaning: "思慮細緻敏銳、擅長規劃與觀察細節，在該宮領域重視穩妥與彈性。",
     });
   }
 
   if (trineStars.has("七殺") && trineStars.has("破軍") && trineStars.has("貪狼")) {
+    const splStars = ["七殺", "破軍", "貪狼"] as const;
+    const splDetail = splStars.map((s) => formatStarWithBrightness(s, chart.majorStars[s])).join("、");
+    const hasDim = splStars.some((s) => !isBright(s, chart.majorStars[s]));
     matches.push({
       name: "殺破狼",
-      condition: "命、財帛、官祿、遷移三方四正齊會七殺、破軍、貪狼",
-      meaning: "人生節奏偏向主動開創與階段轉型，較能在變動與新局裡展現魄力。",
+      condition: `命、財帛、官祿、遷移三方四正齊會${splDetail}`,
+      meaning: hasDim
+        ? "人生節奏偏向主動開創與階段轉型，惟部分星曜亮度偏斂，轉型前宜多備緩衝與退路。"
+        : "人生節奏偏向主動開創與階段轉型，較能在變動與新局裡展現魄力。",
     });
   }
   if (trineStars.has("天機") && trineStars.has("太陰") && trineStars.has("天同") && trineStars.has("天梁")) {
+    const jytlStars = ["天機", "太陰", "天同", "天梁"] as const;
+    const jytlDetail = jytlStars.map((s) => formatStarWithBrightness(s, chart.majorStars[s])).join("、");
+    const hasDim = jytlStars.some((s) => !isBright(s, chart.majorStars[s]));
     matches.push({
       name: "機月同梁",
-      condition: "命、財帛、官祿、遷移三方四正齊會天機、太陰、天同、天梁",
-      meaning: "擅長策劃、整理制度與穩定深耕，適合在專業分工清楚的體系中累積。",
+      condition: `命、財帛、官祿、遷移三方四正齊會${jytlDetail}`,
+      meaning: hasDim
+        ? "擅長策劃、整理制度與穩定深耕，惟部分星曜亮度偏斂，宜按節奏穩步累積。"
+        : "擅長策劃、整理制度與穩定深耕，適合在專業分工清楚的體系中累積。",
     });
   }
   const fu = palaceOfStar("天府");
@@ -218,7 +238,7 @@ function detectVerifiedPatterns(chart: ZiweiCoreChart): PatternMatch[] {
   ) {
     matches.push({
       name: "府相朝垣",
-      condition: "天府、天相分守財帛與官祿會照命宮",
+      condition: `${formatStarWithBrightness("天府", fu.branch)}、${formatStarWithBrightness("天相", xiang.branch)}分守財帛與官祿會照命宮`,
       meaning: "外圍資源與協作秩序並重，適合靠口碑、穩健制度與長期合作放大價值。",
     });
   }
@@ -228,11 +248,15 @@ function detectVerifiedPatterns(chart: ZiweiCoreChart): PatternMatch[] {
   if (
     sunBranch && moonBranch &&
     ["寅", "卯", "辰", "巳", "午"].includes(sunBranch) &&
-    ["申", "酉", "戌", "亥", "子"].includes(moonBranch)
+    ["申", "酉", "戌", "亥", "子"].includes(moonBranch) &&
+    isBright("太陽", sunBranch) &&
+    isBright("太陰", moonBranch)
   ) {
+    const sunB = getMajorStarBrightness("太陽", sunBranch) ?? "";
+    const moonB = getMajorStarBrightness("太陰", moonBranch) ?? "";
     matches.push({
       name: "日月並明",
-      condition: `太陽居${sunBranch}、太陰居${moonBranch}各得明位`,
+      condition: `太陽居${sunBranch}（${formatBrightnessCode(sunB)}）、太陰居${moonBranch}（${formatBrightnessCode(moonB)}）`,
       meaning: "外在擔當與內在細膩兼備，較能在公開責任與日常照護之間取得平衡。",
     });
   }
@@ -272,7 +296,7 @@ function describePalaceStars(chart: ZiweiCoreChart, palace: ZiweiPalace): {
     borrowed: true,
     sourcePalace: opp,
     starText: oppStars.length
-      ? `空宮（借對宮${palaceLabel(opp.name)}${oppStars.map((s) => formatStarWithBrightness(s, opp.branch)).join("、")}）`
+      ? `空宮，借對宮${palaceLabel(opp.name)}${oppStars.map((s) => formatStarWithBrightness(s, opp.branch)).join("、")}`
       : "空宮",
   };
 }
@@ -323,7 +347,7 @@ function buildLifeAndBodySection(
     : `身宮落${body.stem}${body.branch}${palaceLabel(body.name)}，坐${bodyStars.starText}${bodyMutagens.length ? `，兼帶${formatMutagenShort(bodyMutagens)}` : ""}，後天行動重心會隨年歲逐漸向${PALACE_DOMAIN[body.name]?.label ?? body.name}靠攏。`;
 
   const patternText = patterns.length
-    ? `格局檢視：${patterns.slice(0, 4).map((p) => `「${p.name}」（${p.condition}）——${p.meaning.replace(/。$/, "")}`).join("；")}。`
+    ? `格局檢視：${patterns.slice(0, 4).map((p) => `「${p.name}」${p.loc ? `，落於${p.loc}` : ""}：${p.condition}——${p.meaning.replace(/。$/, "")}`).join("；")}。`
     : "本盤未形成典型複合大格，以命宮與身宮主星配合輔煞四化的獨立風格為判準。";
 
   return [
@@ -369,7 +393,7 @@ function buildSanfangSection(chart: ZiweiCoreChart, extension: ZiweiTruthExtensi
   const brightnessSummary = dimCount === 0
     ? `三方四正所會 ${allTrineStars.length} 顆主星全數位於廟旺得利區間，整體推進底氣充沛，工作與資源之間的呼應較為直接。`
     : brightCount === 0
-      ? `三方四正所會主星多落在平不陷區間，初期容易覺得付出較多而回饋較慢，重視節奏規劃與長期累積更能站穩位置。`
+      ? `三方四正所會主星多落在平、不得地或陷的區間，初期容易覺得付出較多而回饋較慢，重視節奏規劃與長期累積更能站穩位置。`
       : `三方四正所會主星之中，${brightCount} 顆明亮得位、${dimCount} 顆偏於收斂，呈現強弱互見之勢，適合借明亮宮位帶動較吃力的環節。`;
   const auxSummary = supCount > 0 && shaCount > 0
     ? `輔煞配置為吉輔 ${supCount} 顆並會煞星 ${shaCount} 顆，顯示機會與壓力往往結伴出現，推進前先把分工與停損條件定好最穩。`
@@ -425,7 +449,7 @@ function buildDecadalAndYearlySection(
       .map((m) => `${m.targetStar}化${m.transformation}入${palaceLabel(m.natalPalaceName ?? "")}`)
       .join("、");
     parts.push(
-      `當前大限為虛歲 ${decadal.ageStart}–${decadal.ageEnd} 歲，大限命宮走${decadal.stem}${decadal.branch}，疊本命${palaceLabel(natalName)}${stars ? `，宮內坐${stars.starText}` : ""}${aux.support.length || aux.sha.length ? `（同宮見${[...aux.support, ...aux.sha].join("、")}）` : ""}。此十年核心課題：${DECADAL_PALACE_THEME[natalName] ?? ""}。`,
+      `當前大限為虛歲 ${decadal.ageStart}–${decadal.ageEnd} 歲，大限命宮走${decadal.stem}${decadal.branch}，疊本命${palaceLabel(natalName)}${stars ? `，宮內坐${stars.starText}` : ""}${aux.support.length || aux.sha.length ? `，同宮見${[...aux.support, ...aux.sha].join("、")}` : ""}。此十年核心課題：${DECADAL_PALACE_THEME[natalName] ?? ""}。`,
     );
     const decLu = decadal.mutagens.find((m) => m.transformation === "祿");
     const decJi = decadal.mutagens.find((m) => m.transformation === "忌");
@@ -514,8 +538,8 @@ function buildTwelvePalacesText(chart: ZiweiCoreChart, extension: ZiweiTruthExte
       .filter(Boolean);
     const bodyTag = palace.isBodyPalace ? "〔身宮〕" : "";
     const starPhrase = info.borrowed
-      ? `${info.starText}，藉對宮氣勢參看`
-      : `${info.starText}（${brightWord}）`;
+      ? info.starText
+      : `${info.starText}，整體${brightWord}`;
     const actionCue = cues.length ? `，在${domain.label}上偏向${cues.join("兼")}` : `，${domain.focus}`;
 
     return `【${palaceLabel(palace.name)}｜${palace.stem}${palace.branch}${bodyTag}】坐${starPhrase}${auxChunk ? `，逢${auxChunk}` : ""}${mutChunk}${actionCue}；${domain.advice}。`;
@@ -535,11 +559,15 @@ function buildTraditionalZiweiPaid(
   const patterns = detectVerifiedPatterns(chart);
   const decadal = extension.activeDecadalIndex == null ? null : extension.decadals[extension.activeDecadalIndex] ?? null;
   const decNatal = decadal ? chart.palaces.find((p) => p.branch === decadal.branch)?.name ?? "" : "";
-  const patternLead = patterns.length ? `形成「${patterns[0].name}」等結構，` : "";
+  const patternLead = patterns.length
+    ? patterns[0].loc
+      ? `形成「${patterns[0].name}」結構，落在${patterns[0].loc}，`
+      : `形成「${patterns[0].name}」結構，`
+    : "";
 
   const firstLifeStar = lifeStars.stars[0];
   const lifeCue = firstLifeStar ? MAJOR_STAR_TRAITS[firstLifeStar]?.palaceCue.replace(/^偏向/, "") ?? "" : "";
-  const overview = `本命為${chart.fiveElementsBureau.name}，命宮在${life.stem}${life.branch}（${lifeStars.starText}），身宮落${palaceLabel(body.name)}${body.stem}${body.branch}（${bodyStars.starText}），${patternLead}${lifeCue ? `整體處事著重${lifeCue}` : "兼顧本命底色與後天焦點"}。${decadal ? `以 ${targetYear} 年虛歲看，現正走 ${decadal.ageStart}–${decadal.ageEnd} 歲${decadal.branch}位大限（疊本命${palaceLabel(decNatal)}），宜把重心對準${PALACE_DOMAIN[decNatal]?.label ?? decNatal}並留意當年四化引動。` : `${targetYear} 年重心以流年四化落宮為準。`}`;
+  const overview = `本命為${chart.fiveElementsBureau.name}，命宮在${life.stem}${life.branch}，坐${lifeStars.starText}；身宮落${palaceLabel(body.name)}${body.stem}${body.branch}，坐${bodyStars.starText}；${patternLead}${lifeCue ? `整體處事著重${lifeCue}` : "兼顧本命底色與後天焦點"}。${decadal ? `以 ${targetYear} 年虛歲看，現正走 ${decadal.ageStart}–${decadal.ageEnd} 歲${decadal.branch}位大限（疊本命${palaceLabel(decNatal)}），宜把重心對準${PALACE_DOMAIN[decNatal]?.label ?? decNatal}並留意當年四化引動。` : `${targetYear} 年重心以流年四化落宮為準。`}`;
 
   const sections: SpecialistSection[] = [
     {
