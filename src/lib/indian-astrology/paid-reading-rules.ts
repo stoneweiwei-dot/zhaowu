@@ -73,10 +73,22 @@ export function getParashariDignity(graha: Graha, sign: ZodiacSign): DignityStat
 }
 
 export const DIGNITY_LABEL: Record<DignityState, string> = {
-  入廟: "入廟・exaltation",
-  本垣: "本垣・own sign",
-  落陷: "落陷・debilitation",
-  中性: "平位・非廟陷本垣",
+  入廟: "入廟",
+  本垣: "本垣",
+  落陷: "落陷",
+  中性: "力量平穩",
+};
+
+export const SIGN_EN = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+] as const;
+
+export const DIGNITY_EN: Record<DignityState, string> = {
+  入廟: "exaltation",
+  本垣: "own sign",
+  落陷: "debilitation",
+  中性: "neutral dignity",
 };
 
 export const SIGN_ZH = [

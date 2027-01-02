@@ -203,6 +203,11 @@ test("樣本 A/B/C 付費正文：字數 1600–2200（A/B）、共用句 < 35%�
       assert.ok(!body.includes(term), `Sample ${label} leaked banned term: ${term}`);
     }
     assert.ok(!body.includes("金星或金星"), `Sample ${label} duplicated 金星或金星`);
+    assert.ok(!/或金星處在不同調性/.test(body), `Sample ${label} still has template 或金星`);
+    assert.ok(!body.includes("平位・非廟陷本垣"), `Sample ${label} leaked awkward dignity label`);
+    assert.ok(!body.includes("或定位"), `Sample ${label} leaked redundant 或定位`);
+    assert.ok(!/exaltation|own sign|debilitation/i.test(body), `Sample ${label} zh-Hant leaked English dignity label`);
+    assert.ok(!/省略[A-Za-z]|呈[A-Za-z]/.test(body), `Sample ${label} missing space between CJK and ASCII`);
     assert.ok(maxParenDepth(body) <= 1, `Sample ${label} nested parentheses depth=${maxParenDepth(body)}`);
     // D-12 章節篇幅須明顯小於前四章
     assert.equal(report.units.length, 5);
@@ -254,13 +259,26 @@ test("低精度（fifteen_minutes 不穩 / two_hours / unknown）不得無聲隱
     for (const term of BANNED_TERMS) {
       assert.ok(!lowBody.includes(term), `Low-precision ${lowName} leaked banned term: ${term}`);
     }
+    assert.ok(!/省略[A-Za-z]|呈[A-Za-z]/.test(lowBody), `Low-precision ${lowName} missing space between CJK and ASCII`);
+    assert.ok(!/exaltation|own sign|debilitation/i.test(lowBody), `Low-precision ${lowName} leaked English dignity label`);
     assert.ok(maxParenDepth(lowBody) <= 1, `Low-precision ${lowName} nested parentheses depth=${maxParenDepth(lowBody)}`);
   }
 
-  // 簡體／英文正常輸出
+  // 簡體／英文正常輸出，且各自無混語或舊模板殘留
   const cMin = await calculateJyotishChart({ birthUtc: utcA.toISOString(), latitude: taipei.latitude, longitude: taipei.longitude, precision: "minute", ayanamsa: "lahiri" }, eph);
   const rHans = createParashariReading(cMin, "zh-Hans");
-  assert.ok(!paidBodyOf(rHans).includes("宮"));
+  const hansBody = paidBodyOf(rHans);
+  assert.ok(!hansBody.includes("宮"));
+  assert.ok(!hansBody.includes("平位・非廟陷本垣") && !hansBody.includes("平位・非庙陷本垣"));
+  assert.ok(!hansBody.includes("或定位"));
+  assert.ok(!/[繞紮豐韻團頓揮週軌幹釐顆夥軸樹脈絡憑輩馬賢獻膩闊驟勁頻檯寬鍊謹碼嘗蕪歷銳尋盪佈鎖貫虛]/.test(hansBody), "zh-Hans leaked Traditional chars");
+  assert.ok(!hansBody.includes("显着"), "zh-Hans has incorrect 显着");
+  assert.ok(!/exaltation|own sign|debilitation/i.test(hansBody), "zh-Hans leaked English dignity label");
+  assert.ok(!/省略[A-Za-z]|呈[A-Za-z]/.test(hansBody), "zh-Hans missing space between CJK and ASCII");
+
   const rEn = createParashariReading(cMin, "en");
   assert.ok(rEn.units.length === 5);
+  assert.ok(!/\p{Script=Han}/u.test(paidBodyOf(rEn)), "en minute leaked Han chars");
+  const rEn2h = createParashariReading(c2h, "en");
+  assert.ok(!/\p{Script=Han}/u.test(paidBodyOf(rEn2h)), "en two_hours leaked Han chars");
 });

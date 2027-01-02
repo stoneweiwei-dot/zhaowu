@@ -36,12 +36,14 @@ import { CLASSICAL_GRAHAS, GRAHAS } from "./parashari-engine";
 import type { ReadingUnit } from "./parashari-report";
 import {
   DEBILITATION_SIGN,
+  DIGNITY_EN,
   DIGNITY_LABEL,
   getParashariDignity,
   GRAHA_THEME,
   GRAHA_ZH,
   HOUSE_SCENE,
   NAKSHATRA_ZH,
+  SIGN_EN,
   SIGN_EXALTED_PLANET,
   SIGN_LORDS,
   SIGN_TRAIT,
@@ -107,6 +109,8 @@ function isAssociated(
   if (SIGN_LORDS[sa] === b && SIGN_LORDS[sb] === a) return "Parivartana（互換星座）";
   return null;
 }
+
+const fmtVia = (v: YogaAssociation) => (v.startsWith("P") ? ` ${v}` : v);
 
 export function detectParashariYogas(
   positions: Record<Graha, ZodiacSign>,
@@ -174,7 +178,7 @@ export function detectParashariYogas(
     if (isKendra(debLordFromLagna) || isKendra(debLordFromMoon)) {
       reasons.push(1);
       reasonDetails.push(
-        `條件(1)落陷座主${GRAHA_ZH[debLord]}落${isKendra(debLordFromLagna) ? `上升第 ${debLordFromLagna} 宮` : `月亮起第 ${debLordFromMoon} 宮`}（Kendra）`,
+        `條件 (1) 落陷座主${GRAHA_ZH[debLord]}落${isKendra(debLordFromLagna) ? `上升第 ${debLordFromLagna} 宮` : `月亮起第 ${debLordFromMoon} 宮`}（Kendra）`,
       );
     }
 
@@ -185,7 +189,7 @@ export function detectParashariYogas(
       if (isKendra(exFromLagna) || isKendra(exFromMoon)) {
         reasons.push(2);
         reasonDetails.push(
-          `條件(2)該座入廟星${GRAHA_ZH[exaltedInSign]}落${isKendra(exFromLagna) ? `上升第 ${exFromLagna} 宮` : `月亮起第 ${exFromMoon} 宮`}（Kendra）`,
+          `條件 (2) 該座入廟星${GRAHA_ZH[exaltedInSign]}落${isKendra(exFromLagna) ? `上升第 ${exFromLagna} 宮` : `月亮起第 ${exFromMoon} 宮`}（Kendra）`,
         );
       }
     }
@@ -193,7 +197,7 @@ export function detectParashariYogas(
     const assoc = isAssociated(p, debLord, positions);
     if (assoc) {
       reasons.push(3);
-      reasonDetails.push(`條件(3)與定位星${GRAHA_ZH[debLord]}呈${assoc}`);
+      reasonDetails.push(`條件 (3) 與定位星${GRAHA_ZH[debLord]}呈${fmtVia(assoc)}`);
     }
 
     if (reasons.length) {
@@ -226,6 +230,19 @@ const EXTRA_HANS: Array<[string, string]> = [
   ["財", "财"], ["業", "业"], ["親", "亲"], ["侶", "侣"], ["價", "价"],
   ["擇", "择"], ["觀", "观"], ["傳", "传"], ["統", "统"], ["範", "范"],
   ["圍", "围"], ["餘", "余"], ["據", "据"], ["標", "标"], ["籤", "签"],
+  ["繞", "绕"], ["紮", "扎"], ["豐", "丰"], ["韻", "韵"], ["團", "团"],
+  ["頓", "顿"], ["揮", "挥"], ["週", "周"], ["軌", "轨"], ["幹", "干"],
+  ["釐", "厘"], ["顆", "颗"], ["夥", "伙"], ["軸", "轴"], ["樹", "树"],
+  ["脈", "脉"], ["絡", "络"], ["憑", "凭"], ["輩", "辈"], ["馬", "马"],
+  ["賢", "贤"], ["獻", "献"], ["膩", "腻"], ["闊", "阔"], ["驟", "骤"],
+  ["勁", "劲"], ["頻", "频"], ["檯", "台"], ["寬", "宽"], ["鍊", "炼"],
+  ["謹", "谨"], ["碼", "码"], ["嘗", "尝"], ["蕪", "芜"], ["歷", "历"],
+  ["銳", "锐"], ["尋", "寻"], ["盪", "荡"], ["佈", "布"], ["鎖", "锁"],
+  ["擔綱", "担纲"], ["顯著", "显著"], ["显着", "显著"], ["透過", "通过"],
+  ["樞紐", "枢纽"], ["牽扯", "牵扯"], ["細膩", "细腻"], ["釐清", "厘清"],
+  ["貫", "贯"], ["虛", "虚"], ["透过", "通过"],
+  ["安頓", "安顿"], ["雙軌", "双轨"], ["長輩", "长辈"], ["才幹", "才干"],
+  ["合夥", "合伙"], ["主軸", "主轴"], ["建樹", "建树"], ["脈絡", "脉络"],
 ];
 
 function toHans(text: string): string {
@@ -238,9 +255,16 @@ function fmtSign(s: ZodiacSign): string {
   return `${SIGN_ZH[s]}座`;
 }
 
-function fmtDignity(g: Graha, s: ZodiacSign): string {
+function fmtDignityParen(g: Graha, s: ZodiacSign): string {
   const d = getParashariDignity(g, s);
-  return d ? DIGNITY_LABEL[d] : "交點不判廟陷";
+  if (!d || d === "中性") return "";
+  return `（${DIGNITY_LABEL[d]}）`;
+}
+
+function fmtLagneshDignityClause(g: Graha, s: ZodiacSign): string {
+  const d = getParashariDignity(g, s);
+  if (!d || d === "中性") return "力量平穩，無明顯廟陷偏向";
+  return `狀態為${DIGNITY_LABEL[d]}`;
 }
 
 function dignityHint(g: Graha, s: ZodiacSign): string {
@@ -313,7 +337,7 @@ function buildLowPrecisionUnits(result: JyotishChartResult): ReadingUnit[] {
     {
       title: "一｜出生時間精度說明與可參考重點",
       evidence: `已省略段落：${missing.join("、") || "部分分盤細節"}；穩定行星：${stableList || "無"}`,
-      meaning: `${reasonLabel}，為避免硬排失真，本報告已明確省略${missing.join("、")}相關章節。仍可安心參考的是在誤差範圍內完全穩定的行星星座：${stableList || "目前無全段穩定星位"}。${moonNakText}${unstablePlanets.length ? `（${unstablePlanets.map((g) => GRAHA_ZH[g]).join("、")}在取樣區間內跨越星座界線，亦暫保留不判。）` : ""}`,
+      meaning: `${reasonLabel}，為避免硬排失真，本報告已明確省略 ${missing.join("、")}${missing.length && missing[missing.length - 1].endsWith("）") ? "" : " "}相關章節。仍可安心參考的是在誤差範圍內完全穩定的行星星座：${stableList || "目前無全段穩定星位"}。${moonNakText}${unstablePlanets.length ? `（${unstablePlanets.map((g) => GRAHA_ZH[g]).join("、")}在取樣區間內跨越星座界線，亦暫保留不判。）` : ""}`,
       benefit: "先掌握確定不變的行星星座氣質，再補齊準確出生分鐘，能把後續判讀建立在可靠基礎上。",
       imbalance: "不可在缺少穩定上升與分盤時強套星象組合或伴侶宮推論。",
       action: "查核醫院出生證明、戶政資料或長輩紀錄取得準確分鐘後，回到本頁調整精度即可解鎖完整章節。",
@@ -339,7 +363,7 @@ function buildTraditionalPaidUnits(
   const lagnesh = SIGN_LORDS[lagna];
   const lagneshSign = positions[lagnesh];
   const lagneshHouse = houseFrom(lagneshSign, lagna);
-  const lagneshDignity = fmtDignity(lagnesh, lagneshSign);
+  const lagneshDignity = fmtLagneshDignityClause(lagnesh, lagneshSign);
   const moonSign = positions.Moon;
   const moonHouse = houseFrom(moonSign, lagna);
   const moonNak = d1.planets.Moon.nakshatra;
@@ -354,17 +378,17 @@ function buildTraditionalPaidUnits(
     }).map((g) => `${GRAHA_ZH[g]}${getParashariDignity(g, positions[g])}於${fmtSign(positions[g])}`);
     const weak = CLASSICAL_GRAHAS.filter((g) => getParashariDignity(g, positions[g]) === "落陷")
       .map((g) => `${GRAHA_ZH[g]}落陷於${fmtSign(positions[g])}`);
-    if (!strong.length && !weak.length) return "七曜在本命盤皆處平位，無極端廟陷傾斜，整體氣勢偏向靠後天節奏與歲運累積。";
+    if (!strong.length && !weak.length) return "七曜在本命盤皆力量平穩，無極端廟陷傾斜，整體氣勢偏向靠後天節奏與歲運累積。";
     return `本命七曜強弱亮點：${[strong.length ? strong.join("、") : "", weak.length ? weak.join("、") : ""].filter(Boolean).join("；")}，在對應宮位裡尤需分清發揮與保留。`;
   })();
   const lagneshMoonRel = lordPairRelation(lagnesh, "Moon", positions, lagna, `上升主${GRAHA_ZH[lagnesh]}與月亮`);
 
   const lagnaText = [
-    `本盤 Lagna（上升）落${fmtSign(lagna)}，氣質底色偏向「${SIGN_TRAIT[lagna]}」；第一宮主即 Lagnesh（上升主星）為${GRAHA_ZH[lagnesh]}，現落第 ${lagneshHouse} 宮、${fmtSign(lagneshSign)}，狀態為${lagneshDignity}。`,
+    `本盤 Lagna（上升）落${fmtSign(lagna)}，氣質底色偏向「${SIGN_TRAIT[lagna]}」；第一宮主即 Lagnesh（上升主星）為${GRAHA_ZH[lagnesh]}，現落第 ${lagneshHouse} 宮、${fmtSign(lagneshSign)}，${lagneshDignity}。`,
     `這代表人生的起手式與自我定位，常圍繞第 ${lagneshHouse} 宮「${HOUSE_SCENE[lagneshHouse - 1]}」展開；${dignityHint(lagnesh, lagneshSign)}。`,
-    `Janma Rashi（月亮星座）落${fmtSign(moonSign)}第 ${moonHouse} 宮，狀態為${fmtDignity("Moon", moonSign)}，兼具「${SIGN_TRAIT[moonSign]}」，情緒安全感聚焦於「${HOUSE_SCENE[moonHouse - 1]}」。`,
+    `Janma Rashi（月亮星座）落${fmtSign(moonSign)}第 ${moonHouse} 宮${fmtDignityParen("Moon", moonSign)}，兼具「${SIGN_TRAIT[moonSign]}」，情緒安全感聚焦於「${HOUSE_SCENE[moonHouse - 1]}」。`,
     moonNak
-      ? `Janma Nakshatra（出生月宿）為 ${moonNak.name}（${moonNakInfo?.zh ?? moonNak.name}）Pada ${moonNak.pada}（宿足），${moonNakInfo?.tone ?? ""}，由${GRAHA_ZH[moonNak.lord]}掌管；太陽同時落第 ${sunHouse} 宮${fmtSign(sunSign)}（${fmtDignity("Sun", sunSign)}），展現「${SIGN_TRAIT[sunSign]}」的公開角色面貌。`
+      ? `Janma Nakshatra（出生月宿）為 ${moonNak.name}（${moonNakInfo?.zh ?? moonNak.name}）Pada ${moonNak.pada}（宿足），${moonNakInfo?.tone ?? ""}，由${GRAHA_ZH[moonNak.lord]}掌管；太陽同時落第 ${sunHouse} 宮${fmtSign(sunSign)}${fmtDignityParen("Sun", sunSign)}，展現「${SIGN_TRAIT[sunSign]}」的公開角色面貌。`
       : "月亮宿位在目前時間誤差內接近交界，暫以月亮星座與宮位為主參考。",
     `${lagneshMoonRel}。${d1Highlights}`,
   ].join("");
@@ -374,7 +398,9 @@ function buildTraditionalPaidUnits(
     evidence: `Lagna ${fmtSign(lagna)}｜Lagnesh ${GRAHA_ZH[lagnesh]} H${lagneshHouse} ${fmtSign(lagneshSign)}｜Moon ${fmtSign(moonSign)} H${moonHouse}${moonNak ? ` · ${moonNak.name} P${moonNak.pada}` : ""}`,
     meaning: lagnaText,
     benefit: `上升主${GRAHA_ZH[lagnesh]}落第 ${lagneshHouse} 宮，把行動重心放在「${HOUSE_SCENE[lagneshHouse - 1]}」最能帶出穩定進展。`,
-    imbalance: `留意${GRAHA_ZH[lagnesh]}與月亮各自狀態差異：當外在承擔的${fmtSign(lagneshSign)}節奏與內心${fmtSign(moonSign)}需要拉開距離時，疲勞感容易悄悄累積。`,
+    imbalance: lagnesh === "Moon"
+      ? `月亮身兼上升主星與心緒指標，同落${fmtSign(moonSign)}第 ${moonHouse} 宮；當外在承擔與個人休息重疊於同一場域時，更要明確劃出投入與恢復的界線。`
+      : `上升主${GRAHA_ZH[lagnesh]}落第 ${lagneshHouse} 宮、月亮落第 ${moonHouse} 宮；當外在投入「${HOUSE_SCENE[lagneshHouse - 1]}」的步調與內心在「${HOUSE_SCENE[moonHouse - 1]}」的需要拉開距離時，疲勞感容易悄悄累積。`,
     action: `每週回顧「${HOUSE_SCENE[moonHouse - 1]}」的恢復情形，讓日常節奏配合月亮與上升主星的雙軌需要。`,
   });
 
@@ -391,11 +417,11 @@ function buildTraditionalPaidUnits(
     }
   }
   if (yogas.rajaYogas.length) {
-    const desc = yogas.rajaYogas.map((r) => `第 ${r.kendraHouse} 宮主${GRAHA_ZH[r.planetA]}與第 ${r.trikonaHouse} 宮主${GRAHA_ZH[r.planetB]}呈${r.via}`).join("；");
+    const desc = yogas.rajaYogas.map((r) => `第 ${r.kendraHouse} 宮主${GRAHA_ZH[r.planetA]}與第 ${r.trikonaHouse} 宮主${GRAHA_ZH[r.planetB]}呈${fmtVia(r.via)}`).join("；");
     yogaLines.push(`Raja Yoga（王格組合）成立：${desc}。四角實務與三方吉氣接通，在關鍵階段較容易凝聚角色影響力。`);
   }
   if (yogas.dhanaYogas.length) {
-    const desc = yogas.dhanaYogas.map((d) => `第 ${d.wealthHouse} 宮主${GRAHA_ZH[d.planetA]}與第 ${d.trikonaHouse} 宮主${GRAHA_ZH[d.planetB]}呈${d.via}`).join("；");
+    const desc = yogas.dhanaYogas.map((d) => `第 ${d.wealthHouse} 宮主${GRAHA_ZH[d.planetA]}與第 ${d.trikonaHouse} 宮主${GRAHA_ZH[d.planetB]}呈${fmtVia(d.via)}`).join("；");
     yogaLines.push(`Dhana Yoga（財富組合）成立：${desc}。資源累積與才幹運用相連，透過長期專業經營較易沉澱實質成果。`);
   }
   if (yogas.gajakesari.present) {
@@ -433,7 +459,7 @@ function buildTraditionalPaidUnits(
   const weakKeyLords = keyLords.filter((p) => getParashariDignity(p, positions[p]) === "落陷");
   const keyDignityNote = strongKeyLords.length || weakKeyLords.length
     ? `四角與三方關鍵宮主中，${strongKeyLords.length ? `${strongKeyLords.map((p) => GRAHA_ZH[p]).join("、")}居廟垣有力` : "暫無廟垣宮主"}${weakKeyLords.length ? `，${weakKeyLords.map((p) => GRAHA_ZH[p]).join("、")}落陷需靠經驗慢慢補位` : ""}。`
-    : "四角與三方關鍵宮主多在平位，顯示影響力較仰賴後天持續累積與歲運點亮。";
+    : "四角與三方關鍵宮主多力量平穩，顯示影響力較仰賴後天持續累積與歲運點亮。";
 
   const topHouseNote = (() => {
     const counts = new Map<number, Graha[]>();
@@ -452,12 +478,12 @@ function buildTraditionalPaidUnits(
     evidence: `四角／三方／耗磨宮主已全列；成立組合 ${yogas.yogaKaraka.length + yogas.rajaYogas.length + yogas.dhanaYogas.length + (yogas.gajakesari.present ? 1 : 0) + yogas.neechaBhangas.length} 項`,
     meaning: `${lordParagraph}${careerFortuneNote}${dusthanaDetail}${keyDignityNote}${yogaLines.join("")}${topHouseNote}`,
     benefit: yogas.hasAny
-      ? `將已成立的星象組合配合第 ${h10Pos} 宮的事業定位穩步經營，比追逐短期機會更能累積結構優勢。`
+      ? `將已成立的星象組合配合第 10 宮主${GRAHA_ZH[h10Lord]}落入的第 ${h10Pos} 宮（${HOUSE_SCENE[h10Pos - 1]}）穩步經營，比追逐短期機會更能累積結構優勢。`
       : `以第 ${lagneshHouse} 宮「${HOUSE_SCENE[lagneshHouse - 1]}」為主線穩健耕耘，能發揮單純俐落的優勢。`,
-    imbalance: `耗磨宮（6、8、12）宮主所落處指向第 ${[...new Set([h6Pos, h8Pos, h12Pos])].join("、")} 宮，需留意責任過重與心力透支。`,
+    imbalance: `耗磨宮第 6、8、12 宮主所落處指向第 ${[...new Set([h6Pos, h8Pos, h12Pos])].join("、")} 宮，這些領域較易同時承接責任壓力與變數。`,
     action: h6Pos === h12Pos
-      ? `優先確認第 ${h6Pos} 宮的邊界，減少無謂消耗。`
-      : `優先確認第 ${h6Pos} 與第 ${h12Pos} 宮的邊界，減少無謂消耗。`,
+      ? `第 6 宮主${GRAHA_ZH[h6Lord]}與第 12 宮主${GRAHA_ZH[h12Lord]}同入第 ${h6Pos} 宮，宜先替「${HOUSE_SCENE[h6Pos - 1]}」訂出工時與心力上限。`
+      : `第 6 宮主${GRAHA_ZH[h6Lord]}入第 ${h6Pos} 宮、第 12 宮主${GRAHA_ZH[h12Lord]}入第 ${h12Pos} 宮，宜先釐清「${HOUSE_SCENE[h6Pos - 1]}」與「${HOUSE_SCENE[h12Pos - 1]}」的投入比例，減少無謂消耗。`,
   });
 
   // ── 三｜D-9 Navamsa（九分盤）與關係後半程 ──
@@ -472,11 +498,20 @@ function buildTraditionalPaidUnits(
     const d9VenusHouse = houseFrom(d9VenusSign, d9Lagna);
     const vargottama = GRAHAS.filter((g) => d9.planets[g] === positions[g]);
     const vargLagna = d9Lagna === lagna;
+    const vargTail = vargLagna && vargottama.length
+      ? "代表上升點與上述星曜在 D-1 與 D-9 皆表裡一致、根基穩定。"
+      : vargLagna
+        ? "代表上升點在 D-1 與 D-9 保持同座，處事底色較為表裡一致。"
+        : vargottama.length > 1
+          ? "代表這些星曜較為表裡一致、根基穩定。"
+          : "代表這顆星曜較為表裡一致、根基穩定。";
     const vargText = vargottama.length || vargLagna
-      ? `Vargottama（本命與九分盤同座）見於${[...(vargLagna ? ["Lagna（上升）"] : []), ...vargottama.map((g) => GRAHA_ZH[g])].join("、")}，代表這些星曜或定位較為表裡一致、根基穩定。`
+      ? `Vargottama（本命與九分盤同座）見於${[...(vargLagna ? ["Lagna（上升）"] : []), ...vargottama.map((g) => GRAHA_ZH[g])].join("、")}，${vargTail}`
       : `本盤九曜與上升在 D-1 與 D-9 皆未重疊同座，顯示人生後半程的表現方式與早期相比，容易出現明確的質感轉換。`;
 
-    const d9LagneshShift = `本命上升主${GRAHA_ZH[lagnesh]}在 D-9 改落${fmtSign(d9.planets[lagnesh])}第 ${houseFrom(d9.planets[lagnesh], d9Lagna)} 宮（${fmtDignity(lagnesh, d9.planets[lagnesh])}），對照本命${fmtSign(lagneshSign)}（${fmtDignity(lagnesh, lagneshSign)}），呈現後段內化調整的軌跡。`;
+    const d9LagneshShift = d9.planets[lagnesh] === lagneshSign
+      ? `本命上升主${GRAHA_ZH[lagnesh]}在 D-9 續落${fmtSign(lagneshSign)}第 ${houseFrom(d9.planets[lagnesh], d9Lagna)} 宮${fmtDignityParen(lagnesh, lagneshSign)}，前後階段的核心姿態相當連貫。`
+      : `本命上升主${GRAHA_ZH[lagnesh]}在 D-9 改落${fmtSign(d9.planets[lagnesh])}第 ${houseFrom(d9.planets[lagnesh], d9Lagna)} 宮${fmtDignityParen(lagnesh, d9.planets[lagnesh])}，對照本命${fmtSign(lagneshSign)}${fmtDignityParen(lagnesh, lagneshSign)}，呈現後段內化調整的軌跡。`;
     const d9Strong = CLASSICAL_GRAHAS.filter((g) => {
       const d = getParashariDignity(g, d9.planets[g]);
       return d === "入廟" || d === "本垣";
@@ -485,15 +520,31 @@ function buildTraditionalPaidUnits(
       .map((g) => `${GRAHA_ZH[g]}落陷於${fmtSign(d9.planets[g])}`);
     const d9DignitySummary = d9Strong.length || d9Weak.length
       ? `九分盤強弱重點：${[d9Strong.length ? d9Strong.join("、") : "", d9Weak.length ? d9Weak.join("、") : ""].filter(Boolean).join("；")}。`
-      : "九分盤七曜均在平位，顯示成熟期的成長主要來自穩紮穩打的磨合。";
-    const venusCompare = `金星由本命${fmtSign(positions.Venus)}轉入 D-9 ${fmtSign(d9VenusSign)}，代表關係觀從「${SIGN_TRAIT[positions.Venus]}」逐步沉澱為「${SIGN_TRAIT[d9VenusSign]}」。`;
+      : "九分盤七曜力量皆平穩，顯示成熟期的成長主要來自穩紮穩打的磨合。";
+    const venusCompare = positions.Venus === d9VenusSign
+      ? `金星在 D-1 與 D-9 皆落${fmtSign(d9VenusSign)}，關係觀始終重視「${SIGN_TRAIT[d9VenusSign]}」。`
+      : `金星由本命${fmtSign(positions.Venus)}轉入 D-9 ${fmtSign(d9VenusSign)}，代表關係觀從「${SIGN_TRAIT[positions.Venus]}」逐步沉澱為「${SIGN_TRAIT[d9VenusSign]}」。`;
+
+    const lagneshSame = d9.planets[lagnesh] === positions[lagnesh];
+    const venusSame = d9VenusSign === positions.Venus;
+    const d9Imbalance = lagnesh === "Venus"
+      ? venusSame
+        ? `上升主兼金星在 D-1 與 D-9 同落${fmtSign(d9VenusSign)}，表裡一致，但仍須留意過於堅持既有習慣而少了彈性調整。`
+        : `上升主兼金星由 D-1 ${fmtSign(positions.Venus)}轉入 D-9 ${fmtSign(d9VenusSign)}，早期吸引模式與後半程真實需求容易出現落差。`
+      : lagneshSame && venusSame
+        ? `上升主${GRAHA_ZH[lagnesh]}（${fmtSign(positions[lagnesh])}）與金星（${fmtSign(positions.Venus)}）在 D-1 與 D-9 皆同座一致，需留意慣性太強、不輕易調整相處方式。`
+        : lagneshSame && !venusSame
+          ? `上升主${GRAHA_ZH[lagnesh]}在 D-1 與 D-9 同落${fmtSign(positions[lagnesh])}、處事步調一致；金星則由${fmtSign(positions.Venus)}轉入${fmtSign(d9VenusSign)}，關係期待在後半程容易出現轉換。`
+          : !lagneshSame && venusSame
+            ? `金星在 D-1 與 D-9 同落${fmtSign(positions.Venus)}、關係偏好相對一致；上升主${GRAHA_ZH[lagnesh]}則由${fmtSign(positions[lagnesh])}轉入${fmtSign(d9.planets[lagnesh])}，個人姿態會隨閱歷拉開差異。`
+            : `上升主${GRAHA_ZH[lagnesh]}由 D-1 ${fmtSign(positions[lagnesh])}轉入 D-9 ${fmtSign(d9.planets[lagnesh])}，金星亦由${fmtSign(positions.Venus)}轉入${fmtSign(d9VenusSign)}，早期處事與吸引模式和後半程真實需求容易出現落差。`;
 
     units.push({
       title: "三｜D-9 Navamsa（九分盤）與關係後半程",
       evidence: `D-9 Lagna ${fmtSign(d9Lagna)}（主${GRAHA_ZH[d9Lagnesh]}→H${houseFrom(d9.planets[d9Lagnesh], d9Lagna)}）｜7 宮主${GRAHA_ZH[d9SeventhLord]} H${d9SeventhLordHouse} ${fmtSign(d9SeventhLordSign)}｜Venus H${d9VenusHouse} ${fmtSign(d9VenusSign)}`,
-      meaning: `Navamsa（九分盤）用來核對內在成熟度、伴侶合作與人生後半程方向。本盤 D-9 上升落${fmtSign(d9Lagna)}（${SIGN_TRAIT[d9Lagna]}），九分盤上升主${GRAHA_ZH[d9Lagnesh]}居 D-9 第 ${houseFrom(d9.planets[d9Lagnesh], d9Lagna)} 宮${fmtSign(d9.planets[d9Lagnesh])}（${fmtDignity(d9Lagnesh, d9.planets[d9Lagnesh])}）。${vargText}${d9LagneshShift}D-9 第 7 宮主${GRAHA_ZH[d9SeventhLord]}落 D-9 第 ${d9SeventhLordHouse} 宮${fmtSign(d9SeventhLordSign)}（${fmtDignity(d9SeventhLord, d9SeventhLordSign)}），金星落 D-9 第 ${d9VenusHouse} 宮${fmtSign(d9VenusSign)}（${fmtDignity("Venus", d9VenusSign)}）；這說明長久關係裡重視「${HOUSE_SCENE[d9VenusHouse - 1]}」與「${HOUSE_SCENE[d9SeventhLordHouse - 1]}」的相互承接。${venusCompare}${d9DignitySummary}`,
+      meaning: `Navamsa（九分盤）用來核對內在成熟度、伴侶合作與人生後半程方向。本盤 D-9 上升落${fmtSign(d9Lagna)}（${SIGN_TRAIT[d9Lagna]}），九分盤上升主${GRAHA_ZH[d9Lagnesh]}居 D-9 第 ${houseFrom(d9.planets[d9Lagnesh], d9Lagna)} 宮${fmtSign(d9.planets[d9Lagnesh])}${fmtDignityParen(d9Lagnesh, d9.planets[d9Lagnesh])}。${vargText}${d9LagneshShift}D-9 第 7 宮主${GRAHA_ZH[d9SeventhLord]}落 D-9 第 ${d9SeventhLordHouse} 宮${fmtSign(d9SeventhLordSign)}${fmtDignityParen(d9SeventhLord, d9SeventhLordSign)}，金星落 D-9 第 ${d9VenusHouse} 宮${fmtSign(d9VenusSign)}${fmtDignityParen("Venus", d9VenusSign)}；這說明長久關係裡重視「${HOUSE_SCENE[d9VenusHouse - 1]}」與「${HOUSE_SCENE[d9SeventhLordHouse - 1]}」的相互承接。${venusCompare}${d9DignitySummary}`,
       benefit: `對照 D-9 金星落${fmtSign(d9VenusSign)}的表現方式，把合作默契建立在清楚節奏上，關係較能細水長流。`,
-      imbalance: `當 D-1 與 D-9 的${lagnesh === "Venus" ? "上升主金星" : `${GRAHA_ZH[lagnesh]}或金星`}處在不同調性時，早期吸引模式與後半程真實需求常會出現落差。`,
+      imbalance: d9Imbalance,
       action: `面對長期關係或合夥時，先核對彼此在「${HOUSE_SCENE[d9SeventhLordHouse - 1]}」上的實際承諾，而非只看初步好感。`,
     });
   } else {
@@ -530,13 +581,13 @@ function buildTraditionalPaidUnits(
       ? `更細一層的 Pratyantar（細運）現為${GRAHA_ZH[activePrat.lord]}（${activePrat.startMonth ?? "?"} → ${activePrat.endMonth ?? "?"}），落第 ${houseFrom(positions[activePrat.lord], lagna)} 宮${fmtSign(positions[activePrat.lord])}，把眼前數週到數月的重心微調到「${HOUSE_SCENE[houseFrom(positions[activePrat.lord], lagna) - 1]}」。`
       : "";
     const d9DashaLine = result.d9
-      ? `輔看 D-9 九分盤，主運主${GRAHA_ZH[mLord]}居 D-9 ${fmtSign(result.d9.planets[mLord])}（${fmtDignity(mLord, result.d9.planets[mLord])}），子運主${GRAHA_ZH[aLord]}居 D-9 ${fmtSign(result.d9.planets[aLord])}（${fmtDignity(aLord, result.d9.planets[aLord])}），可作為衡量這段時期內在沉澱深度與合作默契的輔助尺標。`
+      ? `輔看 D-9 九分盤，主運主${GRAHA_ZH[mLord]}居 D-9 ${fmtSign(result.d9.planets[mLord])}${fmtDignityParen(mLord, result.d9.planets[mLord])}，子運主${GRAHA_ZH[aLord]}居 D-9 ${fmtSign(result.d9.planets[aLord])}${fmtDignityParen(aLord, result.d9.planets[aLord])}，可作為衡量這段時期內在沉澱深度與合作默契的輔助尺標。`
       : "";
 
     units.push({
       title: "四｜當前 Mahadasha（主運）與 Antardasha（子運）",
       evidence: `主運 ${GRAHA_ZH[mLord]}（${mSpan}）｜子運 ${GRAHA_ZH[aLord]}（${aSpan}）${activePrat ? `｜細運 ${GRAHA_ZH[activePrat.lord]}` : ""}`,
-      meaning: `目前正行 ${GRAHA_ZH[mLord]} Mahadasha（主運），期間為 ${mSpan}；${GRAHA_ZH[mLord]}${mOwns}落第 ${mHouse} 宮${fmtSign(mSign)}（${fmtDignity(mLord, mSign)}），此大段主軸在於「${HOUSE_SCENE[mHouse - 1]}」，${GRAHA_THEME[mLord].dashaFocus}。細分目前為 ${GRAHA_ZH[aLord]} Antardasha（子運），期間為 ${aSpan}；${GRAHA_ZH[aLord]}${aOwns}落第 ${aHouse} 宮${fmtSign(aSign)}（${fmtDignity(aLord, aSign)}），引動「${HOUSE_SCENE[aHouse - 1]}」一類課題。${pairRel}。${pratLine}${d9DashaLine}`,
+      meaning: `目前正行 ${GRAHA_ZH[mLord]} Mahadasha（主運），期間為 ${mSpan}；${GRAHA_ZH[mLord]}${mOwns}落第 ${mHouse} 宮${fmtSign(mSign)}${fmtDignityParen(mLord, mSign)}，此大段主軸在於「${HOUSE_SCENE[mHouse - 1]}」，${GRAHA_THEME[mLord].dashaFocus}。細分目前為 ${GRAHA_ZH[aLord]} Antardasha（子運），期間為 ${aSpan}；${GRAHA_ZH[aLord]}${aOwns}落第 ${aHouse} 宮${fmtSign(aSign)}${fmtDignityParen(aLord, aSign)}，引動「${HOUSE_SCENE[aHouse - 1]}」一類課題。${pairRel}。${pratLine}${d9DashaLine}`,
       benefit: `${GRAHA_THEME[mLord].dashaAction}。`,
       imbalance: `主運與子運交會時，容易把「${HOUSE_SCENE[mHouse - 1]}」與「${HOUSE_SCENE[aHouse - 1]}」同時拉高，節奏過急會覺得難以兼顧。`,
       action: `${GRAHA_THEME[aLord].dashaAction}。`,
@@ -562,9 +613,9 @@ function buildTraditionalPaidUnits(
       title: "五｜原生家庭與 D-12 十二分盤（精簡）",
       evidence: `H4 主${GRAHA_ZH[h4Lord]}→H${h4Pos}｜H9 主${GRAHA_ZH[h9Lord]}→H${h9PosFamily}｜D-12 Lagna ${fmtSign(d12.lagna)}`,
       meaning: `本命第 4 宮主${GRAHA_ZH[h4Lord]}落第 ${h4Pos} 宮、第 9 宮主${GRAHA_ZH[h9Lord]}落第 ${h9PosFamily} 宮，分別對應家庭安全感與傳承觀念。輔看 Dvadasamsa（十二分盤）上升${fmtSign(d12.lagna)}、月亮${fmtSign(d12.planets.Moon)}、太陽${fmtSign(d12.planets.Sun)}、木星${fmtSign(d12.planets.Jupiter)}，僅作與成長記憶互證的參考，不覆蓋 D-1 主軸。`,
-      benefit: `以第 ${h4Pos} 宮（${HOUSE_SCENE[h4Pos - 1]}）的安全感基礎，溫和梳理承接到的家庭習慣。`,
-      imbalance: `D-12 僅作輔證，不單憑上升${fmtSign(d12.lagna)}或第 ${h9PosFamily} 宮落點對長輩下定論。`,
-      action: `把第 ${h4Pos} 宮滋養自己的部分留住，其餘課題以清楚界線各自安頓。`,
+      benefit: `第 4 宮主${GRAHA_ZH[h4Lord]}落第 ${h4Pos} 宮，家庭安全感多與「${HOUSE_SCENE[h4Pos - 1]}」相連，可從這條脈絡溫和梳理承接到的生活習慣。`,
+      imbalance: `D-12 僅作輔證，不單憑上升${fmtSign(d12.lagna)}或第 9 宮主落點對長輩下定論。`,
+      action: `分辨第 ${h4Pos} 宮裡哪些家庭經驗值得留住，其餘課題以清楚界線各自安頓。`,
     });
   } else {
     units.push({
@@ -581,10 +632,14 @@ function buildTraditionalPaidUnits(
 }
 
 function buildEnglishPaidUnits(result: JyotishChartResult, nowMs: number): ReadingUnit[] {
+  const fmtEnDig = (g: Graha, s: ZodiacSign) => {
+    const d = getParashariDignity(g, s);
+    return d && d !== "中性" ? ` (${DIGNITY_EN[d]})` : "";
+  };
   const d1 = result.d1;
   const lagna = d1?.lagna.sign ?? null;
   if (!d1 || lagna === null || !GRAHAS.every((g) => result.planetsBySign[g] !== null)) {
-    const stable = GRAHAS.filter((g) => result.planetsBySign[g] !== null).map((g) => `${g} in ${SIGN_ZH[result.planetsBySign[g]!]}`);
+    const stable = GRAHAS.filter((g) => result.planetsBySign[g] !== null).map((g) => `${g} in ${SIGN_EN[result.planetsBySign[g]!]}`);
     return [{
       title: "I · Precision notice & stable placements",
       evidence: `Stable signs: ${stable.join(", ") || "none"}`,
@@ -607,8 +662,8 @@ function buildEnglishPaidUnits(result: JyotishChartResult, nowMs: number): Readi
   return [
     {
       title: "I · Lagna, Lagnesh & Janma Nakshatra",
-      evidence: `Lagna sign ${lagna} | Lagnesh ${lagnesh} in H${houseFrom(positions[lagnesh], lagna)} | Moon ${moonNak ? `${moonNak.name} P${moonNak.pada}` : "unstable"}`,
-      meaning: `Lagna sets life topics; Lagnesh ${lagnesh} focuses capacity in H${houseFrom(positions[lagnesh], lagna)}.`,
+      evidence: `Lagna ${SIGN_EN[lagna]} | Lagnesh ${lagnesh} in ${SIGN_EN[positions[lagnesh]]} H${houseFrom(positions[lagnesh], lagna)}${fmtEnDig(lagnesh, positions[lagnesh])} | Moon ${SIGN_EN[positions.Moon]}${moonNak ? ` · ${moonNak.name} P${moonNak.pada}` : " (unstable)"}`,
+      meaning: `Lagna in ${SIGN_EN[lagna]} sets the frame; Lagnesh ${lagnesh} sits in ${SIGN_EN[positions[lagnesh]]} H${houseFrom(positions[lagnesh], lagna)}${fmtEnDig(lagnesh, positions[lagnesh])}.`,
       benefit: "Integrates rising sign, lord placement and lunar nakshatra.",
       imbalance: "Balances public initiative with emotional pace.",
       action: "Check daily energy around the Moon house.",
@@ -623,7 +678,7 @@ function buildEnglishPaidUnits(result: JyotishChartResult, nowMs: number): Readi
     },
     {
       title: "III · D-9 Navamsa & Partnership",
-      evidence: result.d9 ? `D9 Lagna ${result.d9.lagna} | Venus H${houseFrom(result.d9.planets.Venus, result.d9.lagna)}` : "D9 withheld",
+      evidence: result.d9 ? `D9 Lagna ${SIGN_EN[result.d9.lagna]} | Venus ${SIGN_EN[result.d9.planets.Venus]} H${houseFrom(result.d9.planets.Venus, result.d9.lagna)}${fmtEnDig("Venus", result.d9.planets.Venus)}` : "D9 withheld",
       meaning: result.d9 ? "Navamsa evaluates partnership maturity and later-life direction." : "D9 is withheld due to unstable time samples.",
       benefit: "Pairs D1 with D9 only when stable.",
       imbalance: "Does not over-interpret uncertain boundaries.",
@@ -639,7 +694,7 @@ function buildEnglishPaidUnits(result: JyotishChartResult, nowMs: number): Readi
     },
     {
       title: "V · Family & D-12 (concise)",
-      evidence: result.d12 ? `D12 Lagna ${result.d12.lagna}` : "D12 withheld",
+      evidence: result.d12 ? `D12 Lagna ${SIGN_EN[result.d12.lagna]}` : "D12 withheld",
       meaning: "D12 remains a concise secondary lens subordinate to D1.",
       benefit: "Encourages balanced reflection on family roots.",
       imbalance: "Not a factual record of parents' actions.",
