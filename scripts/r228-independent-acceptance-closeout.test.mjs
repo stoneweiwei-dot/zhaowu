@@ -33,13 +33,15 @@ test("acceptance: fixed offer questions lead with a plain stay-or-go verdict", a
   assert.match(view, /data-decision-verdict/);
 });
 
-test("acceptance: Full Destiny Book keeps six chapter topics and the body note", async () => {
+test("acceptance: Full Destiny Book keeps six pure Ziping chapters and the rest note", async () => {
   const report = await source("src/components/unified-birth-report.tsx");
-  const order = ["basis", "nature", "relation", "work", "timing", "lesson"].map(key => report.indexOf(`title: copy.${key}`));
+  const paid = await source("src/lib/bazi/paid-reading.ts");
+  const order = ["basis", "structure", "balance", "dayPillar", "timing", "practice"].map(key => paid.indexOf(`key: "${key}"`));
   order.forEach((index, i) => assert.ok(index >= 0, `missing chapter ${i + 1}`));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(report, /sections\.map[\s\S]*<h4>\{copy\.bodyStage\}<\/h4>/);
-  assert.match(report, /bodyLines\.length[^\n]*copy\.bodyFallback/);
+  assert.match(report, /buildBaziPaidReading/);
+  assert.match(report, /sections\.map[\s\S]*<h4>\{paidReading\.bodyStageTitle\}<\/h4>/);
+  assert.match(paid, /作息與身心負荷提醒/);
 });
 
 test("acceptance: each chapter has its own existing comic illustration", async () => {
