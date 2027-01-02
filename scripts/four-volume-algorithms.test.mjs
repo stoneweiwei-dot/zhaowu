@@ -54,11 +54,11 @@ test('E8 紫微 2027 虛歲 38，取丑宮田宅', t => {
   assert.deepEqual([event.branch, event.natalPalaceName], ['丑', '田宅']);
 });
 
-test('E8 八字合卷第五章使用同一大限', t => {
+test('E8 八字付費完整命書改為純子平大運流年，不混入紫微大限文案', t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 2) });
-  const chapter = renderBook(birth).match(/<h4>人生階段與時間重點<\/h4>.*?<\/article>/)?.[0];
-  assert.ok(chapter?.includes(phase), chapter);
-  assert.doesNotMatch(chapter, /重新定義自己/);
+  const chapter = renderBook(birth).match(/<h4>當前大運與流年<\/h4>.*?<\/article>/)?.[0];
+  assert.ok(chapter?.includes('乙酉'), chapter);
+  assert.doesNotMatch(chapter, /這個十年更重視生活根基|重新定義自己/);
 });
 
 test('E8 虛歲按年切換，大限範圍外只讀流年', t => {
@@ -121,8 +121,8 @@ test('E11 合卷不以未宮天驛星當作最近一世', () => {
   assert.ok(reading.warning.includes(missingHour));
   assert.doesNotMatch(JSON.stringify(reading), /目前四宮|前一世落在|你可以看見風險|用前四世/);
   const book = renderBook(unknown);
-  assert.ok(book.includes(missingHour));
-  assert.doesNotMatch(book, /你可以看見風險|目前四宮/);
+  assert.ok(book.includes('出生時辰'));
+  assert.doesNotMatch(book, /最近一世|天驛星|你可以看見風險|目前四宮/);
 });
 
 test('E11 已知時辰維持四宮，取寅宮人道天權星', () => {

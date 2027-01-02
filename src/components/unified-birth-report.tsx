@@ -1,6 +1,9 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { baziReportViews } from "@/lib/bazi-report-copy";
+import { buildChart } from "@/lib/bazi/chart";
+import { buildBaziPaidReading, type PaidReadingNote } from "@/lib/bazi/paid-reading";
 import type { PlainItem } from "@/lib/bazi/plain-summary";
+import type { Chart } from "@/lib/bazi/types";
 import type { Locale } from "@/lib/i18n";
 import { calculateLifeNumber, NUMEROLOGY_PROFILES, tx } from "@/lib/numerology";
 import type { SharedBirthRecord } from "@/lib/shared-birth";
@@ -18,25 +21,7 @@ import {
   type SpecialistReading,
 } from "@/lib/specialist-reading";
 
-type ReportSection = { title: string; body: string[]; notes?: PlainItem[] };
-
-function sectionBody(reading: SpecialistReading, title: RegExp, fallback = "") {
-  return reading.sections.find((section) => title.test(section.title))?.body.trim() || fallback;
-}
-
-function numberedBody(reading: SpecialistReading, index: number) {
-  return reading.sections.find((section) => section.title === String(index))?.body.trim() || "";
-}
-
-function tableInterpretations(reading: SpecialistReading, title: RegExp, rows: number[]) {
-  const table = reading.sections.find((section) => title.test(section.title))?.table;
-  if (!table) return [];
-  return rows.map((rowIndex) => table.rows[rowIndex]?.at(-1)?.trim() || "").filter(Boolean);
-}
-
-function unique(lines: string[], locale: Locale) {
-  return [...new Set(lines.map((line) => withoutMethodLabels(line, locale)).filter(Boolean))];
-}
+type ReportSection = { key: string; title: string; body: string[]; notes?: PaidReadingNote[] };
 
 function withoutMethodLabels(text: string, locale: Locale) {
   const internal = locale === "en" ? "internal cross-check" : locale === "zh-Hans" ? "内部交叉校验" : "內部交叉校驗";
@@ -122,11 +107,12 @@ function reportCopy(locale: Locale) {
 
 const modes = ["formal", "professional"] as const;
 
-export function UnifiedBirthReport({ birth, locale, dayMaster, notes, termsLabel, terms }: {
+export function UnifiedBirthReport({ birth, locale, dayMaster, chart, termsLabel, terms }: {
   birth: SharedBirthRecord;
   locale: Locale;
   dayMaster: string;
-  notes: PlainItem[];
+  notes?: PlainItem[];
+  chart?: Chart;
   termsLabel: string;
   terms: ReactNode;
 }) {
@@ -134,83 +120,24 @@ export function UnifiedBirthReport({ birth, locale, dayMaster, notes, termsLabel
   const views = baziReportViews(locale);
   const panelId = useId();
   const [mode, setMode] = useState<(typeof modes)[number]>("formal");
-  const sections = useMemo<ReportSection[]>(() => {
-    const western = buildWesternReading(birth, locale);
-    const ziwei = buildZiweiReading(birth, locale);
-    const qizheng = buildQizhengReading(birth, locale);
-    const palm = buildPalmReading(birth, locale);
-    const lifeNumber = calculateLifeNumber(birth.year, birth.month, birth.day).number;
-    const numberProfile = NUMEROLOGY_PROFILES[lifeNumber];
-
-    const chapterNotes = (...keys: string[]) => notes.filter(note => keys.includes(note.key));
-    const seen = new Set<string>();
-    const chapters: ReportSection[] = [
-      {
-        title: copy.basis,
-        notes: chapterNotes("helps", "drains"),
-        body: unique([
-          tx(locale, numberProfile.core),
-        ], locale),
-      },
-      {
-        title: copy.nature,
-        body: unique([
-          sectionBody(qizheng, /命局性情|Core temperament/i),
-          sectionBody(qizheng, /思考與表達|思考与表达|Thinking/),
-          ...tableInterpretations(western, /七曜|planet/i, [0, 1, 2]),
-          numberedBody(ziwei, 4),
-        ], locale),
-      },
-      {
-        title: copy.relation,
-        notes: chapterNotes("inner"),
-        body: unique([
-          sectionBody(qizheng, /關係與選擇|关系与选择|Relationship/),
-          numberedBody(ziwei, 3),
-          ...tableInterpretations(western, /四軸|axis/i, [1]),
-        ], locale),
-      },
-      {
-        title: copy.work,
-        body: unique([
-          numberedBody(ziwei, 1),
-          numberedBody(ziwei, 2),
-          sectionBody(qizheng, /機會與成長|机会与成长|Opportunity|Growth/),
-        ], locale),
-      },
-      {
-        title: copy.timing,
-        notes: chapterNotes("decade", "time"),
-        body: unique([
-          numberedBody(ziwei, 5),
-          sectionBody(qizheng, /行動與壓力|行动与压力|Action|Pressure/),
-        ], locale),
-      },
-      {
-        title: copy.lesson,
-        body: unique([
-          birth.timeUnknown && birth.gender !== "unspecified" ? palm.warning ?? "" : "",
-          sectionBody(palm, /重複出現|重复出现|Repeated/),
-          sectionBody(palm, /今生怎麼用|今生怎么用|How to use/),
-          tx(locale, numberProfile.challenge),
-          tx(locale, numberProfile.lesson),
-          tx(locale, numberProfile.action),
-        ], locale),
-      },
-    ];
-    return chapters.map(chapter => ({
-      ...chapter,
-      body: chapter.body.filter(line => {
-        if (seen.has(line)) return false;
-        seen.add(line);
-        return true;
-      }),
-    }));
-  }, [birth, copy.basis, copy.lesson, copy.nature, copy.relation, copy.timing, copy.work, locale, notes]);
-
-  const bodyLines = useMemo(() => unique(
-    tableInterpretations(buildWesternReading(birth, locale), /十二宮|十二宫|twelve houses/i, [5]), locale
-  ), [birth, locale]);
+  const resolvedChart = useMemo(
+    () => chart ?? buildChart({ ...birth, question: "", locale }),
+    [birth, chart, locale],
+  );
+  const paidReading = useMemo(
+    () => buildBaziPaidReading(resolvedChart, locale),
+    [locale, resolvedChart],
+  );
+  const sections = useMemo<ReportSection[]>(
+    () => paidReading.chapters.map((chapter) => ({
+      key: chapter.key,
+      title: chapter.title,
+      body: chapter.body,
+      notes: chapter.notes,
+    })),
+    [paidReading.chapters],
+  );
+  const bodyLines = paidReading.bodyStageLines;
   const readingLines = [
     ...sections.flatMap(section => [...section.body, ...(section.notes ?? []).map(note => note.body)]),
     ...bodyLines,
@@ -246,9 +173,8 @@ export function UnifiedBirthReport({ birth, locale, dayMaster, notes, termsLabel
               </article>
             ))}
             <article>
-              <h4>{copy.bodyStage}</h4>
-              {bodyLines.length ? bodyLines.map(line => <p key={line}>{line}</p>) : <p>{copy.bodyFallback}</p>}
-              {bodyLines.length ? <p>{copy.bodyCare}</p> : null}
+              <h4>{paidReading.bodyStageTitle}</h4>
+              {bodyLines.map(line => <p key={line}>{line}</p>)}
             </article>
             <SongComicShareCard dayMaster={dayMaster} locale={locale} />
           </div>

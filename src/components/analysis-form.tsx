@@ -1118,7 +1118,7 @@ export function AnalysisForm({ onAnswerReady }: { onAnswerReady?: (id: string) =
             <section data-result-section="05" id="bazi-reading" tabIndex={-1} aria-labelledby="bazi-title-05">
               <h2 id="bazi-title-05"><span className="zw-result-number">05</span>{copy.deep}</h2>
               {readingUnlocked ? <>
-                {foundationValues ? <UnifiedBirthReport birth={rememberedRecord} locale={locale} dayMaster={previewChart.dayMaster} notes={paidReadingNotes} termsLabel={copy.foundation} terms={
+                {foundationValues ? <UnifiedBirthReport birth={rememberedRecord} chart={previewChart ?? undefined} locale={locale} dayMaster={previewChart.dayMaster} notes={paidReadingNotes} termsLabel={copy.foundation} terms={
                   <dl data-bazi-terms className="zw-result-facts">
                     <div><dt>{copy.dayMaster}</dt><dd>{foundationValues.dayMaster}</dd></div>
                     <div><dt>{copy.monthOrder}</dt><dd>{foundationValues.monthOrder}</dd></div>
