@@ -1,4 +1,7 @@
 import type { Locale } from "@/lib/i18n";
+import type { PalmReading } from "@/lib/core/types";
+import { buildPalmPaidReading } from "@/lib/palm/paid-reading";
+import { presentLunarLabel, presentPalmPalace } from "@/lib/palm/standalone-presentation";
 
 export const SPECIALIST_HISTORY_KEY = "zhaowu.specialist-history.v1";
 export const SPECIALIST_HISTORY_LIMIT = 100;
@@ -23,6 +26,8 @@ export type SpecialistHistoryEntry = {
   inputSummary: string;
   sections: SpecialistHistorySection[];
   closing: string;
+  /** True when the saved record contains paid prose; false when explicitly free-only. Undefined = legacy record. */
+  hasPaidContent?: boolean;
 };
 
 type SpecialistHistoryDraft = Omit<SpecialistHistoryEntry, "id" | "createdAt" | "lastOpenedAt"> & {
@@ -87,6 +92,118 @@ function normalizeEntry(value: unknown): SpecialistHistoryEntry | null {
     inputSummary: cleanText(raw.inputSummary, 320),
     sections,
     closing: cleanText(raw.closing, 2_000),
+    ...(typeof raw.hasPaidContent === "boolean" ? { hasPaidContent: raw.hasPaidContent } : {}),
+  };
+}
+
+/**
+ * Builds the history payload for Dharma One-Palm submissions.
+ * When NOT unlocked (`isPaidUnlocked === false`), ONLY free-chart summary rows
+ * (lunar label, palace branch/star/dao) are stored so `/history` cannot leak paid text.
+ */
+export function buildPalmHistoryPayload(params: {
+  reading: PalmReading;
+  locale: Locale;
+  title: string;
+  inputSummary: string;
+  isPaidUnlocked: boolean;
+  boundary: string;
+  missingHourNote?: string;
+}): SpecialistHistoryDraft {
+  const { reading, locale, title, inputSummary, isPaidUnlocked, boundary, missingHourNote } = params;
+  const lunar = presentLunarLabel(reading.lunarLabel, locale);
+  const freeSummaryLines = reading.palaces.map((palace) => {
+    const item = presentPalmPalace(palace, locale);
+    return `${item.lifeLabel} · ${item.zhi} · ${item.star} · ${item.dao}`;
+  });
+  const freeTitle = locale === "en"
+    ? "Free chart summary"
+    : locale === "zh-Hans"
+      ? "免费命盘摘要"
+      : "免費命盤摘要";
+  const unlockNote = locale === "en"
+    ? "Full reading is available after unlocking on the Dharma Palm page."
+    : locale === "zh-Hans"
+      ? "完整付费解读请在达摩一掌经页面解锁后查看。"
+      : "完整付費解讀請在達摩一掌經頁面解鎖後查看。";
+
+  if (!isPaidUnlocked) {
+    return {
+      kind: "yizhangjing",
+      locale,
+      sourcePath: "/yizhangjing",
+      title,
+      inputSummary,
+      hasPaidContent: false,
+      sections: [
+        {
+          title: freeTitle,
+          body: [lunar, ...freeSummaryLines, ...(missingHourNote ? [missingHourNote] : [])].filter(Boolean).join("\n"),
+        },
+      ],
+      closing: `${unlockNote}\n${boundary}`,
+    };
+  }
+
+  const paid = buildPalmPaidReading(reading, locale);
+  return {
+    kind: "yizhangjing",
+    locale,
+    sourcePath: "/yizhangjing",
+    title,
+    inputSummary,
+    hasPaidContent: true,
+    sections: [
+      {
+        title: freeTitle,
+        body: [lunar, ...freeSummaryLines].filter(Boolean).join("\n"),
+      },
+      ...paid.sections.map((section) => ({
+        title: section.title,
+        body: `${section.body}\n${section.highlight}\n${section.caution}\n${section.action}`,
+      })),
+    ],
+    closing: reading.ready ? boundary : `${missingHourNote ?? ""}\n${boundary}`.trim(),
+  };
+}
+
+const PALM_LOCKED_COPY: Record<Locale, { title: string; body: string }> = {
+  "zh-Hant": {
+    title: "完整解讀尚未解鎖",
+    body: "此筆紀錄包含達摩一掌經付費深讀段落；未具備有效解鎖權限前不予顯示。請前往達摩一掌經頁面確認解鎖後再查看。",
+  },
+  "zh-Hans": {
+    title: "完整解读尚未解锁",
+    body: "此条记录包含达摩一掌经付费深读段落；未具备有效解锁权限前不予显示。请前往达摩一掌经页面确认解锁后再查看。",
+  },
+  en: {
+    title: "Full reading locked",
+    body: "This record includes paid Dharma Palm interpretation. It stays hidden without active access. Return to the Dharma Palm page to unlock and view it.",
+  },
+};
+
+/**
+ * Paywall read gate for `/history`.
+ * - Non-`yizhangjing` entries pass through unchanged.
+ * - `yizhangjing` entries explicitly marked `hasPaidContent: false` show their free summary.
+ * - `yizhangjing` entries marked `hasPaidContent: true` OR legacy entries missing the flag
+ *   (`undefined`) are masked unless `unlockedSystems.palm === true`.
+ */
+export function gateSpecialistHistoryEntry(
+  entry: SpecialistHistoryEntry,
+  unlockedSystems: { palm?: boolean },
+): { entry: SpecialistHistoryEntry; locked: boolean } {
+  if (entry.kind !== "yizhangjing") return { entry, locked: false };
+  if (unlockedSystems.palm === true) return { entry, locked: false };
+  if (entry.hasPaidContent === false) return { entry, locked: false };
+  const copy = PALM_LOCKED_COPY[entry.locale] ?? PALM_LOCKED_COPY["zh-Hant"];
+  return {
+    locked: true,
+    entry: {
+      ...entry,
+      sections: [{ title: copy.title, body: copy.body }],
+      closing: "",
+    },
   };
 }
 

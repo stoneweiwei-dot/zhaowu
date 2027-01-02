@@ -8,10 +8,12 @@ import { BrandIcon } from "@/components/brand-icon";
 import { PortableReportBackup } from "@/components/portable-report-backup";
 import { readLocalReports, removeLocalReport, REPORT_HISTORY_EVENT, type LocalReport } from "@/lib/local-report-history";
 import { readSharedBirthRecord } from "@/lib/shared-birth";
+import { resolveReportAccess } from "@/lib/report-access";
 import { useI18n, type Locale } from "@/lib/i18n";
 import {
   clearSpecialistHistory,
   deleteSpecialistHistory,
+  gateSpecialistHistoryEntry,
   readSpecialistHistory,
   touchSpecialistHistoryOpened,
   type SpecialistHistoryEntry,
@@ -33,7 +35,11 @@ function HistoryPage() {
   const { locale } = useI18n();
   const language = useDisplayLanguage((state) => state.language);
   const [entries, setEntries] = useState<SpecialistHistoryEntry[]>([]);
-  const publicEntries = entries;
+  const [palmUnlocked, setPalmUnlocked] = useState(false);
+  const gatedEntries = useMemo(
+    () => entries.map((entry) => gateSpecialistHistoryEntry(entry, { palm: palmUnlocked })),
+    [entries, palmUnlocked],
+  );
   const [reports, setReports] = useState<LocalReport[]>([]);
   const [hasBirth, setHasBirth] = useState(false);
   useEffect(() => {
@@ -45,6 +51,15 @@ function HistoryPage() {
 
   useEffect(() => {
     setEntries(readSpecialistHistory());
+    let active = true;
+    void resolveReportAccess("palm")
+      .then((access) => {
+        if (active) setPalmUnlocked(access.level === "system");
+      })
+      .catch(() => {
+        if (active) setPalmUnlocked(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const copy = useMemo(() => ({
@@ -99,7 +114,7 @@ function HistoryPage() {
         <button type="button" onClick={() => { window.location.assign(`/?report=${encodeURIComponent(result.id)}#report`); }}>{tr(locale, "閱讀報告", "阅读报告", "Read report")}</button>
         <button type="button" onClick={() => { if (window.confirm(copy.confirmOne)) { removeLocalReport(result.id); setReports(readLocalReports()); } }}>{copy.remove}</button>
       </article>)}
-      {!publicEntries.length && !reports.length && !hasBirth ? (
+      {!gatedEntries.length && !reports.length && !hasBirth ? (
         <section className="history-empty">
           <BrandIcon name="reports" size="lg" />
           <h2>{copy.empty}</h2>
@@ -112,13 +127,13 @@ function HistoryPage() {
         </section>
       ) : (
         <section className="history-list" aria-label={copy.title}>
-          {publicEntries.map((entry) => (
+          {gatedEntries.map(({ entry, locked }) => (
             <details key={entry.id} className="history-entry" onToggle={(event) => markOpened(entry.id, event.currentTarget.open)}>
               <summary><span className={`history-kind is-${entry.kind}`}>{kindLabel(entry.kind, locale)}</span><h2>{entry.title}</h2><p>{entry.inputSummary}</p><small>{copy.generated} · {new Date(entry.createdAt).toLocaleString(locale === "en" ? "en-AU" : locale === "zh-Hans" ? "zh-CN" : "zh-TW")}</small><b className="history-toggle"><span className="is-open">{copy.open}</span><span className="is-close">{copy.close}</span><i aria-hidden>＋</i></b></summary>
-              <div data-reading-prose className="history-entry-report">
+              <div data-reading-prose className="history-entry-report" data-history-locked={locked ? "true" : undefined}>
                 {entry.sections.map((section, index) => <article key={`${entry.id}-${index}`}><i aria-hidden>{String(index + 1).padStart(2, "0")}</i><div><h3>{section.title}</h3><p>{section.body}</p></div></article>)}
                 {entry.closing ? <blockquote>{entry.closing}</blockquote> : null}
-                <div className="history-entry-actions"><a href={entry.sourcePath}>{copy.again}</a><button type="button" onClick={() => removeEntry(entry.id)}>{copy.remove}</button></div>
+                <div className="history-entry-actions"><a href={entry.sourcePath}>{locked ? (locale === "en" ? "Unlock on page" : locale === "zh-Hans" ? "前往解锁" : "前往解鎖") : copy.again}</a><button type="button" onClick={() => removeEntry(entry.id)}>{copy.remove}</button></div>
               </div>
             </details>
           ))}
