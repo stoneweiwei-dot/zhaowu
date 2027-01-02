@@ -166,5 +166,19 @@
       "title": "Set owner password",
       "description": "Zhaowu owner password page. Sign in, then set a new owner password."
     }
+  },
+  "/human-design": {
+    "zh-Hant": {
+      "title": "昭梧｜人類圖報告",
+      "description": "人類圖獨立專卷（1987 年起現代體系）：實算出生時刻與設計時刻兩組十三顆天體閘門與爻，呈現類型、策略、內在權威、人生角色與九大能量中心。"
+    },
+    "zh-Hans": {
+      "title": "昭梧｜人类图报告",
+      "description": "人类图独立专卷（1987 年起现代体系）：实算出生时刻与设计时刻两组十三颗天体闸门与爻，呈现类型、策略、内在权威、人生角色与九大能量中心。"
+    },
+    "en": {
+      "title": "ZHAOWU | Human Design Report",
+      "description": "Modern Human Design report (1987 system): computes birth and -88° design activations for 13 bodies, showing Type, Strategy, Inner Authority, Profile, and all nine centers."
+    }
   }
 }

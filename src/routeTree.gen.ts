@@ -23,6 +23,7 @@ import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as GuailiLuanshenRouteImport } from './routes/guaili-luanshen'
 import { Route as HepanRouteImport } from './routes/hepan'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as HumanDesignRouteImport } from './routes/human-design'
 import { Route as IndianAstrologyRouteImport } from './routes/indian-astrology'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as LoginRouteImport } from './routes/login'
@@ -145,6 +146,11 @@ const HepanRoute = HepanRouteImport.update({
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HumanDesignRoute = HumanDesignRouteImport.update({
+  id: '/human-design',
+  path: '/human-design',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndianAstrologyRoute = IndianAstrologyRouteImport.update({
@@ -441,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/guaili-luanshen': typeof GuailiLuanshenRoute
   '/hepan': typeof HepanRoute
   '/history': typeof HistoryRoute
+  '/human-design': typeof HumanDesignRoute
   '/indian-astrology': typeof IndianAstrologyRoute
   '/knowledge': typeof KnowledgeRouteWithChildren
   '/login': typeof LoginRoute
@@ -510,6 +517,7 @@ export interface FileRoutesByTo {
   '/guaili-luanshen': typeof GuailiLuanshenRoute
   '/hepan': typeof HepanRoute
   '/history': typeof HistoryRoute
+  '/human-design': typeof HumanDesignRoute
   '/indian-astrology': typeof IndianAstrologyRoute
   '/knowledge': typeof KnowledgeRouteWithChildren
   '/login': typeof LoginRoute
@@ -580,6 +588,7 @@ export interface FileRoutesById {
   '/guaili-luanshen': typeof GuailiLuanshenRoute
   '/hepan': typeof HepanRoute
   '/history': typeof HistoryRoute
+  '/human-design': typeof HumanDesignRoute
   '/indian-astrology': typeof IndianAstrologyRoute
   '/knowledge': typeof KnowledgeRouteWithChildren
   '/login': typeof LoginRoute
@@ -651,6 +660,7 @@ export interface FileRouteTypes {
     | '/guaili-luanshen'
     | '/hepan'
     | '/history'
+    | '/human-design'
     | '/indian-astrology'
     | '/knowledge'
     | '/login'
@@ -720,6 +730,7 @@ export interface FileRouteTypes {
     | '/guaili-luanshen'
     | '/hepan'
     | '/history'
+    | '/human-design'
     | '/indian-astrology'
     | '/knowledge'
     | '/login'
@@ -789,6 +800,7 @@ export interface FileRouteTypes {
     | '/guaili-luanshen'
     | '/hepan'
     | '/history'
+    | '/human-design'
     | '/indian-astrology'
     | '/knowledge'
     | '/login'
@@ -859,6 +871,7 @@ export interface RootRouteChildren {
   GuailiLuanshenRoute: typeof GuailiLuanshenRoute
   HepanRoute: typeof HepanRoute
   HistoryRoute: typeof HistoryRoute
+  HumanDesignRoute: typeof HumanDesignRoute
   IndianAstrologyRoute: typeof IndianAstrologyRoute
   KnowledgeRoute: typeof KnowledgeRouteWithChildren
   LoginRoute: typeof LoginRoute
@@ -991,6 +1004,13 @@ declare module '@tanstack/react-router' {
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/human-design': {
+      id: '/human-design'
+      path: '/human-design'
+      fullPath: '/human-design'
+      preLoaderRoute: typeof HumanDesignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/indian-astrology': {
@@ -1453,6 +1473,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuailiLuanshenRoute: GuailiLuanshenRoute,
   HepanRoute: HepanRoute,
   HistoryRoute: HistoryRoute,
+  HumanDesignRoute: HumanDesignRoute,
   IndianAstrologyRoute: IndianAstrologyRoute,
   KnowledgeRoute: KnowledgeRouteWithChildren,
   LoginRoute: LoginRoute,

@@ -62,6 +62,15 @@
         "en": "Numerology"
       },
       "amount": "A$14.90"
+    },
+    {
+      "path": "/human-design",
+      "name": {
+        "zh-Hant": "人類圖",
+        "zh-Hans": "人类图",
+        "en": "Human Design"
+      },
+      "amount": "A$14.90"
     }
   ],
   "bundle": "A$39.90"

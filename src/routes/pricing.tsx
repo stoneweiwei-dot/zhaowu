@@ -20,6 +20,7 @@ function PricingPage() {
     "/indian-astrology": t("免費盤列出可判定的三層大運及起訖年月。付費解讀「家族與人生敘事」，包括家庭劇本底色與實際建議。", "免费盘列出可判定的三层大运及起讫年月。付费解读「家族与人生叙事」，包括家庭剧本底色与实际建议。", "The free chart shows the start and end of each active dasha period when birth-time accuracy allows. The paid Vedic astrology reading explores recurring family patterns and offers practical steps."),
     "/yizhangjing": t("「前四世來自哪一道」依序解讀年、月、日、時四宮；「四世合看」整理反覆出現的習性。缺出生時辰時只讀前三宮。報告可存於本機，在「我的紀錄」重讀。", "「前四世来自哪一道」依序解读年、月、日、时四宫；「四世合看」整理反复出现的习性。缺出生时辰时只读前三宫。报告可存于本机，在「我的记录」重读。", "The Four Lives reading follows the year, month, day and hour palaces, then brings them together to explore recurring habits. Without a birth time, it covers the first three palaces. You can revisit the locally saved reading in My history."),
     "/numerology": t("人生角色、五項天賦、容易卡在哪裡、真正的人生課題與現實行動。", "人生角色、五项天赋、容易卡在哪里、真正的人生课题与现实行动。", "Life role, five strengths, common sticking points, core life lesson and practical action."),
+    "/human-design": t("現代體系（1987 年起）：類型、策略、內在權威、九大能量中心、已定義通道與人生角色。", "现代体系（1987 年起）：类型、策略、内在权威、九大能量中心、已定义通道与人生角色。", "Modern 1987 system: Type, Strategy, Inner Authority, nine centers, defined channels and Profile."),
   };
   return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10" data-pricing-page>
     <h1 className="text-3xl">{t("命書價目", "命书价目", "Report prices")}</h1>
